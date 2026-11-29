@@ -261,6 +261,24 @@ ck("51 the Facebook post after a big match: once, the same sentences, the score 
 ck("52 none when the streak card carries the same match, none three days later",
    SE.match_facts_after([FT], [], T2, S2 + [FT], datetime.date(2026, 11, 26), feed=F2, streak_ids={"900"}) == []
    and SE.match_facts_after([FT], [], T2, S2 + [FT], datetime.date(2026, 11, 28), feed=F2) == [])
+# the streak card owns a match only while it really goes out (FB_FORM): with the
+# switch off the streak was printed, never posted, and the match got no post at
+# all - ريال مدريد 1 - 2 ألافيس, 28 November 2026
+import os as _os                            # noqa: E402
+_real_streak, _real_after, _seen = SE.club_streak, SE.match_facts_after, []
+SE.club_streak = lambda *a, **k: [{"ref": "streak:real-madrid:900"}]
+SE.match_facts_after = lambda *a, **k: _seen.append(set(k.get("streak_ids") or ())) or []
+_old_form = _os.environ.pop("FB_FORM", None)
+SE._after({}, None)
+_os.environ["FB_FORM"] = "on"
+SE._after({}, None)
+if _old_form is None:
+    _os.environ.pop("FB_FORM", None)
+else:
+    _os.environ["FB_FORM"] = _old_form
+SE.club_streak, SE.match_facts_after = _real_streak, _real_after
+ck("52b a streak card that is switched off holds no match back; switched on, it keeps its match to itself",
+   _seen == [set(), {"900"}])
 ck("53 nothing after a match claims a first time or a record",
    not any(w in x for x in af["lines"] for w in ("لأول مرة", "تاريخ", "قياسي")))
 # ---- 4c. the CARD (facts_card.py) and the page's «صورة» button

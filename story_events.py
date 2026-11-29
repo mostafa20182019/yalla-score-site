@@ -1102,9 +1102,20 @@ def match_facts_after(matches, fixtures, standings, archive, today=None, feed=No
     return [ev for _w, ev in out[:FACTS_MAX]]
 
 
+def form_live():
+    """Is the club-form / club-streak card really going out (FB_FORM, the
+    switch fb_post.form_on reads)?"""
+    return (os.environ.get("FB_FORM", "") or "").strip().lower() == "on"
+
+
 def _after(d, today):
+    # A match whose club-streak card goes out is the card's: no second post
+    # about the same result. But ONLY while that card really goes out - with
+    # FB_FORM off the streak is printed, never posted, and the match got no
+    # post at all (ريال مدريد 1 - 2 ألافيس, 28 November 2026: the fact was on
+    # the site and nothing reached the page).
     streaks = {str(ev["ref"]).rsplit(":", 1)[-1]
-               for ev in club_streak(d.get("matches"), d.get("fixtures"), d.get("archive"), today)}
+               for ev in club_streak(d.get("matches"), d.get("fixtures"), d.get("archive"), today)} if form_live() else set()
     return match_facts_after(d.get("matches"), d.get("fixtures"), d.get("standings"), d.get("archive"), today,
                              streak_ids=streaks)
 
