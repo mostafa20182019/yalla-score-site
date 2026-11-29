@@ -7,10 +7,9 @@
    has switched notifications on - the club's slug is then stored with the
    push subscription (push_js.html, window.__pushTeam), so that club's goals,
    results and news go to its followers. The club page carries
-   the button; the home page carries the row of clubs, where a tap follows or
-   drops one and the followed ones are marked (2026-11-26 - no block of their
-   coming matches any more). A browser with no storage (private mode, in-app
-   webviews that block it) simply shows neither the button nor the row. */
+   the button; EVERY page carries the star in the header (2026-11-29), whose
+   dialog holds the leagues and their clubs. A browser with no storage
+   (private mode, in-app webviews that block it) shows neither. */
 (function(){
   /* «مشاركة» (site review 2026-11-19: no page had a way to pass a story on).
      The button is a plain WhatsApp link that works with no script; where the
@@ -23,16 +22,12 @@
                        url:a.getAttribute('data-share-url')||location.href}).catch(function(){});
     });
   });
-  var KEY='elgoonTeam', OFF='elgoonPickOff', LS;
+  var KEY='elgoonTeam', LS;
   /* a browser with no storage cannot follow a club: the «فريقي» tab would
-     lead nowhere there, so it goes */
+     lead nowhere there, so it goes (the star stays [hidden]) */
   try{ LS=window.localStorage; LS.getItem(KEY); }
   catch(e){ var t0=document.querySelector('.navtab.nt-my'); if(t0) t0.hidden=true; return; }
-  /* The picker's × hides it for THIS VISIT only (user 2026-11-20: «ضغطت على
-     الاكس اختفى بس مش راضى يظهرلى تانى - محتاجين يظهر تانى لما نفتح الموقع
-     تانى»). The first version wrote 'none' into localStorage, which is
-     forever; the dismissal now lives in sessionStorage (this tab, this
-     visit) and an old 'none' is cleared on sight. */
+  /* an old 'none' (the first picker's «not now», kept for ever) is no choice */
   try{ if(LS.getItem(KEY)==='none') LS.removeItem(KEY); }catch(e){}
   /* a reader sent here from an app's own browser (push_js.html: «افتح في
      المتصفح») brings the club they followed there in the address. Taken only
@@ -42,8 +37,6 @@
     var qt=(location.search.match(/[?&]team=([a-z0-9-]{2,40}(?:,[a-z0-9-]{2,40}){0,3})(?:&|$)/)||[])[1];
     if(qt && !LS.getItem(KEY)) LS.setItem(KEY,qt);
   }catch(e){}
-  function hidden(){ try{ return window.sessionStorage.getItem(OFF)==='1'; }catch(e){ return false; } }
-  function hide(){ try{ window.sessionStorage.setItem(OFF,'1'); }catch(e){} }
   var MAX=4;
   function ok(s){ return /^[a-z0-9-]{2,40}$/.test(s); }
   /* the followed clubs, in the order they were followed: valid slugs only,
@@ -59,7 +52,7 @@
      match. The tab is in every page's bar and ALWAYS shows (user, the same
      day: «ليه تاب فريقي مش ظاهر» - hidden until a club was followed, nobody
      could know it was there). With a followed club it opens that club's
-     page; with none it opens the home page's «اختر فريقك» (/#pick). */
+     page; with none it opens the star's dialog, on the page he is on. */
   function tab(){
     var t=document.querySelector('.navtab.nt-my'); if(!t) return;
     var s=get();
@@ -72,10 +65,11 @@
       t.classList.remove('is-active');
     }
   }
+  var repaint=function(){};
   function put(a){
     try{ if(a.length) LS.setItem(KEY,a.join(',')); else LS.removeItem(KEY); }catch(e){}
     if(window.__pushTeam) window.__pushTeam();
-    tab();
+    tab(); repaint();
   }
   /* false = the list is full: the caller says so, nothing is dropped for him */
   function add(s,nm){
@@ -88,18 +82,11 @@
   /* slug -> the club's name as its page spelled it: only for drawing a chip */
   function names(){ try{ return JSON.parse(LS.getItem(KEY+'Names')||'{}')||{}; }catch(e){ return {}; } }
   tab();
-  /* the class the page's inline script put on <html> before the first paint
-     (home.html): it reserves the block's room so nothing jumps. Kept in step
-     with what is really shown. */
-  function mode(m){
-    var c=document.documentElement.classList;
-    c.remove('my-has'); c.remove('my-ask'); c.remove('my-off');
-    if(m) c.add(m);
-  }
 
   /* 1. the follow button: on the club page (#followBtn, with its note) and,
      since the site review of 2026-11-19, under every article that names a
      club in its title - the page a reader from Facebook actually lands on */
+  var followPaints=[];
   [].slice.call(document.querySelectorAll('.follow-btn')).forEach(function(b){
     var slug=b.getAttribute('data-slug'), nm=b.getAttribute('data-name');
     if(!ok(slug||'')) return;
@@ -110,7 +97,7 @@
       b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false');
       if(note) note.hidden=!on;
     };
-    b.hidden=false; paint();
+    b.hidden=false; paint(); followPaints.push(paint);
     b.addEventListener('click',function(){
       if(list().indexOf(slug)>=0) drop(slug);
       else if(!add(slug,nm)){               /* four already: say so, then the button comes back */
@@ -121,64 +108,71 @@
     });
   });
 
-  /* 2. the home page (user, 2026-11-26): the row holds FIVE LEAGUES and
-     «منتخبات وأندية أخرى»; a tap on one opens its clubs in a dialog, where a
-     tap follows a club or drops it - four at most, over all the leagues. The
-     clubs he follows sit at the start of the row, marked, so he always sees
-     who they are and can drop one from there. One line under the row says
-     what following gives: the notifications of their matches. No block of
-     coming matches - the club pages and the day list hold those. */
-  var box=document.getElementById('myTeam'), pick=document.getElementById('myPick');
-  if(box){ box.hidden=true; box.innerHTML=''; }
-  if(!pick) return;
-  var row=pick.querySelector('.mp-list'), note=document.getElementById('myNote'),
-      noteT=note&&note.querySelector('.mp-note-t'), bell=note&&note.querySelector('.push-btn'),
-      dlg=document.getElementById('myDlg'), dlgT=document.getElementById('myDlgT'), dlgS=document.getElementById('myDlgS'),
-      dlgN=dlg&&dlg.querySelector('.pick-n');
-  var FULL='يمكنك متابعة '+MAX+' فرق على الأكثر: ألغِ متابعة فريق أولًا.', full=false, fullT;
-  function nameOf(s){
-    var c=dlg&&dlg.querySelector('.mp-c[data-slug="'+s+'"]');
-    return c ? c.textContent : (names()[s]||s);
-  }
-  function tap(c){
-    var s=c.getAttribute('data-slug'); if(!ok(s)) return;
-    if(list().indexOf(s)>=0){ drop(s); full=false; }
+  /* 2. the star in the header, on every page (user, 2026-11-29: «احط نجمة
+     ولما اضغط عليها يظهرلى بعض الدوريات popup واختار منهم الفرق المميزة لى
+     واستغنى عن الجزء اللى تحت»). Its dialog: the reader's clubs on top (a
+     tap drops one), the leagues as tabs, the tapped league's clubs under
+     them - a tap follows a club or drops it, four at most over all the
+     leagues - and one line on what following gives: the notifications of
+     their matches. The leagues and clubs come with this file
+     (window.__pick, written by the build): no page carries the list. */
+  var dlg=document.getElementById('myDlg'), star=document.querySelector('.my-star'), G=window.__pick||[];
+  if(!dlg||!G.length) return;
+  var tabs=dlg.querySelector('.pick-tabs'), ls=dlg.querySelector('.pick-ls'), mine=dlg.querySelector('.pick-mine'),
+      dlgS=document.getElementById('myDlgS'), dlgN=dlg.querySelector('.pick-n'),
+      note=document.getElementById('myNote'), noteT=note&&note.querySelector('.mp-note-t'), bell=note&&note.querySelector('.push-btn');
+  var FULL='يمكنك متابعة '+MAX+' فرق على الأكثر: ألغِ متابعة فريق أولًا.', full=false, fullT, NAME={}, HOME={};
+  function nameOf(s){ return NAME[s]||names()[s]||s; }
+  function tap(s){
+    if(!ok(s)) return;
+    if(list().indexOf(s)>=0){ full=false; drop(s); }
     else if(!add(s, nameOf(s))){           /* four already: said where he is looking, then it goes */
       full=true; clearTimeout(fullT); fullT=setTimeout(function(){ full=false; paint(); },3500);
     }
     paint();
   }
-  function wire(c){ c.addEventListener('click',function(){ tap(c); }); }
+  function chip(s,cls){
+    var c=document.createElement('button'); c.type='button'; c.className=cls;
+    c.setAttribute('data-slug',s); c.textContent=nameOf(s);
+    c.addEventListener('click',function(){ tap(s); });
+    return c;
+  }
+  function show(k){
+    [].slice.call(tabs.children).forEach(function(b){
+      var on=b.getAttribute('data-lg')===k; b.classList.toggle('on',on); b.setAttribute('aria-selected',on?'true':'false');
+    });
+    [].slice.call(ls.children).forEach(function(g){ g.hidden=g.getAttribute('data-lg')!==k; });
+  }
+  G.forEach(function(g){
+    var b=document.createElement('button'); b.type='button'; b.className='pick-tab';
+    b.setAttribute('role','tab'); b.setAttribute('data-lg',g[0]); b.textContent=g[1];
+    b.addEventListener('click',function(){ show(g[0]); });
+    tabs.appendChild(b);
+    var d=document.createElement('div'); d.className='mp-grp'; d.setAttribute('data-lg',g[0]); d.hidden=true;
+    g[2].forEach(function(c){ NAME[c[0]]=c[1]; HOME[c[0]]=g[0]; d.appendChild(chip(c[0],'mp-c')); });
+    ls.appendChild(d);
+  });
   function paint(){
     var a=list();
-    /* the row: his clubs first - a chip each, named as the league's list (or
-       his own club page) named it - then the leagues */
-    if(row){
-      [].slice.call(row.querySelectorAll('.mp-c')).forEach(function(c){
-        if(a.indexOf(c.getAttribute('data-slug'))<0) row.removeChild(c);
-      });
-      var first=row.querySelector('.mp-lg');
+    [].slice.call(ls.querySelectorAll('.mp-c')).forEach(function(c){
+      var on=a.indexOf(c.getAttribute('data-slug'))>=0;
+      c.classList.toggle('on',on); c.setAttribute('aria-pressed',on?'true':'false');
+    });
+    /* his clubs on top, named as the league's list (or his own club page) named them */
+    if(mine){
+      mine.innerHTML=''; mine.hidden=!a.length;
       a.forEach(function(s){
-        if(row.querySelector('.mp-c[data-slug="'+s+'"]')) return;
-        var c=document.createElement('button'); c.type='button'; c.className='mp-c on';
-        c.setAttribute('data-slug',s); c.setAttribute('aria-pressed','true');
-        c.setAttribute('aria-label','إلغاء متابعة '+nameOf(s));
-        c.textContent=nameOf(s); wire(c); row.insertBefore(c,first);
+        var c=chip(s,'mp-c on'); c.setAttribute('aria-pressed','true'); c.setAttribute('aria-label','إلغاء متابعة '+nameOf(s));
+        mine.appendChild(c);
       });
     }
-    if(dlg){
-      [].slice.call(dlg.querySelectorAll('.mp-c')).forEach(function(c){
-        var on=a.indexOf(c.getAttribute('data-slug'))>=0;
-        c.classList.toggle('on',on); c.setAttribute('aria-pressed',on?'true':'false');
-      });
-      if(dlgS) dlgS.textContent=full ? FULL : 'اختر حتى '+MAX+' فرق من كل الدوريات.';
-      if(dlgS) dlgS.classList.toggle('is-full',full);
-      if(dlgN) dlgN.textContent=a.length ? 'تتابع '+a.length+' من '+MAX : 'لم تختر أي فريق بعد';
-    }
+    if(dlgS){ dlgS.textContent=full ? FULL : 'اختر حتى '+MAX+' فرق من كل الدوريات.'; dlgS.classList.toggle('is-full',full); }
+    if(dlgN) dlgN.textContent=a.length ? 'تتابع '+a.length+' من '+MAX : 'لم تختر أي فريق بعد';
+    /* the star is filled while he follows a club */
+    if(star){ star.classList.toggle('is-on',!!a.length); star.setAttribute('aria-pressed',a.length?'true':'false'); }
+    followPaints.forEach(function(f){ f(); });
     if(!note||!noteT) return;
-    note.hidden=!a.length&&!full;
-    if(bell) bell.style.display=full?'none':'';
-    if(full){ noteT.textContent=FULL; return; }
+    note.hidden=!a.length;
     /* the line never promises what this browser will not do: the bell beside
        it says whether notifications are on (push_js.html keeps it) */
     var can=bell&&!bell.hidden, isOn=bell&&bell.getAttribute('aria-pressed')==='true';
@@ -186,67 +180,31 @@
       : can ? 'فعّل الإشعارات لتصلك مباريات هذه الفرق:'
       : '🔔 إشعارات مباريات هذه الفرق تصلك من متصفح يدعم الإشعارات.';
   }
-  function showPick(){
-    var off=hidden();
-    paint();
-    pick.hidden=off;
-    mode(off ? 'my-off' : 'my-ask');
-  }
-  /* a league's dialog: its own list shown, the others hidden */
+  repaint=function(){ if(!dlg.hidden) paint(); else if(star){ star.classList.toggle('is-on',!!list().length); } };
   var opener=null;
-  function shut(){ if(dlg){ dlg.hidden=true; if(opener&&opener.focus) opener.focus(); } }
-  if(dlg){
-    [].slice.call(dlg.querySelectorAll('.mp-c')).forEach(wire);
-    [].slice.call(pick.querySelectorAll('.mp-lg')).forEach(function(b){
-      b.addEventListener('click',function(){
-        var k=b.getAttribute('data-lg');
-        [].slice.call(dlg.querySelectorAll('.mp-grp')).forEach(function(g){
-          var on=g.getAttribute('data-lg')===k; g.hidden=!on;
-          if(on&&dlgT) dlgT.textContent=g.getAttribute('data-label')||'';
-        });
-        opener=b; full=false; paint(); dlg.hidden=false;
-        var x=dlg.querySelector('[data-dlg-x]'); if(x&&x.focus) x.focus();
-      });
-    });
-    [].slice.call(dlg.querySelectorAll('[data-dlg-x]')).forEach(function(x){ x.addEventListener('click',shut); });
-    dlg.addEventListener('click',function(e){ if(e.target===dlg) shut(); });
-    document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!dlg.hidden) shut(); });
+  function open(from){
+    opener=from||star; full=false;
+    /* the league of his first club, else the first league */
+    show(HOME[get()]||G[0][0]);
+    paint(); dlg.hidden=false;
+    var x=dlg.querySelector('[data-dlg-x]'); if(x&&x.focus) x.focus();
   }
-  if(bell&&window.MutationObserver) new MutationObserver(paint).observe(bell,{attributes:true,attributeFilter:['aria-pressed','hidden']});
-  /* the row is swiped with a finger on a phone; with a mouse it is dragged
-     the same way (it has no scrollbar to grab). A drag of more than a few
-     pixels is a drag, not a tap: the chip under the pointer is not followed. */
-  if(row){
-    var dn=false, sx=0, sl=0, moved=false;
-    row.addEventListener('mousedown',function(e){ if(e.button) return; dn=true; moved=false; sx=e.pageX; sl=row.scrollLeft; });
-    document.addEventListener('mousemove',function(e){
-      if(!dn) return;
-      var dx=e.pageX-sx;
-      if(!moved&&Math.abs(dx)<6) return;
-      moved=true; row.classList.add('is-drag'); row.scrollLeft=sl-dx; e.preventDefault();
-    });
-    document.addEventListener('mouseup',function(){
-      if(!dn) return; dn=false;
-      if(moved) setTimeout(function(){ row.classList.remove('is-drag'); },0);
-    });
-    row.addEventListener('click',function(e){ if(moved){ e.preventDefault(); e.stopPropagation(); moved=false; } },true);
+  function shut(){ dlg.hidden=true; if(opener&&opener.focus) opener.focus(); }
+  [].slice.call(dlg.querySelectorAll('[data-dlg-x]')).forEach(function(x){ x.addEventListener('click',shut); });
+  dlg.addEventListener('click',function(e){ if(e.target===dlg) shut(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!dlg.hidden) shut(); });
+  if(bell&&window.MutationObserver) new MutationObserver(function(){ if(!dlg.hidden) paint(); }).observe(bell,{attributes:true,attributeFilter:['aria-pressed','hidden']});
+  if(star){
+    star.hidden=false; star.classList.toggle('is-on',!!list().length);
+    star.addEventListener('click',function(){ open(star); });
   }
-  var no=pick.querySelector('[data-my-no]');
-  if(no) no.addEventListener('click',function(){ hide(); pick.hidden=true; mode('my-off'); });
-  var cur=get();
-  showPick();
-  /* the tab with no club yet: bring the picker out - even when its × hid it
-     for this visit, the reader has just asked for it - and into view */
-  function askPick(){
-    try{ window.sessionStorage.removeItem(OFF); }catch(e){}
-    showPick();
-    if(pick && pick.scrollIntoView) pick.scrollIntoView({block:'center'});
-  }
-  if(!ok(cur) && location.hash==='#pick') askPick();
+  /* the «فريقي» tab with no club yet, and an old link to the home page's
+     picker (/#pick): the dialog opens, on the page he is on */
   var mt=document.querySelector('.navtab.nt-my');
   if(mt) mt.addEventListener('click',function(ev){
     if(ok(get())) return;                 /* a followed club: the link opens its page */
-    ev.preventDefault(); askPick();       /* already on the home page: no reload */
+    ev.preventDefault(); open(mt);
   });
+  if(!ok(get()) && location.hash==='#pick') open(star);
 })();
 </script>

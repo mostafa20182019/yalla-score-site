@@ -91,10 +91,10 @@ dist = os.path.join(os.getcwd(), "dist")
 if os.path.isdir(os.path.join(dist, "team")):
     import io
     sm = io.open(os.path.join(dist, "sitemap.xml"), encoding="utf-8").read()
-    home = io.open(os.path.join(dist, "index.html"), encoding="utf-8").read()
+    home = io.open(os.path.join(dist, "assets", "app.js"), encoding="utf-8").read()   # the star's dialog reads its clubs from app.js (2026-11-29)
     ck("15 the built pages: written, in the sitemap, in the «تابع فريقك» picker, with their fragment",
        all(os.path.exists(os.path.join(dist, "team", s + ".html")) and f"/team/{s}<" in sm
-           and f'data-slug="{s}"' in home and os.path.exists(os.path.join(dist, "my", s + ".json")) for s in NEW))
+           and f'["{s}",' in home and os.path.exists(os.path.join(dist, "my", s + ".json")) for s in NEW))
 
 print("ALL OK" if not fails else f"{fails} FAILED")
 sys.exit(1 if fails else 0)

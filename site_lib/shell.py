@@ -271,7 +271,8 @@ def head(title, desc, url, image=None, og_type="website", active="",
     <a href="/goals.html" class="navtab nt-goals{ga}"><span class="ico" aria-hidden="true"></span> أهداف<span class="nav-en"> | Goals</span></a>
     <a href="/#pick" class="navtab nt-my"><span class="ico" aria-hidden="true"></span> فريقي</a>
 {pred_tab}{stats_tab}{vids_tab}{reels_tab}
-    </div></nav><span class="head-social">{social}</span>{push_bell}
+    </div></nav><span class="head-social">{social}</span>
+    {_FOLLOW.STAR}{push_bell}
     {_DARK.BUTTON}
   </div>
 </header>
@@ -311,6 +312,7 @@ def foot():
   <p class="credit">صور عبر Wikimedia Commons / Unsplash — رخص حرة / المجال العام · صور لاعبي منتخب مصر 2026: Bryan Berlin، CC BY-SA 4.0</p>
   <p class="credit">© {year} {esc(SITE_NAME)}</p>
 </div></footer>
+{_FOLLOW.pick_dialog_html(push=bool(VAPID_PUBLIC_KEY))}
 {cf_beacon()}{KO_SCRIPT}{app_js_tag()}</body></html>"""
 
 
@@ -432,6 +434,7 @@ def _js_body(snippet):
 
 
 from site_lib import dark as _DARK      # noqa: E402  «الوضع الليلي» (2026-11-27)
+from site_lib import follow as _FOLLOW  # noqa: E402  the header's star and its dialog (2026-11-29)
 
 
 def app_js():
@@ -445,6 +448,7 @@ def app_js():
     return _push + "\n".join("try{" + _js_body(s) + "\n}catch(e){}"
                      for s in (REL_JS, LIVE_JS, SWIPE_JS, TEAM_CARD_JS, LIVE_TABLE_JS, LIVE_SCORERS_JS, LIVE_LEAGUE_JS, LIVE_FX_JS)) + "\n" \
         + "try{" + _js_body(SHOT_JS) + "\n}catch(e){}\n" \
+        + _FOLLOW.pick_data_js() + "\n" \
         + "try{" + _js_body(FOLLOW_JS) + "\n}catch(e){}\n" \
         + "try{" + _js_body(_DARK.BUTTON_JS) + "\n}catch(e){}\n"   # «الوضع الليلي»: the footer's switch (site_lib/dark.py)
     # (SHOT_JS = the «صورة» button, 2026-11-25: on its own line, the tuple above is pinned by tests)

@@ -76,13 +76,12 @@ ck("no league page's news token is a bare name another page answers to",
         if t in ("الأهلي", "الهلال", "الاتحاد", "المصري", "النصر", "الشباب", "الفتح", "الخليج", "الرياض", "زد", "القناة", "الجونة")])
 
 print("3. kept out of the short lists")
-from site_lib.follow import my_pick_html       # noqa: E402
+from site_lib.follow import pick_data_js, pick_dialog_html       # noqa: E402
 # 2026-11-26 (user: five leagues on the row, a league's clubs in its dialog): the ROW
 # stays short - it lists no club at all - and a league page's club is followed from its league's list
-_pk = my_pick_html()
-ck("the «اختر فرقك» row lists no club; a league page's club is in its league's dialog list",
-   'class="mp-c"' not in _pk.split('class="mp-list">')[1].split("</div>")[0]
-   and all(_pk.count(f'data-slug="{tp["slug"]}"') == 1 for tp in LP))
+_pk = pick_data_js()
+ck("the star's dialog carries no club in the page; a league page's club is in its league's list, once",
+   "data-slug" not in pick_dialog_html() and all(_pk.count(f'["{tp["slug"]}",') == 1 for tp in LP))
 
 print("4. the built site")
 st = {s.get("competition"): s for s in load("standings.json") or []}

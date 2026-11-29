@@ -1706,24 +1706,21 @@ a.fx:hover{background:#f4f8fb}
 .follow-push{display:inline-flex;align-items:center;margin:8px 0 0;border:0;border-radius:999px;background:var(--green-b);color:#fff;font:inherit;font-weight:800;font-size:.85rem;padding:0 18px;min-height:44px;cursor:pointer}
 .follow-push[hidden]{display:none}
 .follow-push.is-on{background:#fff;color:var(--green-d);border:1px solid var(--green)}
-/* the picker: its title and × on one line, the clubs on their own line under
-   it - beside the title only two of the seventeen showed on a phone */
-.my-pick{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:6px 12px 10px;margin:10px 0}
-.my-pick[hidden],.my-team[hidden]{display:none}
-.mp-t{flex:1;white-space:nowrap;font-size:.9rem;color:var(--green-d)}
-.mp-list{flex-basis:100%;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;min-width:0;padding:2px 0}
-.mp-list::-webkit-scrollbar{display:none}
-/* a mouse cannot swipe a row with no scrollbar (user, 2026-11-26: «الفرق اللى
-   على الشمال دى انا مبقدرش اروحلها... عايز نعمل سحب زى الموبايل»): the row
-   is dragged with the mouse, as a finger drags it on a phone (follow_js) */
-@media(hover:hover){.mp-list{cursor:grab}.mp-list.is-drag{cursor:grabbing;user-select:none}.mp-list.is-drag button{pointer-events:none}}
+/* a club's chip in the star's dialog: tap to follow, tap again to drop */
 .mp-c{font:inherit;font-weight:700;font-size:.85rem;white-space:nowrap;cursor:pointer;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;border-radius:999px;padding:0 14px;min-height:44px}
 .mp-c:hover{border-color:var(--green-d);color:var(--green-d)}
-/* the row's league buttons and a league's clubs in its dialog (2026-11-26) */
-.mp-lg{font:inherit;font-weight:800;font-size:.85rem;white-space:nowrap;cursor:pointer;border:1px solid #cfe6f5;background:#eaf5fc;color:var(--green-d);border-radius:999px;padding:0 14px;min-height:44px}
-.mp-lg::after{content:" ‹";font-weight:900}
-.mp-lg:hover{border-color:var(--green-d)}
+/* a league's clubs in the star's dialog */
 .mp-grp{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0}
+/* the star's dialog (2026-11-29): his clubs, then the leagues as tabs */
+.pick-mine{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px 0}
+.pick-mine[hidden]{display:none}
+.pick-tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:10px 16px;border-bottom:1px solid #eef2f6;flex:none}
+.pick-tabs::-webkit-scrollbar{display:none}
+.pick-tab{font:inherit;font-weight:800;font-size:.85rem;white-space:nowrap;cursor:pointer;border:1px solid #cfe6f5;background:#eaf5fc;color:var(--green-d);border-radius:999px;padding:0 14px;min-height:44px;flex:none}
+.pick-tab.on{background:var(--green-d);border-color:var(--green-d);color:#fff}
+.pick-box .mp-note{margin:0;padding:8px 16px;border-top:1px solid #eef2f6}
+.pick-box .pick-ls{min-height:120px}
+.my-star svg{width:20px;height:20px}
 .mp-grp[hidden]{display:none}
 .pick-s.is-full{color:#b91c1c}
 /* a followed club on the row, and the line under the row (2026-11-26) */
@@ -1732,11 +1729,6 @@ a.fx:hover{background:#f4f8fb}
 .mp-note{flex-basis:100%;display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:6px 0 0;font-size:.84rem;font-weight:700;color:var(--green-d);line-height:1.6}
 .mp-note[hidden]{display:none}
 .mp-note .follow-push{margin:0;min-height:40px}
-.mp-x{font:inherit;font-size:1.4rem;line-height:1;cursor:pointer;border:0;background:none;color:var(--muted);min-width:44px;min-height:44px}
-/* the room is reserved BEFORE the script runs (MY_BOOT puts the class on
-   <html>), so the matches under it do not jump when the block arrives */
-html.my-ask #myPick[hidden]{display:flex}
-html.my-has #myTeam[hidden]{display:block;min-height:188px}
 .my-box{margin:10px 0;padding:10px 14px}
 .my-h{display:flex;align-items:center;gap:8px;min-height:44px}
 .my-name{display:flex;align-items:center;gap:8px;min-height:44px;min-width:0;color:#0f172a;text-decoration:none;font-size:1rem}

@@ -32,13 +32,17 @@ def ck(msg, cond, extra=""):
         fails += 1
 
 
-pick = F.my_pick_html()
-# 2026-11-26: the row lists leagues, and EVERY club page - a league page's
-# club too - is in its league's dialog list, once
-ck("1 the picker is hidden in the HTML and lists every club page once, inside its league's list",
-   'id="myPick"' in pick and " hidden>" in pick.split(">")[0] + ">"
-   and all(pick.count(f'data-slug="{tp["slug"]}"') == 1 for tp in TEAM_PAGES), pick[:120])
-ck("2 ...with a way to dismiss it", "data-my-no" in pick)
+# 2026-11-29 (user: «احط نجمة ولما اضغط عليها يظهرلى بعض الدوريات popup واختار
+# منهم الفرق المميزة لى واستغنى عن الجزء اللى تحت»): the header's star opens
+# the dialog on EVERY page; the page carries its frame only, the leagues and
+# clubs ride in app.js (window.__pick), once
+pick = F.pick_dialog_html()
+data = json.loads(F.pick_data_js()[len("window.__pick="):-1])
+ck("1 the dialog is hidden in the HTML and holds no club; every club page is in the data once, inside its league",
+   'id="myDlg"' in pick and " hidden>" in pick.split(">")[0] + ">" and "data-slug" not in pick
+   and sorted(c[0] for g in data for c in g[2]) == sorted(tp["slug"] for tp in TEAM_PAGES), pick[:120])
+ck("2 the star: in the header, drawn as the bell is, hidden until the script finds storage",
+   'class="my-star head-bell" hidden' in F.STAR and 'aria-haspopup="dialog"' in F.STAR and 'aria-label="فرقك المفضلة"' in F.STAR)
 
 blk = F.my_block_html("الأهلي", "al-ahly", "/assets/crests/x.png", "المركز 2 · 20 نقطة",
                       '<div class="mrow" data-lv>UP</div>',
@@ -66,7 +70,7 @@ ck("9 the choice stays in the browser: localStorage only, and the script asks th
 ck("10 a slug is checked before it is kept or drawn", "/^[a-z0-9-]{2,40}$/" in js and "if(!ok(s)) return;" in js
    and "if(ok(s)&&out.indexOf(s)<0&&out.length<MAX) out.push(s);" in js)
 ck("11 a name is written with textContent, never as HTML", "c.textContent=nameOf(s);" in js and "noteT.innerHTML" not in js
-   and "dlgT.textContent=g.getAttribute('data-label')||'';" in js)
+   and "b.textContent=g[1];" in js)
 ck("12 a browser without storage shows nothing - and loses the «فريقي» tab too (2026-11-20)",
    js.index("t0.hidden=true; return; }") < js.index("querySelectorAll('.follow-btn')"))
 
@@ -80,22 +84,25 @@ ck("13 the club page's button and note are hidden in the HTML",
 ck("13b the push button sits OUTSIDE the sentence (inline it cut the link beside it in two)",
    club.index('id="followNote"') < club.index("</p>", club.index('id="followNote"')) < club.index('class="push-btn follow-push"'))
 ck("13c no answer from the server can drop a followed club any more: only the reader's own tap does",
-   "'gone'" not in js and js.count("drop(") == 3)       # its definition, the follow button, a chip on the row
-ck("13d the row's room is decided before the first paint: shown, or hidden for this visit",
-   "localStorage.getItem('elgoonTeam')" in F.MY_BOOT and "o?'my-off':'my-ask'" in F.MY_BOOT and "my-has" not in F.MY_BOOT
-   and "{{ my_boot }}" in home and home.index("{{ my_boot }}") < home.index('id="myTeam"'))
-ck("14 the home block is hidden in the HTML and sits UNDER the ad strip (firm rule: the ad slot never moves)",
-   '<div id="myTeam" class="my-team" hidden></div>' in home and home.index("home-topad") < home.index('id="myTeam"')
-   < home.index("{{ match_centre }}"))
+   "'gone'" not in js and js.count("drop(") == 3)       # its definition, the follow button, a chip in the dialog       # its definition, the follow button, a chip on the row
+ck("13d nothing of the picker is left on the home page: no row, no reserved room, no pre-paint script",
+   not hasattr(F, "MY_BOOT") and not hasattr(F, "my_pick_html") and "my_boot" not in home and "my_pick" not in home
+   and "myPick" not in home and "myTeam" not in home)
+_shs = io.open("site_lib/shell.py", encoding="utf-8").read()
+ck("14 the star sits in every page's header before the bell, and the dialog's frame in every page's foot",
+   _shs.index("{_FOLLOW.STAR}{push_bell}") < _shs.index("</header>") and "{_FOLLOW.pick_dialog_html(" in _shs
+   and 'class="my-star head-bell"' in SH.head("t", "d", "https://elgoon.com/") and 'id="myDlg"' in SH.foot())
 hd = io.open("root-extras/_headers", encoding="utf-8").read()
 ck("15 the fragments are kept out of the index", "/my/*\n  X-Robots-Tag: noindex" in hd.replace("\r\n", "\n"))
 css = io.open("site_src/style.css", encoding="utf-8").read()
-ck("16 [hidden] wins over the picker's display:flex", ".my-pick[hidden],.my-team[hidden]{display:none}" in css)
-ck("16b finger-sized targets: the follow button, the club chips, the ×, «تغيير», the push button",
-   all(x in css for x in (".follow-btn{", ".mp-c{", ".mp-x{", ".my-x{", ".follow-push{"))
+ck("16 [hidden] wins over the dialog's and its lists' display:flex",
+   ".pick-box[hidden]{display:none}" in css and ".pick-mine[hidden]{display:none}" in css and ".mp-grp[hidden]{display:none}" in css)
+ck("16b finger-sized targets: the follow button, the club chips, the league tabs, «تغيير», the push button",
+   all(x in css for x in (".follow-btn{", ".mp-c{", ".pick-tab{", ".my-x{", ".follow-push{"))
    and all("min-height:44px" in css.split(sel, 1)[1].split("}", 1)[0]
-           for sel in (".follow-btn{", ".mp-c{", ".mp-x{", ".my-x{", ".follow-push{")))
-ck("16c the clubs get their own full line in the picker", ".mp-list{flex-basis:100%" in css and ".my-pick{display:flex;flex-wrap:wrap" in css)
+           for sel in (".follow-btn{", ".mp-c{", ".pick-tab{", ".my-x{", ".follow-push{")))
+ck("16c the old row's styles are gone with it", ".my-pick{" not in css and ".mp-list{" not in css and ".mp-lg{" not in css
+   and "my-ask" not in css)
 
 # the built files, when a build is at hand
 dist = os.path.join(os.getcwd(), "dist")
@@ -109,59 +116,61 @@ if os.path.exists(os.path.join(dist, "my")):
 
 # user 2026-11-20: the picker's x hid it for ever («مش راضى يظهرلى تانى»)
 import site_lib.follow as _F        # noqa: E402
-ck("20 the picker's x is remembered for the VISIT (sessionStorage), never written into localStorage",
-   "sessionStorage.setItem(OFF,'1')" in js and "set('none')" not in js and "hide(); pick.hidden=true; mode('my-off');" in js)
+ck("20 nothing is remembered about closing the dialog: it opens on every tap of the star",
+   "sessionStorage" not in js and "elgoonPickOff" not in js and "star.addEventListener('click',function(){ open(star); });" in js)
 ck("21 an old 'none' left by the first version is cleared on sight, and is no choice",
    "if(LS.getItem(KEY)==='none') LS.removeItem(KEY)" in js and "v.split(',').forEach(function(s){ if(ok(s)" in js)
-ck("22 the pre-paint class agrees: hidden only while this visit's flag is set",
-   "sessionStorage.getItem('elgoonPickOff')==='1'" in _F.MY_BOOT and "t==='none'?'my-off'" not in _F.MY_BOOT)
+ck("22 the star is revealed by the script, and filled while a club is followed",
+   "star.hidden=false; star.classList.toggle('is-on',!!list().length);" in js
+   and "star.classList.toggle('is-on',!!a.length)" in js)
 
-# up to four clubs, chosen on the row itself (user, 2026-11-26)
-pk = F.my_pick_html()
+# up to four clubs (user, 2026-11-26), chosen in the star's dialog (2026-11-29)
+pk = F.pick_dialog_html()
 css_now = io.open("site_src/style.css", encoding="utf-8").read()
 ck("23 the same key holds up to four slugs joined by commas: valid ones only, no club twice, a browser with one club unchanged",
    "var MAX=4;" in js and "if(ok(s)&&out.indexOf(s)<0&&out.length<MAX) out.push(s);" in js
    and "LS.setItem(KEY,a.join(','))" in js)
-ck("24 a fifth club is refused and said so - on the club page, in the dialog and under the row; nothing he follows is dropped for it",
+ck("24 a fifth club is refused and said so - on the club page and in the dialog; nothing he follows is dropped for it",
    "if(a.length>=MAX) return false;" in js and "else if(!add(slug,nm)){" in js and "setTimeout(paint,3000)" in js
-   and "فرق على الأكثر: ألغِ متابعة فريق أولًا." in js and "if(dlgS) dlgS.textContent=full ? FULL" in js
-   and "if(full){ noteT.textContent=FULL; return; }" in js)
-ck("25 a tap follows a club or drops it; the followed clubs are marked in the dialog and sit first on the row",
-   "if(list().indexOf(s)>=0){ drop(s); full=false; }" in js
+   and "فرق على الأكثر: ألغِ متابعة فريق أولًا." in js and "dlgS.textContent=full ? FULL" in js)
+ck("25 a tap follows a club or drops it; the followed clubs are marked in the lists and sit on top of the dialog",
+   "if(list().indexOf(s)>=0){ full=false; drop(s); }" in js
    and "c.classList.toggle('on',on); c.setAttribute('aria-pressed',on?'true':'false');" in js
-   and "row.insertBefore(c,first);" in js and ".mp-c.on,.mp-c.on:hover{background:var(--green-d)" in css_now
-   and "اختر فرقك (حتى 4)" in pk)
-ck("26 no block of coming matches on the home page: the old box stays empty and hidden",
-   "if(box){ box.hidden=true; box.innerHTML=''; }" in js and "/my/" not in js and "my-add" not in js)
-ck("27 one line under the row says what following gives - and never promises what this browser will not do",
+   and "var c=chip(s,'mp-c on');" in js and "mine.appendChild(c);" in js
+   and ".mp-c.on,.mp-c.on:hover{background:var(--green-d)" in css_now and "⭐ فرقك المفضلة" in pk)
+ck("26 no block of coming matches on the home page, and the script asks for no fragment",
+   "/my/" not in js and "my-add" not in js and "myTeam" not in js)
+ck("27 one line in the dialog says what following gives - and never promises what this browser will not do",
    'id="myNote" class="mp-note" hidden' in pk and 'class="push-btn follow-push mp-push" hidden' in pk
-   and "note.hidden=!a.length&&!full;" in js and "ستصلك إشعارات مباريات هذه الفرق." in js
+   and "note.hidden=!a.length;" in js and "ستصلك إشعارات مباريات هذه الفرق." in js
    and "فعّل الإشعارات لتصلك مباريات هذه الفرق:" in js and "bell.getAttribute('aria-pressed')==='true'" in js
-   and "new MutationObserver(paint).observe(bell" in js and ".mp-note[hidden]{display:none}" in css_now)
-ck("27b every club can be reached with a mouse: the row is dragged like a finger swipes it, and a drag is not a tap",
-   "row.scrollLeft=sl-dx;" in js and "if(!moved&&Math.abs(dx)<6) return;" in js
-   and "row.addEventListener('click',function(e){ if(moved){ e.preventDefault(); e.stopPropagation(); moved=false; } },true);" in js
-   and ".mp-list{cursor:grab}" in css_now and "flex-wrap:wrap;overflow:visible" not in css_now)
-ck("28 a followed club is named on the row as its league's list named it, or as its own page did",
-   "LS.setItem(KEY+'Names',JSON.stringify(m))" in js and "return c ? c.textContent : (names()[s]||s);" in js
-   and "c.textContent=nameOf(s); wire(c); row.insertBefore(c,first);" in js)
+   and "observe(bell,{attributes:true" in js and ".mp-note[hidden]{display:none}" in css_now)
+ck("27b the notifications button is in the PAGE (push_js wires every .push-btn before the dialog is filled), and only with a key",
+   'class="push-btn' in F.pick_dialog_html(push=True) and "push-btn" not in F.pick_dialog_html(push=False)
+   and 'id="myNote"' in F.pick_dialog_html(push=False))
+ck("28 a followed club is named as its league's list named it, or as its own page did",
+   "LS.setItem(KEY+'Names',JSON.stringify(m))" in js and "function nameOf(s){ return NAME[s]||names()[s]||s; }" in js)
 
-# five leagues on the row, each league's clubs in a dialog (user, 2026-11-26)
+# five leagues as the dialog's tabs, the tapped league's clubs under them
 G = F.pick_groups()
-ck("29 the row holds the five leagues and «منتخبات وأندية أخرى», in that order, and no club of its own",
-   [g[0] for g in G] == ["egypt", "saudi", "england", "spain", "turkey", "other"]
-   and pk.split('class="mp-list">')[1].split("</div>")[0].count('class="mp-lg"') == 6
-   and 'class="mp-c"' not in pk.split('class="mp-list">')[1].split("</div>")[0])
+ck("29 the tabs are the five leagues and «منتخبات وأندية أخرى», in that order",
+   [g[0] for g in G] == ["egypt", "saudi", "england", "spain", "turkey", "other"] == [g[0] for g in data]
+   and [g[1] for g in data][-1] == "منتخبات وأندية أخرى" and 'class="pick-tabs" role="tablist"' in pk)
 ck("30 every club page can be followed, each in exactly one league's list",
    sorted(tp["slug"] for g in G for tp in g[2]) == sorted(tp["slug"] for tp in TEAM_PAGES)
-   and all(pk.count(f'data-slug="{tp["slug"]}"') == 1 for tp in TEAM_PAGES))
+   and [[c[0] for c in g[2]] for g in data] == [[tp["slug"] for tp in g[2]] for g in G])
 ck("31 the national teams and a club of another league sit under the last button",
    {"egypt", "sudan"} <= {tp["slug"] for tp in G[-1][2]} and all(tp["league"] != "Egyptian Premier League" for tp in G[-1][2]))
 ck("32 one dialog, the tapped league's list shown in it; it closes by ×, «تم», the backdrop and Escape",
    'id="myDlg" class="pick-box" role="dialog" aria-modal="true" aria-labelledby="myDlgT" hidden' in pk
-   and pk.count('class="mp-grp"') == len(G) and "var on=g.getAttribute('data-lg')===k; g.hidden=!on;" in js
+   and "g.hidden=g.getAttribute('data-lg')!==k;" in js and "show(HOME[get()]||G[0][0]);" in js
    and "if(e.target===dlg) shut();" in js and "if(e.key==='Escape'&&!dlg.hidden) shut();" in js
    and pk.count("data-dlg-x") == 2 and ".mp-grp[hidden]{display:none}" in css_now)
+ck("33 the leagues and clubs ride in app.js once, before the script that reads them - no page carries the list",
+   SH.app_js().count("window.__pick=") == 1 and SH.app_js().index("window.__pick=") < SH.app_js().index("G=window.__pick||[];")
+   and "data-slug" not in SH.foot() and "window.__pick" not in SH.foot())
+ck("34 the «فريقي» tab with no club, and an old /#pick link, open the dialog on the page he is on",
+   "ev.preventDefault(); open(mt);" in js and "if(!ok(get()) && location.hash==='#pick') open(star);" in js)
 
 print("ALL OK" if not fails else f"{fails} FAILED")
 sys.exit(1 if fails else 0)
