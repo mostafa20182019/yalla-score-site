@@ -8,8 +8,9 @@ every rule that paints a light surface or dark text, the same rule under
 html[data-theme=dark] with the colour moved. A rule added tomorrow gets its
 dark twin with no further work.
 
-OPT-IN: the reader switches it on (the footer's button, kept in the
-browser's localStorage). It never follows the device by itself - a theme
+OPT-IN: the reader switches it on (the round button beside the bell in the
+header - user, 2026-11-29: «جنب الجرس فوق» - kept in the browser's
+localStorage). It never follows the device by itself - a theme
 nobody has looked at on every page is not shipped as the default.
 
 The rules, all on the colour's lightness (HSL):
@@ -234,15 +235,19 @@ def dark_css(css):
 # In <head>, before the stylesheet paints: a reader who chose the dark theme
 # never sees a white flash.
 HEAD_JS = "try{if(localStorage.getItem('theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}"
-# The footer's button: [hidden] until the script finds storage it can use.
-BUTTON = '<button type="button" class="theme-btn" hidden aria-pressed="false">🌙 الوضع الليلي</button>'
+# The header's button, beside the bell and drawn as the bell is (.head-bell):
+# [hidden] until the script finds storage it can use. The moon switches the
+# dark theme on, the sun switches it off; the words are in aria-label / title.
+BUTTON = ('<button type="button" class="theme-btn head-bell" hidden aria-pressed="false" '
+          'aria-label="الوضع الليلي" title="الوضع الليلي">🌙</button>')
 BUTTON_JS = """<script>
 (function(){
   var b=document.querySelector('.theme-btn'); if(!b) return;
   var LS; try{ LS=window.localStorage; LS.setItem('_t','1'); LS.removeItem('_t'); }catch(e){ return; }
   var root=document.documentElement;
   function paint(){ var on=root.getAttribute('data-theme')==='dark';
-    b.setAttribute('aria-pressed',on?'true':'false'); b.textContent=on?'☀️ الوضع الفاتح':'🌙 الوضع الليلي'; }
+    var t=on?'الوضع الفاتح':'الوضع الليلي';
+    b.setAttribute('aria-pressed',on?'true':'false'); b.setAttribute('aria-label',t); b.title=t; b.textContent=on?'☀️':'🌙'; }
   b.hidden=false; paint();
   b.addEventListener('click',function(){
     var on=root.getAttribute('data-theme')==='dark';

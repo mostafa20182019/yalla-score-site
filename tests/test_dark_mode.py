@@ -71,8 +71,13 @@ ck("19 the choice is read in <head>, before the stylesheet: no white flash",
    sh.index("<script>{_DARK.HEAD_JS}</script>") < sh.index('<link rel="stylesheet" href="/assets/style.css'))
 ck("20 opt-in only: the theme never follows the device by itself",
    "prefers-color-scheme" not in real and "prefers-color-scheme" not in D.HEAD_JS and "prefers-color-scheme" not in D.BUTTON_JS)
-ck("21 the footer's button is hidden until the script finds storage it can use; the script is in app.js",
+ck("21 the button is hidden until the script finds storage it can use; the script is in app.js",
    " hidden " in D.BUTTON and "{_DARK.BUTTON}" in sh and "_js_body(_DARK.BUTTON_JS)" in sh and "b.hidden=false" in D.BUTTON_JS)
+ck("21b it sits in the header beside the bell, drawn as the bell is - not in the footer (user, 2026-11-29)",
+   'class="theme-btn head-bell"' in D.BUTTON and sh.index("{push_bell}") < sh.index("{_DARK.BUTTON}") < sh.index("</header>")
+   and sh.count("{_DARK.BUTTON}") == 1)
+ck("21c an icon alone, so the words are in aria-label and title, and follow the state",
+   'aria-label="الوضع الليلي"' in D.BUTTON and "b.setAttribute('aria-label',t); b.title=t;" in D.BUTTON_JS)
 ck("22 the script fails quietly without storage and keeps the choice under one key",
    "catch(e){ return; }" in D.BUTTON_JS and D.BUTTON_JS.count("'theme'") == 2 and "getItem('theme')==='dark'" in D.HEAD_JS)
 
@@ -82,6 +87,8 @@ if os.path.isfile(os.path.join(dist, "assets", "style.css")):
     home = io.open(os.path.join(dist, "index.html"), encoding="utf-8").read()
     ck("23 the built stylesheet carries the theme once, after the light rules",
        built.count("html[data-theme=dark]{--ink:") == 1 and built.index("html[data-theme=dark]{") > len(built) * 0.6)
-    ck("24 every page has the head script and the footer's button", "getItem('theme')==='dark'" in home and 'class="theme-btn"' in home)
+    ck("24 every page has the head script and the header's button, before </header>",
+       "getItem('theme')==='dark'" in home and 'class="theme-btn head-bell"' in home
+       and home.index('class="theme-btn head-bell"') < home.index("</header>"))
 print("ALL OK" if not fails else f"{fails} FAILED")
 sys.exit(1 if fails else 0)
