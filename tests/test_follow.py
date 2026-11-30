@@ -163,7 +163,7 @@ ck("31 the national teams and a club of another league sit under the last button
    {"egypt", "sudan"} <= {tp["slug"] for tp in G[-1][2]} and all(tp["league"] != "Egyptian Premier League" for tp in G[-1][2]))
 ck("32 one dialog, the tapped league's list shown in it; it closes by ×, «تم», the backdrop and Escape",
    'id="myDlg" class="pick-box" role="dialog" aria-modal="true" aria-labelledby="myDlgT" hidden' in pk
-   and "g.hidden=g.getAttribute('data-lg')!==k;" in js and "show(HOME[get()]||G[0][0]);" in js
+   and "g.hidden=g.getAttribute('data-lg')!==k;" in js and "show('');" in js and "hint.hidden=!!k;" in js and "show(HOME[get()]" not in js
    and "if(e.target===dlg) shut();" in js and "if(e.key==='Escape'&&!dlg.hidden) shut();" in js
    and pk.count("data-dlg-x") == 2 and ".mp-grp[hidden]{display:none}" in css_now)
 ck("33 the leagues and clubs ride in app.js once, before the script that reads them - no page carries the list",

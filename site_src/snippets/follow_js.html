@@ -141,8 +141,14 @@
     [].slice.call(tabs.children).forEach(function(b){
       var on=b.getAttribute('data-lg')===k; b.classList.toggle('on',on); b.setAttribute('aria-selected',on?'true':'false');
     });
-    [].slice.call(ls.children).forEach(function(g){ g.hidden=g.getAttribute('data-lg')!==k; });
+    [].slice.call(ls.querySelectorAll('.mp-grp')).forEach(function(g){ g.hidden=g.getAttribute('data-lg')!==k; });
+    hint.hidden=!!k;
   }
+  /* the dialog opens with NO league chosen (user, 2026-11-30: «عايزه يفتح
+     والدوريات الموجودة بس ميكنش مختار دورى»): the leagues, and one line
+     where a league's clubs will come */
+  var hint=document.createElement('p'); hint.className='pick-hint'; hint.textContent='اختر دوريًا لتظهر فرقه.';
+  ls.appendChild(hint);
   G.forEach(function(g){
     var b=document.createElement('button'); b.type='button'; b.className='pick-tab';
     b.setAttribute('role','tab'); b.setAttribute('data-lg',g[0]); b.textContent=g[1];
@@ -184,8 +190,7 @@
   var opener=null;
   function open(from){
     opener=from||star; full=false;
-    /* the league of his first club, else the first league */
-    show(HOME[get()]||G[0][0]);
+    show('');                              /* no league until he taps one */
     paint(); dlg.hidden=false;
     var x=dlg.querySelector('[data-dlg-x]'); if(x&&x.focus) x.focus();
   }

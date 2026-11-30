@@ -1724,6 +1724,8 @@ a.fx:hover{background:#f4f8fb}
 .pick-tab.on{background:var(--green-d);border-color:var(--green-d);color:#fff}
 .pick-box .mp-note{margin:0;padding:8px 16px;border-top:1px solid #eef2f6}
 .pick-box .pick-ls{min-height:120px}
+.pick-hint{margin:0;padding:38px 8px;text-align:center;color:var(--muted);font-weight:700;font-size:.9rem}
+.pick-hint[hidden]{display:none}
 .my-star svg{width:20px;height:20px}
 .mp-grp[hidden]{display:none}
 .pick-s.is-full{color:#b91c1c}
