@@ -37,6 +37,10 @@
   function goalsOf(side){
     if(!side) return [];
     return [].slice.call(side.querySelectorAll('.mg')).map(function(g){
+      /* one line for a player's two goals: every minute, each with its own tag */
+      var gs=g.querySelectorAll('.mg-g');
+      if(gs.length) return {p:txt(g.querySelector('bdi')), t:'', m:[].slice.call(gs).map(function(x){
+        var s=txt(x.querySelector('small')); return txt(x.querySelector('.mg-m'))+(s?' '+s:''); }).join('، ')};
       var t=txt(g.querySelector('small'));
       return {p:txt(g.querySelector('bdi')), m:txt(g.querySelector('.mg-m')), t:t};
     }).filter(function(g){ return g.p; });

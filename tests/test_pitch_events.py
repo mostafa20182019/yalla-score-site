@@ -84,6 +84,18 @@ _list = match_row({"status": "FINISHED", "home": "أ", "away": "ب", "home_score
     {"side": "h", "player": "مهاجم أ", "minute": "12", "tag": "", "assist": "صانع أ"}])
 ck("9b a match LIST row shows no assister (match page only, 2026-11-07)", "mg-as" not in _list and "صانع أ" not in _list)
 items = re.findall(r'<span class="mg">(.*?)</span>(?=<span class="mg">|</div>)', row, re.S)
+# a player's two goals are ONE line in the lists, his minutes side by side
+# (user, 2026-11-30: سندرلاند 0-2 توتنهام, «جيمس ماديسون» on two lines)
+_two = match_row({"status": "FINISHED", "home": "أ", "away": "ب", "home_score": 0, "away_score": 3,
+                  "kickoff": "2026-11-30"}, goals=[
+    {"side": "a", "player": "ماديسون", "minute": "35", "tag": ""},
+    {"side": "a", "player": "سون", "minute": "50", "tag": ""},
+    {"side": "a", "player": "ماديسون", "minute": "70", "tag": "ركلة جزاء"}])
+ck("10b two goals by one player are one line: the name once, both minutes, the tag beside its own minute",
+   _two.count("<bdi>ماديسون</bdi>") == 1 and 'data-g="2"' in _two
+   and '<i class="mg-m">35′</i></span>، <span class="mg-g"><i class="mg-m">70′</i> <small>(ركلة جزاء)</small>' in _two
+   and _two.index("ماديسون") < _two.index("سون</bdi>", _two.index("ماديسون") + 8), _two[_two.find("mgoals"):][:600])
+ck("10c on the match page a player whose goal names its assister keeps a line per goal", row.count("<bdi>مهاجم أ</bdi>") == 2)
 ck("9 the scorer with a named assister carries «صناعة: X» inside his line",
    items and '<span class="mg-as"><svg' in items[0] and '<span class="sr-only">صناعة: </span><bdi>صانع أ</bdi></span>' in items[0], items[:1])
 ck("10 a goal with no assister carries no assist line", len(items) == 2 and "mg-as" not in items[1], items[1:])

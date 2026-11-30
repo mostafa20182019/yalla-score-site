@@ -848,6 +848,8 @@ html.lt-lock{overflow:hidden}
 .mg bdi{color:var(--ink)}
 .mg-m{font-style:normal;direction:ltr;unicode-bidi:embed;color:#15658f;white-space:nowrap}
 .mg small{font-size:.68rem}
+/* a player's minutes on one line (2026-11-30): each one isolated, or two LTR minutes join into one run and read «70, 35» */
+.mg-g{unicode-bidi:isolate;white-space:nowrap}
 /* the assister under his scorer (2026-11-06): same size, lighter, own line */
 /* a boot instead of «صناعة:», the name lighter than the scorer (2026-11-07):
    #8391a5 is 3.2:1 on white - secondary, still readable */

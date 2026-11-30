@@ -932,8 +932,34 @@ def match_row(m, show_time=False, show_comp=True, goals=None, link=None,
     if goals:
         def side_list(sd):
             its = []
-            for g in goals:
-                if g.get("side") != sd:
+            # A player with two goals or more is ONE line, his minutes side by
+            # side (user, 2026-11-30: «يتكتب اسمه مرة واحدة وجنبه الدقايق»):
+            # «⚽ جيمس ماديسون 35′، 70′». data-g = how many goals the line
+            # stands for (LIVE_JS staleGoals counts goals, not lines). On the
+            # match's own page a player whose goal names its assister keeps a
+            # line per goal - the assister belongs under THAT goal.
+            mine = [g for g in goals if g.get("side") == sd]
+            by = {}
+            for g in mine:
+                by.setdefault(g.get("player"), []).append(g)
+            done = set()
+            for g in mine:
+                grp = by[g.get("player")]
+                if len(grp) < 2 or not g.get("player") or (show_assist and any(x.get("assist") for x in grp)):
+                    continue
+                if g.get("player") in done:
+                    continue
+                done.add(g.get("player"))
+                mins = "، ".join(
+                    '<span class="mg-g">'
+                    + (f'<i class="mg-m">{esc(x["minute"])}′</i>' if x.get("minute") else "")
+                    + (f' <small>({esc(x["tag"])})</small>' if x.get("tag") else "") + '</span>'
+                    for x in grp if x.get("minute") or x.get("tag"))
+                g["_line"] = f'<span class="mg" data-g="{len(grp)}">⚽ <bdi>{esc(g.get("player"))}</bdi> {mins}</span>'
+            for g in mine:
+                if g.get("player") in done:
+                    if g.get("_line"):
+                        its.append(g.pop("_line"))
                     continue
                 mn = (f' <i class="mg-m">{esc(g["minute"])}′</i>'
                       if g.get("minute") else "")

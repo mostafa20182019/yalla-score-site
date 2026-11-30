@@ -57,7 +57,22 @@
     /* the assister only on the match page's own row (.mp-hero, 2026-11-07) */
     var withA=!!(e.closest&&e.closest('.mp-hero'));
     var gh='',ga='';
+    /* a player with two goals or more is ONE line, his minutes side by side
+       (2026-11-30) - match_row()'s side_list, same markup, same exception:
+       with assisters shown, a player whose goal names one keeps a line each */
+    var by={},done={};
+    g.goals.forEach(function(x){ var k=x.s+'|'+(x.p||''); (by[k]=by[k]||[]).push(x); });
     g.goals.forEach(function(x){
+      var k=x.s+'|'+(x.p||''), grp=by[k];
+      if(x.p&&grp.length>1&&!(withA&&grp.some(function(y){return y.a;}))){
+        if(done[k])return; done[k]=1;
+        var ms=grp.filter(function(y){return y.m||y.t;}).map(function(y){
+          return '<span class="mg-g">'+(y.m?'<i class="mg-m">'+escH(y.m)+'′</i>':'')
+            +(y.t?' <small>('+escH(y.t)+')</small>':'')+'</span>';}).join('، ');
+        var ln='<span class="mg" data-g="'+grp.length+'">⚽ <bdi>'+escH(x.p)+'</bdi> '+ms+'</span>';
+        if(x.s==='h')gh+=ln;else ga+=ln;
+        return;
+      }
       var it='<span class="mg">⚽ <bdi>'+escH(x.p)+'</bdi>'
         +(x.m?' <i class="mg-m">'+escH(x.m)+'′</i>':'')
         +(x.t?' <small>('+escH(x.t)+')</small>':'')
@@ -78,7 +93,13 @@
     if(g.goals&&g.goals.length)return;
     var gb=e.querySelector('.mgoals'); if(!gb)return;
     var sides=gb.querySelectorAll('.mg-side'); if(sides.length<2)return;
-    if(sides[0].querySelectorAll('.mg').length!==+g.hs||sides[1].querySelectorAll('.mg').length!==+g.as)
+    /* a line stands for data-g goals (one, when it carries none) */
+    function n(side){
+      var t=0,l=side.querySelectorAll('.mg');
+      for(var i=0;i<l.length;i++)t+=(l[i].getAttribute&&+l[i].getAttribute('data-g'))||1;
+      return t;
+    }
+    if(n(sides[0])!==+g.hs||n(sides[1])!==+g.as)
       gb.parentNode.removeChild(gb);
   }
   /* the match page's «أحداث المباراة» (2026-11-13). The list is baked at
