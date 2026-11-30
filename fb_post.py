@@ -1471,6 +1471,18 @@ def form_on():
     return (os.environ.get("FB_FORM", "") or "").strip().lower() == "on"
 
 
+def facts_full(ev):
+    """Are this kind's FACTS_DAILY_MAX posts out? Before a match: the posts
+    made today. After a match: the posts about matches of the SAME match day
+    (the event's day_refs) - a post that waited for midnight belongs to its
+    own day, not to the new one."""
+    kind = ev["kind"]
+    if ev.get("day_refs"):
+        out = {str(r["ref_id"]) for r in store.posted_since(kind, _day_start() - 3 * 86400)}
+        return sum(1 for r in ev["day_refs"] if str(r) in out) >= FACTS_DAILY_MAX
+    return len(store.posted_since(kind, _day_start())) >= FACTS_DAILY_MAX
+
+
 def would_post(ev):
     """Would the events run POST this event now - not print it, not skip it?
     `--events --pending` counts only these: a kind whose switch is off, or
@@ -1485,7 +1497,7 @@ def would_post(ev):
         return False
     if kind in FORM_KINDS and sum(len(store.posted_since(k, _day_start())) for k in FORM_KINDS) >= FORM_DAILY_MAX:
         return False
-    if kind in FACTS_KINDS and len(store.posted_since(kind, _day_start())) >= FACTS_DAILY_MAX:
+    if kind in FACTS_KINDS and facts_full(ev):
         return False
     return True
 
@@ -1606,8 +1618,8 @@ def events_post(token, dry=False, today=None):
             print(f"{kind} {ref}: FB_PAGE_TOKEN not set - skipping"); continue
         if kind in FORM_KINDS and sum(len(store.posted_since(k, _day_start())) for k in FORM_KINDS) >= FORM_DAILY_MAX:
             print(f"{kind} {ref}: {FORM_DAILY_MAX} form cards are out today - not posted"); continue
-        if kind in FACTS_KINDS and len(store.posted_since(kind, _day_start())) >= FACTS_DAILY_MAX:
-            print(f"{kind} {ref}: {FACTS_DAILY_MAX} posts of this kind are out today - not posted"); continue
+        if kind in FACTS_KINDS and facts_full(ev):
+            print(f"{kind} {ref}: {FACTS_DAILY_MAX} posts of this kind are out for the day - not posted"); continue
         if not store.claim(kind, ref, title=title):
             print(f"{kind} {ref}: claimed by another run - nothing posted"); continue
         try:

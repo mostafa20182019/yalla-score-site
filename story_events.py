@@ -1097,9 +1097,18 @@ def match_facts_after(matches, fixtures, standings, archive, today=None, feed=No
             [head, ""] + [f"• {x}" for x in f["lines"][:FACTS_MAX_LINES]] + [""],
             f"{SITE}/m/{m['match_id']}", "تفاصيل المباراة", [_club_tag(h), _club_tag(a)],
             competition=m.get("competition"), match_id=m.get("match_id"), weight=f["weight"],
-            card=_facts_card("after", m, f, now))))
+            card=_facts_card("after", m, f, now), day=d)))
     out.sort(key=lambda x: -x[0])
-    return [ev for _w, ev in out[:FACTS_MAX]]
+    # EVERY match that qualifies, the richest first, each with its match day
+    # and that day's refs: the three-a-day cap (fb_post.facts_full) is counted
+    # per MATCH day. Counted per posting day it ate itself - the evening's
+    # matches waited for midnight, three went out at 00:10 and used up the
+    # new day, so every day's posts landed a night late and the fourth match
+    # was lost (ريال مدريد × ألافيس 28 November, ديبورتيفو × برشلونة 29 November 2026).
+    evs = [ev for _w, ev in out]
+    for ev in evs:
+        ev["day_refs"] = [e["ref"] for e in evs if e["day"] == ev["day"]]
+    return evs
 
 
 def form_live():

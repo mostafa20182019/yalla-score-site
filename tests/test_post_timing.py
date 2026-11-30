@@ -51,7 +51,18 @@ os.environ.pop("FB_FORM", None)
 fsrc = io.open("fb_post.py", encoding="utf-8").read()
 ck("a kind whose posts for the day are all out is not pending either",
    "FORM_DAILY_MAX:" in fsrc.split("def would_post")[1].split("def event_text")[0]
-   and "FACTS_DAILY_MAX:" in fsrc.split("def would_post")[1].split("def event_text")[0])
+   and "facts_full(ev):" in fsrc.split("def would_post")[1].split("def event_text")[0])
+# after a match the three are counted per MATCH day: last night's posts, made
+# after midnight, must not use up today's (29 and 30 November 2026)
+_real_since, _now_s = fp.store.posted_since, int(fp.time.time())
+fp.store.posted_since = lambda kind, since: [{"ref_id": r, "posted_at": _now_s} for r in ("after:1", "after:2", "after:3")]
+_old = {"kind": "match-after", "ref": "after:4", "day": "2026-11-29", "day_refs": ["after:1", "after:2", "after:3", "after:4"]}
+_new = {"kind": "match-after", "ref": "after:9", "day": "2026-11-30", "day_refs": ["after:9"]}
+ck("three posts about yesterday's matches close yesterday, not today",
+   fp.facts_full(_old) and not fp.facts_full(_new))
+ck("before a match the three are still the posts made today",
+   fp.facts_full({"kind": "match-facts", "ref": "facts:9"}))
+fp.store.posted_since = _real_since
 ck("the workflow's question is that one rule", "n = sum(1 for ev in evs if would_post(ev))" in fsrc)
 
 print("3. the weekly head-to-head card")
