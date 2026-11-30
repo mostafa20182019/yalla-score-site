@@ -172,5 +172,11 @@ ck("33 the leagues and clubs ride in app.js once, before the script that reads t
 ck("34 the «فريقي» tab with no club, and an old /#pick link, open the dialog on the page he is on",
    "ev.preventDefault(); open(mt);" in js and "if(!ok(get()) && location.hash==='#pick') open(star);" in js)
 
+# with a mouse the leagues row cannot be swiped (its scrollbar is hidden): there it
+# wraps, or the leagues on the left are out of reach (user, 2026-11-30)
+_css = io.open("site_src/style.css", encoding="utf-8").read()
+ck("35 the leagues row wraps for a mouse, and still scrolls under a finger",
+   "@media (hover:hover) and (pointer:fine){.pick-tabs{flex-wrap:wrap;overflow-x:visible}}" in _css
+   and ".pick-tabs{display:flex;gap:8px;overflow-x:auto" in _css)
 print("ALL OK" if not fails else f"{fails} FAILED")
 sys.exit(1 if fails else 0)

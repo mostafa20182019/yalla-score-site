@@ -1718,6 +1718,8 @@ a.fx:hover{background:#f4f8fb}
 .pick-mine[hidden]{display:none}
 .pick-tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:10px 16px;border-bottom:1px solid #eef2f6;flex:none}
 .pick-tabs::-webkit-scrollbar{display:none}
+/* with a mouse the row cannot be swiped and its scrollbar is hidden: the leagues on the left were out of reach (user, 2026-11-30) - there they wrap onto lines */
+@media (hover:hover) and (pointer:fine){.pick-tabs{flex-wrap:wrap;overflow-x:visible}}
 .pick-tab{font:inherit;font-weight:800;font-size:.85rem;white-space:nowrap;cursor:pointer;border:1px solid #cfe6f5;background:#eaf5fc;color:var(--green-d);border-radius:999px;padding:0 14px;min-height:44px;flex:none}
 .pick-tab.on{background:var(--green-d);border-color:var(--green-d);color:#fff}
 .pick-box .mp-note{margin:0;padding:8px 16px;border-top:1px solid #eef2f6}
