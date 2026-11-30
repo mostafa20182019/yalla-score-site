@@ -109,7 +109,7 @@ globalThis.caches = { default: { match: async () => undefined, put: async () => 
 
 const worker = (await import(new URL("../worker.js", import.meta.url).href)).default;
 const db = fakeD1();
-const env = { DB: db, GH_TOKEN: "t" };
+const env = { DB: db, GH_TOKEN: "t", END_CONFIRM_MS: 0 };   // the end is believed at once here: the queue is what is tested
 const tick = () => worker.scheduled({ cron: "* * * * *" }, env, {});
 const DELAY = 30 * 60 * 1000;
 const cairoToday = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo" }).format(new Date());

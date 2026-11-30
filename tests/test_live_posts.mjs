@@ -158,7 +158,7 @@ const db = fakeD1();
 // LIST_LAG_MS -1 = the list's wait is off for the scenarios below, which test
 // the cancel machinery on a score that falls at once; the audit's own
 // scenarios at the end of the file run with production's wait (envReal)
-const env = { DB: db, FB_PAGE_TOKEN: "tok", LIST_LAG_MS: -1,
+const env = { DB: db, FB_PAGE_TOKEN: "tok", LIST_LAG_MS: -1, END_CONFIRM_MS: 0,   // ...and an end is believed at once (block F tests the wait)
               ASSETS: { fetch: async () => new Response(cardOk ? "img" : "no", { status: cardOk ? 200 : 404 }) } };
 const tick = () => worker.scheduled({ cron: "* * * * *" }, env, {});
 const posts = () => fbCalls.filter(c => c.path === "me/photos" || c.path === "me/feed");
@@ -693,6 +693,53 @@ const nD = posts().length;
 await tick();
 ck("D2 the same goal given again is logged and posted again - not ignored against a row left cancelled",
    db.goals.filter(g => g.game_id === 2004 && !g.cancelled).length === 1 && posts().length === nD + 1, JSON.stringify(db.goals.filter(g => g.game_id === 2004)));
+
+// THE END, CONFIRMED (الزمالك 1-0 النادي الأفريقي, 28 November 2026: the feed
+// said «ended» in the 79th minute, the full-time post and the push went out,
+// then the match was live again). As production runs: no END_CONFIRM_MS in env.
+const envEnd = { ...envReal };
+delete envEnd.END_CONFIRM_MS;
+const tickEnd = () => worker.scheduled({ cron: "* * * * *" }, envEnd, {});
+const ENDED = { statusGroup: 4, statusText: "انتهت", shortStatusText: "انتهت" };
+LIST = { games: [live(2010, 552, "الزمالك", "النادي الأفريقي", 1, 0), ...filler] };
+detailFor[2010] = DETAIL(1, 0, [{ s: "h", pid: 11, m: 5 }]);
+await tickEnd();
+db.state.get(2010).first_seen = Date.now() - 97 * 60 * 1000;     // kicked off 97 minutes ago: the 79th minute
+detailFor[2010] = withStatus(DETAIL(1, 0, [{ s: "h", pid: 11, m: 5 }]), ENDED);
+const nEnd = posts().length;
+await tickEnd();
+ck("N1 an end the feed claims in the 79th minute is not believed: still live, no minute, no full-time post",
+   (snapGame(2010) || {}).live === true && !(snapGame(2010) || {}).min && db.state.get(2010).live === 1 && posts().length === nEnd,
+   JSON.stringify([snapGame(2010), posts().slice(nEnd)]));
+const claimAt = db.state.get(2010).changed_at;
+db.state.get(2010).first_seen = Date.now() - 98 * 60 * 1000;
+await tickEnd();
+ck("N2 a second refresh inside the wait still holds it, and the claim keeps its own clock",
+   (snapGame(2010) || {}).live === true && posts().length === nEnd && db.state.get(2010).changed_at === claimAt);
+detailFor[2010] = DETAIL(1, 0, [{ s: "h", pid: 11, m: 5 }]);      // the feed says live again
+db.state.get(2010).first_seen = Date.now() - 99 * 60 * 1000;
+await tickEnd();
+ck("N3 the feed says live again: the match plays on, nothing was posted, the claim is gone",
+   (snapGame(2010) || {}).live === true && posts().length === nEnd && Number(db.state.get(2010).hf) !== 9, JSON.stringify(db.state.get(2010)));
+detailFor[2010] = withStatus(DETAIL(1, 0, [{ s: "h", pid: 11, m: 5 }]), ENDED);
+db.state.get(2010).first_seen = Date.now() - 110 * 60 * 1000;    // long enough to be over
+await tickEnd();
+ck("N4 an end after the match has run its length is believed at once, posted once",
+   (snapGame(2010) || {}).live === false && posts().length === nEnd + 1 && posts()[nEnd].caption.startsWith("🏁"), JSON.stringify(posts().slice(nEnd)));
+
+// ...and a match that really stops early (abandoned) is announced once the claim has stood
+LIST = { games: [live(2011, 552, "الأهلي", "إنبي", 0, 0), ...filler] };
+detailFor[2011] = DETAIL(0, 0, []);
+await tickEnd();
+detailFor[2011] = withStatus(DETAIL(0, 0, []), ENDED);
+const nEnd2 = posts().length;
+await tickEnd();
+ck("N5 an early end is held", (snapGame(2011) || {}).live === true && posts().length === nEnd2);
+db.state.get(2011).changed_at -= 4 * 60 * 1000;                  // the claim has stood four minutes
+if (db.state.get(2011).first_seen) db.state.get(2011).first_seen = Date.now() - 30 * 60 * 1000;
+await tickEnd();
+ck("N6 a claim the feed keeps to is believed after the wait: ended, one full-time post",
+   (snapGame(2011) || {}).live === false && db.state.get(2011).live === 0 && posts().length === nEnd2 + 1, JSON.stringify(snapGame(2011)));
 
 // H4: two refreshes find the same stale claim at the same moment
 const { goalFallbacks } = await import(new URL("../liveposts.js", import.meta.url).href);

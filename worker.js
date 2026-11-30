@@ -614,6 +614,28 @@ export function forwardOnly(g, p, now, lag = LIST_LAG_MS) {
   return g;
 }
 
+// THE END, CONFIRMED (user, 2026-11-30: «الدقيقة 79 وبعدين بعت notification ان
+// الماتش انتهى... الماتش رجع تانى انه شغال»). الزمالك 1-0 النادي الأفريقي, 28
+// November: the feed said «ended» for a moment in the 79th minute, the store
+// believed it at once, and the full-time post, the push and the page all said
+// the match was over - then it came back to life.
+// A live game the feed now calls ended is believed at once only when it has
+// been in the store long enough to be over (END_SURE_MS since its first
+// sight: 90 minutes and the break need more). Earlier than that the end is a
+// CLAIM: the game stays live, WITHOUT a minute (none beats a wrong one), the
+// claim is stamped on the row (hf = END_CLAIM, changed_at = now), and the
+// whistle goes only when the feed still says ended END_CONFIRM_MS later. A
+// feed that says live again in between just carries on. A match really
+// abandoned, or one the store first saw late, is announced that much later.
+export const END_SURE_MS = 105 * 60 * 1000, END_CONFIRM_MS = 3 * 60 * 1000, END_CLAIM = 9;
+export function endClaim(g, p, now, confirm = END_CONFIRM_MS) {
+  if (!p || !p.live || g.live || !(confirm > 0)) return g;
+  if (p.first_seen != null && now - Number(p.first_seen) >= END_SURE_MS) return g;
+  if (Number(p.hf) === END_CLAIM && p.changed_at != null && now - Number(p.changed_at) >= confirm) return g;
+  g.live = true; g.min = ""; g.gt = 0; g.hf = 0; g.claim = 1;
+  return g;
+}
+
 // Compare the fresh upstream read with the stored rows, write what changed,
 // append goal events. Returns {upserts, events} for the log and the tests.
 async function storeApply(env, fresh, now) {
@@ -644,6 +666,8 @@ async function storeApply(env, fresh, now) {
     const p = prev[g.id];
     // env.LIST_LAG_MS: the tests of the cancel machinery itself switch the wait off
     forwardOnly(g, p, now, env.LIST_LAG_MS != null ? Number(env.LIST_LAG_MS) : LIST_LAG_MS);
+    // env.END_CONFIRM_MS: the tests of the whistle itself switch the wait off
+    endClaim(g, p, now, env.END_CONFIRM_MS != null ? Number(env.END_CONFIRM_MS) : END_CONFIRM_MS);
     const oldGoals = p && p.goals ? JSON.parse(p.goals) : [];
     const newGoals = g.goals || [];
     // the list kept for diffing when this refresh brings none: a goal the
@@ -800,7 +824,9 @@ async function storeApply(env, fresh, now) {
       : (newGoals.length ? JSON.stringify(newGoals) : null);
     const changed = !p || p.hs !== g.hs || p.as_ !== g.as || !!p.live !== !!g.live
       || (p.goals || null) !== goalsJson || breakNow !== breakBefore
-      || (Number(p.hf) === 1 && Number(g.hf) === 2);   // the second half: a missed break must not re-trigger it
+      || (Number(p.hf) === 1 && Number(g.hf) === 2)    // the second half: a missed break must not re-trigger it
+      // an end claimed: stamped ONCE (its changed_at is the claim's clock), and cleared when the game plays on
+      || (!!g.claim !== (Number(p.hf) === END_CLAIM));
     if (changed) {
       // ... and only while the row is still the "before" this refresh read
       // (same race as GOAL_INS_IF: a slower overlapping refresh must not
@@ -810,7 +836,7 @@ async function storeApply(env, fresh, now) {
         "c=excluded.c, h=excluded.h, a=excluded.a, hs=excluded.hs, as_=excluded.as_, live=excluded.live, min=excluded.min, " +
         "gt=excluded.gt, hf=excluded.hf, goals=excluded.goals, seen_at=excluded.seen_at, changed_at=excluded.changed_at " +
         "WHERE live_state.changed_at IS ?")
-        .bind(g.id, g.c, g.h, g.a, g.hs, g.as, g.live ? 1 : 0, g.min || "", g.gt || 0, g.hf || 0, goalsJson, now, now, now,
+        .bind(g.id, g.c, g.h, g.a, g.hs, g.as, g.live ? 1 : 0, g.min || "", g.gt || 0, g.claim ? END_CLAIM : (g.hf || 0), goalsJson, now, now, now,
               p && p.changed_at != null ? Number(p.changed_at) : null));
       upserts += 1;
     }
