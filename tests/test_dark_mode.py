@@ -65,6 +65,36 @@ ck("17 the real sheet: balanced braces, every rule under the theme, a few hundre
 ck("18 the light sheet is not changed by a byte: the theme is added after it",
    "dark_css(_css)" in io.open("site_pages/files.py", encoding="utf-8").read() and "data-theme" not in real)
 
+# ---------------------------------------------------------------- the colour pass of 2026-12-01
+def _lum(c):
+    a = [(v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4) for v in D._rgba(c)[:3]]
+    return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2]
+def CR(a, b):
+    x, y = sorted((_lum(a), _lum(b)), reverse=True)
+    return (x + 0.05) / (y + 0.05)
+card = D.surface("#fff")
+ck("25 the slate, the live red and #dc2626 as TEXT reach 4.5:1 on a card (they stayed as written: 3.5:1)",
+   all(CR(D.text(c), card) >= 4.5 for c in ("#64748b", "#e11d48", "#dc2626")) and D.LIVE_TXT == D.text("#e11d48")
+   and D.rule(".l", "color:var(--live)") == "html[data-theme=dark] .l{color:%s}" % D.LIVE_TXT
+   and D.rule(".l", "background:var(--live)") == "", D.text("#64748b"))
+ck("26 the card variable is the tone a white card gets; the «قادمة» pill carries white text at 4.5:1",
+   "--card:%s;" % card in D.VARS and CR("#fff", re.search(r"--up:(#\w+)", D.VARS).group(1)) >= 4.5)
+st = D.dark_css(".chip{background:#fff;color:#0f172a;border:1px solid #e2e8f0}"
+                ".chip.is-on{background:var(--green-d);color:#fff;border-color:var(--green-d)}"
+                ".chip.plain{background:none}.other.is-on{background:var(--green-d)}.chip::before{background:red}")
+ck("27 a state a light rule paints without a colour we move is written again, or the twin of its base rule outranks it",
+   "html[data-theme=dark] .chip.is-on{background:var(--green-d);color:#fff;border-color:var(--green-d)}" in st
+   and "html[data-theme=dark] .chip.plain{background:none}" in st, st)
+ck("27b only where a twin reaches it: another class, a pseudo-element and the rule alone are left",
+   ".other" not in st and "::before" not in st and D.rule(".chip.is-on", "background:var(--green-d);color:#fff") == "")
+ck("27c written in the rule's own place, so the dark rules follow one another as the light ones do",
+   st.index(".chip{") < st.index(".chip.is-on{") < st.index(".chip.plain{"))
+ck("28 the focus ring takes the light link blue; a selector list is split outside brackets only",
+   D.rule(":is(a,button):focus-visible", "outline:2px solid var(--green-d)")
+   == "html[data-theme=dark] :is(a,button):focus-visible{outline:2px solid %s}" % D.LINK and CR(D.LINK, card) >= 3)
+ck("29 the hand-written rules ride at the end, each under the theme",
+   dk.endswith(D.EXTRA) and D.EXTRA.count("{") == D.EXTRA.count("html[data-theme=dark]"))
+
 # ---------------------------------------------------------------- the switch
 sh = io.open("site_lib/shell.py", encoding="utf-8").read()
 ck("19 the choice is read in <head>, before the stylesheet: no white flash",

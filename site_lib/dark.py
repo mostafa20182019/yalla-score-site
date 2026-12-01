@@ -26,15 +26,30 @@ The rules, all on the colour's lightness (HSL):
   * the footer (dark already) and anything over a photo are left: SKIP. The
     blue header needs no entry: its whites are translucent or text.
 The five theme variables are set by hand at the top (VARS).
+
+Colour pass of 2026-12-01 (contrast measured page by page, WCAG AA):
+  * TEXT_MAX 0.45 -> 0.52: the slate #64748b (dates, the phone tab bar), the
+    live red #e11d48 and #dc2626 stayed as written and read 3.5:1 on a card;
+    var(--live) as TEXT turns into the same light red (LIVE_TXT);
+  * a dark twin outranks every light rule (it carries the theme's selector),
+    so the state that a light rule painted WITHOUT a colour we move - the lit
+    chip «.mf-chip.is-on{background:var(--green-d)}», a hover, a transparent
+    variant, the white text of the current page number - was lost under the
+    twin of its base rule. Such a declaration is now written again in its own
+    place (RESTATE), so the dark rules follow one another as the light ones do;
+  * the keyboard focus ring uses the light link blue (it was 2.6:1);
+  * a competition logo drawn in dark ink gets a thin light edge (EXTRA).
 """
 import colorsys
 import re
 
 ROOT = "html[data-theme=dark]"
-VARS = ("--ink:#e6edf6;--muted:#9db0c8;--card:#161f30;--bg:#0b1220;--line:#27344a;"
-        "--fin:#94a3b8;--up:#7ab8ff")
+# --card is the tone surface("#fff") gives, so a card painted with the variable
+# and one painted white are the same surface (they were #161f30 and #161d2d)
+VARS = ("--ink:#e6edf6;--muted:#9db0c8;--card:#161d2d;--bg:#0b1220;--line:#27344a;"
+        "--fin:#94a3b8;--up:#2563eb")     # --up is the «قادمة» pill's BACKGROUND under white text: #7ab8ff gave 2.0:1
 SURF_MIN = 0.80          # a surface this light is repainted dark
-TEXT_MAX = 0.45          # text this dark is repainted light
+TEXT_MAX = 0.52          # text this dark is repainted light (0.45 left #64748b / #e11d48 / #dc2626 at 3.5:1)
 KEEP_LO, KEEP_HI = 0.50, 0.80     # a surface in this band is kept: its text must stay dark
 INK = "#0f172a"
 LINK = "#6cc0ee"         # var(--green-d) / var(--green-b) as TEXT on a dark surface
@@ -45,6 +60,15 @@ SKIP = (".site-foot", ".foot-links", ".credit", ".hero", ".a-credit", ".ad-top")
 # theme joins the same element - html[data-theme=dark].shot-on .comp-shot
 ROOT_CLASSES = (".shot-on", ".lt-lock")
 _LINK_VAR = re.compile(r"var\(--green-[db](?:,[^)]*)?\)")     # with or without a fallback colour
+_LIVE_VAR = re.compile(r"var\(--live(?:,[^)]*)?\)")          # the live red as TEXT (as a surface it stays)
+LIVE_TXT = "#dc6d85"     # = text("#e11d48"): 5.3:1 on a card, where #e11d48 reads 3.6:1
+# hand-written rules the light sheet cannot give (each starts with the theme):
+# a competition logo drawn in dark ink (Premier League, Champions League,
+# Ligue 1) vanished on the dark card - a thin light edge, no box behind it
+# - and the lit tab's white underline on the blue header is a line on a
+# saturated surface, not a light surface: it stays white
+EXTRA = ("html[data-theme=dark] .lg-logo{filter:drop-shadow(0 0 1px rgba(255,255,255,.75))}"
+         "html[data-theme=dark] .navtab.is-active{border-bottom-color:#fff}")
 TEXT_PROPS = ("color", "fill", "stroke", "caret-color", "text-decoration-color", "-webkit-text-fill-color")
 SURF_PREFIX = ("background", "border", "outline", "box-shadow", "column-rule")
 _COL = re.compile(r"#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|\bwhite\b|\bblack\b")
@@ -143,8 +167,28 @@ def _role(prop):
     return ""
 
 
-def rule(selector, body):
-    """The dark twin of one rule ("" when nothing in it changes)."""
+def _sels(sel):
+    """A selector list split on the commas that are not inside brackets
+    (:is(a,button) is one selector)."""
+    out, depth, cur = [], 0, []
+    for ch in sel:
+        if ch in "([":
+            depth += 1
+        elif ch in ")]":
+            depth = max(0, depth - 1)
+        elif ch == "," and depth == 0:
+            out.append("".join(cur))
+            cur = []
+            continue
+        cur.append(ch)
+    out.append("".join(cur))
+    return [x.strip() for x in out if x.strip()]
+
+
+def rule(selector, body, restate=None):
+    """The dark twin of one rule ("" when nothing in it changes).
+    restate(selectors, prop) -> True writes an UNCHANGED declaration again,
+    in its place: a twin of a weaker rule would outrank it otherwise."""
     sel = selector.strip()
     if not sel or sel.startswith(("@", ":root")) or any(k in sel for k in SKIP):
         return ""
@@ -159,27 +203,34 @@ def rule(selector, body):
             if c and c[3] == 1.0 and KEEP_LO <= colorsys.rgb_to_hls(*c[:3])[1] < KEEP_HI:
                 kept_light = True
     out, has_color = [], False
+    parts = _sels(sel)
     for prop, val in decls:
         role = _role(prop)
         if prop == "color":
             has_color = True
-        if not role or "url(" in val:
-            continue
-        if role == "text":
-            if kept_light:
-                if "var(--ink)" in val or "var(--muted)" in val:
-                    out.append(f"{prop}:{INK}")
-                continue
-            new = _COL.sub(lambda m: text(m.group(0)), _LINK_VAR.sub(LINK, val))
-        else:
-            new = _COL.sub(lambda m: surface(m.group(0)), val)
+        new = val
+        if role and "url(" not in val:
+            if role == "text":
+                if kept_light:
+                    if "var(--ink)" in val or "var(--muted)" in val:
+                        out.append(f"{prop}:{INK}")
+                        continue
+                else:
+                    new = _COL.sub(lambda m: text(m.group(0)),
+                                   _LIVE_VAR.sub(LIVE_TXT, _LINK_VAR.sub(LINK, val)))
+            else:
+                if prop.startswith("outline"):          # a focus ring is a line, never a fill
+                    new = _LINK_VAR.sub(LINK, new)
+                new = _COL.sub(lambda m: surface(m.group(0)), new)
         if new != val:
             out.append(f"{prop}:{new}")
+        elif restate is not None and restate(parts, prop):
+            out.append(f"{prop}:{val}")
     if kept_light and not has_color:
         out.append(f"color:{INK}")
     if not out:
         return ""
-    sels = ",".join(_under_root(s.strip()) for s in sel.split(",") if s.strip())
+    sels = ",".join(_under_root(s) for s in parts)
     return f"{sels}{{{';'.join(out)}}}"
 
 
@@ -205,7 +256,9 @@ def _block_end(css, i):
     return len(css)
 
 
-def _walk(css):
+def _walk(css, restate=None, seen=None):
+    """The twins of every rule, in the sheet's order. seen (a list) collects
+    (selector, twin) for the index RESTATE is read from."""
     out, i = [], 0
     while True:
         j = css.find("{", i)
@@ -215,20 +268,102 @@ def _walk(css):
         end = _block_end(css, j)
         inner = css[j + 1:end - 1]
         if prelude.startswith(("@media", "@supports")):
-            sub = _walk(inner)
+            sub = _walk(inner, restate, seen)
             if sub:
                 out.append(f"{prelude}{{{sub}}}")
         elif not prelude.startswith("@"):
-            r = rule(prelude, inner)
+            r = rule(prelude, inner, restate)
             if r:
                 out.append(r)
+                if seen is not None:
+                    seen.append((prelude, r))
         i = end
     return "".join(out)
 
 
+# ---- RESTATE ---------------------------------------------------------------
+# A twin is «html[data-theme=dark] .chip{background:<dark>}»: one attribute and
+# one element stronger than ANY light rule. So «.chip.is-on{background:
+# var(--green-d)}», which the theme has no reason to touch, lost to the twin of
+# «.chip» and the lit chip went dark with the rest. Every declaration a twin
+# can reach that way is written again under the theme, in the place its rule
+# has in the sheet - the dark rules then outrank one another exactly as the
+# light rules do.
+_PSEUDO_EL = re.compile(r"::[\w-]+|:(?:before|after|placeholder|first-line|first-letter)\b")
+_SIMPLE = re.compile(r"[.#][\w-]+|:[\w-]+(?:\([^)]*\))?|\[[^\]]+\]|^[a-zA-Z][\w-]*")
+_BORDER_SIDES = ("top", "bottom", "left", "right", "inline-start", "inline-end", "block-start", "block-end")
+_NOT_PAINT = ("border-radius", "border-collapse", "border-spacing", "border-image",
+              "border-top-left", "border-top-right", "border-bottom-left", "border-bottom-right",
+              "border-start-", "border-end-", "outline-offset")
+
+
+def _target(s):
+    """(the simple selectors of the last compound, its pseudo-element) - what
+    one selector points at."""
+    last = re.split(r"[\s>+~]+", re.sub(r"\([^)]*\)", lambda m: m.group(0).replace(" ", ""), s.strip()))[-1]
+    pe = "".join(_PSEUDO_EL.findall(last))
+    return frozenset(_SIMPLE.findall(_PSEUDO_EL.sub("", last))), pe
+
+
+def _side(prop):
+    return next((x for x in _BORDER_SIDES if prop.startswith("border-" + x)), "")
+
+
+def _reaches(twin_prop, prop):
+    """Does a twin's declaration override this one on the same element?"""
+    if prop.startswith(_NOT_PAINT) or twin_prop.startswith(_NOT_PAINT):
+        return False
+    if twin_prop == prop or prop.startswith(twin_prop + "-") or twin_prop.startswith(prop + "-"):
+        return True
+    if twin_prop.startswith("border") and prop.startswith("border"):
+        if twin_prop.endswith(("-width", "-style")) or prop.endswith(("-width", "-style")):
+            return False
+        a, b = _side(twin_prop), _side(prop)
+        return not a or not b or a == b
+    return False
+
+
+def _restate_from(seen):
+    """restate(selectors, prop) for rule(): True when a twin of the same or a
+    weaker selector (its last compound holds nothing this one lacks) paints
+    over the declaration."""
+    index = {}                      # first word of the property -> {(property, simple selectors, pseudo-element)}
+    for prelude, twin in seen:
+        body = twin[twin.index("{") + 1:-1]
+        props = {d.split(":", 1)[0] for d in _decls(body)}
+        for s in _sels(prelude):
+            simple, pe = _target(s)
+            if simple:
+                for p in props:
+                    index.setdefault(p.split("-")[0], set()).add((p, simple, pe))
+    memo = {}
+
+    def restate(selectors, prop):
+        key = (tuple(selectors), prop)
+        if key not in memo:
+            cands = index.get(prop.split("-")[0], ())
+            hit = False
+            for s in selectors:
+                simple, pe = _target(s)
+                if any(tpe == pe and tsimple <= simple and _reaches(tp, prop) for tp, tsimple, tpe in cands):
+                    hit = True
+                    break
+            memo[key] = hit
+        return memo[key]
+    return restate
+
+
 def dark_css(css):
     """The dark theme for the (minified, comment-free) light stylesheet."""
-    return f"{ROOT}{{{VARS};color-scheme:dark}}" + _walk(css)
+    seen = []
+    out = _walk(css, None, seen)    # first pass: which rules get a twin, and for which properties
+    for _ in range(6):              # a declaration written again can reach a stronger rule in turn: until it settles
+        again = []
+        nxt = _walk(css, _restate_from(seen), again)
+        if nxt == out:
+            break
+        out, seen = nxt, again
+    return f"{ROOT}{{{VARS};color-scheme:dark}}" + out + EXTRA
 
 
 # ---- the switch -----------------------------------------------------------
