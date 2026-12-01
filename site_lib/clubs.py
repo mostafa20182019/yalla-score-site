@@ -223,9 +223,9 @@ _ENG_FD = ("Premier League", "UEFA Champions League")
 _ENG_365 = ("UEFA Europa League", "UEFA Conference League")
 
 
-def _lp_eng(slug, fd, name, news):
-    return {"slug": slug, "name": name, "league": "Premier League", "page_only": True, "league_page": True,
-            "match_tokens": [(fd, _ENG_FD), (name, _ENG_365)], "news_tokens": list(news)}
+def _lp_eng(slug, fd, name, news, league="Premier League"):
+    return {"slug": slug, "name": name, "league": league, "page_only": True, "league_page": True,
+            "match_tokens": [(fd, (league, "UEFA Champions League")), (name, _ENG_365)], "news_tokens": list(news)}
 
 
 LEAGUE_PAGES += [_lp_eng(*x) for x in (
@@ -245,6 +245,33 @@ LEAGUE_PAGES += [_lp_eng(*x) for x in (
     ("coventry-city", "Coventry City FC", "كوفنتري سيتي", ["كوفنتري"]),
     ("sunderland", "Sunderland AFC", "سندرلاند", ["سندرلاند"]),
     ("crystal-palace", "Crystal Palace FC", "كريستال بالاس", ["كريستال بالاس"]),
+)]
+# ---- LA LIGA (user 2026-12-01: «اعمل نفس الحاجة للدوري الإسباني»): the
+# eighteen clubs beside ريال مدريد and برشلونة, the same two feeds and the same
+# two tokens. News phrases are the club's full name and its other common
+# spelling - never a bare word another club or a city shares («أتلتيكو» is
+# also مينيرو, «سانتاندير» a bank, «ديبورتيفو» half of Spain).
+LEAGUE_PAGES += [_lp_eng(*x, league="Primera Division") for x in (
+    ("atletico-madrid", "Club Atlético de Madrid", "أتلتيكو مدريد", ["أتلتيكو مدريد", "اتلتيكو مدريد"]),
+    ("real-betis", "Real Betis Balompié", "ريال بيتيس", ["ريال بيتيس"]),
+    ("sevilla", "Sevilla FC", "إشبيلية", ["إشبيلية", "اشبيلية"]),
+    ("real-sociedad", "Real Sociedad de Fútbol", "ريال سوسيداد", ["ريال سوسيداد"]),
+    ("racing-santander", "Real Racing Club de Santander", "راسينج سانتاندير",
+     ["راسينج سانتاندير", "راسينغ سانتاندير", "ريسينج سانتاندير"]),
+    ("athletic-bilbao", "Athletic Club", "أتلتيك بلباو", ["أتلتيك بلباو", "أتلتيك بيلباو", "أتليتك بلباو", "أتلتيكو بلباو"]),
+    ("alaves", "Deportivo Alavés", "ألافيس", ["ألافيس", "ديبورتيفو الافيس"]),
+    ("villarreal", "Villarreal CF", "فياريال", ["فياريال", "فيا ريال"]),
+    ("espanyol", "RCD Espanyol de Barcelona", "إسبانيول", ["إسبانيول", "اسبانيول"]),
+    ("osasuna", "CA Osasuna", "أوساسونا", ["أوساسونا", "اوساسونا"]),
+    ("deportivo-la-coruna", "RC Deportivo La Coruña", "ديبورتيفو لاكورونيا",
+     ["ديبورتيفو لاكورونيا", "ديبورتيفو لاكورونا", "ديبورتيفو لا كورونيا"]),
+    ("rayo-vallecano", "Rayo Vallecano de Madrid", "رايو فاييكانو", ["رايو فاييكانو", "رايو فايكانو"]),
+    ("celta-vigo", "RC Celta de Vigo", "سيلتا فيجو", ["سيلتا فيجو", "سيلتا فيغو"]),
+    ("valencia", "Valencia CF", "فالنسيا", ["فالنسيا"]),
+    ("getafe", "Getafe CF", "خيتافي", ["خيتافي"]),
+    ("levante", "Levante UD", "ليفانتي", ["ليفانتي"]),
+    ("elche", "Elche CF", "إلتشي", ["إلتشي", "التشي"]),
+    ("malaga", "Málaga CF", "مالقا", ["مالقا", "ملقا"]),
 )]
 TEAM_PAGES += LEAGUE_PAGES
 
@@ -393,7 +420,7 @@ def _gc(name, token, league, slug=None, news=None, scope=None, excl=None):
 GLOBAL_CLUBS = [
     _gc("ريال مدريد", "Real Madrid", "Primera Division", "real-madrid"),
     _gc("برشلونة", "FC Barcelona", "Primera Division", "barcelona"),
-    _gc("أتلتيكو مدريد", "Atlético de Madrid", "Primera Division", news=["أتلتيكو مدريد", "أتلتيكو"]),
+    _gc("أتلتيكو مدريد", "Atlético de Madrid", "Primera Division", "atletico-madrid", news=["أتلتيكو مدريد", "أتلتيكو"]),
     _gc("مانشستر سيتي", "Manchester City", "Premier League", "man-city"),
     _gc("مانشستر يونايتد", "Manchester United", "Premier League", "man-united"),
     _gc("ليفربول", "Liverpool FC", "Premier League", "liverpool"),

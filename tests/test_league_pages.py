@@ -37,8 +37,9 @@ by = {tp["slug"]: tp for tp in CL.TEAM_PAGES}
 
 print("1. what a league page is")
 ENG = [tp for tp in LP if tp["league"] == "Premier League"]
-ck("every one is page_only + league_page, with one exact feed name and a scope (an English club: one per feed)",
-   all(tp.get("page_only") and tp.get("league_page") and len(tp["match_tokens"]) == (2 if tp in ENG else 1)
+ESP = [tp for tp in LP if tp["league"] == "Primera Division"]
+ck("every one is page_only + league_page, with one exact feed name and a scope (an English or Spanish club: one per feed)",
+   all(tp.get("page_only") and tp.get("league_page") and len(tp["match_tokens"]) == (2 if tp in ENG + ESP else 1)
        and all(isinstance(sc, tuple) for _, sc in tp["match_tokens"]) for tp in LP))
 ck("slugs: ASCII, unique across every club page", len(by) == len(CL.TEAM_PAGES)
    and all(re.fullmatch(r"[a-z0-9-]{2,40}", tp["slug"]) for tp in LP))
@@ -96,6 +97,25 @@ ck("news: the club's name lands on its page, and only there",
 ck("the home page's Tottenham tile opens the club page",
    next(g for g in CL.GLOBAL_CLUBS if g["name"] == "توتنهام")["slug"] == "tottenham")
 
+print("2c. La Liga (2026-12-01)")
+PD, UECL = "Primera Division", "UEFA Conference League"
+ck("eighteen pages: with ريال مدريد and برشلونة, the twenty of the table", len(ESP) == 18)
+ck("the league and the Champions League under football-data's name, Europe's other two under the feed's Arabic one",
+   _team_match(by["atletico-madrid"], M(UCL, "Club Atlético de Madrid", "Liverpool FC"))
+   and _team_match(by["getafe"], M(UECL, "خيتافي", "غينت")) and _team_match(by["celta-vigo"], M(UEL, "سيلتيك", "سيلتا فيجو"))
+   and not _team_match(by["getafe"], M(PL, "Getafe CF", "Fulham FC")))
+ck("the Madrid and Barcelona derbies: each club on its own page only",
+   sorted(tp["slug"] for tp in CL.TEAM_PAGES if _team_match(tp, M(PD, "Real Madrid CF", "Club Atlético de Madrid"))) == ["atletico-madrid", "real-madrid"]
+   and sorted(tp["slug"] for tp in CL.TEAM_PAGES if _team_match(tp, M(PD, "RCD Espanyol de Barcelona", "FC Barcelona"))) == ["barcelona", "espanyol"]
+   and [tp["slug"] for tp in CL.TEAM_PAGES if _team_match(tp, M(PD, "Rayo Vallecano de Madrid", "Athletic Club"))] == ["athletic-bilbao", "rayo-vallecano"])
+ck("news: «ريال مدريد» is not ريال بيتيس or ريال سوسيداد, «برشلونة» is not إسبانيول, «أتلتيكو مينيرو» is nobody's",
+   not any(_team_news(tp, A("ريال مدريد يفوز على برشلونة")) for tp in ESP)
+   and not any(_team_news(tp, A("أتلتيكو مينيرو يتعاقد مع مهاجم")) for tp in ESP)
+   and [tp["slug"] for tp in CL.TEAM_PAGES if _team_news(tp, A("أتلتيكو مدريد يجدد عقد مدربه"))] == ["atletico-madrid"]
+   and [tp["slug"] for tp in CL.TEAM_PAGES if _team_news(tp, A("سيلتا فيغو يتعادل"))] == ["celta-vigo"])
+ck("the home page's Atlético tile opens the club page",
+   next(g for g in CL.GLOBAL_CLUBS if g["name"] == "أتلتيكو مدريد")["slug"] == "atletico-madrid")
+
 print("3. kept out of the short lists")
 from site_lib.follow import pick_data_js, pick_dialog_html       # noqa: E402
 # 2026-11-26 (user: five leagues on the row, a league's clubs in its dialog): the ROW
@@ -106,7 +126,8 @@ ck("the star's dialog carries no club in the page; a league page's club is in it
 
 print("4. the built site")
 st = {s.get("competition"): s for s in load("standings.json") or []}
-for comp, page in (("Egyptian Premier League", "egypt"), ("Saudi Pro League", "saudi"), ("Premier League", "england")):
+for comp, page in (("Egyptian Premier League", "egypt"), ("Saudi Pro League", "saudi"), ("Premier League", "england"),
+                   ("Primera Division", "spain")):
     path = os.path.join("dist", "standings", page + ".html")
     table = (st.get(comp) or {}).get("table") or []
     if not os.path.exists(path) or not table:
@@ -118,8 +139,8 @@ for comp, page in (("Egyptian Premier League", "egypt"), ("Saudi Pro League", "s
     ck(f"/standings/{page}: every club of the table that has a page is linked ({len(want)} of {len(table)})",
        want <= linked and all(os.path.exists(os.path.join("dist", "team", s + ".html")) for s in linked),
        str(sorted(want - linked)))
-    if page == "england":
-        ck("/standings/england links all twenty clubs", len(want) == len(table) == 20, f"{len(want)} of {len(table)}")
+    if page in ("england", "spain"):
+        ck(f"/standings/{page} links all twenty clubs", len(want) == len(table) == 20, f"{len(want)} of {len(table)}")
     if page == "saudi":
         ck("/standings/saudi never links the Egyptian الأهلي or الهلال السوداني", not ({"al-ahly", "al-hilal-sudan"} & linked))
 if os.path.exists(os.path.join("dist", "team", "al-ahly.html")):
