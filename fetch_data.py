@@ -898,6 +898,28 @@ def s365_group_tables(st):
 # knock-out cups whose page is built STAGE by stage (no round numbers in the
 # feed): كأس مصر (user ask 2026-11-03: «اعمل صفحة لكأس مصر مقسمة بالأدوار»)
 STAGE_ROUNDS = {553}                      # master switch for the 365scores leagues
+# GROUPS FIRST, THEN A KNOCK-OUT (كأس العالم تحت 17, found 2026-12-01): the
+# group games carry roundNum 1-3, the knock-out games none - only a stage
+# («دور الـ 32», stageNum 2). The day the round of 32 began, results/ held
+# knock-out games only: no game had a round, the competition left
+# fixtures.json and /fixtures/u17-world-cup stopped being built in the middle
+# of the tournament. Here a game without a round goes under its stage, the
+# stages after the group rounds (STAGE_BASE + stageNum, labelled), and the
+# older results pages are walked so the group rounds stay on the page.
+STAGE_AFTER_ROUNDS = {5582}
+STAGE_BASE = 100
+
+
+def round_key(row, lid):
+    """(round key, labelled?) of a 365scores row in its competition's rounds
+    panel - None when it belongs to no round."""
+    if row.get("round"):
+        return row["round"], lid in STAGE_ROUNDS
+    if lid in STAGE_ROUNDS and row.get("stage_num"):
+        return row["stage_num"], True
+    if lid in STAGE_AFTER_ROUNDS and row.get("stage_num"):
+        return STAGE_BASE + int(row["stage_num"]), True
+    return None, False
 
 def _s365(path):
     # full browser-ish headers: webws.365scores.com sits behind Cloudflare and
@@ -972,7 +994,7 @@ def fetch_s365_league(matches_out, lid, comp_name):
             # a knock-out cup's stage («تصفيات», «دور الـ 32»): its rounds
             # panel is built from these (STAGE_ROUNDS, 2026-11-03)
             **({"stage": g.get("stageName") or "", "stage_num": g.get("stageNum")}
-               if lid in STAGE_ROUNDS else {}),
+               if lid in STAGE_ROUNDS or lid in STAGE_AFTER_ROUNDS else {}),
         }
 
     rows, seen = [], set()
@@ -1003,7 +1025,7 @@ def fetch_s365_league(matches_out, lid, comp_name):
                     rows.append(r)
         except Exception as e:
             print(f"  ! 365scores {path.split('?')[0]} failed: {e}")
-    if lid in STAGE_ROUNDS:
+    if lid in STAGE_ROUNDS or lid in STAGE_AFTER_ROUNDS:
         # a cup page shows EVERY stage, but results/ returns only ~3 weeks:
         # walk its previousPage links to the season start (a cup season is a
         # handful of pages)
@@ -1034,16 +1056,18 @@ def fetch_s365_league(matches_out, lid, comp_name):
 
     # rounds panel
     global _FIXTURES
-    rounds = {}
+    rounds, labelled = {}, set()
     for r in rows:
-        # a cup's stage number stands in for the round (STAGE_ROUNDS)
-        rk = r.get("round") or (r.get("stage_num") if lid in STAGE_ROUNDS else None)
+        # a cup's stage number stands in for the round (round_key)
+        rk, lab = round_key(r, lid)
         if rk:
             rounds.setdefault(rk, []).append(r)
+            if lab:
+                labelled.add(rk)
     if rounds:
         rlist = [{"round": rd,
                   **({"label": next((m.get("stage") for m in ms if m.get("stage")), "")}
-                     if lid in STAGE_ROUNDS else {}),
+                     if rd in labelled else {}),
                   "matches": sorted(ms, key=lambda x: (x["kickoff"], x["koff_time"] or ""))}
                  for rd, ms in sorted(rounds.items())]
         today_s = today.isoformat()

@@ -131,11 +131,12 @@ if os.path.isdir(os.path.join(dist, "numbers")):
                 and int(mm.group(1)) >= L.MIN_MATCHES and "FAQPage" in h):
             bad.append(slug)
     ck(f"23 built numbers pages ({len(pages)}): one H1, in the sitemap, «N of M» with N within the rule, a computed FAQ", pages and not bad, str(bad))
-    # a relation, not an existence: a competition that has ended leaves the
-    # fixtures feed and its hub page with it, while its numbers page is still
-    # built from the archive (كأس العالم تحت 17, 2026-12-01 - this line read
-    # a file that was no longer there and the gate stopped every deploy for
-    # eleven hours). Where a hub IS built, it links its numbers page.
+    # a relation, not an existence: a competition can lose its hub page (its
+    # season over, or a fetch that dropped its rounds) while its numbers page
+    # is still built from the archive. 2026-12-01: كأس العالم تحت 17 lost its
+    # rounds the day its knock-out began (fetch_data.STAGE_AFTER_ROUNDS), this
+    # line read a file that was not there and the gate stopped every deploy
+    # for eleven hours. Where a hub IS built, it links its numbers page.
     hub = lambda f: next((k for k in ("standings", "fixtures") if os.path.exists(os.path.join(dist, k, f))), None)   # noqa: E731
     hubbed = [f for f in pages if hub(f)]
     linked = [f for f in hubbed if f'href="/numbers/{f[:-5]}"' in rd(hub(f), f)]
