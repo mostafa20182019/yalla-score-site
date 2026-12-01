@@ -131,8 +131,16 @@ if os.path.isdir(os.path.join(dist, "numbers")):
                 and int(mm.group(1)) >= L.MIN_MATCHES and "FAQPage" in h):
             bad.append(slug)
     ck(f"23 built numbers pages ({len(pages)}): one H1, in the sitemap, «N of M» with N within the rule, a computed FAQ", pages and not bad, str(bad))
-    linked = [f for f in pages if f'href="/numbers/{f[:-5]}"' in (rd("standings", f) if os.path.exists(os.path.join(dist, "standings", f)) else rd("fixtures", f))]
-    ck("24 each one is linked from its league's hub page", len(linked) == len(pages), f"{len(linked)}/{len(pages)}")
+    # a relation, not an existence: a competition that has ended leaves the
+    # fixtures feed and its hub page with it, while its numbers page is still
+    # built from the archive (كأس العالم تحت 17, 2026-12-01 - this line read
+    # a file that was no longer there and the gate stopped every deploy for
+    # eleven hours). Where a hub IS built, it links its numbers page.
+    hub = lambda f: next((k for k in ("standings", "fixtures") if os.path.exists(os.path.join(dist, k, f))), None)   # noqa: E731
+    hubbed = [f for f in pages if hub(f)]
+    linked = [f for f in hubbed if f'href="/numbers/{f[:-5]}"' in rd(hub(f), f)]
+    ck("24 each one is linked from its league's hub page (where the hub is built)",
+       hubbed and len(linked) == len(hubbed), f"{len(linked)}/{len(hubbed)}")
     h2 = sorted(os.listdir(os.path.join(dist, "h2h")))
     ck(f"25 every pair has its built page ({len(h2)})", {s + ".html" for s in slugs} == set(h2), str(sorted(set(s + '.html' for s in slugs) ^ set(h2))))
 
