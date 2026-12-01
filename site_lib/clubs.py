@@ -223,9 +223,10 @@ _ENG_FD = ("Premier League", "UEFA Champions League")
 _ENG_365 = ("UEFA Europa League", "UEFA Conference League")
 
 
-def _lp_eng(slug, fd, name, news, league="Premier League"):
+def _lp_eng(slug, fd, name, news, excl=(), league="Premier League"):
     return {"slug": slug, "name": name, "league": league, "page_only": True, "league_page": True,
-            "match_tokens": [(fd, (league, "UEFA Champions League")), (name, _ENG_365)], "news_tokens": list(news)}
+            "match_tokens": [(fd, (league, "UEFA Champions League")), (name, _ENG_365)], "news_tokens": list(news),
+            "news_excl": list(excl)}
 
 
 LEAGUE_PAGES += [_lp_eng(*x) for x in (
@@ -272,6 +273,34 @@ LEAGUE_PAGES += [_lp_eng(*x, league="Primera Division") for x in (
     ("levante", "Levante UD", "ليفانتي", ["ليفانتي"]),
     ("elche", "Elche CF", "إلتشي", ["إلتشي", "التشي"]),
     ("malaga", "Málaga CF", "مالقا", ["مالقا", "ملقا"]),
+)]
+# ---- SERIE A (user 2026-12-01: «اعمل نفس الحاجة للدوري الإيطالي»): all
+# twenty - no Italian club was a page before. The names here are the hard
+# part: «ميلان» is inside «إنتر ميلان» (cut out before matching), «روما» is
+# inside «رومانيا» and «فابريزيو رومانو», «تورينو» is the city every يوفنتوس
+# story names, «بولونيا» is Poland in half the Arab press, «إنتر» is also
+# ميامي - so those four answer only to a phrase that says «the club».
+LEAGUE_PAGES += [_lp_eng(*x, league="Serie A") for x in (
+    ("inter-milan", "FC Internazionale Milano", "إنتر ميلان", ["إنتر ميلان", "انتر ميلان", "إنتر ميلانو"]),
+    ("ac-milan", "AC Milan", "ميلان", ["ميلان"], ["إنتر ميلانو", "إنتر ميلان", "انتر ميلان", "ميلانو"]),
+    ("juventus", "Juventus FC", "يوفنتوس", ["يوفنتوس"]),
+    ("napoli", "SSC Napoli", "نابولي", ["نابولي"]),
+    ("roma", "AS Roma", "روما", ["نادي روما", "فريق روما", "روما الإيطالي", "ذئاب روما"]),
+    ("lazio", "SS Lazio", "لاتسيو", ["لاتسيو"]),
+    ("atalanta", "Atalanta BC", "أتالانتا", ["أتالانتا", "اتالانتا"]),
+    ("fiorentina", "ACF Fiorentina", "فيورنتينا", ["فيورنتينا"]),
+    ("bologna", "Bologna FC 1909", "بولونيا", ["نادي بولونيا", "فريق بولونيا", "بولونيا الإيطالي"]),
+    ("como", "Como 1907", "كومو", ["نادي كومو", "فريق كومو", "كومو الإيطالي"]),
+    ("torino", "Torino FC", "تورينو", ["نادي تورينو", "فريق تورينو"]),
+    ("genoa", "Genoa CFC", "جنوى", ["نادي جنوى", "فريق جنوى", "جنوى الإيطالي"]),
+    ("cagliari", "Cagliari Calcio", "كالياري", ["كالياري"]),
+    ("udinese", "Udinese Calcio", "أودينيزي", ["أودينيزي", "اودينيزي"]),
+    ("sassuolo", "US Sassuolo Calcio", "ساسولو", ["ساسولو"]),
+    ("parma", "Parma Calcio 1913", "بارما", ["نادي بارما", "فريق بارما", "بارما الإيطالي"]),
+    ("lecce", "US Lecce", "ليتشي", ["ليتشي"]),
+    ("monza", "AC Monza", "مونزا", ["نادي مونزا", "فريق مونزا"]),
+    ("frosinone", "Frosinone Calcio", "فروزينوني", ["فروزينوني"]),
+    ("venezia", "Venezia FC", "فينيزيا", ["فينيزيا"]),
 )]
 TEAM_PAGES += LEAGUE_PAGES
 
@@ -430,10 +459,10 @@ GLOBAL_CLUBS = [
     _gc("بايرن ميونخ", "Bayern München", "Bundesliga", news=["بايرن ميونخ", "بايرن"]),
     _gc("بوروسيا دورتموند", "Borussia Dortmund", "Bundesliga", news=["دورتموند"]),
     _gc("باريس سان جيرمان", "Paris Saint-Germain", "Ligue 1", news=["باريس سان جيرمان", "سان جيرمان"]),
-    _gc("يوفنتوس", "Juventus FC", "Serie A", news=["يوفنتوس"]),
-    _gc("إنتر ميلان", "Internazionale Milano", "Serie A", news=["إنتر ميلان", "إنتر "]),
-    _gc("ميلان", "AC Milan", "Serie A", news=["ميلان"]),
-    _gc("نابولي", "SSC Napoli", "Serie A", news=["نابولي"]),
+    _gc("يوفنتوس", "Juventus FC", "Serie A", "juventus", news=["يوفنتوس"]),
+    _gc("إنتر ميلان", "Internazionale Milano", "Serie A", "inter-milan", news=["إنتر ميلان", "إنتر "]),
+    _gc("ميلان", "AC Milan", "Serie A", "ac-milan", news=["ميلان"]),
+    _gc("نابولي", "SSC Napoli", "Serie A", "napoli", news=["نابولي"]),
     _gc("النصر", "النصر", "Saudi Pro League", news=["النصر السعودي", "النصر"], scope="Saudi Pro League"),
     _gc("الهلال", "الهلال", "Saudi Pro League", news=["الهلال السعودي", "الهلال"], scope="Saudi Pro League",
         # the Sudanese club's stories never land on the Saudi tile (2026-11-13)
