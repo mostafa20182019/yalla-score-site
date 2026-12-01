@@ -210,6 +210,42 @@ LEAGUE_PAGES = [_lp(s, f, "Egyptian Premier League", _EGY_LEAGUE, n) for s, f, n
     ("al-taawoun", "التعاون", None, ["نادي التعاون", "التعاون السعودي"]),
     ("abha", "أبها", "نادي أبها", ["نادي أبها"]),
 )]
+
+# ---- THE PREMIER LEAGUE (user 2026-12-01: «اعمل صفحات لكل فرق الدوري
+# الإنجليزي»): the fifteen clubs of the 2026-27 table beside the five curated
+# ones, the same kind of page as above. Two feeds name an English club:
+# football-data (Latin, the league and the Champions League) and 365scores
+# (Arabic, the Europa and the Conference League) - so two tokens, each inside
+# its own competitions. A Latin token is a substring of the two sides, so it is
+# the FULL football-data name. `name` = AR_TEAM's spelling, the one every table
+# shows. A relegated club keeps its page and its slug.
+_ENG_FD = ("Premier League", "UEFA Champions League")
+_ENG_365 = ("UEFA Europa League", "UEFA Conference League")
+
+
+def _lp_eng(slug, fd, name, news):
+    return {"slug": slug, "name": name, "league": "Premier League", "page_only": True, "league_page": True,
+            "match_tokens": [(fd, _ENG_FD), (name, _ENG_365)], "news_tokens": list(news)}
+
+
+LEAGUE_PAGES += [_lp_eng(*x) for x in (
+    ("tottenham", "Tottenham Hotspur FC", "توتنهام هوتسبر", ["توتنهام"]),
+    ("newcastle", "Newcastle United FC", "نيوكاسل يونايتد", ["نيوكاسل"]),
+    ("aston-villa", "Aston Villa FC", "أستون فيلا", ["أستون فيلا", "استون فيلا"]),
+    ("brighton", "Brighton & Hove Albion FC", "برايتون", ["برايتون"]),
+    ("everton", "Everton FC", "إيفرتون", ["إيفرتون", "ايفرتون"]),
+    ("bournemouth", "AFC Bournemouth", "بورنموث", ["بورنموث"]),
+    ("brentford", "Brentford FC", "برينتفورد", ["برينتفورد", "برنتفورد"]),
+    ("leeds-united", "Leeds United FC", "ليدز يونايتد", ["ليدز يونايتد"]),
+    ("hull-city", "Hull City AFC", "هال سيتي", ["هال سيتي"]),
+    ("ipswich-town", "Ipswich Town FC", "إبسويتش تاون", ["إبسويتش", "ابسويتش"]),
+    ("fulham", "Fulham FC", "فولهام", ["فولهام"]),
+    ("nottingham-forest", "Nottingham Forest FC", "نوتنجهام فورست",
+     ["نوتنجهام فورست", "نوتنغهام فورست", "نوتينجهام فورست", "نوتينغهام فورست"]),
+    ("coventry-city", "Coventry City FC", "كوفنتري سيتي", ["كوفنتري"]),
+    ("sunderland", "Sunderland AFC", "سندرلاند", ["سندرلاند"]),
+    ("crystal-palace", "Crystal Palace FC", "كريستال بالاس", ["كريستال بالاس"]),
+)]
 TEAM_PAGES += LEAGUE_PAGES
 
 # the clubs the site is curated around: every TEAM_PAGES entry that is more
@@ -363,7 +399,7 @@ GLOBAL_CLUBS = [
     _gc("ليفربول", "Liverpool FC", "Premier League", "liverpool"),
     _gc("أرسنال", "Arsenal FC", "Premier League", "arsenal"),
     _gc("تشيلسي", "Chelsea FC", "Premier League", "chelsea"),
-    _gc("توتنهام", "Tottenham Hotspur", "Premier League", news=["توتنهام"]),
+    _gc("توتنهام", "Tottenham Hotspur", "Premier League", "tottenham", news=["توتنهام"]),
     _gc("بايرن ميونخ", "Bayern München", "Bundesliga", news=["بايرن ميونخ", "بايرن"]),
     _gc("بوروسيا دورتموند", "Borussia Dortmund", "Bundesliga", news=["دورتموند"]),
     _gc("باريس سان جيرمان", "Paris Saint-Germain", "Ligue 1", news=["باريس سان جيرمان", "سان جيرمان"]),
