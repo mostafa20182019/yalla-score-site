@@ -1554,6 +1554,24 @@
    "title": "موعد مباراة بيراميدز ومودرن سبورت بكأس عاصمة مصر والقناة الناقلة",
    "ts": 1796026130
   },
+  "1314": {
+   "og_ok": true,
+   "post_id": "104238901487012_1510111957894914",
+   "title": "نتيجة مباراة بشكتاش وجلطة سراي 1-1: فلاهوفيتش عادل أمام المتصدر",
+   "ts": 1796076625
+  },
+  "1315": {
+   "og_ok": true,
+   "post_id": "104238901487012_1510169677889142",
+   "title": "نتيجة مباراة كالياري وميلان 0-1: هدف رابيو المبكر يحسم اللقاء",
+   "ts": 1796081957
+  },
+  "1316": {
+   "og_ok": true,
+   "post_id": "104238901487012_1510755611163882",
+   "title": "موعد مباراة ريال سوسيداد وريال مدريد والقناة الناقلة",
+   "ts": 1796130637
+  },
   "350": {
    "post_id": "104238901487012_1425812626324848",
    "title": "رسميًا.. طرابزون سبور يتعاقد مع فرانكولينو دجو لتعزيز هجوم فريق محمد صلاح",
@@ -5088,10 +5106,10 @@
    "title": "day 2026-11-29",
    "ts": 1795990648
   },
-  "today:2026-11-23": {
-   "post_id": "104238901487012_1501950588711051",
-   "title": "today 2026-11-23",
-   "ts": 1795417341
+  "day:2026-11-30": {
+   "post_id": "104238901487012_1510116031227840",
+   "title": "day 2026-11-30",
+   "ts": 1796077044
   },
   "today:2026-11-24": {
    "post_id": "104238901487012_1502980911941352",
@@ -5127,6 +5145,18 @@
    "post_id": "104238901487012_1509399037966206",
    "title": "today 2026-11-30",
    "ts": 1796022141
+  },
+  "today:2026-12-01": {
+   "post_id": "104238901487012_1510477684525008",
+   "title": "today 2026-12-01",
+   "ts": 1796108543
+  }
+ },
+ "posted_club-month-clock": {
+  "al-ahly:2026-11": {
+   "post_id": "104238901487012_1510922401147203",
+   "title": "ساعة أهداف الأهلي في نوفمبر 2026",
+   "ts": 1796141418
   }
  },
  "posted_coach-left": {
@@ -5183,6 +5213,11 @@
    "post_id": "104238901487012_1508939308012179",
    "title": "3 articles",
    "ts": 1795979288
+  },
+  "2026-11-30": {
+   "post_id": "104238901487012_1509986297907480",
+   "title": "2 articles",
+   "ts": 1796065817
   }
  },
  "posted_digest_item": {
@@ -5440,6 +5475,16 @@
    "post_id": "104238901487012_1508939308012179",
    "title": "نتيجة مباراة إلتشي وأتلتيكو مدريد 2-3: ثنائية مبكرة تحسم اللقاء",
    "ts": 1795979288
+  },
+  "1310": {
+   "post_id": "104238901487012_1509986297907480",
+   "title": "باير ليفركوزن يفوز على بوروسيا دورتموند 1-2 بالدوري الألماني",
+   "ts": 1796065818
+  },
+  "1313": {
+   "post_id": "104238901487012_1509986297907480",
+   "title": "موعد مباراة غوز تبة وطرابزون سبور اليوم والقناة الناقلة",
+   "ts": 1796065818
   }
  },
  "posted_ft": {
@@ -5632,6 +5677,11 @@
    "post_id": "104238901487012_1465097025729741",
    "title": "🏁 انتهت المباراة: ريال بيتيس 2 - 5 برشلونة",
    "ts": 1792261887
+  },
+  "4763736": {
+   "post_id": "104238901487012_1509916511247792",
+   "title": "🏁 انتهت المباراة: غوز تبة 0 - 1 طرابزون سبور",
+   "ts": 1796061454
   },
   "4763753": {
    "post_id": "104238901487012_1487076860198424",
@@ -6400,6 +6450,11 @@
    "title": "⚽ هدف! ريال بيتيس 2 - 4 برشلونة",
    "ts": 1792260033
   },
+  "4763736:1": {
+   "post_id": "104238901487012_1509880887918021",
+   "title": "⚽ هدف! غوز تبة 0 - 1 طرابزون سبور",
+   "ts": 1796058647
+  },
   "4763753:1": {
    "post_id": "104238901487012_1486977590208351",
    "title": "⚽ هدف! ألانيا سبور 0 - 1 طرابزون سبور",
@@ -6614,6 +6669,26 @@
    "post_id": "104238901487012_1502528681986575",
    "title": "⚽ هدف! الأهلي 0 - 2 بيراميدز",
    "ts": 1795461451
+  },
+  "4805302:1": {
+   "post_id": "104238901487012_1511038554468921",
+   "title": "⚽ هدف! بيراميدز 1 - 0 مودرن سبورت",
+   "ts": 1796149836
+  },
+  "4805302:2": {
+   "post_id": "104238901487012_1511047457801364",
+   "title": "⚽ هدف! بيراميدز 2 - 0 مودرن سبورت",
+   "ts": 1796150566
+  },
+  "4805302:3": {
+   "post_id": "104238901487012_1511083991131044",
+   "title": "⚽ هدف! بيراميدز 2 - 1 مودرن سبورت",
+   "ts": 1796152359
+  },
+  "4805302:4": {
+   "post_id": "104238901487012_1511094091130034",
+   "title": "⚽ هدف! بيراميدز 2 - 2 مودرن سبورت",
+   "ts": 1796153319
   },
   "4828413:1": {
    "post_id": "104238901487012_1504719481767495",
@@ -7241,6 +7316,11 @@
    "post_id": "104238901487012_1509052041334239",
    "title": "ساعة الأهداف: أرسنال 2-2 مانشستر سيتي",
    "ts": 1795990223
+  },
+  "2026-11-30": {
+   "post_id": "104238901487012_1510112521228191",
+   "title": "ساعة الأهداف: تشيلي تحت 17 1-4 المغرب تحت 17",
+   "ts": 1796076676
   }
  },
  "posted_goon-question": {
@@ -7293,6 +7373,16 @@
    "post_id": "104238901487012_1508577168048393",
    "title": "سؤال الجون",
    "ts": 1795954182
+  },
+  "2026-11-30": {
+   "post_id": "104238901487012_1509614741277969",
+   "title": "سؤال الجون",
+   "ts": 1796040565
+  },
+  "2026-12-01": {
+   "post_id": "104238901487012_1510700577836052",
+   "title": "سؤال الجون",
+   "ts": 1796126905
   }
  },
  "posted_h2h": {
@@ -7523,6 +7613,11 @@
    "title": "⏸️ نهاية الشوط الأول: ريال بيتيس 1 - 2 برشلونة",
    "ts": 1792257881
   },
+  "4763736": {
+   "post_id": "104238901487012_1509865091252934",
+   "title": "⏸️ نهاية الشوط الأول: غوز تبة 0 - 0 طرابزون سبور",
+   "ts": 1796057589
+  },
   "4763753": {
    "post_id": "104238901487012_1487005266872250",
    "title": "⏸️ نهاية الشوط الأول: ألانيا سبور 0 - 2 طرابزون سبور",
@@ -7587,6 +7682,11 @@
    "post_id": "104238901487012_1502513731988070",
    "title": "⏸️ نهاية الشوط الأول: الأهلي 0 - 1 بيراميدز",
    "ts": 1795460131
+  },
+  "4805302": {
+   "post_id": "104238901487012_1511054624467314",
+   "title": "⏸️ نهاية الشوط الأول: بيراميدز 2 - 0 مودرن سبورت",
+   "ts": 1796151105
   },
   "4828413": {
    "post_id": "104238901487012_1504729795099797",
@@ -7747,8 +7847,8 @@
  "posted_indexnow": {
   "https://elgoon.com/": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997316
+   "title": "2026-12-01",
+   "ts": 1796144949
   },
   "https://elgoon.com/a/1076": {
    "post_id": "1",
@@ -8527,203 +8627,203 @@
   },
   "https://elgoon.com/calc/algeria": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997332
+   "title": "2026-12-01",
+   "ts": 1796144967
   },
   "https://elgoon.com/calc/champions-league": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997332
+   "title": "2026-12-01",
+   "ts": 1796144967
   },
   "https://elgoon.com/calc/conference-league": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997333
+   "title": "2026-12-01",
+   "ts": 1796144968
   },
   "https://elgoon.com/calc/egypt": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997330
+   "title": "2026-12-01",
+   "ts": 1796144965
   },
   "https://elgoon.com/calc/egypt-second-division": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997333
+   "title": "2026-12-01",
+   "ts": 1796144968
   },
   "https://elgoon.com/calc/england": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997330
+   "title": "2026-12-01",
+   "ts": 1796144965
   },
   "https://elgoon.com/calc/europa-league": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997332
+   "title": "2026-12-01",
+   "ts": 1796144967
   },
   "https://elgoon.com/calc/france": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997331
+   "title": "2026-12-01",
+   "ts": 1796144966
   },
   "https://elgoon.com/calc/germany": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997330
+   "title": "2026-12-01",
+   "ts": 1796144966
   },
   "https://elgoon.com/calc/iraq": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997334
+   "title": "2026-12-01",
+   "ts": 1796144968
   },
   "https://elgoon.com/calc/italy": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997330
+   "title": "2026-12-01",
+   "ts": 1796144965
   },
   "https://elgoon.com/calc/morocco": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997332
+   "title": "2026-12-01",
+   "ts": 1796144967
   },
   "https://elgoon.com/calc/saudi": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997331
+   "title": "2026-12-01",
+   "ts": 1796144966
   },
   "https://elgoon.com/calc/spain": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997330
+   "title": "2026-12-01",
+   "ts": 1796144965
   },
   "https://elgoon.com/calc/syria": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1796038689
+   "title": "2026-12-01",
+   "ts": 1796144968
   },
   "https://elgoon.com/calc/tunisia": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997333
+   "title": "2026-12-01",
+   "ts": 1796144968
   },
   "https://elgoon.com/calc/turkey": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997331
+   "title": "2026-12-01",
+   "ts": 1796144966
   },
   "https://elgoon.com/fixtures/afcon-qualifiers": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997324
+   "title": "2026-12-01",
+   "ts": 1796144959
   },
   "https://elgoon.com/fixtures/algeria": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997326
+   "title": "2026-12-01",
+   "ts": 1796144960
   },
   "https://elgoon.com/fixtures/caf-champions-league": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997324
+   "title": "2026-12-01",
+   "ts": 1796144959
   },
   "https://elgoon.com/fixtures/caf-confederation-cup": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997325
+   "title": "2026-12-01",
+   "ts": 1796144960
   },
   "https://elgoon.com/fixtures/champions-league": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997324
+   "title": "2026-12-01",
+   "ts": 1796144958
   },
   "https://elgoon.com/fixtures/conference-league": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997326
+   "title": "2026-12-01",
+   "ts": 1796144961
   },
   "https://elgoon.com/fixtures/egypt": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997322
+   "title": "2026-12-01",
+   "ts": 1796144956
   },
   "https://elgoon.com/fixtures/egypt-capital-cup": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997327
+   "title": "2026-12-01",
+   "ts": 1796144962
   },
   "https://elgoon.com/fixtures/egypt-cup": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997327
+   "title": "2026-12-01",
+   "ts": 1796144961
   },
   "https://elgoon.com/fixtures/egypt-second-division": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997327
+   "title": "2026-12-01",
+   "ts": 1796144962
   },
   "https://elgoon.com/fixtures/egypt/round-10": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997328
+   "title": "2026-12-01",
+   "ts": 1796144963
   },
   "https://elgoon.com/fixtures/egypt/round-11": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997329
+   "title": "2026-12-01",
+   "ts": 1796144964
   },
   "https://elgoon.com/fixtures/egypt/round-9": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997328
+   "title": "2026-12-01",
+   "ts": 1796144963
   },
   "https://elgoon.com/fixtures/england": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997322
+   "title": "2026-12-01",
+   "ts": 1796144957
   },
   "https://elgoon.com/fixtures/europa-league": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997325
+   "title": "2026-12-01",
+   "ts": 1796144959
   },
   "https://elgoon.com/fixtures/france": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997323
+   "title": "2026-12-01",
+   "ts": 1796144958
   },
   "https://elgoon.com/fixtures/germany": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997323
+   "title": "2026-12-01",
+   "ts": 1796144957
   },
   "https://elgoon.com/fixtures/iraq": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997328
+   "title": "2026-12-01",
+   "ts": 1796144963
   },
   "https://elgoon.com/fixtures/italy": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997323
+   "title": "2026-12-01",
+   "ts": 1796144957
   },
   "https://elgoon.com/fixtures/libya": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997326
+   "title": "2026-12-01",
+   "ts": 1796144961
   },
   "https://elgoon.com/fixtures/morocco": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997325
+   "title": "2026-12-01",
+   "ts": 1796144960
   },
   "https://elgoon.com/fixtures/nations-league": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997325
+   "title": "2026-12-01",
+   "ts": 1796144959
   },
   "https://elgoon.com/fixtures/saudi": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997324
+   "title": "2026-12-01",
+   "ts": 1796144958
   },
   "https://elgoon.com/fixtures/saudi/round-12": {
    "post_id": "1",
@@ -8732,43 +8832,43 @@
   },
   "https://elgoon.com/fixtures/saudi/round-13": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997329
+   "title": "2026-12-01",
+   "ts": 1796144964
   },
   "https://elgoon.com/fixtures/saudi/round-14": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997329
+   "title": "2026-12-01",
+   "ts": 1796144964
   },
   "https://elgoon.com/fixtures/saudi/round-15": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997329
+   "title": "2026-12-01",
+   "ts": 1796144964
   },
   "https://elgoon.com/fixtures/spain": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997322
+   "title": "2026-12-01",
+   "ts": 1796144957
   },
   "https://elgoon.com/fixtures/syria": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997328
+   "title": "2026-12-01",
+   "ts": 1796144963
   },
   "https://elgoon.com/fixtures/tunisia": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997326
+   "title": "2026-12-01",
+   "ts": 1796144960
   },
   "https://elgoon.com/fixtures/turkey": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997323
+   "title": "2026-12-01",
+   "ts": 1796144958
   },
   "https://elgoon.com/fixtures/u17-world-cup": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997327
+   "title": "2026-12-01",
+   "ts": 1796144962
   },
   "https://elgoon.com/insights": {
    "post_id": "1",
@@ -9387,8 +9487,8 @@
   },
   "https://elgoon.com/m/4763732": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999116
+   "title": "2026-12-01",
+   "ts": 1796125109
   },
   "https://elgoon.com/m/4763733": {
    "post_id": "1",
@@ -9397,18 +9497,18 @@
   },
   "https://elgoon.com/m/4763734": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999121
+   "title": "2026-12-01",
+   "ts": 1796126181
   },
   "https://elgoon.com/m/4763735": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999113
+   "title": "2026-12-01",
+   "ts": 1796125105
   },
   "https://elgoon.com/m/4763736": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999119
+   "title": "2026-12-01",
+   "ts": 1796126178
   },
   "https://elgoon.com/m/4763737": {
    "post_id": "1",
@@ -9422,8 +9522,8 @@
   },
   "https://elgoon.com/m/4763739": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999114
+   "title": "2026-12-01",
+   "ts": 1796125106
   },
   "https://elgoon.com/m/4763740": {
    "post_id": "1",
@@ -9525,6 +9625,26 @@
    "title": "2026-11-25",
    "ts": 1795566448
   },
+  "https://elgoon.com/m/4772984": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796126186
+  },
+  "https://elgoon.com/m/4772985": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796126186
+  },
+  "https://elgoon.com/m/4772986": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796126187
+  },
+  "https://elgoon.com/m/4772987": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796126186
+  },
   "https://elgoon.com/m/4772988": {
    "post_id": "1",
    "title": "2026-11-28",
@@ -9539,6 +9659,11 @@
    "post_id": "1",
    "title": "2026-11-28",
    "ts": 1795826298
+  },
+  "https://elgoon.com/m/4772991": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796126186
   },
   "https://elgoon.com/m/4772992": {
    "post_id": "1",
@@ -9632,13 +9757,13 @@
   },
   "https://elgoon.com/m/4789412": {
    "post_id": "1",
-   "title": "2026-11-09",
-   "ts": 1794184750
+   "title": "2026-12-01",
+   "ts": 1796126188
   },
   "https://elgoon.com/m/4789413": {
    "post_id": "1",
-   "title": "2026-11-09",
-   "ts": 1794184750
+   "title": "2026-12-01",
+   "ts": 1796126188
   },
   "https://elgoon.com/m/4789414": {
    "post_id": "1",
@@ -9667,8 +9792,8 @@
   },
   "https://elgoon.com/m/4789419": {
    "post_id": "1",
-   "title": "2026-11-09",
-   "ts": 1794184751
+   "title": "2026-12-01",
+   "ts": 1796126189
   },
   "https://elgoon.com/m/4797637": {
    "post_id": "1",
@@ -9722,13 +9847,13 @@
   },
   "https://elgoon.com/m/4798237": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999114
+   "title": "2026-12-01",
+   "ts": 1796125106
   },
   "https://elgoon.com/m/4798238": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999114
+   "title": "2026-12-01",
+   "ts": 1796125106
   },
   "https://elgoon.com/m/4798239": {
    "post_id": "1",
@@ -9782,33 +9907,33 @@
   },
   "https://elgoon.com/m/4800251": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999120
+   "title": "2026-12-01",
+   "ts": 1796126179
   },
   "https://elgoon.com/m/4800252": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999120
+   "title": "2026-12-01",
+   "ts": 1796126179
   },
   "https://elgoon.com/m/4800253": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999120
+   "title": "2026-12-01",
+   "ts": 1796126179
   },
   "https://elgoon.com/m/4800254": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999120
+   "title": "2026-12-01",
+   "ts": 1796126179
   },
   "https://elgoon.com/m/4800255": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999120
+   "title": "2026-12-01",
+   "ts": 1796126180
   },
   "https://elgoon.com/m/4800256": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999120
+   "title": "2026-12-01",
+   "ts": 1796126180
   },
   "https://elgoon.com/m/4800257": {
    "post_id": "1",
@@ -9817,8 +9942,8 @@
   },
   "https://elgoon.com/m/4800258": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999120
+   "title": "2026-12-01",
+   "ts": 1796126180
   },
   "https://elgoon.com/m/4800259": {
    "post_id": "1",
@@ -10050,15 +10175,25 @@
    "title": "2026-11-27",
    "ts": 1795739248
   },
+  "https://elgoon.com/m/4805301": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796145835
+  },
   "https://elgoon.com/m/4805302": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1796026705
+   "title": "2026-12-01",
+   "ts": 1796126182
   },
   "https://elgoon.com/m/4805304": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999124
+   "title": "2026-12-01",
+   "ts": 1796126183
+  },
+  "https://elgoon.com/m/4805308": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796126189
   },
   "https://elgoon.com/m/4806868": {
    "post_id": "1",
@@ -10137,13 +10272,13 @@
   },
   "https://elgoon.com/m/4806883": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999117
+   "title": "2026-12-01",
+   "ts": 1796126173
   },
   "https://elgoon.com/m/4806884": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999115
+   "title": "2026-12-01",
+   "ts": 1796125107
   },
   "https://elgoon.com/m/4806885": {
    "post_id": "1",
@@ -10152,13 +10287,23 @@
   },
   "https://elgoon.com/m/4806886": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999116
+   "title": "2026-12-01",
+   "ts": 1796126172
   },
   "https://elgoon.com/m/4806887": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999114
+   "title": "2026-12-01",
+   "ts": 1796125107
+  },
+  "https://elgoon.com/m/4806888": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796126187
+  },
+  "https://elgoon.com/m/4806894": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796126188
   },
   "https://elgoon.com/m/4828675": {
    "post_id": "1",
@@ -10977,8 +11122,8 @@
   },
   "https://elgoon.com/m/4886686": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999118
+   "title": "2026-12-01",
+   "ts": 1796126174
   },
   "https://elgoon.com/m/4886687": {
    "post_id": "1",
@@ -10987,8 +11132,8 @@
   },
   "https://elgoon.com/m/4886688": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999113
+   "title": "2026-12-01",
+   "ts": 1796125106
   },
   "https://elgoon.com/m/4886689": {
    "post_id": "1",
@@ -11007,8 +11152,8 @@
   },
   "https://elgoon.com/m/4886692": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999116
+   "title": "2026-12-01",
+   "ts": 1796125108
   },
   "https://elgoon.com/m/4886693": {
    "post_id": "1",
@@ -11017,18 +11162,18 @@
   },
   "https://elgoon.com/m/4886729": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999116
+   "title": "2026-12-01",
+   "ts": 1796125109
   },
   "https://elgoon.com/m/4886730": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1796008992
+   "title": "2026-12-01",
+   "ts": 1796126174
   },
   "https://elgoon.com/m/4886731": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999113
+   "title": "2026-12-01",
+   "ts": 1796125106
   },
   "https://elgoon.com/m/4886732": {
    "post_id": "1",
@@ -11047,8 +11192,8 @@
   },
   "https://elgoon.com/m/4886735": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999116
+   "title": "2026-12-01",
+   "ts": 1796125109
   },
   "https://elgoon.com/m/4890774": {
    "post_id": "1",
@@ -11107,33 +11252,33 @@
   },
   "https://elgoon.com/m/4890786": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999119
+   "title": "2026-12-01",
+   "ts": 1796126176
   },
   "https://elgoon.com/m/4890787": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999119
+   "title": "2026-12-01",
+   "ts": 1796126176
   },
   "https://elgoon.com/m/4890790": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999119
+   "title": "2026-12-01",
+   "ts": 1796126177
   },
   "https://elgoon.com/m/4890791": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999122
+   "title": "2026-12-01",
+   "ts": 1796126182
   },
   "https://elgoon.com/m/4890792": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999122
+   "title": "2026-12-01",
+   "ts": 1796126182
   },
   "https://elgoon.com/m/4890793": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999122
+   "title": "2026-12-01",
+   "ts": 1796126182
   },
   "https://elgoon.com/m/4891118": {
    "post_id": "1",
@@ -11332,13 +11477,13 @@
   },
   "https://elgoon.com/m/4899734": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999118
+   "title": "2026-12-01",
+   "ts": 1796126175
   },
   "https://elgoon.com/m/4899937": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999121
+   "title": "2026-12-01",
+   "ts": 1796126181
   },
   "https://elgoon.com/m/4899938": {
    "post_id": "1",
@@ -11357,48 +11502,143 @@
   },
   "https://elgoon.com/m/4900249": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999118
+   "title": "2026-12-01",
+   "ts": 1796126175
   },
   "https://elgoon.com/m/4900404": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999121
+   "title": "2026-12-01",
+   "ts": 1796126181
   },
   "https://elgoon.com/m/4900543": {
    "post_id": "1",
    "title": "2026-11-28",
    "ts": 1795826297
   },
+  "https://elgoon.com/m/4902386": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796146808
+  },
+  "https://elgoon.com/m/4902387": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796144093
+  },
+  "https://elgoon.com/m/4902388": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796145835
+  },
+  "https://elgoon.com/m/4902389": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796139605
+  },
+  "https://elgoon.com/m/4902390": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796146808
+  },
+  "https://elgoon.com/m/4902391": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796137720
+  },
+  "https://elgoon.com/m/4902392": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796135962
+  },
+  "https://elgoon.com/m/4902393": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796135963
+  },
+  "https://elgoon.com/m/4902394": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796126178
+  },
+  "https://elgoon.com/m/4902395": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796126178
+  },
   "https://elgoon.com/m/4902396": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999119
+   "title": "2026-12-01",
+   "ts": 1796126178
+  },
+  "https://elgoon.com/m/4902397": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796126177
+  },
+  "https://elgoon.com/m/4902398": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796126177
   },
   "https://elgoon.com/m/4902399": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999119
+   "title": "2026-12-01",
+   "ts": 1796126177
+  },
+  "https://elgoon.com/m/4902400": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796126176
+  },
+  "https://elgoon.com/m/4902401": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796126176
+  },
+  "https://elgoon.com/m/4903348": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796126185
+  },
+  "https://elgoon.com/m/4903405": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796126187
+  },
+  "https://elgoon.com/m/4903455": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796126187
+  },
+  "https://elgoon.com/m/4903466": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796126189
+  },
+  "https://elgoon.com/m/4903469": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796126188
   },
   "https://elgoon.com/m/558509": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999114
+   "title": "2026-12-01",
+   "ts": 1796125107
   },
   "https://elgoon.com/m/558510": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999121
+   "title": "2026-12-01",
+   "ts": 1796126181
   },
   "https://elgoon.com/m/558511": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999118
+   "title": "2026-12-01",
+   "ts": 1796126174
   },
   "https://elgoon.com/m/558512": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999117
+   "title": "2026-12-01",
+   "ts": 1796126173
   },
   "https://elgoon.com/m/558513": {
    "post_id": "1",
@@ -11417,13 +11657,13 @@
   },
   "https://elgoon.com/m/558516": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999121
+   "title": "2026-12-01",
+   "ts": 1796126180
   },
   "https://elgoon.com/m/558517": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999113
+   "title": "2026-12-01",
+   "ts": 1796125105
   },
   "https://elgoon.com/m/558518": {
    "post_id": "1",
@@ -11557,8 +11797,8 @@
   },
   "https://elgoon.com/m/559615": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999118
+   "title": "2026-12-01",
+   "ts": 1796126175
   },
   "https://elgoon.com/m/559616": {
    "post_id": "1",
@@ -11572,13 +11812,13 @@
   },
   "https://elgoon.com/m/559618": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999116
+   "title": "2026-12-01",
+   "ts": 1796125109
   },
   "https://elgoon.com/m/559619": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999114
+   "title": "2026-12-01",
+   "ts": 1796125107
   },
   "https://elgoon.com/m/559620": {
    "post_id": "1",
@@ -11797,8 +12037,8 @@
   },
   "https://elgoon.com/m/560654": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999117
+   "title": "2026-12-01",
+   "ts": 1796126173
   },
   "https://elgoon.com/m/560655": {
    "post_id": "1",
@@ -11807,13 +12047,13 @@
   },
   "https://elgoon.com/m/560656": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999113
+   "title": "2026-12-01",
+   "ts": 1796125105
   },
   "https://elgoon.com/m/560657": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999115
+   "title": "2026-12-01",
+   "ts": 1796125107
   },
   "https://elgoon.com/m/560658": {
    "post_id": "1",
@@ -11822,63 +12062,68 @@
   },
   "https://elgoon.com/m/560659": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999115
+   "title": "2026-12-01",
+   "ts": 1796125107
   },
   "https://elgoon.com/m/560660": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999115
+   "title": "2026-12-01",
+   "ts": 1796125108
   },
   "https://elgoon.com/m/560661": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999115
+   "title": "2026-12-01",
+   "ts": 1796125108
+  },
+  "https://elgoon.com/m/560662": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796126189
   },
   "https://elgoon.com/m/560663": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999124
+   "title": "2026-12-01",
+   "ts": 1796126183
   },
   "https://elgoon.com/m/560664": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999124
+   "title": "2026-12-01",
+   "ts": 1796126184
   },
   "https://elgoon.com/m/560665": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999124
+   "title": "2026-12-01",
+   "ts": 1796126184
   },
   "https://elgoon.com/m/560666": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999124
+   "title": "2026-12-01",
+   "ts": 1796126184
   },
   "https://elgoon.com/m/560667": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999125
+   "title": "2026-12-01",
+   "ts": 1796126185
   },
   "https://elgoon.com/m/560668": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999122
+   "title": "2026-12-01",
+   "ts": 1796126183
   },
   "https://elgoon.com/m/560669": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999124
+   "title": "2026-12-01",
+   "ts": 1796126184
   },
   "https://elgoon.com/m/560670": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999125
+   "title": "2026-12-01",
+   "ts": 1796126185
   },
   "https://elgoon.com/m/560671": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999125
+   "title": "2026-12-01",
+   "ts": 1796126185
   },
   "https://elgoon.com/m/564731": {
    "post_id": "1",
@@ -11987,8 +12232,8 @@
   },
   "https://elgoon.com/m/564758": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999117
+   "title": "2026-12-01",
+   "ts": 1796126174
   },
   "https://elgoon.com/m/564759": {
    "post_id": "1",
@@ -12002,8 +12247,8 @@
   },
   "https://elgoon.com/m/564761": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999113
+   "title": "2026-12-01",
+   "ts": 1796125106
   },
   "https://elgoon.com/m/564762": {
    "post_id": "1",
@@ -12012,13 +12257,13 @@
   },
   "https://elgoon.com/m/564763": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999121
+   "title": "2026-12-01",
+   "ts": 1796126181
   },
   "https://elgoon.com/m/564764": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999118
+   "title": "2026-12-01",
+   "ts": 1796126175
   },
   "https://elgoon.com/m/564765": {
    "post_id": "1",
@@ -12027,8 +12272,8 @@
   },
   "https://elgoon.com/m/564766": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999116
+   "title": "2026-12-01",
+   "ts": 1796125108
   },
   "https://elgoon.com/m/564767": {
    "post_id": "1",
@@ -12037,13 +12282,13 @@
   },
   "https://elgoon.com/m/564855": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999123
+   "title": "2026-12-01",
+   "ts": 1796126183
   },
   "https://elgoon.com/m/564857": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999125
+   "title": "2026-12-01",
+   "ts": 1796126185
   },
   "https://elgoon.com/m/565848": {
    "post_id": "1",
@@ -12162,18 +12407,18 @@
   },
   "https://elgoon.com/m/565871": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999117
+   "title": "2026-12-01",
+   "ts": 1796126173
   },
   "https://elgoon.com/m/565872": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999118
+   "title": "2026-12-01",
+   "ts": 1796126174
   },
   "https://elgoon.com/m/565873": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795999115
+   "title": "2026-12-01",
+   "ts": 1796125108
   },
   "https://elgoon.com/m/565874": {
    "post_id": "1",
@@ -12367,13 +12612,13 @@
   },
   "https://elgoon.com/news": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997316
+   "title": "2026-12-01",
+   "ts": 1796144949
   },
   "https://elgoon.com/news/egypt": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997316
+   "title": "2026-12-01",
+   "ts": 1796144950
   },
   "https://elgoon.com/news/egypt-p10": {
    "post_id": "1",
@@ -12437,8 +12682,8 @@
   },
   "https://elgoon.com/news/europe": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997316
+   "title": "2026-12-01",
+   "ts": 1796144950
   },
   "https://elgoon.com/news/europe-p10": {
    "post_id": "1",
@@ -12622,558 +12867,823 @@
   },
   "https://elgoon.com/numbers/afcon-qualifiers": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997337
+   "title": "2026-12-01",
+   "ts": 1796144971
   },
   "https://elgoon.com/numbers/algeria": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997338
+   "title": "2026-12-01",
+   "ts": 1796144972
   },
   "https://elgoon.com/numbers/champions-league": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997337
+   "title": "2026-12-01",
+   "ts": 1796144971
   },
   "https://elgoon.com/numbers/conference-league": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997339
+   "title": "2026-12-01",
+   "ts": 1796144973
   },
   "https://elgoon.com/numbers/egypt": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997334
+   "title": "2026-12-01",
+   "ts": 1796144969
   },
   "https://elgoon.com/numbers/england": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997334
+   "title": "2026-12-01",
+   "ts": 1796144969
   },
   "https://elgoon.com/numbers/europa-league": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997338
+   "title": "2026-12-01",
+   "ts": 1796144972
   },
   "https://elgoon.com/numbers/france": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997336
+   "title": "2026-12-01",
+   "ts": 1796144970
   },
   "https://elgoon.com/numbers/germany": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997335
+   "title": "2026-12-01",
+   "ts": 1796144970
   },
   "https://elgoon.com/numbers/italy": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997335
+   "title": "2026-12-01",
+   "ts": 1796144970
   },
   "https://elgoon.com/numbers/morocco": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997338
+   "title": "2026-12-01",
+   "ts": 1796144972
   },
   "https://elgoon.com/numbers/nations-league": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997337
+   "title": "2026-12-01",
+   "ts": 1796144971
   },
   "https://elgoon.com/numbers/saudi": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997337
+   "title": "2026-12-01",
+   "ts": 1796144971
   },
   "https://elgoon.com/numbers/spain": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997334
+   "title": "2026-12-01",
+   "ts": 1796144969
   },
   "https://elgoon.com/numbers/tunisia": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997338
+   "title": "2026-12-01",
+   "ts": 1796144972
   },
   "https://elgoon.com/numbers/turkey": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997336
+   "title": "2026-12-01",
+   "ts": 1796144970
   },
   "https://elgoon.com/numbers/u17-world-cup": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997339
+   "title": "2026-12-01",
+   "ts": 1796144973
   },
   "https://elgoon.com/scorers/algeria": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997320
+   "title": "2026-12-01",
+   "ts": 1796144955
   },
   "https://elgoon.com/scorers/caf-champions-league": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997319
+   "title": "2026-12-01",
+   "ts": 1796144954
   },
   "https://elgoon.com/scorers/caf-confederation-cup": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997319
+   "title": "2026-12-01",
+   "ts": 1796144954
   },
   "https://elgoon.com/scorers/champions-league": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997319
+   "title": "2026-12-01",
+   "ts": 1796144953
   },
   "https://elgoon.com/scorers/conference-league": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997320
+   "title": "2026-12-01",
+   "ts": 1796144955
   },
   "https://elgoon.com/scorers/egypt": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997317
+   "title": "2026-12-01",
+   "ts": 1796144950
   },
   "https://elgoon.com/scorers/egypt-capital-cup": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997321
+   "title": "2026-12-01",
+   "ts": 1796144956
   },
   "https://elgoon.com/scorers/egypt-cup": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997321
+   "title": "2026-12-01",
+   "ts": 1796144955
   },
   "https://elgoon.com/scorers/england": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997317
+   "title": "2026-12-01",
+   "ts": 1796144951
   },
   "https://elgoon.com/scorers/europa-league": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997319
+   "title": "2026-12-01",
+   "ts": 1796144954
   },
   "https://elgoon.com/scorers/france": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997318
+   "title": "2026-12-01",
+   "ts": 1796144952
   },
   "https://elgoon.com/scorers/germany": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997318
+   "title": "2026-12-01",
+   "ts": 1796144952
   },
   "https://elgoon.com/scorers/iraq": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997321
+   "title": "2026-12-01",
+   "ts": 1796144956
   },
   "https://elgoon.com/scorers/italy": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997317
+   "title": "2026-12-01",
+   "ts": 1796144952
   },
   "https://elgoon.com/scorers/morocco": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997320
+   "title": "2026-12-01",
+   "ts": 1796144954
   },
   "https://elgoon.com/scorers/saudi": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997318
+   "title": "2026-12-01",
+   "ts": 1796144953
   },
   "https://elgoon.com/scorers/spain": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997317
+   "title": "2026-12-01",
+   "ts": 1796144951
   },
   "https://elgoon.com/scorers/tunisia": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997320
+   "title": "2026-12-01",
+   "ts": 1796144955
   },
   "https://elgoon.com/scorers/turkey": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997318
+   "title": "2026-12-01",
+   "ts": 1796144953
   },
   "https://elgoon.com/scorers/u17-world-cup": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997321
+   "title": "2026-12-01",
+   "ts": 1796144956
   },
   "https://elgoon.com/standings/afcon-qualifiers": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998190
+   "title": "2026-12-01",
+   "ts": 1796125090
   },
   "https://elgoon.com/standings/algeria": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998188
+   "title": "2026-12-01",
+   "ts": 1796124340
   },
   "https://elgoon.com/standings/caf-champions-league": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998190
+   "title": "2026-12-01",
+   "ts": 1796125090
   },
   "https://elgoon.com/standings/caf-confederation-cup": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998190
+   "title": "2026-12-01",
+   "ts": 1796125090
   },
   "https://elgoon.com/standings/champions-league": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997342
+   "title": "2026-12-01",
+   "ts": 1796144975
   },
   "https://elgoon.com/standings/conference-league": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998189
+   "title": "2026-12-01",
+   "ts": 1796125089
   },
   "https://elgoon.com/standings/egypt": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997339
+   "title": "2026-12-01",
+   "ts": 1796144973
   },
   "https://elgoon.com/standings/egypt-second-division": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998189
+   "title": "2026-12-01",
+   "ts": 1796125089
   },
   "https://elgoon.com/standings/england": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997340
+   "title": "2026-12-01",
+   "ts": 1796144974
   },
   "https://elgoon.com/standings/europa-league": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997342
+   "title": "2026-12-01",
+   "ts": 1796144975
   },
   "https://elgoon.com/standings/france": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997341
+   "title": "2026-12-01",
+   "ts": 1796144974
   },
   "https://elgoon.com/standings/germany": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997340
+   "title": "2026-12-01",
+   "ts": 1796144974
   },
   "https://elgoon.com/standings/iraq": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998189
+   "title": "2026-12-01",
+   "ts": 1796125089
   },
   "https://elgoon.com/standings/italy": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997340
+   "title": "2026-12-01",
+   "ts": 1796144974
   },
   "https://elgoon.com/standings/morocco": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997342
+   "title": "2026-12-01",
+   "ts": 1796124340
   },
   "https://elgoon.com/standings/nations-league": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998190
+   "title": "2026-12-01",
+   "ts": 1796125090
   },
   "https://elgoon.com/standings/saudi": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997341
+   "title": "2026-12-01",
+   "ts": 1796144975
   },
   "https://elgoon.com/standings/spain": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997340
+   "title": "2026-12-01",
+   "ts": 1796144974
   },
   "https://elgoon.com/standings/syria": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998189
+   "title": "2026-12-01",
+   "ts": 1796125090
   },
   "https://elgoon.com/standings/tunisia": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998189
+   "title": "2026-12-01",
+   "ts": 1796125089
   },
   "https://elgoon.com/standings/turkey": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997341
+   "title": "2026-12-01",
+   "ts": 1796144975
   },
   "https://elgoon.com/team/abha": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998200
+   "title": "2026-12-01",
+   "ts": 1796125102
   },
   "https://elgoon.com/team/abu-qir-fertilizers": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998196
+   "title": "2026-12-01",
+   "ts": 1796125099
+  },
+  "https://elgoon.com/team/ac-milan": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796127128
   },
   "https://elgoon.com/team/al-ahli-saudi": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998198
+   "title": "2026-12-01",
+   "ts": 1796125100
   },
   "https://elgoon.com/team/al-ahly": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998190
+   "title": "2026-12-01",
+   "ts": 1796125091
   },
   "https://elgoon.com/team/al-diriyah": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998198
+   "title": "2026-12-01",
+   "ts": 1796125101
   },
   "https://elgoon.com/team/al-ettifaq": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998198
+   "title": "2026-12-01",
+   "ts": 1796125101
   },
   "https://elgoon.com/team/al-faisaly-saudi": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998199
+   "title": "2026-12-01",
+   "ts": 1796125102
   },
   "https://elgoon.com/team/al-fateh": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998200
+   "title": "2026-12-01",
+   "ts": 1796125102
   },
   "https://elgoon.com/team/al-fayha": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998199
+   "title": "2026-12-01",
+   "ts": 1796125102
   },
   "https://elgoon.com/team/al-hazem": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998199
+   "title": "2026-12-01",
+   "ts": 1796125102
   },
   "https://elgoon.com/team/al-hilal-saudi": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998197
+   "title": "2026-12-01",
+   "ts": 1796125099
   },
   "https://elgoon.com/team/al-hilal-sudan": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998193
+   "title": "2026-12-01",
+   "ts": 1796125093
   },
   "https://elgoon.com/team/al-ittihad-alexandria": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998194
+   "title": "2026-12-01",
+   "ts": 1796125094
   },
   "https://elgoon.com/team/al-ittihad-saudi": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998197
+   "title": "2026-12-01",
+   "ts": 1796125100
   },
   "https://elgoon.com/team/al-khaleej": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998198
+   "title": "2026-12-01",
+   "ts": 1796125101
   },
   "https://elgoon.com/team/al-kholood": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998199
+   "title": "2026-12-01",
+   "ts": 1796125101
   },
   "https://elgoon.com/team/al-masry": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998195
+   "title": "2026-12-01",
+   "ts": 1796125098
   },
   "https://elgoon.com/team/al-mokawloon": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998194
+   "title": "2026-12-01",
+   "ts": 1796125094
   },
   "https://elgoon.com/team/al-nassr": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998197
+   "title": "2026-12-01",
+   "ts": 1796125100
   },
   "https://elgoon.com/team/al-qadsiah": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998197
+   "title": "2026-12-01",
+   "ts": 1796125100
   },
   "https://elgoon.com/team/al-riyadh": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998199
+   "title": "2026-12-01",
+   "ts": 1796125101
   },
   "https://elgoon.com/team/al-shabab-saudi": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998198
+   "title": "2026-12-01",
+   "ts": 1796125101
   },
   "https://elgoon.com/team/al-taawoun": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998200
+   "title": "2026-12-01",
+   "ts": 1796125102
+  },
+  "https://elgoon.com/team/alaves": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796126840
   },
   "https://elgoon.com/team/arsenal": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998192
+   "title": "2026-12-01",
+   "ts": 1796125092
+  },
+  "https://elgoon.com/team/aston-villa": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796125103
+  },
+  "https://elgoon.com/team/atalanta": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796127129
+  },
+  "https://elgoon.com/team/athletic-bilbao": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796126840
+  },
+  "https://elgoon.com/team/atletico-madrid": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796126839
   },
   "https://elgoon.com/team/barcelona": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998191
+   "title": "2026-12-01",
+   "ts": 1796125092
   },
   "https://elgoon.com/team/besiktas": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998193
+   "title": "2026-12-01",
+   "ts": 1796125093
+  },
+  "https://elgoon.com/team/bologna": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796127129
+  },
+  "https://elgoon.com/team/bournemouth": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796125103
+  },
+  "https://elgoon.com/team/brentford": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796125103
+  },
+  "https://elgoon.com/team/brighton": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796125103
+  },
+  "https://elgoon.com/team/cagliari": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796127130
+  },
+  "https://elgoon.com/team/celta-vigo": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796126841
   },
   "https://elgoon.com/team/ceramica-cleopatra": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998194
+   "title": "2026-12-01",
+   "ts": 1796125094
   },
   "https://elgoon.com/team/chelsea": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998192
+   "title": "2026-12-01",
+   "ts": 1796125093
+  },
+  "https://elgoon.com/team/como": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796127129
+  },
+  "https://elgoon.com/team/coventry-city": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796125105
+  },
+  "https://elgoon.com/team/crystal-palace": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796125105
+  },
+  "https://elgoon.com/team/deportivo-la-coruna": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796126841
   },
   "https://elgoon.com/team/egypt": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998191
+   "title": "2026-12-01",
+   "ts": 1796125091
   },
   "https://elgoon.com/team/el-gouna": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998197
+   "title": "2026-12-01",
+   "ts": 1796125099
   },
   "https://elgoon.com/team/el-qanah": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998195
+   "title": "2026-12-01",
+   "ts": 1796125098
+  },
+  "https://elgoon.com/team/elche": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796126842
   },
   "https://elgoon.com/team/enppi": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998196
+   "title": "2026-12-01",
+   "ts": 1796125099
+  },
+  "https://elgoon.com/team/espanyol": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796126840
+  },
+  "https://elgoon.com/team/everton": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796125103
   },
   "https://elgoon.com/team/fenerbahce": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998193
+   "title": "2026-12-01",
+   "ts": 1796125093
+  },
+  "https://elgoon.com/team/fiorentina": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796127129
+  },
+  "https://elgoon.com/team/frosinone": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796127131
+  },
+  "https://elgoon.com/team/fulham": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796125104
   },
   "https://elgoon.com/team/galatasaray": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998193
+   "title": "2026-12-01",
+   "ts": 1796125093
+  },
+  "https://elgoon.com/team/genoa": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796127130
+  },
+  "https://elgoon.com/team/getafe": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796126841
   },
   "https://elgoon.com/team/ghazl-el-mahalla": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998196
+   "title": "2026-12-01",
+   "ts": 1796125099
+  },
+  "https://elgoon.com/team/hull-city": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796125104
+  },
+  "https://elgoon.com/team/inter-milan": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796127128
+  },
+  "https://elgoon.com/team/ipswich-town": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796125104
+  },
+  "https://elgoon.com/team/juventus": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796127128
+  },
+  "https://elgoon.com/team/lazio": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796127129
+  },
+  "https://elgoon.com/team/lecce": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796127130
+  },
+  "https://elgoon.com/team/leeds-united": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796125104
+  },
+  "https://elgoon.com/team/levante": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796126842
   },
   "https://elgoon.com/team/liverpool": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998192
+   "title": "2026-12-01",
+   "ts": 1796125092
+  },
+  "https://elgoon.com/team/malaga": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796126842
   },
   "https://elgoon.com/team/man-city": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998192
+   "title": "2026-12-01",
+   "ts": 1796125092
   },
   "https://elgoon.com/team/man-united": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998192
+   "title": "2026-12-01",
+   "ts": 1796125092
   },
   "https://elgoon.com/team/modern-sport": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998194
+   "title": "2026-12-01",
+   "ts": 1796125094
+  },
+  "https://elgoon.com/team/monza": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796127131
+  },
+  "https://elgoon.com/team/napoli": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796127128
   },
   "https://elgoon.com/team/national-bank-egypt": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998194
+   "title": "2026-12-01",
+   "ts": 1796125095
   },
   "https://elgoon.com/team/neom": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998197
+   "title": "2026-12-01",
+   "ts": 1796125100
+  },
+  "https://elgoon.com/team/newcastle": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796125103
+  },
+  "https://elgoon.com/team/nottingham-forest": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796125104
+  },
+  "https://elgoon.com/team/osasuna": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796126841
+  },
+  "https://elgoon.com/team/parma": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796127130
   },
   "https://elgoon.com/team/petrojet": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998195
+   "title": "2026-12-01",
+   "ts": 1796125097
   },
   "https://elgoon.com/team/petrol-asyut": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998196
+   "title": "2026-12-01",
+   "ts": 1796125099
   },
   "https://elgoon.com/team/pyramids": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998191
+   "title": "2026-12-01",
+   "ts": 1796125091
+  },
+  "https://elgoon.com/team/racing-santander": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796126840
+  },
+  "https://elgoon.com/team/rayo-vallecano": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796126841
+  },
+  "https://elgoon.com/team/real-betis": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796126839
   },
   "https://elgoon.com/team/real-madrid": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998191
+   "title": "2026-12-01",
+   "ts": 1796125091
+  },
+  "https://elgoon.com/team/real-sociedad": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796126839
+  },
+  "https://elgoon.com/team/roma": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796127128
+  },
+  "https://elgoon.com/team/sassuolo": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796127130
+  },
+  "https://elgoon.com/team/sevilla": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796126839
   },
   "https://elgoon.com/team/smouha": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998195
+   "title": "2026-12-01",
+   "ts": 1796125097
   },
   "https://elgoon.com/team/sudan": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998193
+   "title": "2026-12-01",
+   "ts": 1796125094
+  },
+  "https://elgoon.com/team/sunderland": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796125105
   },
   "https://elgoon.com/team/tala-ea-el-gaish": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998195
+   "title": "2026-12-01",
+   "ts": 1796125098
+  },
+  "https://elgoon.com/team/torino": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796127129
+  },
+  "https://elgoon.com/team/tottenham": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796125103
   },
   "https://elgoon.com/team/trabzonspor": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998193
+   "title": "2026-12-01",
+   "ts": 1796125093
+  },
+  "https://elgoon.com/team/udinese": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796127130
+  },
+  "https://elgoon.com/team/valencia": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796126841
+  },
+  "https://elgoon.com/team/venezia": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796127131
+  },
+  "https://elgoon.com/team/villarreal": {
+   "post_id": "1",
+   "title": "2026-12-01",
+   "ts": 1796126840
   },
   "https://elgoon.com/team/wadi-degla": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998196
+   "title": "2026-12-01",
+   "ts": 1796125098
   },
   "https://elgoon.com/team/zamalek": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998191
+   "title": "2026-12-01",
+   "ts": 1796125091
   },
   "https://elgoon.com/team/zed": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795998195
+   "title": "2026-12-01",
+   "ts": 1796125097
   },
   "https://elgoon.com/tv": {
    "post_id": "1",
-   "title": "2026-11-30",
-   "ts": 1795997339
+   "title": "2026-12-01",
+   "ts": 1796144973
   },
   "https://yallascore.site/": {
    "post_id": "1",
@@ -17142,6 +17652,11 @@
    "title": "🔔 انطلقت المباراة: ريال مدريد × إشبيلية",
    "ts": 1792350306
   },
+  "4763736": {
+   "post_id": "104238901487012_1509822014590575",
+   "title": "🔔 انطلقت المباراة: غوز تبة × طرابزون سبور",
+   "ts": 1796054618
+  },
   "4763753": {
    "post_id": "104238901487012_1486962820209828",
    "title": "🔔 انطلقت المباراة: ألانيا سبور × طرابزون سبور",
@@ -17206,6 +17721,11 @@
    "post_id": "104238901487012_1502476975325079",
    "title": "🔔 انطلقت المباراة: الأهلي × بيراميدز",
    "ts": 1795457133
+  },
+  "4805302": {
+   "post_id": "104238901487012_1511012657804844",
+   "title": "🔔 انطلقت المباراة: بيراميدز × مودرن سبورت",
+   "ts": 1796148217
   },
   "4828413": {
    "post_id": "104238901487012_1504696681769775",
@@ -17354,6 +17874,11 @@
   }
  },
  "posted_match-after": {
+  "after:4763736": {
+   "post_id": "104238901487012_1509968401242603",
+   "title": "أرقام بعد غوز تبة × طرابزون سبور",
+   "ts": 1796064370
+  },
   "after:4891968": {
    "post_id": "104238901487012_1507635681475875",
    "title": "أرقام بعد الحزم × النصر",
@@ -17363,6 +17888,11 @@
    "post_id": "104238901487012_1507990538107056",
    "title": "أرقام بعد الأهلي × التعاون",
    "ts": 1795903819
+  },
+  "after:558510": {
+   "post_id": "104238901487012_1510101711229272",
+   "title": "أرقام بعد كالياري × ميلان",
+   "ts": 1796075672
   },
   "after:558512": {
    "post_id": "104238901487012_1509051828000927",
@@ -17522,6 +18052,11 @@
    "post_id": "104238901487012_1509524414620335",
    "title": "غوز تبة x طرابزون سبور",
    "ts": 1796033353
+  },
+  "2026-12-01": {
+   "post_id": "104238901487012_1510700687836041",
+   "title": "بيراميدز x مودرن سبورت",
+   "ts": 1796126910
   }
  },
  "posted_pred": {
@@ -18291,6 +18826,21 @@
    "post_id": "5/5",
    "title": "موعد مباراة بيراميدز ومودرن سبورت بكأس عاصمة مصر والقناة الناقلة",
    "ts": 1796027879
+  },
+  "1313": {
+   "post_id": "5/5",
+   "title": "موعد مباراة غوز تبة وطرابزون سبور اليوم والقناة الناقلة",
+   "ts": 1796044125
+  },
+  "1314": {
+   "post_id": "5/5",
+   "title": "نتيجة مباراة بشكتاش وجلطة سراي 1-1: فلاهوفيتش عادل أمام المتصدر",
+   "ts": 1796076571
+  },
+  "1316": {
+   "post_id": "5/5",
+   "title": "موعد مباراة ريال سوسيداد وريال مدريد والقناة الناقلة",
+   "ts": 1796130589
   },
   "623": {
    "post_id": "1/1",
@@ -19204,6 +19754,26 @@
    "title": "{\"title\": \"⚽ هدف! الأهلي 0 - 2 بيراميدز\", \"body\": \"🥅 مصطفى فتحي · الدقيقة 48\", \"",
    "ts": 1795461453
   },
+  "goal:4805302:1:pyramids": {
+   "post_id": "2/2",
+   "title": "{\"title\": \"⚽ هدف! بيراميدز 1 - 0 مودرن سبورت\", \"body\": \"🥅 عودة الفاخوري · الدقيق",
+   "ts": 1796149837
+  },
+  "goal:4805302:2:pyramids": {
+   "post_id": "2/2",
+   "title": "{\"title\": \"⚽ هدف! بيراميدز 2 - 0 مودرن سبورت\", \"body\": \"🥅 أحمد عبدالقادر · الدقي",
+   "ts": 1796150569
+  },
+  "goal:4805302:3:pyramids": {
+   "post_id": "2/2",
+   "title": "{\"title\": \"⚽ هدف! بيراميدز 2 - 1 مودرن سبورت\", \"body\": \"🥅 محمود الحلواني · الدقي",
+   "ts": 1796152360
+  },
+  "goal:4805302:4:pyramids": {
+   "post_id": "2/2",
+   "title": "{\"title\": \"⚽ هدف! بيراميدز 2 - 2 مودرن سبورت\", \"body\": \"🥅 محمود الحلواني · الدقي",
+   "ts": 1796153321
+  },
   "goal:4828427:1:real-madrid": {
    "post_id": "1/1",
    "title": "{\"title\": \"⚽ هدف! ريال مدريد 0 - 1 آيندهوفن\", \"body\": \"🥅 إيفان بيريشيتش · الدقيق",
@@ -19273,6 +19843,11 @@
    "post_id": "1/1",
    "title": "{\"title\": \"🔔 انطلقت المباراة: الأهلي × بيراميدز\", \"body\": \"الدوري المصري\", \"url\"",
    "ts": 1795457135
+  },
+  "ko:4805302:pyramids": {
+   "post_id": "2/2",
+   "title": "{\"title\": \"🔔 انطلقت المباراة: بيراميدز × مودرن سبورت\", \"body\": \"\", \"url\": \"https",
+   "ts": 1796148218
   },
   "ko:4828427:real-madrid": {
    "post_id": "1/1",
@@ -19369,6 +19944,11 @@
    "title": "موعد مباراة بيراميدز ومودرن سبورت بكأس عاصمة مصر والقناة الناقلة",
    "ts": 1796026091
   },
+  "pre:4805302:pyramids": {
+   "post_id": "2/2",
+   "title": "⏰ بيراميدز × مودرن سبورت الساعة 20:00",
+   "ts": 1796139614
+  },
   "pre:4886687:pyramids": {
    "post_id": "2/2",
    "title": "⏰ بيراميدز × المغرب الفاسي الساعة 18:00",
@@ -19407,6 +19987,12 @@
    "s": "0-0",
    "title": "مالاوي - مصر",
    "ts": 1794928361
+  },
+  "4763736": {
+   "post_id": "1679670067125349",
+   "s": "0-1",
+   "title": "غوز تبة - طرابزون سبور",
+   "ts": 1796063100
   },
   "4763753": {
    "post_id": "2222424875344913",
@@ -20028,6 +20614,11 @@
    "title": "results reel 2026-11-29",
    "ts": 1795990706
   },
+  "day:2026-11-30": {
+   "post_id": "1182660044449303",
+   "title": "results reel 2026-11-30",
+   "ts": 1796077097
+  },
   "file:ahly-pyramids-2026-11-23": {
    "post_id": "980689774737066",
    "title": "reel ahly-pyramids-2026-11-23",
@@ -20078,6 +20669,11 @@
    "title": "h2h reel arsenal-man-city 2026-11-29",
    "ts": 1795954230
   },
+  "h2h:galatasaray-besiktas:2026-11-30": {
+   "post_id": "1417353603557450",
+   "title": "h2h reel galatasaray-besiktas 2026-11-30",
+   "ts": 1796041498
+  },
   "moment:salah-congo-2017": {
    "post_id": "1424459779896084",
    "title": "ليلة برج العرب — صلاح وضربة جزاء 28 سنة",
@@ -20087,6 +20683,11 @@
    "post_id": "104238901487012_1503643598541750",
    "title": "حركة الجدول بعد الجولة 11 من الدوري الإنجليزي",
    "ts": 1795553291
+  },
+  "movers:Premier League:R12:2026-27": {
+   "post_id": "104238901487012_1509928194579957",
+   "title": "حركة الجدول بعد الجولة 12 من الدوري الإنجليزي",
+   "ts": 1796062273
   },
   "movers:Primera Division:R13:2026-27": {
    "post_id": "104238901487012_1503507255222051",
@@ -20112,6 +20713,11 @@
    "post_id": "2012515539663668",
    "title": "scorers الدوري الإسباني R13",
    "ts": 1795530594
+  },
+  "scorers:Primera Division:2026-27:R14": {
+   "post_id": "1117129078020665",
+   "title": "scorers الدوري الإسباني R14",
+   "ts": 1796136047
   },
   "today:2026-11-21": {
    "post_id": "2343168046433058",
@@ -20162,6 +20768,11 @@
    "post_id": "1853464022447085",
    "title": "fixtures reel 2026-11-30",
    "ts": 1796029837
+  },
+  "today:2026-12-01": {
+   "post_id": "1210559481637418",
+   "title": "fixtures reel 2026-12-01",
+   "ts": 1796124452
   }
  },
  "posted_round-scenario": {
@@ -20202,6 +20813,11 @@
    "title": "▶️ انطلق الشوط الثاني: ديبورتيفو لاكورونيا 1 - 2 برشلونة",
    "ts": 1795969410
   },
+  "4763736": {
+   "post_id": "104238901487012_1509879871251456",
+   "title": "▶️ انطلق الشوط الثاني: غوز تبة 0 - 0 طرابزون سبور",
+   "ts": 1796058576
+  },
   "4804735": {
    "post_id": "104238901487012_1502378148668295",
    "title": "▶️ انطلق الشوط الثاني: الجونة 0 - 2 الزمالك",
@@ -20211,6 +20827,11 @@
    "post_id": "104238901487012_1502526905320086",
    "title": "▶️ انطلق الشوط الثاني: الأهلي 0 - 1 بيراميدز",
    "ts": 1795461296
+  },
+  "4805302": {
+   "post_id": "104238901487012_1511081934464583",
+   "title": "▶️ انطلق الشوط الثاني: بيراميدز 2 - 0 مودرن سبورت",
+   "ts": 1796152173
   },
   "4828413": {
    "post_id": "104238901487012_1504739251765518",
@@ -22984,6 +23605,11 @@
    "post_id": "104238901487012_1464944149078362",
    "title": "xi 4750830",
    "ts": 1792249844
+  },
+  "4763736": {
+   "post_id": "104238901487012_1509747954597981",
+   "title": "xi 4763736",
+   "ts": 1796049637
   },
   "4763753": {
    "post_id": "104238901487012_1486883606884416",
