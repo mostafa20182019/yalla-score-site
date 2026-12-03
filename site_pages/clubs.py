@@ -34,6 +34,11 @@ def club_pages(_plog, _preds, articles, forms, m_all, season, st_by_comp, urls,
     os.makedirs(os.path.join(DIST, "my"), exist_ok=True)     # «تابع فريقك» fragments
     club_matches_src = sorted(m_all.values(),
                               key=lambda m: m.get("kickoff") or "")
+    from site_lib import pastseason as _PSN
+    from site_lib import posline as _PL
+    from site_lib import yearnums as _YN
+    from site_lib.names import ar_team_in as _ar_in
+    _prev_seasons = _PSN.load_all()
     for tp in TEAM_PAGES:
         name, slug = tp["name"], tp["slug"]
         league_ar = comp_label(tp["league"])
@@ -408,6 +413,16 @@ def club_pages(_plog, _preds, articles, forms, m_all, season, st_by_comp, urls,
             _wt(f"team/{slug}.ics", _ics)
             cal_menu = _CAL.menu_html(f"أضف مباريات {name} إلى تقويمك", _CAL.google_subscribe(f"/team/{slug}.ics"),
                                       f"webcal://{_CAL.HOST}/team/{slug}.ics")
+        # «مركزه بعد كل مباراة» and «عام <year> بالأرقام» (2026-12-03): both
+        # from the league's results, both silent unless the count closes on
+        # the league table's own row for the club
+        _lg = (bycomp or {}).get(tp["league"])
+        _raw = (srow or {}).get("team")
+        posline = _PL.line_html(_PL.steps(_lg, _raw), name, league_ar, srow, _PL.today(_lg, _raw)) if (srow and _lg) else ""
+        year_nb = _YN.year_html(
+            _YN.year_numbers(_raw, int(REF_TODAY[:4]),
+                             next((s for s in _prev_seasons if s["competition"] == tp["league"]), None), _lg, srow),
+            name, league_ar, lambda raw, _c=tp["league"]: _PSN.name_of(raw, _c, _ar_in)) if (srow and _lg) else ""
         popup = pred_pop([page_head, crumbs_ld, _img, _pos] + up_rows + last_rows
                          + [table_heading, table, club_ld])
         write(f"team/{slug}.html", render(
@@ -417,6 +432,7 @@ def club_pages(_plog, _preds, articles, forms, m_all, season, st_by_comp, urls,
             up_rows=[Markup(x) for x in up_rows], last_rows=[Markup(x) for x in last_rows],
             news=news_items, has_table=bool(st and st.get("table")),
             table_heading=Markup(table_heading), table=Markup(table),
+            posline=Markup(posline), year_nb=Markup(year_nb),
             group_tables=group_tables, season=season,
             up_more_txt=more_matches_txt(len(up_more)), last_more_txt=more_matches_txt(len(last_more)),
             up_more=[Markup(x) for x in up_more], last_more=[Markup(x) for x in last_more],

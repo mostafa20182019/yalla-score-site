@@ -532,6 +532,14 @@ def fixtures_pages(fx_by_comp, season, st_by_comp, urls, groups_by_comp=None, m_
         from site_lib.qualify import outlook_html as _outlook_html
         groups_panel += _outlook_html(comp, label, (groups_by_comp or {}).get(comp),
                                       (bycomp or {}).get(comp) if bycomp is not None else None)
+        # «مسار البطولة» (site_lib/bracket.py, 2026-12-03): a cup's knockout
+        # rounds side by side, from the feed's own stages
+        from site_lib import bracket as _BK
+        bracket = _BK.bracket_html(
+            rounds, label, ar_team,
+            lambda m: {"href": match_url(m) if m.get("match_id") in _pool else None,
+                       "when": fmt_day(m.get("kickoff")) if m.get("kickoff") else ""},
+            enrich=lambda m: _pool.get(m.get("match_id")))
         _links = [f'<a href="/">مباريات اليوم ←</a>']
         # a round as its own page (site_lib/rounds.py, 2026-11-27): the round
         # on show, the one before and the one after
@@ -574,7 +582,7 @@ def fixtures_pages(fx_by_comp, season, st_by_comp, urls, groups_by_comp=None, m_
             rounds_panel=Markup(rounds_panel),
             next_title=next_title, next_rows=[Markup(x) for x in next_rows],
             faq=Markup(faq_html), popup=Markup(pred_pop(next_rows)),
-            groups_panel=Markup(groups_panel),
+            groups_panel=Markup(groups_panel), bracket=Markup(bracket),
             staged=any(r.get("label") for r in rounds),
             links=[Markup(x) for x in _links], crumbs_ld=Markup(crumbs_ld),
             page_foot=Markup(foot()), rounds_js=Markup(ROUNDS_JS)))

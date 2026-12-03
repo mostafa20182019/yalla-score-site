@@ -2093,6 +2093,52 @@ a.lt-tb{text-decoration:none}
    coloured emoji */
 @media(max-width:1080px){.mlist>.mrow>.mfact{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;grid-column:1/-1;min-width:0;overflow:hidden;font-size:.76rem;line-height:1.5;font-weight:700;color:var(--muted);text-align:center;padding-top:2px}
   .mlist>.mrow>.mfact::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green-d);margin-inline-end:6px;vertical-align:middle}}
+/* the minutes ribbon on a finished match page (site_lib/ribbon.py, 2026-12-03) */
+.rb-box{padding:0 14px}
+.rb-name{font-weight:800;font-size:.82rem;color:var(--muted)}
+.rb-row{position:relative;height:46px}
+.rb-e{position:absolute;transform:translateX(50%);display:flex;flex-direction:column;align-items:center;line-height:1}
+[dir=ltr] .rb-e{transform:translateX(-50%)}
+.rb-h .rb-e{bottom:3px}
+.rb-a .rb-e{top:3px;flex-direction:column-reverse}
+.rb-g i{width:13px;height:13px;border-radius:50%;background:var(--green-d);border:2px solid #fff;box-shadow:0 0 0 1px var(--green-d)}
+.rb-g small{font-size:.66rem;font-weight:800;color:var(--ink);margin:2px 0}
+.rb-h .rb-g.rb-up{bottom:24px}
+.rb-a .rb-g.rb-up{top:24px}
+.rb-c i{width:7px;height:11px;border-radius:2px;background:#facc15;border:1px solid #ca8a04}
+.rb-c.rb-r i{background:#dc2626;border-color:#991b1b}
+.rb-h .rb-c{bottom:30px}
+.rb-a .rb-c{top:30px}
+.rb-axis{position:relative;height:20px;border-top:3px solid #cbd5e1;margin:0}
+.rb-axis span{position:absolute;top:2px;transform:translateX(50%);font-size:.66rem;font-weight:800;color:var(--muted)}
+.rb-axis span::before{content:"";position:absolute;top:-7px;inset-inline-start:50%;width:2px;height:7px;background:#94a3b8}
+.rb .rb-key{margin:10px 0 0}
+.rb-k{display:inline-block;vertical-align:middle;margin-inline:8px 2px}
+.rb-kg{width:11px;height:11px;border-radius:50%;background:var(--green-d)}
+.rb-ky,.rb-kr{width:7px;height:11px;border-radius:2px;background:#facc15;border:1px solid #ca8a04}
+.rb-kr{background:#dc2626;border-color:#991b1b}
+/* a club's place after each league match (site_lib/posline.py, 2026-12-03) */
+.pl-box{position:relative;padding:0 0 0 0;margin-bottom:10px}
+.pl-svg{display:block;width:100%;height:auto;max-height:190px}
+.pl-g{stroke:#e2e8f0;stroke-width:1;stroke-dasharray:3 3}
+.pl-l{fill:none;stroke:var(--green-d);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.pl-svg circle{fill:var(--green-d)}
+.pl-top,.pl-bot{position:absolute;inset-inline-start:0;font-size:.66rem;font-weight:800;color:var(--muted);background:var(--card);padding:0 4px}
+.pl-top{top:0}
+.pl-bot{bottom:0}
+.yr-l{margin:6px 0;font-weight:700}
+/* a cup's knockout rounds side by side (site_lib/bracket.py, 2026-12-03) */
+.bk-wrap{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;-webkit-overflow-scrolling:touch}
+.bk-col{flex:0 0 172px;display:flex;flex-direction:column;gap:8px;justify-content:space-around}
+.bk-col h3{margin:0 0 2px;font-size:.84rem;font-weight:900;color:var(--muted);text-align:center}
+.bk-m{display:block;background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:6px 8px;color:var(--ink);text-decoration:none}
+.bk-t{display:flex;align-items:center;gap:6px;font-size:.8rem;font-weight:700;padding:2px 0}
+.bk-t bdi{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bk-w{font-weight:900}
+.bk-w bdi::after{content:" ✓";color:var(--green-d)}
+.bk-s{min-width:16px;text-align:center}
+.bk-p{color:var(--muted);font-weight:700;font-size:.7rem}
+.bk-d{display:block;color:var(--muted);font-weight:700;font-size:.68rem;margin-top:2px}
 /* the «الجون» cover placeholder (media/ph-*.svg, 16:9) is shown WHOLE on its
    own blue: a wide box with object-fit:cover sliced the logo on desktop
    (user, 2026-11-11: the Inzaghi story's hero at 1780x500). Last in the file:

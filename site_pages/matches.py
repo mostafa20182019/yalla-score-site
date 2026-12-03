@@ -473,7 +473,11 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
             # then «N أرقام من المباراة» (site_lib/five.py, 2026-12-03): the same
             # numbers and the match's own events as lines, with their image
             from site_lib import five as _FV
-            details = (match_stats_html((mstats or {}).get(str(mid)), h_ar, a_ar)
+            # and above them the goals and cards on a line of minutes
+            # (site_lib/ribbon.py, 2026-12-03)
+            from site_lib import ribbon as _RB
+            details = (_RB.ribbon_html(m, _det[0] if _det else None, _det[1] if _det else False, h_ar, a_ar)
+                       + match_stats_html((mstats or {}).get(str(mid)), h_ar, a_ar)
                        + _FV.five_html(m, (mstats or {}).get(str(mid)), _det[0] if _det else None,
                                        _det[1] if _det else False, h_ar, a_ar,
                                        _PF._shot_attrs(m, "أرقام من المباراة", True), _PF.SHOT_BTN)
