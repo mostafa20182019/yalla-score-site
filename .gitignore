@@ -48,3 +48,4 @@ wp/*.xml
 # they stay out of git; the JSON in clips/ names the file and its source URL
 clips/video/
 data/venues.json
+data/missing.json

@@ -195,6 +195,9 @@ def build():
     # file, and a played match's own details entry over it
     from site_lib import venue as _VN
     print(f"  + grounds: {_VN.setup(_details_raw, load('venues.json'))} matches")
+    # the missing players of a coming match (site_lib/missing.py, 2026-12-03)
+    from site_lib import missing as _MS
+    print(f"  + missing players: {_MS.setup(load('missing.json'))} matches")
     # ONE rule for a finished match: the frozen archive first (results_archive.py,
     # 2026-09-24 - python's heir to Oracle's MATCH_RESULTS), the feed files below
     # it. These are dict.update() layers and the LAST one wins, so the archive is

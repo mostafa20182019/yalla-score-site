@@ -1502,6 +1502,100 @@ def _venue_of(game):
     return {"n": n, "cc": cc} if len(cc) == 2 else {"n": n}
 
 
+MISSING_DAYS = 2        # the coming matches whose missing players are asked for
+MISSING_CAP = 10        # game-page calls a run
+MISSING_REFRESH_H = 6   # a stored list is asked again after this
+
+
+def _missing_of(game):
+    """The players the feed lists as out of THIS game (2026-12-03, item 65):
+    {"h": [...], "a": [...]}, each {n, k, why, ret, sus, doubt} -
+    k "inj" (why = the injury as the feed words it, ret = its expected
+    return, raw), "sus" (sus = 1 red card / 2 yellow cards) or "out" (listed
+    with no reason); doubt = the feed's «doubtful». Coaches and the players
+    in the eleven or on the bench are not part of it."""
+    names = {m.get("id"): " ".join(str(m.get("name") or "").split()) for m in (game or {}).get("members") or []}
+    out = {}
+    for key, side in (("h", "homeCompetitor"), ("a", "awayCompetitor")):
+        rows = []
+        for m in (((game or {}).get(side) or {}).get("lineups") or {}).get("members") or []:
+            if m.get("status") not in (3, 5):
+                continue
+            n = names.get(m.get("id"))
+            if not n:
+                continue
+            inj, sus = m.get("injury") or {}, m.get("suspension") or {}
+            row = {"n": n, "doubt": bool(m.get("status") == 5 or m.get("isDoubtful"))}
+            if sus:
+                row.update(k="sus", sus=sus.get("id"))
+            elif inj.get("categoryId") == 1:
+                row.update(k="inj", why=(inj.get("reason") or "").strip(), ret=(inj.get("expectedReturn") or "").strip())
+            else:
+                row.update(k="out")
+            rows.append(row)
+        out[key] = rows
+    return out
+
+
+def fetch_upcoming_missing(prev, fetch=None, now=None):
+    """The missing players of the matches of the next MISSING_DAYS days ->
+    ([items], debug). Only a game the feed's list flags (hasMissingPlayers) is
+    asked: MISSING_CAP game pages a run, the soonest match first, a match
+    asked again after MISSING_REFRESH_H hours. Items: {match_id, home, away,
+    date, at (ISO time of the read), missing: {h, a}}. Never raises."""
+    fetch = fetch or _s365
+    now = now or datetime.now(CAIRO)
+    today = now.date()
+    keep_from = (today - timedelta(days=3)).isoformat()
+    old = {str(e.get("match_id")): e for e in prev or [] if (e.get("date") or "") >= keep_from}
+    dbg = {"flagged": 0, "fetched": 0, "kept": 0, "fails": 0}
+    q = f"appTypeId=5&competitions={S365_ALL_COMPS}&langId=27&timezoneName=Africa/Cairo"
+    try:
+        games = (fetch(f"games/current/?{q}&showOdds=false").get("games") or [])
+    except Exception as e:
+        dbg["error"] = repr(e)
+        return list(old.values()), dbg
+    cands = []
+    for g in games:
+        if g.get("statusGroup") != 2 or not g.get("hasMissingPlayers"):
+            continue
+        try:
+            ko = datetime.fromisoformat(g.get("startTime") or "").astimezone(CAIRO)
+        except Exception:
+            continue
+        if 0 <= (ko.date() - today).days <= MISSING_DAYS and ko > now:
+            cands.append((ko, g))
+    dbg["flagged"] = len(cands)
+    cands.sort(key=lambda x: x[0])
+    for ko, g in cands:
+        gid = str(g.get("id"))
+        h = (g.get("homeCompetitor") or {}).get("name")
+        a = (g.get("awayCompetitor") or {}).get("name")
+        if not h or not a:
+            continue
+        had = old.get(gid)
+        if had and had.get("date") == ko.strftime("%Y-%m-%d"):
+            try:
+                if now - datetime.fromisoformat(had["at"]) < timedelta(hours=MISSING_REFRESH_H):
+                    dbg["kept"] += 1
+                    continue
+            except Exception:
+                pass
+        if dbg["fetched"] + dbg["fails"] >= MISSING_CAP:
+            continue
+        try:
+            time.sleep(0.6)
+            ms = _missing_of((fetch(f"game/?appTypeId=5&langId=27&gameId={gid}") or {}).get("game"))
+        except Exception:
+            dbg["fails"] += 1
+            continue
+        dbg["fetched"] += 1
+        old[gid] = {"match_id": g.get("id"), "home": h, "away": a, "date": ko.strftime("%Y-%m-%d"),
+                    "at": now.isoformat(timespec="seconds"), "missing": ms}
+    out = sorted(old.values(), key=lambda e: (e.get("date") or "", str(e.get("match_id"))))
+    return out, dbg
+
+
 VENUE_DAYS = 4          # the coming matches whose ground is asked for
 VENUE_CAP = 12          # game-page calls a run, on top of the others
 VENUE_REFRESH_D = 2     # a stored ground is asked again after this (grounds do move)
@@ -2268,6 +2362,16 @@ if __name__ == "__main__":
         except Exception as e:
             print(f"  ! venues failed ({e}) - keeping existing file")
             _DBG["venues"] = f"FAIL: {e!r}"
+        try:
+            # the coming matches' missing players (2026-12-03, item 65)
+            mis, mis_dbg = fetch_upcoming_missing(read_items("missing.json"))
+            write_items("missing.json", mis)
+            _DBG["missing"] = f"ok ({len(mis)})"
+            _DBG["missing_dbg"] = mis_dbg
+            print(f"missing players: {len(mis)} matches")
+        except Exception as e:
+            print(f"  ! missing players failed ({e}) - keeping existing file")
+            _DBG["missing"] = f"FAIL: {e!r}"
         try:
             n_det = update_match_details(goal_events + pre)
             _DBG["match_details"] = f"ok ({n_det})"

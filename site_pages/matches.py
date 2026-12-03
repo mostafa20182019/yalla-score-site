@@ -487,6 +487,10 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
         side_scorers = (_SD.scorers_html(_sides, m, comp, (st_by_comp.get(m.get("competition")) or {}).get("table"))
                         if st == "UPCOMING" else "")
         absence = absence_block(_squad, m.get("competition"), m, h_ar, a_ar)
+        # the feed's own list of the players out of a coming match (item 65,
+        # 2026-12-03) - above the block computed from the announced eleven
+        from site_lib import missing as _MS
+        absence = _MS.missing_html(m, h_ar, a_ar) + absence
         # jump chips (site review 2026-11-19): on a finished page the report
         # is ~4700px tall and stands before the timeline and the line-ups.
         # The order stays as approved; one row of #anchor links under the score.
