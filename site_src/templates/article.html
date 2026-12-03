@@ -34,6 +34,9 @@
     {% endif %}
     <a class="share-btn" href="{{ share_href }}" target="_blank" rel="noopener" data-share-title="{{ title }}" data-share-url="{{ share_url }}">مشاركة ↗</a>
   </div>
+  {# a door to «توقّع وشارك» (2026-12-03): the predictions page of the league
+     of the club the title names, when that league has one #}
+  {% if pick_door %}<a class="whatif pick-door" href="{{ pick_door.href }}">{{ pick_door.label }} ←</a>{% endif %}
   {% if related %}
   <section class="a-rel">
     <h2>اقرأ أيضًا</h2>

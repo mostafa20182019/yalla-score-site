@@ -76,7 +76,7 @@ finally:
 # 6 the match page wires it before the head (source check, the build's own style)
 src = io.open("site_pages/matches.py", encoding="utf-8").read()
 ck("8 match_pages settles the article image BEFORE head() and uses it as og:image",
-   0 < src.find("_art = pick_match_article(") < src.find("img = ensure_match_image(m, _art, st)") < src.find("page_head = head(title, desc, SITE_BASE + murl, image=img"))
+   0 < src.find("_art = pick_match_article(") < src.find("img = ensure_match_image(m, _art, st)") < src.find("page_head = head(title, desc, SITE_BASE + _canon, image=img"))
 
 print("\n" + (f"{len(fails)} FAILED: " + "; ".join(fails) if fails else "ALL OK"))
 sys.exit(1 if fails else 0)

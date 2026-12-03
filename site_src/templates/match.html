@@ -17,7 +17,14 @@
   <button class="follow-btn" type="button" data-slug="{{ lead.slug }}" data-name="{{ lead.name }}" aria-pressed="false" hidden></button>
   {% endif %}
   <a class="share-btn" href="{{ share_href }}" target="_blank" rel="noopener" data-share-title="{{ h1 }}" data-share-url="{{ share_url }}">مشاركة ↗</a>
+  {# the match as ONE image (2026-12-03): drawn by SHOT_JS from the row above;
+     [hidden] until that script runs, so no script = no dead button #}
+  <button type="button" class="share-btn shot-m" data-shot="m" hidden>{{ shot_label }}</button>
 </div>
+{# a door to «توقّع وشارك» where the Facebook reader lands (2026-12-03): the
+   league's predictions page, opened on this match's round - only while the
+   match is still to play and its league has that page #}
+{% if pick_door %}<a class="whatif pick-door" href="{{ pick_door }}">توقّع نتيجة المباراة وشارك صورتك ←</a>{% endif %}
 {{ jump }}
 {# the goals video, played in place when its rights holder allows it (2026-11-20) #}
 {{ video }}

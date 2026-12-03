@@ -687,7 +687,9 @@ html.lt-lock{overflow:hidden}
 .mf-search input{border:0;outline:0;flex:1 1 auto;min-width:0;font:inherit;font-weight:700;background:transparent;color:var(--ink)}
 .mf-search input::-webkit-search-cancel-button{cursor:pointer}
 .bytime{max-width:820px;margin:0 auto 16px}
-@media(max-width:560px){.mf-chip{padding:6px 11px;font-size:.78rem;min-height:40px}.mf-search{flex-basis:150px;min-width:150px}}
+@media(max-width:560px){.mf-chip{padding:6px 11px;font-size:.78rem;min-height:40px}.mf-search{flex-basis:150px;min-width:150px;padding:6px 10px;gap:5px}
+  /* the placeholder «فريق أو بطولة» was cut to «فريق أو بطو» in a 104px field (site review 2026-12-03) */
+  .mf-search input{font-size:.8rem}}
 .day{max-width:820px;margin:0 auto}
 .day-h{color:var(--green-d);font-weight:900;margin:16px 0 10px}
 .comp-h{font-weight:800;color:var(--ink);font-size:.9rem;margin:0;padding:11px 16px;background:#f6f8fa;border-bottom:1px solid #eef2f6}
@@ -1801,6 +1803,9 @@ a.fx:hover{background:#f4f8fb}
 .share-btn{display:inline-flex;align-items:center;font:inherit;font-weight:800;font-size:.9rem;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid #cbd5e1;background:#fff;color:#0f172a;text-decoration:none;cursor:pointer}
 .share-btn:hover{border-color:var(--green-d);color:var(--green-d)}
 .share-btn[hidden]{display:none}
+button.share-btn{cursor:pointer}
+/* the door to «توقّع وشارك» under an article and on a match still to play */
+.pick-door{margin:10px 0 0}
 .a-rel{margin:14px 0 4px}
 .a-rel h2{font-size:1.05rem;margin:0 0 8px}
 .calc-cta{margin:0 0 12px}

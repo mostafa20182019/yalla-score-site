@@ -10,6 +10,7 @@ from site_lib.articles import _MOVED_LINKS, article_clubs, author_ld, article_mo
 from site_lib.config import ARTICLE_MIN_WORDS, BYLINE_RELTIME, DIST, FB_PAGE_URL, PLACEHOLDER_IMGS, SHOW_HEADLINES, SITE_BASE, SITE_NAME, TG_CHANNEL_URL, load
 from site_lib.clubs import TEAM_PAGES
 from site_lib.competitions import COMP_SLUG
+from site_lib.pick import article_door as _pick_door
 from site_lib.config import REF_TODAY, SAME_AS
 from site_lib import prefacts as _PF
 from site_lib.dates import art_date, art_reltime, fmt_day, rel_ar
@@ -223,6 +224,7 @@ def article_pages(articles, articles_all, matches, urls):
             related=related, push_cta=Markup(push_cta()), tg_url=TG_CHANNEL_URL, tg_on=_TG_ON,
             # the club the TITLE names (_lead_tp): its follow button
             lead=({"slug": Markup(_lead_tp["slug"]), "name": _lead_tp["name"]} if _lead_tp else None),
+            pick_door=_pick_door(_lead_tp),
             share_href=Markup(_share), share_url=Markup(url),
             today_strip=Markup(_today_strip), page_foot=Markup(foot()))
         p = [_ahtml]

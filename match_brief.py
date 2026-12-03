@@ -361,7 +361,19 @@ def today_count(articles, kind=None):
 
 DAILY_CAP = {"preview": PREVIEW_DAILY_CAP, "report": REPORT_DAILY_CAP}
 
-def has_room(articles, kind):
+def has_room(articles, kind, m=None):
+    """Is there room today for one more piece of this kind?
+
+    A REPORT of one of our home sides (side_tier 0: الأهلي، الزمالك، بيراميدز،
+    منتخب مصر، الهلال السوداني، منتخب السودان) is never refused by the cap
+    (2026-12-03). On 28 and 29 November the day's reports went to the European
+    matches that ended first - Bremen 3-3 Gladbach, Hamburg 0-0 Bayern, four
+    written just after midnight for the night before - and الأهلي 4-0,
+    الزمالك 1-0 and بيراميدز 2-0 in Africa, kicking off at 18:00, got none.
+    The cap exists against a European night's flood; our own sides play a
+    handful of matches a week."""
+    if kind == "report" and m is not None and side_tier(m) == 0:
+        return True
     return today_count(articles, kind) < DAILY_CAP[kind]
 
 
@@ -771,7 +783,7 @@ def main():
         if args.pick:
             # the caps are per kind, so a full preview day still lets a report
             # through (and the other way round)
-            c = next((c for c in cs if has_room(d["articles"], c["kind"])), None)
+            c = next((c for c in cs if has_room(d["articles"], c["kind"], c["m"])), None)
             print(json.dumps({"match_id": c["match_id"], "kind": c["kind"]} if c else {}))
             return 0
         for c in cs:

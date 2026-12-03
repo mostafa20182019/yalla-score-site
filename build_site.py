@@ -305,6 +305,11 @@ def build():
     # files that are not pages - robots/sitemap last among the writers of
     # `urls`, so the sitemap lists every page above
     robots_sitemap_ads(articles, urls)
+    # an article's link to a match with no page yet is unwrapped (2026-12-03)
+    from site_lib import deadlinks as _DL
+    _dl = _DL.fix_articles(DIST)
+    if _dl[0]:
+        print(f"  + dead match links unwrapped: {_dl[0]} in {_dl[1]} article page(s)")
     copy_root_files()              # Search Console verification etc.
     write_redirects(_moved)        # match pieces that moved into their match page
     copy_crests()                  # downloaded by local_crest during rendering

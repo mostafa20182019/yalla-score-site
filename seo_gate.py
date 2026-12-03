@@ -43,7 +43,7 @@ QUESTION_STARTS = ("متى", "كم", "من", "ما", "هل", "أين", "ماذا
 _STOP = {"مباراة", "الدوري", "أمام", "بعد", "قبل", "خلال", "اليوم", "المصري", "الفريق",
          "نادي", "لاعب", "الجولة", "موعد", "نتيجة", "المباراة", "بطولة", "دوري", "أبطال",
          "الموسم", "الجديد", "يعلن", "رسميًا", "رسميا", "مواجهة", "والقناة", "الناقلة",
-         "أوروبا", "كأس", "مصر", "عاصمة", "بنتيجة", "يفوز", "يهزم", "على", "ضد"}
+         "أوروبا", "كأس", "مصر", "عاصمة", "بنتيجة", "يفوز", "فاز", "يهزم", "هزم", "على", "ضد"}
 
 _cache = {}
 
@@ -154,7 +154,7 @@ def seo_problems(rec, brief=None):
             sc = mb.get("score")
             if "نتيجة مباراة" not in title and not (sc and sc in title):
                 out.append(f"a report title carries the result: «نتيجة مباراة X وY {sc or 'h-a'}: …» "
-                           f"or «X يفوز على Y {sc or 'h-a'}..»")
+                           f"or «X فاز على Y {sc or 'h-a'}..»")
     if is_round and title and not (title.startswith("ترتيب") or title.startswith("نتائج الجولة")):
         out.append("a round review's title starts with «ترتيب {البطولة} بعد الجولة N:» "
                    "(or «نتائج الجولة N من {البطولة}:» when there is no table)")

@@ -77,13 +77,15 @@ const EGY_LIVE_COMPS = [552, 624, 627, 553, 7808];   // league, CAF CL, CAF Conf
 export const CURATED_LIVE = [
   // exact (2026-10-17): «الأهلي طرابلس» plays the same Confederation Cup
   // goals: true (user 2026-11-20, «اعمل 5»): the sides whose GOALS get a card
-  { t: "الأهلي", comps: EGY_LIVE_COMPS, exact: true, goals: true },
-  { t: "الزمالك", comps: EGY_LIVE_COMPS, exact: true, goals: true },
-  { t: "بيراميدز", comps: EGY_LIVE_COMPS, exact: true, goals: true },
-  { t: "مصر", comps: [588], exact: true, goals: true },
+  // home: true (2026-12-03) = match_brief.HOME_SLUGS: a report of these sides is
+  // never held back by the day's cap (worker.js dueReports)
+  { t: "الأهلي", comps: EGY_LIVE_COMPS, exact: true, goals: true, home: true },
+  { t: "الزمالك", comps: EGY_LIVE_COMPS, exact: true, goals: true, home: true },
+  { t: "بيراميدز", comps: EGY_LIVE_COMPS, exact: true, goals: true, home: true },
+  { t: "مصر", comps: [588], exact: true, goals: true, home: true },
   { t: "طرابزون سبور", comps: [78, 573], goals: true },
   // Al Hilal Omdurman (user 2026-11-13): the feed's own full name, exact, in the CAF Champions League
-  { t: "الهلال السوداني", comps: [624], exact: true, goals: true },
+  { t: "الهلال السوداني", comps: [624], exact: true, goals: true, home: true },
   { t: "ريال مدريد", comps: null, goals: true },
   { t: "برشلونة", comps: null, goals: true },
   { t: "مانشستر يونايتد", comps: null, goals: true },
@@ -109,6 +111,8 @@ export const postScope = (g) => curatedLive(g);
 // ينزل بوستات مع الأهداف؟» -> «Bring them back»). Narrowing again = drop
 // the flag on that club's line.
 export const goalScope = (g) => curatedLive(g, CURATED_LIVE.filter(s => s.goals));
+// our home sides: the ones whose match report the day's cap never holds back
+export const homeScope = (g) => curatedLive(g, CURATED_LIVE.filter(s => s.home));
 
 // letters and digits only, one underscore between the words - the same rule
 // as site_lib/text.hashtag: «سيسكا - صوفيا» is #سيسكا_صوفيا, not #سيسكا_-_صوفيا

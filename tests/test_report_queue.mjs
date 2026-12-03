@@ -177,12 +177,25 @@ ck("14 and the tick moves on to the next match in the queue", dispatches.length 
 
 /* ------------------------------------------------------------ 5 daily cap */
 dispatches.length = 0;
-for (const id of ["501", "502", "503"])
+// 2026-12-03: the cap is match_brief's six (it said four here, and since the
+// fixed slots stopped this queue is the only path - four was the real cap)
+for (const id of ["501", "502", "503", "504", "505"])
   db.articles.push({ article_id: id, match_id: "9" + id, kind: "report", pub_date: cairoToday });
 db.queue.get(902).due_at = Date.now() - 1000;
 await tick();
-ck("15 at four reports today the queue stops dispatching (the cap match_brief owns)",
+ck("15 at six reports today the queue stops dispatching (the cap match_brief owns)",
    dispatches.length === 0 && db.queue.get(902).done_at === null);
+// ... except for a HOME side: الأهلي 4-0, الزمالك 1-0 and بيراميدز 2-0 in Africa
+// (28-29 Nov) waited behind four European reports and were never written
+db.queue.set(903, { game_id: 903, c: 627, h: "الأهلي", a: "بريميرو دي اوجوستو", ended_at: Date.now(),
+                    due_at: Date.now() - 500, tries: 0, done_at: null });
+const tries902 = db.queue.get(902).tries;
+await tick();
+ck("15b a home side's report is dispatched past the cap, and the European row before it still waits",
+   dispatches.length === 1 && db.queue.get(903).tries === 1 && db.queue.get(902).tries === tries902,
+   `${dispatches.length} dispatch(es), 903 tries ${db.queue.get(903).tries}`);
+db.queue.delete(903);
+dispatches.length = 0;
 
 /* ---------------------------------------------------------- 6 giving up */
 db.articles.length = 0;                       // cap free again

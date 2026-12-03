@@ -11,7 +11,7 @@ import { healthResponse, watchdog } from "./health.js";
 import { pushApi } from "./push.js";
 // live Facebook posts (goal / VAR / lineup) for the Egyptian scope - see its header;
 // needs the Worker secret FB_PAGE_TOKEN, a no-op without it
-import { livePosts, lineupPosts, postScope, curatedLive, goalFallbacks } from "./liveposts.js";
+import { livePosts, lineupPosts, postScope, curatedLive, goalFallbacks, homeScope } from "./liveposts.js";
 
 // Live-scores edge endpoint (/live.json): proxies 365scores' current-games
 // feed with a 30s edge cache, so every visitor polls US (cheap, same-origin)
@@ -545,8 +545,13 @@ const REPORT_RETRY_MS = 25 * 60 * 1000;   // and again, if no report appeared
 const REPORT_TRIES    = 3;                // then leave it to the fixed slots
 const REPORT_KEEP_MS  = 3 * 24 * 3600 * 1000;   // purge queue rows this old
 // mirrors match_brief.REPORT_DAILY_CAP - here only to avoid dispatching a run
-// that would decline anyway; match_brief.py is the authority.
-const REPORT_DAILY_CAP = 4;
+// that would decline anyway; match_brief.py is the authority. It said 4 while
+// match_brief said 6, and since the fixed slots stopped (2026-11-26) this
+// queue is the only path: 4 was the real cap. 2026-12-03: 6, and a report of
+// a HOME side (liveposts.homeScope = match_brief.HOME_SLUGS) is dispatched
+// whatever the count - الأهلي 4-0, الزمالك 1-0 and بيراميدز 2-0 in Africa
+// (28-29 Nov) waited behind four European reports and were never written.
+const REPORT_DAILY_CAP = 6;
 
 // The curated clubs the report queue and the live posts share live in
 // liveposts.js (CURATED_LIVE / curatedLive) - one list, imported above.
@@ -976,9 +981,9 @@ async function dueReports(env, now) {
     const cnt = await env.DB.prepare(
       "/*rq_today*/ SELECT COUNT(*) AS n FROM articles WHERE kind = 'report' AND pub_date = ?")
       .bind(cairoDate(now)).first();
-    if (cnt && Number(cnt.n) >= REPORT_DAILY_CAP) {
+    if (cnt && Number(cnt.n) >= REPORT_DAILY_CAP && !homeScope({ c: r.c, h: r.h, a: r.a })) {
       console.log("report queue: daily cap reached, not dispatching");
-      break;                                      // try again after midnight
+      continue;                                   // a home side further down the list still goes
     }
     if (!env.GH_TOKEN) { console.log("report queue: no GH_TOKEN"); break; }
     const ok = await dispatchWorkflow(env, "match-article.yml", { kind: "report" });
@@ -1330,6 +1335,8 @@ async function adminApi(request, env, url) {
 // 10:00 and 15:00 added 2026-10-07 (previews now cover the featured clubs).
 const MATCH_SLOTS = ["10:00", "13:00", "15:00", "17:00", "20:00", "23:30"];
 const REWRITTEN_NEWS_ON = false;
+// the one slot of the six that still runs: a data article and nothing else
+export const DATA_ARTICLE_HOUR_UTC = 11;
 const MATCH_CRONS = new Set(["0 7,8,9,10,12,13,14,16,17 * * *", "30 19,20 * * *"]);
 /* /pi/a/<image version>/<athlete id> and /pi/c/<country id> (2026-12-03): a
  * squad's player photos and flags, served from OUR domain.
@@ -1431,7 +1438,9 @@ function assetResponse(res, url) {
 // reader. GET /e/stats.json reads the last 30 days. A day's number stops at
 // EVENT_CAP, so a flood of requests cannot spend the store's write budget
 // (the conflict clause's WHERE leaves the row untouched past the cap).
-const EVENTS = ["pick_open", "pick_img", "table_img", "result_img", "shot_img"];
+// 2026-12-03: shot_share / shot_dl (what a reader DID with an image - shot_img
+// only says one was drawn) and match_img (the match page's own image)
+const EVENTS = ["pick_open", "pick_img", "table_img", "result_img", "shot_img", "shot_share", "shot_dl", "match_img"];
 const EVENT_CAP = 2000;
 let eventsReady = false;
 async function countEvent(request, env, url) {
@@ -1652,6 +1661,16 @@ export default {
       // head-to-heads, runs - so these six slots dispatch nothing. One word
       // brings them back; the workflow itself still runs by hand.
       if (!REWRITTEN_NEWS_ON) {
+        // ... and with them went the DATA article (data_brief.py), which only
+        // ever ran inside those slots when no outlet story qualified: none
+        // since 26 November, 37 «موعد» / «نتيجة» pieces in a row. It is ours
+        // alone and needs no outlet, so ONE slot a day asks for it and nothing
+        // else (2026-12-03): 11:00 UTC = 13:00 / 14:00 Cairo. mode=data makes
+        // the run skip the news search entirely.
+        if (when.getUTCHours() === DATA_ARTICLE_HOUR_UTC) {
+          await dispatchWorkflow(env, "daily-article.yml", { mode: "data" });
+          return;
+        }
         console.log("daily-article slot: rewritten news is switched off");
         return;
       }

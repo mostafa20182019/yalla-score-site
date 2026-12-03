@@ -127,3 +127,18 @@ def pick_page(comp, day_matches=()):
     if nxt in [n for n, _i, _p in pg["rounds"]]:
         return f'/calc/{pg["slug"]}.html#r={nxt}'
     return f'/calc/{pg["slug"]}.html'
+
+
+def article_door(tp):
+    """The «توقّع وشارك» door under an article (2026-12-03): the predictions
+    page of the league of the club the title names - {"href", "label"} - or
+    None when there is no such club or its league has no page (a cup, the
+    national teams). Site review: the reader from Facebook lands on an
+    article or a match, and neither carried a way to the predictions."""
+    if not tp:
+        return None
+    href = pick_page(tp.get("league") or "")
+    if not href:
+        return None
+    from site_lib.names import comp_label
+    return {"href": href, "label": f"توقّع مباريات {comp_label(tp['league'])} القادمة وشارك صورتك"}

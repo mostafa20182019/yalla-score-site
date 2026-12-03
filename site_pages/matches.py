@@ -26,6 +26,7 @@ from site_lib.shell import _LASTMOD, adsense_slot, foot, head, noindex, thumb_ur
 from site_lib.snippets import FILTERS_HTML, LT_GAMES_JS, MATCHES_JS, ROUNDS_JS, ST_TABS_JS, VIDEO_JS
 from site_lib.stats import _finished_by_comp
 import json as _json_tc
+from site_lib.pick import pick_page as _pick_page
 from site_lib.tables import hero_card_data as _hero_card_data
 from site_lib.tables import fixture_mini, league_rounds_panel, match_details_html, match_row, match_stats_html, motm_html, scorers_list, standings_table
 from site_lib.text import esc, jsonld
@@ -232,6 +233,24 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
     from urllib.parse import quote as _quote
     from site_lib.today_strip import today_strip as _ts
     _today_strip = _ts(matches)          # the same strip on every match page: built once
+    # ONE MATCH, TWO NUMBERS (SEO review 2026-12-03): the feed re-issued the
+    # ids of eight matches of August / September 2026, so the archive holds
+    # each twice and the site built two indexable pages with one title
+    # (/m/4804584 and /m/4822351: سيراميكا كليوباترا × القناة, 23 August).
+    # Both pages stay - either may be linked or indexed - but the second
+    # points its canonical at the first and stays out of the sitemap. The
+    # first = the one a fixtures round or an article names, else the lower id.
+    _twins = {}
+    for _mid, _m in m_all.items():
+        _twins.setdefault((_m.get("competition"), _m.get("home"), _m.get("away"), _m.get("kickoff")), []).append(_mid)
+    _named = {str(x) for x in _match_arts}
+    canon_of = {}
+    for _ids in _twins.values():
+        if len(_ids) > 1:
+            _first = sorted(_ids, key=lambda i: (0 if str(i) in _named else 1, str(i)))[0]
+            for _i in _ids:
+                if _i != _first:
+                    canon_of[_i] = _first
     for mid, m in sorted(m_all.items(), key=lambda kv: kv[1].get("kickoff") or ""):
         if not (m.get("home") and m.get("away") and m.get("kickoff")):
             continue
@@ -293,7 +312,9 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
         murl = f"/m/{mid}.html"
         _goals = match_goals(ge_idx, m)
         # og:type=article when the page carries its story (SEO audit 2026-11-06)
-        page_head = head(title, desc, SITE_BASE + murl, image=img, active="matches",
+        # a twin's canonical (and og:url) is the first page of the pair
+        _canon = f"/m/{canon_of[mid]}.html" if mid in canon_of else murl
+        page_head = head(title, desc, SITE_BASE + _canon, image=img, active="matches",
                          og_type="article" if _art else "website")
         # the day too (site review 2026-11-20): an upcoming match showed
         # «22:00» with no day - the date sat two cards lower
@@ -530,7 +551,9 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
             round_href=Markup(round_href), round_label=round_label,
             h_ar=h_ar, a_ar=a_ar,
             h1=title.split(" — ")[0],
-            hero_row=Markup(hero_row), hero_tc=_hero_tc, kickoff_info=kickoff_info, round_txt=Markup(_rd),
+            hero_row=Markup(hero_row), hero_tc=_hero_tc, kickoff_info=kickoff_info,
+            shot_label="صورة النتيجة" if st == "FINISHED" else "صورة المباراة",
+            pick_door=Markup(_pick_page(m.get("competition") or "", [m])) if st == "UPCOMING" else "", round_txt=Markup(_rd),
             when_txt=Markup(_tw), channel=str(m["channel"]) if m.get("channel") else "",
             comp_tv=match_tv(m),
             jump=Markup(jump),
@@ -618,7 +641,9 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
             # a LEAGUE page's club (2026-11-20) does not keep its matches in
             # the sitemap for the season: that would put every Egyptian and
             # Saudi league match there - the thin pages the cap is for
-            if sm_cut <= m["kickoff"] <= sm_end or _art or any(not tp.get("league_page") for tp in _clubs):
+            if mid in canon_of:
+                pass                      # a twin: its first page speaks for it
+            elif sm_cut <= m["kickoff"] <= sm_end or _art or any(not tp.get("league_page") for tp in _clubs):
                 urls.append(murl)
                 n_mp_sm += 1
     print(f"  + match pages: {n_mp} ({n_mp_idx} indexable, {n_mp_sm} in the sitemap)")

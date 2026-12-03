@@ -44,7 +44,11 @@
       var m=/^([A-Za-z0-9-]{1,24})\.([hda])$/.exec(x);
       if(m&&live[m[1]]){ got[m[1]]=m[2]; n++; }
     });
-    if(n){ picks=got; save(); }
+    /* a friend's picks are SHOWN, not saved over the visitor's own (site
+       review 2026-12-03: opening a shared link wiped what he had chosen).
+       They are kept only once he changes something himself - save() runs on
+       his first tap, as for any pick. */
+    if(n){ picks=got; }
   })();
   function el(tag,cls,txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
   function crest(t){ var s=el('span','calc-cr'); if(t.c){ var i=document.createElement('img'); i.src=t.c; i.alt=''; i.width=24; i.height=24; i.loading='lazy'; s.appendChild(i); } return s; }
@@ -173,9 +177,13 @@
   });
   if(shotT) shotT.addEventListener('click',function(){
     var S=window.elgoonShot; if(!S) return;
-    S.table(shotT,{label:LABEL, icon:ICON, what:Object.keys(picks).length?'الترتيب بعد توقعاتي':'جدول الترتيب',
+    /* with picks it is «ترتيبي المتوقع» (2026-12-03): the last round he
+       picked in, and how far each side moved from the real table */
+    var mine=Object.keys(picks).length>0, after=0;
+    D.rounds.forEach(function(r){ if(r.m.some(function(m){ return picks[m[0]]; })) after=r.r; });
+    S.table(shotT,{label:LABEL, icon:ICON, what:mine?'الترتيب بعد توقعاتي':'جدول الترتيب', mine:mine, after:after,
       rows:table().map(function(r,p){ var gd=r.gf-r.ga;
-        return {pos:String(p+1), name:r.n, crest:r.c, n:[r.p,r.w,r.d,r.l,(gd>0?'+':'')+gd,r.pts].map(String)}; })});
+        return {pos:String(p+1), name:r.n, crest:r.c, mv:r.i-p, n:[r.p,r.w,r.d,r.l,(gd>0?'+':'')+gd,r.pts].map(String)}; })});
   });
   /* «نتيجة توقعاتك»: his picks on the latest round that has final scores */
   var resBox=document.getElementById('calcRes'), resRows=[], resWhat='';

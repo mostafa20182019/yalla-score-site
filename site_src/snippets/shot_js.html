@@ -118,11 +118,15 @@
     var fy=H-FOOT/2+2;
     c.textBaseline='middle';
     if(pics.logo){ var lh=92, lw=pics.logo.naturalWidth*lh/pics.logo.naturalHeight; c.drawImage(pics.logo,W-PAD-lw,fy-lh/2,lw,lh); }
-    c.direction='ltr'; c.textAlign='left'; c.font='900 40px '+FONT; c.fillStyle='#15658f';
-    c.fillText('elgoon.com',PAD,fy-(info.live?16:0));
-    if(info.live){
+    /* the image carries the address of ITS page (2026-12-03): «elgoon.com»
+       alone told a stranger where the site is, not where this table or this
+       match is - and an image is what travels, not the link beside it */
+    c.direction='ltr'; c.textAlign='left'; c.fillStyle='#15658f';
+    var two=info.live||info.cta, lw2=pics.logo?(pics.logo.naturalWidth*92/pics.logo.naturalHeight+30):0;
+    c.fillText(fit(c,info.addr||'elgoon.com','900',40,24,W-2*PAD-lw2),PAD,fy-(two?16:0));
+    if(two){
       c.direction='rtl'; c.font='700 24px '+FONT; c.fillStyle=MUTED;
-      c.fillText('النتائج حتى الساعة '+clock(),PAD,fy+28);
+      c.fillText(info.live?('النتائج حتى الساعة '+clock()):info.cta,PAD,fy+28);
     }
   }
 
@@ -177,6 +181,48 @@
     });
   }
 
+  /* ---- ONE match (2026-12-03, the match page's «صورة النتيجة»): two big
+     crests, the score between them, each side's scorers under it. The same
+     row data as the day list - the row the live layer painted. */
+  function drawMatch(info,pics){
+    var d=info.row, gh=gLines(d.gh), ga=gLines(d.ga), n=Math.max(gh.length,ga.length);
+    var CREST=190, body=Math.max(700, 470+(n?n*50+60:0));
+    frame(info,pics,body,1350,function(c,top){
+      var CX=W/2, cy=top+170, hx=W-PAD-100-CREST, ax=PAD+100;
+      [[pics.crest[d.hc],hx],[pics.crest[d.ac],ax]].forEach(function(p){
+        if(p[0]) contain(c,p[0],p[1],cy-CREST/2,CREST);
+        else{ c.fillStyle='#e2e8f0'; c.beginPath(); c.arc(p[1]+CREST/2,cy,CREST/2-6,0,6.2832); c.fill(); }
+      });
+      c.direction='rtl'; c.textAlign='center'; c.fillStyle=INK;
+      c.fillText(fit(c,d.h,'900',46,28,400),hx+CREST/2,cy+CREST/2+62);
+      c.fillText(fit(c,d.a,'900',46,28,400),ax+CREST/2,cy+CREST/2+62);
+      if(d.hs!==null){
+        c.direction='ltr'; c.font='900 128px '+FONT; c.fillStyle=d.live?LIVE:INK;
+        c.fillText('-',CX,cy-12);
+        c.textAlign='left';  c.fillText(d.hs,CX+46,cy-6);       /* home = right */
+        c.textAlign='right'; c.fillText(d.as,CX-46,cy-6);
+        c.textAlign='center'; c.direction='rtl'; c.font='800 30px '+FONT;
+        var st=d.live?('مباشر'+(d.min?' · '+d.min.replace(/[′']/g,'')+'′':'')):(d.stale?'توقف التحديث':'انتهت');
+        if(d.ph!==null&&!d.live) st='ترجيح '+d.ph+' - '+d.pa;   /* rtl text: the first number lands right = home */
+        c.fillStyle=d.live?LIVE:FIN; c.fillText(st,CX,cy+CREST/2+62);
+      }else{
+        c.direction='rtl'; c.fillStyle=UP;
+        c.fillText(fit(c,d.live?'مباشر':(d.ko||'—'),'900',84,40,300),CX,cy);
+      }
+      if(n){
+        var ly=cy+CREST/2+140;
+        c.fillStyle='#e6ebf1'; c.fillRect(PAD+30,ly,W-2*PAD-60,2);
+        c.font='700 32px '+FONT; c.fillStyle=MUTED; c.direction='rtl'; c.textAlign='center';
+        [[gh,hx+CREST/2],[ga,ax+CREST/2]].forEach(function(s){
+          s[0].forEach(function(line,k){
+            var t=line; while(t.length>4&&c.measureText(t).width>440) t=t.slice(0,-1);
+            c.fillText(t===line?t:t+'…',s[1],ly+62+k*50);
+          });
+        });
+      }
+    });
+  }
+
   /* ---- a standings table: # · club · لعب ف ت خ +/- نقاط ---- */
   var TCOLS=['لعب','ف','ت','خ','+/-','نقاط'], TCW=84;
   function tcx(i){ return PAD+18+TCW/2+(TCOLS.length-1-i)*TCW; }   /* لعب on the right, نقاط on the left */
@@ -187,15 +233,22 @@
       c.fillStyle='#f1f5f9'; c.fillRect(PAD,top,W-2*PAD,TH);
       c.direction='rtl'; c.textAlign='center'; c.font='800 24px '+FONT; c.fillStyle=MUTED;
       TCOLS.forEach(function(t,i){ c.fillText(t,tcx(i),top+TH/2); });
-      c.textAlign='right'; c.fillText('الفريق',W-PAD-88,top+TH/2);
-      var nameR=W-PAD-88-RH*.72-14, nameW=nameR-(tcx(0)+TCW/2+8);
+      /* «ترتيبي المتوقع» (2026-12-03): each row says how far the reader's picks
+         moved it - without that the image was the real table with a small line */
+      var MV=info.moves?62:0;
+      c.textAlign='right'; c.fillText('الفريق',W-PAD-88-MV,top+TH/2);
+      var nameR=W-PAD-88-MV-RH*.72-14, nameW=nameR-(tcx(0)+TCW/2+8);
       rows.forEach(function(d,i){
         var y=top+TH+i*RH, cy=y+RH/2, CR=RH*.72;
         if(i%2){ c.fillStyle='#f8fafc'; c.fillRect(PAD,y,W-2*PAD,RH); }
         c.direction='ltr'; c.textAlign='center'; c.font='800 26px '+FONT; c.fillStyle=MUTED;
         c.fillText(d.pos,W-PAD-48,cy);
+        if(MV&&d.mv){
+          c.font='800 22px '+FONT; c.fillStyle=d.mv>0?'#16a34a':'#dc2626';
+          c.fillText((d.mv>0?'▲':'▼')+Math.abs(d.mv),W-PAD-88-MV/2+4,cy);
+        }
         var im=pics.crest[d.crest];
-        if(im) contain(c,im,W-PAD-88-CR,cy-CR/2,CR);
+        if(im) contain(c,im,W-PAD-88-MV-CR,cy-CR/2,CR);
         c.direction='rtl'; c.textAlign='right'; c.fillStyle=INK;
         c.fillText(fit(c,d.name,'800',30,20,nameW),nameR,cy);
         c.direction='ltr'; c.textAlign='center';
@@ -307,7 +360,7 @@
   }
 
   /* ---- the preview: the image + share / download ---- */
-  var box, blobNow, nameNow;
+  var box, blobNow, nameNow, sayNow='';
   function ui(){
     if(box) return box;
     box=document.createElement('div'); box.className='shot-box'; box.hidden=true;
@@ -319,10 +372,18 @@
     document.body.appendChild(box);
     box.addEventListener('click',function(e){ if(e.target===box||e.target.classList.contains('shot-x')) close(); });
     document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!box.hidden) close(); });
+    /* the image goes out WITH its words and its link (2026-12-03: four
+       reviews found it left with neither - nothing on WhatsApp led back).
+       Some apps drop the text beside a file: the address is also drawn on
+       the image. shot_share / shot_dl count what readers do with an image,
+       shot_img only that one was made. */
     box.querySelector('.shot-share').addEventListener('click',function(){
       var f=file(); if(!f) return;
-      navigator.share({files:[f]}).catch(function(){});
+      hit('shot_share');
+      var d={files:[f]}; if(sayNow) d.text=sayNow;
+      navigator.share(d).catch(function(){});
     });
+    box.querySelector('.shot-dl').addEventListener('click',function(){ hit('shot_dl'); });
     return box;
   }
   function file(){ try{ return blobNow?new File([blobNow],nameNow,{type:'image/png'}):null; }catch(e){ return null; } }
@@ -330,8 +391,8 @@
     box.hidden=true;
     var im=box.querySelector('.shot-img'); if(im.src){ URL.revokeObjectURL(im.src); im.removeAttribute('src'); }
   }
-  function open(blob,name){
-    var b=ui(); blobNow=blob; nameNow=name;
+  function open(blob,name,say){
+    var b=ui(); blobNow=blob; nameNow=name; sayNow=say||'';
     var u=URL.createObjectURL(blob);
     b.querySelector('.shot-img').src=u;
     var dl=b.querySelector('.shot-dl'); dl.href=u; dl.setAttribute('download',name);
@@ -352,7 +413,16 @@
     return {info:{label:comp.getAttribute('data-label')||'', day:txt(sec&&sec.querySelector('.day-h')),
                   rows:rows, live:rows.some(function(d){return d.live;})},
             icon:ic?ic.getAttribute('src'):'', urls:urls, draw:drawMatches,
+            say:'مباريات '+(comp.getAttribute('data-label')||'')+' على «الجون»',
             name:'elgoon-'+(sec?sec.getAttribute('data-day'):'matches')+'.png'};
+  }
+  function jobMatch(){
+    var r=document.querySelector('.mp-hero .mrow'); if(!r) return null;
+    var d=rowData(r), parts=txt(r.querySelector('.mcomp')).split(' · ');
+    var label=parts[0]||'', mid=d.hs!==null?(d.hs+' - '+d.as):'×';
+    return {info:{label:label, day:parts.slice(1).join(' · '), row:d, live:d.live},
+            icon:iconOf(label), urls:[d.hc,d.ac], draw:drawMatch, name:'elgoon-match.png',
+            say:d.h+' '+mid+' '+d.a+(label?' · '+label:'')};
   }
   function iconOf(label){                     /* the league's emblem, from a table of it on the page */
     var t=[].slice.call(document.querySelectorAll('.ltable')).filter(function(x){ return x.getAttribute('data-cl')===label; })[0];
@@ -377,7 +447,7 @@
     var ic=t.querySelector('.lt-head img');
     return {info:{label:label, day:what+' · '+(past||today()), rows:rows, live:false},
             icon:ic?ic.getAttribute('src'):'', urls:rows.map(function(d){return d.crest;}),
-            draw:drawTable, name:'elgoon-table.png'};
+            draw:drawTable, name:'elgoon-table.png', say:'جدول ترتيب '+label+' على «الجون»'};
   }
   function jobChart(btn){
     var l=btn._list||btn.closest('.sc-list'); if(!l) return null;
@@ -459,8 +529,8 @@
   }
   function shoot(btn){
     var k=btn.getAttribute('data-shot');
-    var job=k==='t'?jobTable(btn):(k==='s'?jobChart(btn):(k==='f'?jobFacts(btn):jobMatches(btn)));
-    if(job) job.ev='shot_img';
+    var job=k==='t'?jobTable(btn):(k==='s'?jobChart(btn):(k==='f'?jobFacts(btn):(k==='m'?jobMatch():jobMatches(btn))));
+    if(job) job.ev=k==='m'?'match_img':'shot_img';
     run(btn,job);
   }
   function run(btn,job,then){
@@ -473,10 +543,16 @@
     Promise.all([fonts, img(job.icon), img('/assets/logo.png'),
                  Promise.all(keys.map(img))]).then(function(r){
       var crest={}; keys.forEach(function(u,i){ crest[u]=r[3][i]; });
+      /* where this image's page is: the job's own link, else the page it was
+         made on. Drawn on the image and sent with it (?s=img marks the visit). */
+      var path=job.link||location.pathname.replace(/\.html$/,'').replace(/\/index$/,'/');
+      if(!/^\/[A-Za-z0-9\/_-]*$/.test(path)) path='/';
+      job.info.addr='elgoon.com'+(path==='/'?'':path);
+      var say=(job.say||job.info.label||'')+' '+location.origin+path+'?s=img';
       job.draw(job.info,{icon:r[1],logo:r[2],crest:crest});
       cv.toBlob(function(blob){
         btn.disabled=false;
-        if(blob){ if(then) then(); open(blob,job.name); if(job.ev) hit(job.ev); }
+        if(blob){ if(then) then(); open(blob,job.name,say); if(job.ev) hit(job.ev); }
       },'image/png');
     }).catch(function(){ btn.disabled=false; });
   }
@@ -523,8 +599,9 @@
         return {h:m.h, a:m.a, hc:m.hc, ac:m.ac, v:picks[m.id]}; });
       if(!rows.length) return;
       var urls=[]; rows.forEach(function(d){ urls.push(d.hc,d.ac); });
-      run(go,{info:{label:cur.label, day:'توقعاتي · '+cur.what, rows:rows, live:false},
-              icon:cur.icon, urls:urls, draw:drawPicks, name:'elgoon-picks.png', ev:'pick_img'});   /* the sheet stays: he may change a pick */
+      run(go,{info:{label:cur.label, day:'توقعاتي · '+cur.what, rows:rows, live:false, cta:'توقّع أنت وشارك صورتك'},
+              icon:cur.icon, urls:urls, draw:drawPicks, name:'elgoon-picks.png', ev:'pick_img', link:cur.link,
+              say:'توقعاتي في '+cur.what+' من '+cur.label+'. ما توقعك؟'});   /* the sheet stays: he may change a pick */
     });
     return sheet;
   }
@@ -561,11 +638,13 @@
     function show(what,ms){
       btn.disabled=false;
       if(!ms.length) return;
-      cur={label:base.label, icon:base.icon, what:what, ms:ms};
+      cur={label:base.label, icon:base.icon, what:what, ms:ms, link:link};
       sheetDraw(); sheetUI().hidden=false;
     }
-    function day(){ show('مباريات '+(txt(sec&&sec.querySelector('.day-h'))||'اليوم'), fromRows(comp,sec?sec.getAttribute('data-day'):'')); }
+    var link='/';                          /* a league with a predictions page: the image leads there */
+    function day(){ link='/'; show('مباريات '+(txt(sec&&sec.querySelector('.day-h'))||'اليوم'), fromRows(comp,sec?sec.getAttribute('data-day'):'')); }
     if(!/^[a-z0-9-]{1,40}$/.test(slug)||!window.fetch) return day();
+    link='/calc/'+slug;
     btn.disabled=true;
     fetch('/pick/'+slug+'.json').then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(d){
       var ms=(d&&d.m||[]).filter(function(m){ return m&&m.id&&m.h&&m.a; }).map(function(m){
@@ -579,16 +658,24 @@
   window.elgoonShot={
     picks:function(btn,o){
       var u=[]; o.rows.forEach(function(d){ u.push(d.hc,d.ac); });
-      run(btn,{info:{label:o.label, day:'توقعاتي · '+o.what, rows:o.rows, live:false}, icon:o.icon, urls:u, draw:drawPicks, name:'elgoon-picks.png', ev:'pick_img'});
+      run(btn,{info:{label:o.label, day:'توقعاتي · '+o.what, rows:o.rows, live:false, cta:'توقّع أنت وشارك صورتك'}, icon:o.icon, urls:u,
+               draw:drawPicks, name:'elgoon-picks.png', ev:'pick_img', say:'توقعاتي في '+o.what+' من '+o.label+'. ما توقعك؟'});
     },
     table:function(btn,o){
-      run(btn,{info:{label:o.label, day:o.what+' · '+today(), rows:o.rows, live:false}, icon:o.icon,
-               urls:o.rows.map(function(d){ return d.crest; }), draw:drawTable, name:'elgoon-table.png', ev:'table_img'});
+      /* o.mine = the reader has picks: «ترتيبي المتوقع», the round it runs to
+         (o.after) instead of today's date, and each row's move (rows[].mv) */
+      var info=o.mine
+        ? {label:'ترتيبي المتوقع', day:o.label+(o.after?' · بعد الجولة '+o.after:''), rows:o.rows, live:false,
+           moves:true, cta:'توقّع أنت وشارك جدولك'}
+        : {label:o.label, day:o.what+' · '+today(), rows:o.rows, live:false};
+      run(btn,{info:info, icon:o.icon,
+               urls:o.rows.map(function(d){ return d.crest; }), draw:drawTable, name:'elgoon-table.png', ev:'table_img',
+               say:o.mine?('ترتيبي المتوقع في '+o.label+'. توقّع أنت وشارك جدولك:'):('جدول ترتيب '+o.label+' على «الجون»')});
     },
     result:function(btn,o){
       var u=[]; o.rows.forEach(function(d){ u.push(d.hc,d.ac); });
-      run(btn,{info:{label:o.label, day:'نتيجة توقعاتي · '+o.what, rows:o.rows, live:false}, icon:o.icon, urls:u,
-               draw:drawResult, name:'elgoon-result.png', ev:'result_img'});
+      run(btn,{info:{label:o.label, day:'نتيجة توقعاتي · '+o.what, rows:o.rows, live:false, cta:'توقّع أنت الجولة القادمة'}, icon:o.icon, urls:u,
+               draw:drawResult, name:'elgoon-result.png', ev:'result_img', say:'نتيجة توقعاتي في '+o.what+' من '+o.label+'. توقّع أنت الجولة القادمة:'});
     }
   };
 
@@ -601,9 +688,11 @@
     if(!h||!/^H[1-4]$/.test(h.tagName)) return;
     b._list=l; h.classList.add('shot-h'); h.appendChild(b);
   });
+  /* the match page's own button is plain markup, [hidden] until this script runs */
+  [].forEach.call(document.querySelectorAll('.shot-m'),function(b){ b.hidden=false; });
   /* delegated: day fragments fetched later carry the same button */
   document.addEventListener('click',function(e){
-    var b=e.target.closest&&e.target.closest('.comp-shot');
+    var b=e.target.closest&&e.target.closest('.comp-shot,.shot-m');
     if(b){ e.preventDefault(); e.stopPropagation(); shoot(b); return; }
     b=e.target.closest&&e.target.closest('.comp-pick');
     if(b) hit('pick_open');

@@ -26,6 +26,14 @@ on:
     # published, this run finds no fresh story and skips (dedup guards it).
     #   - cron: "30 6,8,11,14,17,19 * * *"
   workflow_dispatch:              # manual runs from the Actions tab
+    inputs:
+      # news = the full run (by hand only). data = the Worker's one daily slot
+      # (2026-12-03): a data article from data_brief.py and nothing else - no
+      # outlet is read. See «MODE=data» in the prompt.
+      mode:
+        description: "news (full run) or data (a data article only)"
+        required: false
+        default: "news"
 
 permissions:
   contents: write                # Claude commits the article + image
@@ -128,6 +136,8 @@ jobs:
       # continue-on-error + the prompt's own fallback mean a failure here
       # costs nothing: the run searches for itself exactly as before.
       - name: Shortlist today's stories
+        # a data-only run (mode=data, 2026-12-03) reads no outlet at all
+        if: inputs.mode != 'data'
         continue-on-error: true
         run: python story_scan.py
 
@@ -174,6 +184,9 @@ jobs:
         env:
           # the run's editorial lane (2026-10-22) - see the step above
           LANE: ${{ steps.lane.outputs.lane }}
+          # news (a run by hand) or data (the Worker's one daily slot): the
+          # prompt's «MODE=data» section
+          MODE: ${{ inputs.mode || 'news' }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
