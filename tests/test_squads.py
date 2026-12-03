@@ -160,6 +160,41 @@ ck("the file names only the countries its own players carry, and a player whose 
    doc["c"] == {"131": "مصر"} and any(p[6] == 54 for p in doc["p"]))
 ck("a team of the old shape still gets its file: rows without a photo or a country",
    SQ.squad_doc({"n": "فريق", "p": [[1, "حارس", 1, 30]] * 12}, {"131": "مصر"}) == {"n": "فريق", "p": [[1, "حارس", 1, 30]] * 12})
+
+print("5b. a team in a match row (2026-12-03: «ينفع نعمل هنا نقطة الضغط على الفريق»)")
+from site_lib import tables as T                # noqa: E402
+ROW = {"match_id": 1, "competition": "Premier League", "home": "Arsenal FC", "away": "Wrexham AFC",
+       "kickoff": "2026-12-06", "koff_time": "18:30", "status": "UPCOMING"}
+html = T.match_row(ROW, show_time=True, link="/m/1")
+ck("the side we hold a file for carries its number; a side we do not hold stays part of the row's link",
+   '<div class="team th" data-ti="104">' in html and '<div class="team ta">' in html)
+ck("«الأهلي» in a Saudi row is the Saudi club's number, never the Egyptian club's",
+   'data-ti="7001"' in T.match_row(dict(ROW, competition="Saudi Pro League", home="الأهلي"), link="/m/1")
+   and 'data-ti="8001"' in T.match_row(dict(ROW, competition="Egyptian Premier League", home="الأهلي"), link="/m/1"))
+keep = dict(T._TEAM_INFO)
+T.set_team_info({"Premier League": {"rounds": [{"round": 1, "matches": [
+    {"match_id": 11, "home": "Arsenal FC", "away": "Fulham FC", "kickoff": "2026-11-20", "koff_time": "17:00",
+     "status": "FINISHED", "home_score": 2, "away_score": 0},
+    {"match_id": 12, "home": "Fulham FC", "away": "Arsenal FC", "kickoff": "2099-01-10", "koff_time": "20:00", "status": "UPCOMING"}]}]},
+    "UEFA Champions League": {"rounds": [{"round": 1, "matches": [
+        {"match_id": 21, "home": "Arsenal FC", "away": "FC Porto", "kickoff": "2026-11-25", "koff_time": "22:00",
+         "status": "FINISHED", "home_score": 1, "away_score": 1},
+        {"match_id": 22, "home": "FC Porto", "away": "Arsenal FC", "kickoff": "2099-01-05", "koff_time": "22:00", "status": "UPCOMING"}]}]}},
+    {}, {}, {11, 12, 21, 22})
+SQ.load()["ix"]["UEFA Champions League"] = {"Arsenal FC": 104}
+card = T.team_file_card(104)
+ck("the row's card: the team's LATEST result and NEAREST match in any competition we hold",
+   card["ls"]["u"] == "/m/21" and card["ls"]["r"] == "d" and card["nx"]["u"] == "/m/22", str(card))
+ck("... with its stadium, its squad file and the name of the competition it is listed in",
+   card["st"] == "ملعب التجربة" and card["q"] == 104 and card["cl"])
+ck("a team we do not hold has no card", T.team_file_card(999999) == {})
+tmp2 = tempfile.mkdtemp()
+n2 = SQ.write_files(tmp2, card=T.team_file_card)
+d104 = json.load(io.open(os.path.join(tmp2, "sq", "104.json"), encoding="utf-8"))
+d51 = json.load(io.open(os.path.join(tmp2, "sq", "51.json"), encoding="utf-8"))
+ck("with the card every held team gets a file; one with too few names has the card and an empty squad",
+   n2 == 5 and d104["t"]["nx"]["u"] == "/m/22" and len(d104["p"]) == 12 and d51["p"] == [] and "t" in d51)
+T._TEAM_INFO.update(keep)
 SQ.load(force=True)
 
 print("6. the wiring")
@@ -179,6 +214,12 @@ ck("a player's row draws his photo and his country's flag from the squad file's 
 ck("the photos are asked for lazily, send no referrer, and one that does not come leaves no broken image",
    js.count('loading="lazy"') >= 2 and js.count('referrerpolicy="no-referrer"') >= 2
    and "onerror=\"this.style.visibility=" in js and 'onerror="this.remove()"' in js)
+ck("a match row's team opens the card from its file; the file missing = the tap opens the match as before",
+   ".mrow .team[data-ti]" in js and "if(d&&d.t){ open(btn,d); return; }" in js
+   and "if(go) location.href=go.getAttribute('href');" in js)
+css = io.open(os.path.join("site_src", "style.css"), encoding="utf-8").read()
+ck("only a side with a file rises above the row's link - the score and a side without one still open the match",
+   ".mrow .team[data-ti]{position:relative;z-index:2;cursor:pointer}" in css and ".mrow .team{position:relative;z-index:2" not in css)
 ck("the next and the last match stay in the card, the stadium and the squad after them",
    js.index("'آخر نتيجة'") < js.index("'المباراة القادمة'") < js.index("'الملعب'") < js.index('class="tc-sq"'))
 
@@ -194,6 +235,12 @@ if os.path.isdir(os.path.join("dist", "m")) and SQ.load()["teams"]:
     hero = [f for f in sorted(os.listdir(os.path.join("dist", "m")))[:400]
             if 'class="mlist mp-hero" data-tch="' in io.open(os.path.join("dist", "m", f), encoding="utf-8").read()]
     ck("match pages carry the two sides' card data on their top row", len(hero) > 300, str(len(hero)))
+    home = io.open(os.path.join("dist", "index.html"), encoding="utf-8").read()
+    row_ids = {int(x) for x in re.findall(r'class="team t[ha]" data-ti="(\d+)"', home)}
+    ck(f"the home page's match rows name teams ({len(row_ids)}), and every one has its file with a card in it",
+       row_ids and row_ids <= ids
+       and all("t" in json.load(io.open(os.path.join("dist", "sq", f"{i}.json"), encoding="utf-8")) for i in sorted(row_ids)[:40]),
+       str(sorted(row_ids - ids)[:5]))
 
 print("\nALL OK" if not fails else f"\n{fails} FAILED")
 sys.exit(1 if fails else 0)

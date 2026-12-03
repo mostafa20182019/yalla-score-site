@@ -8,7 +8,7 @@
      from our data: the last result, the next match, the club's top scorer in
      this competition, its club page. Nothing is fetched; nothing is guessed.
      Escape, the × and the backdrop close it; focus goes back to the name. */
-  if(!document.querySelector('.lt-tb,.mp-hero[data-tch]')) return;
+  if(!document.querySelector('.lt-tb,.mp-hero[data-tch],.team[data-ti]')) return;
   var pop=document.createElement('div');
   pop.className='lt-pop tc-pop'; pop.hidden=true;
   pop.innerHTML='<div class="lt-pop-box" role="dialog" aria-modal="true" aria-label="بطاقة الفريق">'
@@ -95,6 +95,13 @@
     });
     return h?'<div class="tc-sq-t">قائمة الفريق <small>('+ps.length+' لاعبًا)</small></div>'+h:'';
   }
+  /* a team's file, once a page (the squad, and for a match row the card itself) */
+  function getFile(q,cb){
+    if(sqCache[q]){ cb(sqCache[q]); return; }
+    if(!window.fetch){ cb(null); return; }
+    fetch('/sq/'+encodeURIComponent(q)+'.json').then(function(r){ return r.ok?r.json():null; })
+      .then(function(d){ if(d) sqCache[q]=d; cb(d); }).catch(function(){ cb(null); });
+  }
   function loadSquad(q){
     var box=body.querySelector('.tc-sq'), my=++seq; if(!box||!q) return;
     function put(d){ if(my===seq&&!pop.hidden) box.innerHTML=squadHtml(d); }
@@ -105,9 +112,26 @@
       .then(function(d){ if(d){ sqCache[q]=d; put(d); } else if(my===seq) box.innerHTML=''; })
       .catch(function(){ if(my===seq) box.innerHTML=''; });
   }
-  function open(btn){
+  function open(btn,file){
     var tr=btn.closest('tr'), table=btn.closest('.ltable'), c={}, v=null, name, src='', league, cid, fm=null;
-    if(tr){
+    var hero=btn.closest('.mp-hero[data-tch]');
+    if(!tr&&!hero){
+      /* a team in a MATCH ROW (2026-12-03, user: «ينفع نعمل هنا نقطة الضغط على
+         الفريق»): the row carries the team's number only; its card is in the
+         team's file. The file not there = the tap does what it always did
+         and opens the match. */
+      var row=btn.closest('.mrow'), id=btn.getAttribute('data-ti'); if(!id) return;
+      if(!file){
+        getFile(id,function(d){
+          if(d&&d.t){ open(btn,d); return; }
+          var go=row&&row.querySelector('.mstretch'); if(go) location.href=go.getAttribute('href');
+        });
+        return;
+      }
+      c=file.t||{}; if((file.p||[]).length>=11) c.q=id; else delete c.q;
+      var im=btn.querySelector('img');
+      name=txt(btn.querySelector('bdi')); src=im?im.getAttribute('src'):''; league=c.cl||''; cid='';
+    }else if(tr){
       var td=tr.children, n=td.length;
       /* the numbers from the END of the row: …, لعب, ف, ت, خ, له, عليه, +/-, نقاط */
       v={pts:txt(td[n-1]),gd:txt(td[n-2]),ga:txt(td[n-3]),gf:txt(td[n-4]),
@@ -119,7 +143,6 @@
       fm=tr.querySelector('.lt-form');
     }else{
       /* a match page's top row: no table row to read - the side's own data */
-      var hero=btn.closest('.mp-hero'); if(!hero) return;
       try{ c=JSON.parse(hero.getAttribute(btn.classList.contains('ta')?'data-tca':'data-tch')||'{}'); }catch(e){ c={}; }
       name=c.n||txt(btn.querySelector('bdi')); src=c.i||''; league=c.cl||''; cid=c.cid||'';
     }
@@ -164,11 +187,11 @@
   pop.addEventListener('click',function(e){ if(e.target===pop||e.target.closest('.lt-pop-x')) close(); });
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!pop.hidden) close(); });
   document.addEventListener('click',function(e){
-    var b=e.target.closest&&e.target.closest('.lt-tb,.mp-hero[data-tch] .team'); if(!b) return;
+    var b=e.target.closest&&e.target.closest('.lt-tb,.mp-hero[data-tch] .team,.mrow .team[data-ti]'); if(!b) return;
     e.preventDefault(); open(b);
   });
   /* the two sides of a match page's top row are buttons too (keyboard) */
-  Array.prototype.forEach.call(document.querySelectorAll('.mp-hero[data-tch] .team'),function(t){
+  Array.prototype.forEach.call(document.querySelectorAll('.mp-hero[data-tch] .team,.mrow .team[data-ti]'),function(t){
     t.setAttribute('role','button'); t.setAttribute('tabindex','0');
     t.setAttribute('aria-label','بطاقة '+txt(t.querySelector('bdi')));
     t.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); open(t); } });

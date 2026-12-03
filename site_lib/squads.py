@@ -72,15 +72,27 @@ def squad_doc(t, countries=None):
     return out
 
 
-def write_files(dist):
-    """dist/sq/<id>.json for every team with a squad. Returns how many."""
+def write_files(dist, card=None):
+    """dist/sq/<id>.json for every team we hold. Returns how many.
+
+    `card(tid)` (tables.team_file_card) = the team's card data, written as `t`:
+    a match row carries only the team's number, and the card it opens reads
+    everything from this file. Without `card` (a test, an old caller) only the
+    teams with a squad get a file, as before. A team with fewer than
+    MIN_PLAYERS names keeps its file - the card then shows no squad."""
     out = os.path.join(dist, "sq")
     os.makedirs(out, exist_ok=True)
     n = 0
     for tid, t in load()["teams"].items():
-        if len(t.get("p") or []) < MIN_PLAYERS or not str(tid).isdigit():
+        if not str(tid).isdigit():
             continue
+        has_squad = len(t.get("p") or []) >= MIN_PLAYERS
+        if not has_squad and card is None:
+            continue
+        doc = squad_doc(t if has_squad else dict(t, p=[]), load().get("countries"))
+        if card is not None:
+            doc["t"] = card(tid) or {}
         with open(os.path.join(out, f"{tid}.json"), "w", encoding="utf-8", newline="\n") as f:
-            json.dump(squad_doc(t, load().get("countries")), f, ensure_ascii=False, separators=(",", ":"))
+            json.dump(doc, f, ensure_ascii=False, separators=(",", ":"))
         n += 1
     return n

@@ -281,7 +281,8 @@ def build():
     h2h_pages(articles, m_all, urls, fx_by_comp)   # «مواجهات الأهلي والزمالك» (2026-11-13)
     # the team card's squads: one small file a team, asked when a card opens (2026-12-03)
     from site_lib import squads as _SQ
-    print(f"  + squad files: {_SQ.write_files(DIST)}")
+    from site_lib.tables import team_file_card as _tfc
+    print(f"  + squad files: {_SQ.write_files(DIST, card=_tfc)}")
     stats_page(comp_order, fixtures, forms, league["league_stats_sec"], matches, sc_by_comp,
                sc_ok, st_by_comp, urls)
 

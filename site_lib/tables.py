@@ -101,6 +101,63 @@ def team_card_data(comp, team, mine=None, today=None):
     return out
 
 
+def team_file_card(tid):
+    """The card of a team opened from a MATCH ROW (2026-12-03, user: «ينفع نعمل
+    هنا نقطة الضغط على الفريق»): a row is in a list of hundreds, so it carries
+    only the team's number and the card's data rides in the team's own file
+    (/sq/<id>.json, key `t`). The same fields as team_card_data, but the last
+    result and the next match are the team's latest and nearest in ANY
+    competition we hold - a row does not say which competition the reader
+    thinks of. The scorer, the stadium and the club page come from the first
+    competition the team is listed in (its table)."""
+    import datetime as _dt
+    from site_lib.squads import load as _sq_load
+    today = _dt.date.today().isoformat()
+    where = [(comp, name) for comp, names in _sq_load()["ix"].items()
+             for name, i in names.items() if str(i) == str(tid)]
+    if not where:
+        return {}
+    comp0, name0 = where[0]
+    out = team_card_data(comp0, name0, today=today)
+    out.pop("ls", None)
+    out.pop("nx", None)
+    out["cl"] = comp_label(comp0)
+    done, up = [], []
+    for comp, name in where:
+        key = team_key(name)
+        for r in (_TEAM_INFO["fx"].get(comp) or {}).get("rounds") or []:
+            for m in r.get("matches") or []:
+                if key not in (team_key(m.get("home")), team_key(m.get("away"))):
+                    continue
+                st = (m.get("status") or "").upper()
+                if st == "FINISHED" and m.get("home_score") is not None and m.get("away_score") is not None:
+                    done.append((m, key))
+                elif st in ("UPCOMING", "LIVE") and (m.get("kickoff") or "") >= today:
+                    up.append((m, key))
+    when = lambda x: (x[0].get("kickoff") or "", x[0].get("koff_time") or "")      # noqa: E731
+    if done:
+        m, key = max(done, key=when)
+        hs, as_ = m["home_score"], m["away_score"]
+        mine_g, their = (hs, as_) if team_key(m.get("home")) == key else (as_, hs)
+        out["ls"] = {"h": ar_team(m.get("home")), "a": ar_team(m.get("away")), "s": f"{hs} - {as_}",
+                     "r": "w" if mine_g > their else "d" if mine_g == their else "l",
+                     "d": fmt_day(m.get("kickoff")) if m.get("kickoff") else "", "u": _page_url(m)}
+    if up:
+        m, _ = min(up, key=when)
+        out["nx"] = {"h": ar_team(m.get("home")), "a": ar_team(m.get("away")),
+                     "d": fmt_day(m.get("kickoff")), "t": m.get("koff_time") or "", "u": _page_url(m)}
+    return out
+
+
+def _row_team_id(m, side):
+    """` data-ti="<id>"` for one side of a match row when the team has a file
+    to open (site_lib/squads.py), else nothing - the side stays part of the
+    row's own link."""
+    from site_lib.squads import load as _sq_load, team_id
+    tid = team_id(m.get("competition") or "", m.get(side))
+    return f' data-ti="{int(tid)}"' if tid and str(tid) in _sq_load()["teams"] else ""
+
+
 def hero_card_data(m):
     """The two team cards of a match page's top row (2026-12-03, user: the
     card opens from the match page too): team_card_data plus what a table row
@@ -1024,9 +1081,9 @@ def match_row(m, show_time=False, show_comp=True, goals=None, link=None,
     # 11-03 was painted «انتهت 2-0» over their Egypt Cup tie of 11-07)
     return f"""<div class="mrow mrow-{badge[1]}" data-lv data-h="{esc(ar_team(m.get('home')))}" data-a="{esc(ar_team(m.get('away')))}" data-d="{esc(m.get('kickoff') or '')}">
   {stretch}{pill}{hl}
-  <div class="team th">{crest(m.get('home_badge'))}<span><bdi>{esc(ar_team(m.get('home')))}</bdi></span></div>
+  <div class="team th"{_row_team_id(m, 'home')}>{crest(m.get('home_badge'))}<span><bdi>{esc(ar_team(m.get('home')))}</bdi></span></div>
   <div class="mid">{mid}</div>
-  <div class="team ta">{crest(m.get('away_badge'))}<span><bdi>{esc(ar_team(m.get('away')))}</bdi></span></div>
+  <div class="team ta"{_row_team_id(m, 'away')}>{crest(m.get('away_badge'))}<span><bdi>{esc(ar_team(m.get('away')))}</bdi></span></div>
   {comp}
   {pbtn}
   {gblock}

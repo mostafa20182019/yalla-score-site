@@ -1635,6 +1635,11 @@ a.tc-v{color:var(--green-d)}
 .sq-no{flex:0 0 26px;height:22px;border-radius:6px;background:#f4f8fb;color:var(--ink);font-size:.76rem;font-weight:900;
   display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
 @media(max-width:480px){.sq-l{grid-template-columns:1fr}}
+/* a team in any match row opens its card (2026-12-03): the name and the crest
+   sit above the row's stretched link, the rest of the row still opens the match */
+.mrow .team[data-ti]{position:relative;z-index:2;cursor:pointer}
+.mrow .team[data-ti]:hover bdi{color:var(--green-d);text-decoration:underline;text-underline-offset:3px}
+.mrow .team[data-ti]:focus-visible{outline:2px solid var(--green-d);outline-offset:2px;border-radius:6px}
 /* a match page's two sides open the same card: above the row's stretched link */
 .mp-hero[data-tch] .team{position:relative;z-index:2;cursor:pointer}
 .mp-hero[data-tch] .team:hover bdi{color:var(--green-d);text-decoration:underline;text-underline-offset:3px}
