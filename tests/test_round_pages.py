@@ -29,7 +29,7 @@ FX = {"current": 9, "rounds": [{"round": 8, "matches": R8}, {"round": 9, "matche
                                {"round": 99, "label": "نصف النهائي", "matches": [m(991, 99, "2027-05-01")]}]}
 
 ck("1 one line names the leagues that get round pages: Egypt, then Saudi Arabia (2026-11-27)",
-   RD.ROUND_COMPS == (EGY, "Saudi Pro League") and RD.round_url("Saudi Pro League", 12) == "/fixtures/saudi/round-12.html")
+   RD.ROUND_COMPS[:2] == (EGY, "Saudi Pro League") and {"Turkish Super Lig", "Premier League", "Primera Division", "Serie A", "Bundesliga", "Ligue 1"} <= set(RD.ROUND_COMPS) and RD.round_url("Saudi Pro League", 12) == "/fixtures/saudi/round-12.html")
 ck("2 the URL: /fixtures/<slug>/round-N", RD.round_url(EGY, 9) == "/fixtures/egypt/round-9.html")
 ck("3 numbered rounds only - a cup's stage (a label) gets no page", [n for n, _ in RD.numbered(FX)] == [8, 9, 10, 11, 12])
 ck("4 the three states", (RD.state(R8), RD.state(R9), RD.state(R10)) == ("done", "on", "coming"))

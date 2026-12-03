@@ -20,6 +20,8 @@
   {# the match as ONE image (2026-12-03): drawn by SHOT_JS from the row above;
      [hidden] until that script runs, so no script = no dead button #}
   <button type="button" class="share-btn shot-m" data-shot="m" hidden>{{ shot_label }}</button>
+  {# the match in the reader's own calendar (2026-12-03, site_lib/cal.py) #}
+  {{ cal_menu }}
 </div>
 {# a door to «توقّع وشارك» where the Facebook reader lands (2026-12-03): the
    league's predictions page, opened on this match's round - only while the
@@ -67,6 +69,8 @@
   </dl>
 </section>
 {% endif %}
+{# «آخر المواجهات» as rows (2026-12-03) - prefacts.meet_block_html #}
+{{ meet }}
 {% if h2h %}
 <p class="h2h-cta"><a href="{{ h2h.href }}">{{ h2h.label }}: نتائج آخر المباريات ←</a></p>
 {% endif %}
@@ -79,7 +83,7 @@
 </nav>
 {% endif %}
 {% if has_table %}
-<section class="minfo">
+<section class="minfo" id="mp-table">
   <h2>{{ table_heading }}</h2>
   {# + الهدافون · صناعة الأهداف tabs, the standings page's own block (2026-11-06) #}
   {% include "_st_tabs.html" %}
@@ -88,7 +92,7 @@
 {# «لعب / ف / ت / خ» popups (2026-11-07) - the standings page's script #}
 {{ games_js }}
 {# «مباريات اليوم»: where to go next, as under an article #}
-{{ today_strip }}
+<div id="mp-today">{{ today_strip }}</div>
 {{ faq }}
 {% if news %}
 <section class="minfo">

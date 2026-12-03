@@ -18,7 +18,10 @@ from site_lib.stats import _cnt
 from site_lib.tables import relisted, round_on_show
 
 # the leagues that get a page a round. One line to add a league.
-ROUND_COMPS = ("Egyptian Premier League", "Saudi Pro League")
+# 2026-12-03 (the rival-sites review, item 33): the big European leagues and
+# the Turkish one too - yallakora and kooora give every round its own URL.
+ROUND_COMPS = ("Egyptian Premier League", "Saudi Pro League", "Turkish Super Lig", "Premier League",
+               "Primera Division", "Serie A", "Bundesliga", "Ligue 1")
 TITLE_MAX = 62           # seo_title's own limit
 
 

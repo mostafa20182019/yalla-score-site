@@ -14,6 +14,7 @@ Drawn at BUILD time into dist/og/ (never into git) from the same numbers the
 page shows:
 
     h2h(a, b, n, since, wins_a, draws, wins_b, crest_a, crest_b, out)
+    match(home, away, comp, day, crest_h, crest_a, out, score=, time=, pens=, note=)
     league(label, kind, rows, unit, season, stamp, out, head="المركز · الفريق")
 
 Shaping, fonts, the wordmark and the crest cache are fb_cards' own (one
@@ -142,6 +143,82 @@ def h2h(a, b, n, since, wins_a, draws, wins_b, crest_a, crest_b, out):
             _text_c(FC, d, cx, 372, label, _fit(FC, d, label, "Bold", 30, 156, 14), SOFT)
         d.line([(510, 250), (510, 402)], fill=(255, 255, 255, 70), width=2)
         d.line([(690, 250), (690, 402)], fill=(255, 255, 255, 70), width=2)
+        _brand_row(FC, img, d)
+        return _save(img, out)
+    except Exception as ex:                                 # noqa: BLE001
+        print(f"  ! og image {os.path.basename(out)} not drawn: {ex}")
+        return None
+
+
+_MATCH_BASE = {}
+
+
+def match_name(mid, state):
+    """The file name carries the match's STATE, so a preview Facebook or
+    WhatsApp cached before kick-off is asked for again after the whistle:
+    m-<id>-pre-2100.jpg -> m-<id>-2-1.jpg (-p4-3 after a shoot-out)."""
+    import re
+    return f"m-{mid}-{re.sub(r'[^0-9a-z-]+', '', str(state).lower()) or 'pre'}.jpg"
+
+
+def match(home, away, comp, day, crest_h, crest_a, out, score=None, time=None, pens=None, note=""):
+    """A match page's image (2026-12-03, item 29 of the rival-sites review:
+    2,037 of 2,285 match links were shared with the site's general banner,
+    while FotMob and OneFootball draw the fixture). One layout in two states:
+    the kick-off TIME before the match, the SCORE after it. The home side on
+    the RIGHT (the page's order); each number of the score is drawn on its
+    own, beside its own side - never one «2-1» string a bidi run could turn
+    round. Everything that matters sits in the middle 630 px: WhatsApp shows
+    a square cut of this image.
+      score = (home goals, away goals) or None;  time = «21:00» or None;
+      pens  = (home, away) of a shoot-out;       note = «مؤجلة» ..."""
+    try:
+        FC = _fc()
+        cy, r = 296, 96
+        sides = ((W // 2 + 215, home, crest_h), (W // 2 - 215, away, crest_a))
+        # the canvas with its two empty rings is the same for every match:
+        # drawn once a build (the blurred shadows are most of an image's cost)
+        if "base" not in _MATCH_BASE:
+            base, bd = _canvas()
+            for cx, _c, _u in sides:
+                _ring(base, bd, cx, cy, r, None)
+            _MATCH_BASE["base"] = base
+        img = _MATCH_BASE["base"].copy()
+        d = ImageDraw.Draw(img)
+        _text_c(FC, d, W // 2, 40, comp, _fit(FC, d, comp, "ExtraBold", 46, 600, 26))
+        _text_c(FC, d, W // 2, 104, day, _fit(FC, d, day, "Bold", 30, 600, 20), SOFT)
+        for cx, club, url in sides:
+            im = FC.crest_image(url, 136) if url else None
+            if im is not None:
+                img.paste(im, (cx - im.width // 2, cy - im.height // 2), im)
+            else:                                   # no crest: the club's letter, as the cards do
+                fi = FC.font("ExtraBold", 96)
+                ch = FC.ar(FC.initial(club))
+                d.text((cx - d.textlength(ch, font=fi) / 2, cy - 78), ch, font=fi, fill=INK)
+            _text_c(FC, d, cx, cy + r + 24, club, _fit(FC, d, club, "ExtraBold", 44, 300, 22))
+        mx = W // 2
+        if score is not None:
+            fnum = FC.font("ExtraBold", 132)
+            hs, as_ = str(score[0]), str(score[1])
+            d.text((mx + 26, cy - 92), hs, font=fnum, fill=WHITE)                              # home: right of the dash
+            d.text((mx - 26 - d.textlength(as_, font=fnum), cy - 92), as_, font=fnum, fill=WHITE)
+            d.line([(mx - 12, cy + 2), (mx + 12, cy + 2)], fill=WHITE, width=8)
+            sub = note or "انتهت"
+            if pens:
+                # «ركلات الترجيح» with its two numbers as separate runs, home on the right
+                fp, word = FC.font("Bold", 28), FC.ar("ركلات الترجيح")
+                ww = d.textlength(word, font=fp)
+                d.text((mx - ww / 2, cy + 78), word, font=fp, fill=SOFT)
+                d.text((mx + ww / 2 + 14, cy + 78), str(pens[0]), font=fp, fill=WHITE)
+                d.text((mx - ww / 2 - 14 - d.textlength(str(pens[1]), font=fp), cy + 78), str(pens[1]), font=fp, fill=WHITE)
+            else:
+                _text_c(FC, d, mx, cy + 78, sub, FC.font("Bold", 28), SOFT)
+        elif time:
+            ft = FC.font("ExtraBold", 96)
+            d.text((mx - d.textlength(time, font=ft) / 2, cy - 74), time, font=ft, fill=WHITE)
+            _text_c(FC, d, mx, cy + 50, note or "بتوقيت القاهرة", FC.font("Bold", 26), SOFT)
+        else:
+            _text_c(FC, d, mx, cy - 40, note or "×", FC.font("ExtraBold", 64 if note else 110), WHITE)
         _brand_row(FC, img, d)
         return _save(img, out)
     except Exception as ex:                                 # noqa: BLE001

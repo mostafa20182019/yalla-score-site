@@ -1448,7 +1448,7 @@ const EVENT_CAP = 2000;
 // it) and the page is served as it is. Only the names below are counted - a
 // stranger's ?f=anything is one bounded row, «f:other» - and each name stops
 // at EVENT_CAP a day, as every counter here does.
-export const VISIT_KINDS = ["fb", "art", "card", "goal", "ht", "sh", "ko", "ft", "xi", "reel", "img",
+export const VISIT_KINDS = ["fb", "art", "card", "goal", "ht", "sh", "ko", "ft", "xi", "reel", "img", "cal",
   "cup-round-done", "league-half", "on-this-day", "coach-left", "club-form", "club-streak", "match-facts",
   "match-after", "night-number", "round-scenario", "sudan-corner", "goon-question", "round-movers",
   "abroad-week", "round-result", "goal-clock", "club-month-clock"];

@@ -33,6 +33,8 @@
     {% endfor %}
   </div>
   {% if whatif %}<a class="whatif" href="{{ whatif.href }}">{{ whatif.label }} ←</a>{% endif %}
+  {# the coming matches in the reader's own calendar (2026-12-03, site_lib/cal.py) #}
+  {{ cal_menu }}
   {% if up_more %}
   <details class="more-d">
     <summary>جدول مباريات {{ name }} {{ season }}: {{ up_more_txt }}</summary>

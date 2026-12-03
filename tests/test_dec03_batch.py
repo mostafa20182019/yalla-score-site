@@ -123,7 +123,7 @@ ck("without picks it is the plain table it was", ": {label:o.label, day:o.what+'
 
 print("9. the built site")
 if os.path.isdir(os.path.join("dist", "m")):
-    ms = sorted(os.listdir(os.path.join("dist", "m")))
+    ms = sorted(f for f in os.listdir(os.path.join("dist", "m")) if f.endswith(".html"))
     doors = [f for f in ms if 'class="whatif pick-door"' in rd("dist", "m", f)]
     bad = [f for f in doors if 'class="pill pill-up"' not in rd("dist", "m", f) and "mrow-up" not in rd("dist", "m", f)]
     ck(f"match pages with a door ({len(doors)}) are all still to play", doors and not bad, str(bad[:3]))

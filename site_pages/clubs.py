@@ -393,10 +393,26 @@ def club_pages(_plog, _preds, articles, forms, m_all, season, st_by_comp, urls,
                                   + (f" · {_n['koff_time']}" if _n.get("koff_time") else "")}
             season_shot = _js.dumps(_sd, ensure_ascii=False, separators=(",", ":"))
         # the popup is added only when a row carries a prediction button
+        # «أضف مباريات الفريق إلى تقويمك» (site_lib/cal.py, 2026-12-03): the
+        # club's coming matches as a calendar the phone subscribes to; every
+        # event links its match page marked ?f=cal. Only matches with a
+        # kick-off time, and no file (so no button) when there is none.
+        from site_lib import cal as _CAL
+        from site_lib.competitions import match_tv as _mtv
+        from site_lib.shell import write_text as _wt
+        _ics = _CAL.calendar(f"مباريات {name} — {SITE_NAME}",
+                             [_CAL.event(m, str(m.get("channel") or _mtv(m) or ""), m.get("match_id") in m_all)
+                              for m in _up_all])
+        cal_menu = ""
+        if _ics:
+            _wt(f"team/{slug}.ics", _ics)
+            cal_menu = _CAL.menu_html(f"أضف مباريات {name} إلى تقويمك", _CAL.google_subscribe(f"/team/{slug}.ics"),
+                                      f"webcal://{_CAL.HOST}/team/{slug}.ics")
         popup = pred_pop([page_head, crumbs_ld, _img, _pos] + up_rows + last_rows
                          + [table_heading, table, club_ld])
         write(f"team/{slug}.html", render(
             "club.html", page_head=Markup(page_head), crumbs_ld=Markup(crumbs_ld),
+            cal_menu=Markup(cal_menu),
             name=name, slug=Markup(slug), push_on=bool(VAPID_PUBLIC_KEY), squad=squad, roster=roster, season_shot=season_shot, crest_img=Markup(_img), position=Markup(_pos),
             up_rows=[Markup(x) for x in up_rows], last_rows=[Markup(x) for x in last_rows],
             news=news_items, has_table=bool(st and st.get("table")),

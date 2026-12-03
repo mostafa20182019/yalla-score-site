@@ -234,7 +234,7 @@ if os.path.isdir(os.path.join("dist", "m")) and SQ.load()["teams"]:
             h = io.open(os.path.join("dist", folder, f), encoding="utf-8").read()
             named |= {int(x) for x in re.findall(r"&quot;q&quot;:(\d+)", h)}
     ck(f"every squad file a page names exists ({len(named)} named)", named and named <= ids, str(sorted(named - ids)[:5]))
-    hero = [f for f in sorted(os.listdir(os.path.join("dist", "m")))[:400]
+    hero = [f for f in sorted(x for x in os.listdir(os.path.join("dist", "m")) if x.endswith(".html"))[:400]
             if 'class="mlist mp-hero" data-tch="' in io.open(os.path.join("dist", "m", f), encoding="utf-8").read()]
     ck("match pages carry the two sides' card data on their top row", len(hero) > 300, str(len(hero)))
     home = io.open(os.path.join("dist", "index.html"), encoding="utf-8").read()

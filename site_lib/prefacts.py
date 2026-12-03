@@ -210,7 +210,7 @@ def meetings(home, away, feed, fin_all=None, before=None):
         h = side.get(g.get("home"))
         if h not in (home, away):
             continue
-        out.append({"date": g.get("date") or "", "comp": g.get("comp") or "",
+        out.append({"date": g.get("date") or "", "comp": g.get("comp") or "", "id": g.get("id"),
                     "home": h, "away": away if h == home else home,
                     "hg": int(g["hg"]), "ag": int(g["ag"]), "status": g.get("status") or "",
                     "counted": (g.get("status") or "") in PLAYED})
@@ -221,7 +221,7 @@ def meetings(home, away, feed, fin_all=None, before=None):
         d = str(m.get("kickoff") or "")[:10]
         if d and d not in have:
             have.add(d)
-            out.append({"date": d, "comp": comp_label(m.get("competition") or ""),
+            out.append({"date": d, "comp": comp_label(m.get("competition") or ""), "id": m.get("match_id"),
                         "home": m["home"], "away": m["away"], "hg": int(m["home_score"]),
                         "ag": int(m["away_score"]), "status": "", "counted": True})
     if before:
@@ -570,6 +570,57 @@ def for_match(m):
         _MEMO[key] = match_facts(m, _CTX["fin"].get(comp), _CTX["tables"].get(comp), _CTX["feed"],
                                  _CTX["fin_all"], run_sides=sides, stake=stake)
     return _MEMO[key]
+
+
+# ---- «آخر المواجهات» as ROWS on the match page (2026-12-03, item 31 of the
+# rival-sites review: yallakora and FotMob give every match page its past
+# meetings; ours said them in a sentence and linked nothing). The last
+# MEET_ROWS meetings before this match, each a row with its date and
+# competition, linked to its own page when the site built one. «آخر N
+# مواجهات» - never an all-time record: the feed holds what it holds.
+MEET_ROWS = 5
+
+
+def meet_rows(m):
+    """The meetings before `m`'s day, newest first ([] before setup)."""
+    if not _CTX or not m.get("home") or not m.get("away"):
+        return []
+    return meetings(m["home"], m["away"], _CTX["feed"], _CTX["fin_all"], before=m.get("kickoff"))[:MEET_ROWS]
+
+
+def meet_block_html(m, pages=None, more=None):
+    """The section, or "" when the two never met in what we hold. `pages`:
+    {match_id: match} of the pages the build writes - a row links only a page
+    whose two sides are this pair. `more`: (href, label) of the pair's /h2h page."""
+    from site_lib.matchdata import score_pill
+    from site_lib.text import esc
+    gs = meet_rows(m)
+    if not gs:
+        return ""
+    pair = {m["home"], m["away"]}
+    rows = []
+    for g in gs:
+        pg = (pages or {}).get(g.get("id"))
+        href = (f'/m/{g["id"]}.html' if pg and {pg.get("home"), pg.get("away")} == pair
+                and str(pg.get("kickoff") or "")[:10] == g["date"] else "")
+        w = _won(g)
+        note = (f'<span class="h2h-note">{esc(g["status"])}</span>'
+                if g.get("status") and g["status"] != "انتهت" else "")
+        rows.append(
+            '<li class="h2h-g">'
+            f'<span class="h2h-d"><time datetime="{esc(g["date"])}">{esc(ar_date(g["date"]))}</time>'
+            + (f' · {esc(g["comp"])}' if g.get("comp") else "") + '</span>'
+            f'<span class="h2h-r"><b class="h2h-n{" w" if w == g["home"] else ""}">{esc(ar_team(g["home"]))}</b>'
+            + score_pill(g["hg"], g["ag"], "h2h-sc")
+            + f'<b class="h2h-n{" w" if w == g["away"] else ""}">{esc(ar_team(g["away"]))}</b></span>'
+            + note
+            + (f'<a class="h2h-l" href="{href}">صفحة المباراة ←</a>' if href else "")
+            + '</li>')
+    n = len(gs)
+    head = ("آخر مواجهة" if n == 1 else "آخر مواجهتين" if n == 2 else f"آخر {n} مواجهات")
+    foot = (f'<p class="h2h-cta"><a href="{more[0]}">{esc(more[1])}: كل المواجهات ←</a></p>' if more else "")
+    return (f'<section class="minfo mp-meet" id="mp-meet"><h2>{head} بين {esc(ar_team(m["home"]))} و{esc(ar_team(m["away"]))}</h2>'
+            f'<ol class="h2h-list">{"".join(rows)}</ol>{foot}</section>')
 
 
 SHOT_BTN = ('<button type="button" class="comp-shot" data-shot="f" title="صورة الأرقام" aria-label="صورة أرقام المباراة">'

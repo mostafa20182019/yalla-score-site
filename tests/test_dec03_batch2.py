@@ -189,7 +189,7 @@ if os.path.isdir(os.path.join("dist", "team")):
         g = rd(gal)
         ck("14 the club's page says «غلطة سراي»; «جلطة سراي» is left only in the live layer's keys",
            "<title>غلطة سراي" in g and "جلطة سراي" not in re.sub(r'data-(?:h|a)="[^"]*"', "", g))
-    res = [f for f in sorted(os.listdir(os.path.join("dist", "m")))[:1200]
+    res = [f for f in sorted(x for x in os.listdir(os.path.join("dist", "m")) if x.endswith(".html"))[:1200]
            if "سجّل الأهداف:" in (re.search(r'name="description" content="([^"]*)"', rd("dist", "m", f)) or [0, ""])[1]]
     ck(f"16 result pages name their scorers in the description ({len(res)} of the first 1200)", len(res) > 100)
 

@@ -10,8 +10,19 @@
    A caller that passes no all_days gets every day inline, as before. #}
 <div id="daynav" class="daynav" hidden>
   <button type="button" id="prevDay" class="dn-arrow" aria-label="اليوم السابق">‹</button>
-  <span id="dayLabel" class="dn-label"></span>
+  {# the label opens the phone's own date picker (2026-12-03, item 32 of the
+     rival-sites review): reaching Saturday took a tap a day. The input is
+     bounded to the days the feed holds; MATCHES_JS steps to the nearest day
+     that has matches when the chosen one has none. #}
+  <button type="button" id="dayLabel" class="dn-label" aria-label="اختر يومًا" aria-haspopup="dialog"></button>
+  <input type="date" id="dayPick" class="dn-pick" tabindex="-1" aria-hidden="true">
   <button type="button" id="nextDay" class="dn-arrow" aria-label="اليوم التالي">›</button>
+</div>
+<div id="dayQuick" class="dn-quick" hidden>
+  <button type="button" class="dn-q" data-q="-1">أمس</button>
+  <button type="button" class="dn-q" data-q="0">اليوم</button>
+  <button type="button" class="dn-q" data-q="1">غدًا</button>
+  <span id="dayNote" class="dn-note" role="status" hidden></span>
 </div>
 {# FotMob-style match filters (user ask 2026-09-02) #}
 {{ filters }}

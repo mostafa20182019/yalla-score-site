@@ -1096,6 +1096,36 @@ JUMP_TARGETS = (('<section class="minfo marticle">', "mp-report", "التقري�
                 ('<section class="minfo"><h2>تشكيل ', "mp-xi", "التشكيل"))
 
 
+def page_chips(article_block, details, extra=()):
+    """The match page's chip row since 2026-12-03 (item 30 of the rival-sites
+    review: FotMob and Flashscore keep the sections one tap away the whole
+    way down). Every section that exists gets its id and a chip - the
+    report's four (JUMP_TARGETS) and `extra` [(id, label)] for the blocks the
+    page builder ids itself (the meetings, the table, today's matches). The
+    row stays under the header while the page scrolls (.mp-stick), with the
+    score in one line once the top row has left the screen: that line is
+    COPIED from the top row by the browser (snippets/mp_stick_js.html), never
+    written here - the live layer paints the top row and nothing else.
+    Fewer than two sections = no row. Returns (article_block, details, html)."""
+    found = []
+    for mark, sid, label in JUMP_TARGETS:
+        tagged = mark.replace("<section ", f'<section id="{sid}" ', 1)
+        if mark in article_block:
+            article_block = article_block.replace(mark, tagged, 1)
+        elif mark in details:
+            details = details.replace(mark, tagged, 1)
+        else:
+            continue
+        found.append((sid, label))
+    found += [x for x in extra if x]
+    if len(found) < 2:
+        return article_block, details, ""
+    nav = ('<div class="mp-stick"><div class="mp-bar" hidden></div>'
+           '<nav class="mp-jump" aria-label="أقسام الصفحة">'
+           + "".join(f'<a href="#{sid}">{label}</a>' for sid, label in found) + '</nav></div>')
+    return article_block, details, nav
+
+
 def jump_chips(article_block, details):
     """(article_block, details, nav): each section that exists gets an id and
     a chip. No nav for fewer than two sections, or without the report - the

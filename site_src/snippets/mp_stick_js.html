@@ -1,0 +1,31 @@
+<script>
+/* The match page's sticky row (2026-12-03): once the top row (.mp-hero) has
+   left the screen, the score is shown in one line above the section chips.
+   The line is COPIED from the top row each time that row changes - the live
+   layer paints the top row, so this never holds a number of its own. The
+   home side is written first, the score between the two names as the row
+   writes it. */
+(function(){
+  var hero=document.querySelector('.mp-hero .mrow'),stick=document.querySelector('.mp-stick');
+  if(!hero||!stick||!('IntersectionObserver' in window))return;
+  var bar=stick.querySelector('.mp-bar');if(!bar)return;
+  function txt(sel){var e=hero.querySelector(sel);return e?(e.textContent||'').replace(/\s+/g,' ').trim():'';}
+  function paint(){
+    var h=txt('.team.th bdi'),a=txt('.team.ta bdi'),mid=hero.querySelector('.mid');
+    if(!h||!a||!mid)return false;
+    var sc=mid.querySelector('.score'),s=sc?(sc.textContent||''):txt('.mid .ko')||txt('.mid');
+    s=s.replace(/\s+/g,' ').trim();
+    /* «2 - 1» is kept as the row writes it, spaces and all: each number is its
+       own run, so in this RTL line the home number stands beside the home side */
+    bar.textContent='';
+    var b1=document.createElement('bdi'),b2=document.createElement('bdi'),sp=document.createElement('span');
+    b1.textContent=h;b2.textContent=a;sp.textContent=s;sp.className='mp-bar-s'+(hero.className.indexOf('mrow-live')>=0?' live':'');
+    bar.appendChild(b1);bar.appendChild(sp);bar.appendChild(b2);
+    return true;
+  }
+  var away=false;
+  function show(){var ok=away&&paint();bar.hidden=!ok;stick.classList.toggle('on',!!ok);}
+  new IntersectionObserver(function(es){away=!es[0].isIntersecting&&es[0].boundingClientRect.top<0;show();},{threshold:0}).observe(hero);
+  if('MutationObserver' in window)new MutationObserver(function(){if(away)show();}).observe(hero,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class']});
+})();
+</script>

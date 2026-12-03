@@ -122,8 +122,44 @@
     applyFilter(sec);
     prefetch(idx+1); prefetch(idx-1);       /* the arrows then feel instant */
   }
+  /* ---- the date picker and «أمس · اليوم · غدًا» (2026-12-03) ----
+     The label is a button that opens the browser's own date picker, bounded
+     to the days the feed holds. A day with no matches is not in `days`: the
+     reader lands on the nearest day that has some, and a line says so. */
+  var pick=document.getElementById('dayPick'), quick=document.getElementById('dayQuick'), dnote=document.getElementById('dayNote');
+  function shift(iso,n){ var d=new Date(iso+'T12:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); }
+  function nearest(iso){
+    var i=days.indexOf(iso); if(i>=0) return i;
+    for(var k=0;k<days.length;k++){ if(days[k]>iso) return k; }
+    return days.length-1;
+  }
+  function arDay(iso){ try{ return new Date(iso+'T12:00:00Z').toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}); }catch(e){ return iso; } }
+  function goDay(iso){
+    var i=nearest(iso);
+    if(dnote){ var miss=days[i]!==iso; dnote.hidden=!miss; if(miss) dnote.textContent='لا مباريات يوم '+arDay(iso)+' — هذا أقرب يوم فيه مباريات.'; }
+    show(i);
+  }
+  var qs=quick?[].slice.call(quick.querySelectorAll('.dn-q')):[];
+  if(quick){
+    quick.hidden=false;
+    qs.forEach(function(b){
+      var iso=shift(today,parseInt(b.getAttribute('data-q'),10)); b.__iso=iso;
+      if(days.indexOf(iso)<0) b.disabled=true;
+      b.addEventListener('click',function(){ if(dnote) dnote.hidden=true; show(days.indexOf(iso)); });
+    });
+  }
+  if(pick){
+    pick.min=days[0]; pick.max=days[days.length-1];
+    pick.addEventListener('change',function(){ if(pick.value) goDay(pick.value); });
+    label.addEventListener('click',function(){
+      pick.value=days[idx];
+      try{ if(pick.showPicker){ pick.showPicker(); return; } }catch(e){}
+      pick.focus(); pick.click();
+    });
+  }
   function show(i){
     idx=i; var my=++seq;
+    qs.forEach(function(b){ var on=b.__iso===days[idx]; b.classList.toggle('is-on',on); b.setAttribute('aria-pressed',on?'true':'false'); });
     prev.disabled=(idx<=0); next.disabled=(idx>=days.length-1);
     var sec=cur();
     if(sec){ paint(sec); return; }
@@ -131,8 +167,8 @@
     load(days[idx]).then(function(s){ if(my===seq) paint(s); },
                          function(){ if(my===seq) label.textContent='تعذّر تحميل هذا اليوم — حاول مرة أخرى'; });
   }
-  prev.addEventListener('click',function(){ if(idx>0) show(idx-1); });
-  next.addEventListener('click',function(){ if(idx<days.length-1) show(idx+1); });
+  prev.addEventListener('click',function(){ if(dnote) dnote.hidden=true; if(idx>0) show(idx-1); });
+  next.addEventListener('click',function(){ if(dnote) dnote.hidden=true; if(idx<days.length-1) show(idx+1); });
   /* ---- the league views: empty shells filled from data-src on first use ---- */
   var lviews=[].slice.call(document.querySelectorAll('.lview'));
   /* buttons only: the home page's leagues column (same .lg-item look) is
@@ -179,7 +215,7 @@
      and a bare '.lg-fix' selector would fight the tab logic for them */
   var fixPanels=[].slice.call(document.querySelectorAll('.mp-extra .lg-fix'));
   var mpage=document.querySelector('.mpage');
-  function matchesShown(on){ nav.style.display = on ? '' : 'none'; wrap.style.display = on ? '' : 'none'; if(mf) mf.style.display = on ? '' : 'none'; }
+  function matchesShown(on){ nav.style.display = on ? '' : 'none'; wrap.style.display = on ? '' : 'none'; if(mf) mf.style.display = on ? '' : 'none'; if(quick) quick.style.display = on ? '' : 'none'; }
   function reset(){                 /* all-matches view (default / top nav tab) */
     filter='';
     lgItems.forEach(function(x){ x.classList.remove('is-active'); });

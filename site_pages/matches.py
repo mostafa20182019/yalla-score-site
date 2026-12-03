@@ -6,7 +6,7 @@ imports these back under the same names."""
 import datetime
 import os
 from site_lib.articles import ensure_match_image, match_article_block
-from site_lib.tables import jump_chips
+from site_lib.tables import jump_chips, page_chips
 from site_lib.clubs import TEAM_PAGES
 from site_lib.competitions import COMP_ORDER, COMP_SLUG, match_tv
 from site_lib import h2h as _H2H
@@ -166,6 +166,11 @@ def matches_page(_plog, _preds, articles, fixtures, forms, fx_by_comp, ge_idx, l
     return comp_order
 
 
+# the days whose matches get their own preview image (og_card.match): the ones
+# people share now. Each image costs build time, on a build that runs twice an hour.
+OG_DAYS_BACK, OG_DAYS_AHEAD = 7, 7
+
+
 def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _tstats, articles,
                 fixtures, forms, ge_idx, matches, md_idx, st_by_comp, urls, mstats=None,
                 charts=None):
@@ -227,6 +232,13 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
     # reading after it
     lm_from = (datetime.date.today() - datetime.timedelta(days=2)).isoformat()
     lm_to = (datetime.date.today() + datetime.timedelta(days=2)).isoformat()
+    from site_lib import cal as _CAL
+    from site_lib.shell import write_text as _write_text
+    _cal_to = (datetime.date.fromisoformat(REF_TODAY) + datetime.timedelta(days=_CAL.MATCH_ICS_DAYS)).isoformat()
+    import og_card as _OGC
+    _og_from = (datetime.date.fromisoformat(REF_TODAY) - datetime.timedelta(days=OG_DAYS_BACK)).isoformat()
+    _og_to = (datetime.date.fromisoformat(REF_TODAY) + datetime.timedelta(days=OG_DAYS_AHEAD)).isoformat()
+    n_og = 0
     n_mp = 0
     n_mp_idx = 0
     n_mp_sm = 0
@@ -313,6 +325,26 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
             title = title[:-len(f" — {comp}{_brand}")] + _brand
         _art = pick_match_article(_match_arts.get(str(mid)) or [], st)
         img = ensure_match_image(m, _art, st) if _art else None
+        # THE MATCH'S OWN PREVIEW IMAGE (og_card.match, 2026-12-03): the 95px
+        # crest below is too small for a link preview, so every match link
+        # without an article showed the site's banner. Drawn for the matches
+        # people share now - the days around today (_og_from.._og_to); an older
+        # or later page keeps what it had. The state is in the file name, so
+        # the preview is fetched again when the score replaces the time.
+        if not img and _og_from <= m["kickoff"] <= _og_to and st in ("UPCOMING", "FINISHED", "LIVE", "POSTPONED"):
+            _fin = st == "FINISHED" and hs is not None and as_ is not None
+            _pn = (_hp, _ap) if _fin and _hp is not None and _ap is not None else None
+            _state = ((f"{hs}-{as_}" + (f"-p{_hp}-{_ap}" if _pn else "")) if _fin
+                      else "off" if st == "POSTPONED"
+                      else "pre-" + str(m.get("koff_time") or "").replace(":", "") + "-" + m["kickoff"][5:].replace("-", ""))
+            _ogn = _OGC.match_name(mid, _state)
+            if _OGC.match(h_ar, a_ar, comp, day_txt, m.get("home_badge"), m.get("away_badge"),
+                          os.path.join(DIST, "og", "m", _ogn),
+                          score=(hs, as_) if _fin else None,
+                          time=m.get("koff_time") if st in ("UPCOMING", "LIVE") else None,
+                          pens=_pn, note="مؤجلة" if st == "POSTPONED" else ""):
+                img = f"{SITE_BASE}/og/m/{_ogn}"
+                n_og += 1
         if not img and m.get("home_badge"):
             _lc = local_crest(m["home_badge"])
             img = _lc if _lc.startswith("http") else SITE_BASE + _lc
@@ -403,6 +435,10 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
                else _PF.after_section_html(m) if st == "FINISHED" else "")
         if _pf:
             _pre_weight += len(_PF.for_match(m).get("lines") or [])
+        # «آخر المواجهات» as rows (2026-12-03): the pair's last meetings before
+        # this match, each linked to its page; the pair's /h2h page under them
+        _h2p = _H2H.pair_of_match(m.get("home"), m.get("away"))
+        _meet = _PF.meet_block_html(m, m_all, (f'/h2h/{_h2p["slug"]}.html', _H2H.link_label(_h2p)) if _h2p else None)
         _det = match_details_for(md_idx, m)
         # «قراءة المباراة» - the summary goes ABOVE the evidence
         _faq_html = _pre_faq if st == "UPCOMING" and _pre_weight else ""
@@ -430,9 +466,9 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
         # jump chips (site review 2026-11-19): on a finished page the report
         # is ~4700px tall and stands before the timeline and the line-ups.
         # The order stays as approved; one row of #anchor links under the score.
-        jump = ""
-        if st == "FINISHED":
-            article_block, details, jump = jump_chips(article_block, details)
+        # 2026-12-03: every page gets the row (the meetings, the table and
+        # today's matches are sections too), and it stays under the header -
+        # built further down, once the table is known (page_chips)
         # «توقع الجون»: model probabilities for an upcoming match; for a
         # finished one, what the model said before kick-off vs the result
         _pb = pred_block(m, _preds.get(str(mid)) if st == "UPCOMING" else None,
@@ -553,6 +589,20 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
                                   + ([(comp, SITE_BASE + comp_href)] if comp_href else [])
                                   + ([(round_label, SITE_BASE + round_href)] if round_href else [])
                                   + [(title.split(" — ")[0], SITE_BASE + murl)])
+        # «أضف للتقويم» (site_lib/cal.py, 2026-12-03): a coming match with a
+        # kick-off time, in the reader's own calendar with this page's link.
+        # The one-match file is written for the coming days only.
+        cal_menu = ""
+        if st == "UPCOMING" and m.get("koff_time") and REF_TODAY <= m["kickoff"] <= _cal_to:
+            _ch = str(m.get("channel") or match_tv(m) or "")
+            _ics = _CAL.calendar(_CAL.title(m), [_CAL.event(m, _ch)])
+            if _ics:
+                _write_text(f"m/{mid}.ics", _ics)
+                cal_menu = _CAL.menu_html("أضف للتقويم", _CAL.google_event(m, _ch), f"/m/{mid}.ics")
+        article_block, details, jump = page_chips(article_block, details, (
+            ("mp-meet", "المواجهات") if _meet else None,
+            ("mp-table", "الترتيب") if table else None,
+            ("mp-today", "مباريات اليوم") if _today_strip else None))
         _html = render(
             "match.html", page_head=Markup(page_head), comp=comp, comp_href=Markup(comp_href),
             round_href=Markup(round_href), round_label=round_label,
@@ -563,7 +613,7 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
             pick_door=Markup(_pick_page(m.get("competition") or "", [m])) if st == "UPCOMING" else "", round_txt=Markup(_rd),
             when_txt=Markup(_tw), channel=str(m["channel"]) if m.get("channel") else "",
             comp_tv=match_tv(m),
-            jump=Markup(jump),
+            jump=Markup(jump), cal_menu=Markup(cal_menu),
             article_block=Markup(article_block), pre_read=Markup(pre_read),
             post_read=Markup(post_read), details=Markup(details), absence=Markup(absence),
             prediction=Markup(_pb or ""), info=info_rows, show_info=st != "FINISHED",
@@ -572,8 +622,10 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
                         if st == "FINISHED" and _det else ""),
             clubs=[{"slug": Markup(tp["slug"]), "name": tp["name"]} for tp in _clubs],
             # the pair's head-to-head page, from every match between the two
-            h2h=(lambda _p: {"href": Markup(f'/h2h/{_p["slug"]}.html'), "label": _H2H.link_label(_p)}
-                 if _p else None)(_H2H.pair_of_match(m.get("home"), m.get("away"))),
+            # ... named under the meetings' rows when the page shows them
+            h2h=({"href": Markup(f'/h2h/{_h2p["slug"]}.html'), "label": _H2H.link_label(_h2p)}
+                 if _h2p and not _meet else None),
+            meet=Markup(_meet),
             has_table=bool(stc and stc.get("table")), table_heading=Markup(table_heading),
             table=Markup(table), faq=Markup(_faq_html or ""), news=news, news_title=news_title,
             # follow + share + today's matches (site review 2026-11-20: the page
@@ -653,5 +705,5 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
             elif sm_cut <= m["kickoff"] <= sm_end or _art or any(not tp.get("league_page") for tp in _clubs):
                 urls.append(murl)
                 n_mp_sm += 1
-    print(f"  + match pages: {n_mp} ({n_mp_idx} indexable, {n_mp_sm} in the sitemap)")
+    print(f"  + match pages: {n_mp} ({n_mp_idx} indexable, {n_mp_sm} in the sitemap, {n_og} with their own preview image)")
     return m_all

@@ -456,6 +456,7 @@ LIVE_TABLE_JS = _src("snippets/live_table_js.html")
 LIVE_SCORERS_JS = _src("snippets/live_scorers_js.html")
 # the league view's «الأرقام» tab (2026-11-14)
 LIVE_LEAGUE_JS = _src("snippets/live_league_js.html")
+MP_STICK_JS = _src("snippets/mp_stick_js.html")   # the match page's sticky score line (2026-12-03)
 SHOT_JS = _src("snippets/shot_js.html")      # the «صورة» button: day list, tables, charts (2026-11-25)
 LIVE_FX_JS = _src("snippets/live_fx_js.html")   # the rounds list, live (2026-11-15)
 
@@ -494,6 +495,7 @@ def app_js():
     return _push + "\n".join("try{" + _js_body(s) + "\n}catch(e){}"
                      for s in (REL_JS, LIVE_JS, SWIPE_JS, TEAM_CARD_JS, LIVE_TABLE_JS, LIVE_SCORERS_JS, LIVE_LEAGUE_JS, LIVE_FX_JS)) + "\n" \
         + "try{" + _js_body(SHOT_JS) + "\n}catch(e){}\n" \
+        + "try{" + _js_body(MP_STICK_JS) + "\n}catch(e){}\n" \
         + _FOLLOW.pick_data_js() + "\n" \
         + "try{" + _js_body(FOLLOW_JS) + "\n}catch(e){}\n" \
         + "try{" + _js_body(_DARK.BUTTON_JS) + "\n}catch(e){}\n"   # «الوضع الليلي»: the footer's switch (site_lib/dark.py)
