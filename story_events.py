@@ -1153,6 +1153,8 @@ DETECTORS = [
     (SS.KIND_MONTH, lambda d, today: SS.club_month(d.get("matches"), d.get("archive"), d.get("details"), today)),
     # «نتيجة الجولة» (2026-12-03): the day after a round - behind FB_ROUND in fb_post.py
     (SS.KIND_ROUND_RESULT, lambda d, today: SS.round_result(d.get("matches"), d.get("fixtures"), d.get("standings"), today)),
+    # «مواعيد مباريات الشهر» (2026-12-03): the first days of a month - behind FB_MONTH in fb_post.py
+    (SS.KIND_FIXTURES, lambda d, today: SS.club_fixtures_month(d.get("matches"), d.get("fixtures"), today)),
     # the social review's kinds (story_social.py, 2026-11-19) - behind FB_SOCIAL in fb_post.py
     (SS.KIND_NUMBER, lambda d, today: SS.night_number(d.get("matches"), d.get("archive"), d.get("stats"), today)),
     (SS.KIND_SCENARIO, lambda d, today: SS.round_scenario(d.get("matches"), d.get("fixtures"), d.get("standings"), today)),

@@ -72,7 +72,9 @@ ck("7 the navigator arrows are not shipped where there is one round",
 # ------------------------------------------------------------- the new pages
 pages = sorted(glob.glob(f"{DIST}/fixtures/*.html"))
 ck("8 a page per league with a season", len(pages) >= 8, len(pages))
-sm = rd(os.path.join(DIST, "sitemap.xml"))
+sys.path.insert(0, os.getcwd())
+import indexnow as _IN       # noqa: E402
+sm = _IN.sitemap_text(os.path.join(DIST, "sitemap.xml"))
 # «all rounds» means all the rounds THE DATA HOLDS, not a fixed floor: the
 # hardcoded >= 5 broke the day the national-team competitions arrived
 # (AFCON qualifiers legitimately had 2 windows, the Nations League 4 —

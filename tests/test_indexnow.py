@@ -24,7 +24,7 @@ def ck(name, cond, extra=""):
         fails.append(name)
 
 DIST = "dist"
-sm = open(os.path.join(DIST, "sitemap.xml"), encoding="utf-8").read()
+sm = IN.sitemap_text(os.path.join(DIST, "sitemap.xml"))
 locs = re.findall(r"<loc>([^<]+)</loc>", sm)
 def kind(u):
     p = u.split("elgoon.com")[-1]

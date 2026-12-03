@@ -1,0 +1,32 @@
+{# /abroad - «المحترفون المصريون في الخارج» (2026-12-03). One card a player of
+   the owner's list: his club, the club's last result and next match, his
+   goals in the matches the site holds. Lines are joined with NO separator by
+   site_lib.render: break between tags, never inside a sentence. #}
+{{ page_head }}
+{{ crumbs_ld }}
+{{ list_ld }}
+<nav class="crumbs" aria-label="مسار الصفحة"><a href="/">الرئيسية</a> › المحترفون في الخارج</nav>
+<h1 class="page-h">المحترفون المصريون في الخارج</h1>
+<section class="minfo">
+  <p>{{ n }} لاعبًا مصريًا في أندية خارج مصر. لكل لاعب: آخر نتيجة لفريقه، موعد مباراته القادمة، وأهدافه في مباريات فريقه التي يتابعها الموقع.</p>
+  <p class="hintline">عدد المباريات هو مباريات الفريق في بيانات الموقع، وليس عدد مشاركات اللاعب.</p>
+</section>
+<ul class="ab-list">
+  {% for r in rows %}
+  <li class="minfo ab-card">
+    <h2 class="ab-name">{{ r.name }}{% if r.goals %}<span class="ab-g" title="أهدافه هذا الموسم">⚽ {{ r.goals }}</span>{% endif %}</h2>
+    <p class="ab-club">{% if r.team_url %}<a href="{{ r.team_url }}">{{ r.team }}</a>{% else %}{{ r.team }}{% endif %}</p>
+    <p class="ab-line">{{ r.line }}</p>
+    {% if r.last %}
+    <p class="ab-row"><span class="ab-k">آخر مباراة</span>{% if r.last.url %}<a href="{{ r.last.url }}">{{ r.last.txt }}</a>{% else %}<span>{{ r.last.txt }}</span>{% endif %}<small>{{ r.last.date }}</small></p>
+    {% endif %}
+    {% if r.next %}
+    <p class="ab-row"><span class="ab-k">القادمة</span>{% if r.next.url %}<a href="{{ r.next.url }}">{{ r.next.txt }}</a>{% else %}<span>{{ r.next.txt }}</span>{% endif %}<small>{{ r.next.date }}{% if r.next.time %} · {{ r.next.time }}{% endif %} · {{ r.next.comp }}</small></p>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>
+<section class="minfo">
+  <p class="more-link"><a href="/team/egypt.html">منتخب مصر: المباريات والنتائج ←</a></p>
+</section>
+{{ page_foot }}

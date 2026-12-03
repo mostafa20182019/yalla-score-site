@@ -210,6 +210,9 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
     # and the CAF Champions League on Tuesday), so keep a flat chronological list
     _fin_all = sorted((x for ms in _fin_by_comp.values() for x in ms),
                       key=lambda x: (x.get("kickoff") or "", x.get("koff_time") or ""))
+    # each side's line-ups and scorers in its competition, one pass (site_lib/sides.py)
+    from site_lib import sides as _SD
+    _sides = _SD.build(_fin_all, md_idx)
     m_all = {m["match_id"]: m
              for m in load("matches_archive.json") if m.get("match_id")}
     for m in matches:
@@ -459,9 +462,19 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
             _pre = prematch_for(md_idx, m)
             if _pre:
                 details = match_details_html(_pre[0], _pre[1], h_ar, a_ar)
+        # «تغييرات التشكيل الأساسي» (site_lib/sides.py, 2026-12-03): who came
+        # in and who went out against the side's match before in this
+        # competition - under the line-ups, for an announced XI and a played one
+        _lu = _det or (prematch_for(md_idx, m) if st == "UPCOMING" else None)
+        if _lu and details:
+            details += _SD.xi_diff_html(_sides, m, _lu[0], _lu[1], fmt_day)
         if st == "FINISHED":
             # «أرقام المباراة»: xG + shots (match_stats.py), above the lineups
             details = match_stats_html((mstats or {}).get(str(mid)), h_ar, a_ar) + details
+        # «هدافو الفريقين» before the match (sides.scorers_html): only when
+        # both sides' goals add up in every match of theirs we hold
+        side_scorers = (_SD.scorers_html(_sides, m, comp, (st_by_comp.get(m.get("competition")) or {}).get("table"))
+                        if st == "UPCOMING" else "")
         absence = absence_block(_squad, m.get("competition"), m, h_ar, a_ar)
         # jump chips (site review 2026-11-19): on a finished page the report
         # is ~4700px tall and stands before the timeline and the line-ups.
@@ -601,6 +614,7 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
                 cal_menu = _CAL.menu_html("أضف للتقويم", _CAL.google_event(m, _ch), f"/m/{mid}.ics")
         article_block, details, jump = page_chips(article_block, details, (
             ("mp-meet", "المواجهات") if _meet else None,
+            ("mp-scorers", "الهدافون") if side_scorers else None,
             ("mp-table", "الترتيب") if table else None,
             ("mp-today", "مباريات اليوم") if _today_strip else None))
         _html = render(
@@ -613,7 +627,7 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
             pick_door=Markup(_pick_page(m.get("competition") or "", [m])) if st == "UPCOMING" else "", round_txt=Markup(_rd),
             when_txt=Markup(_tw), channel=str(m["channel"]) if m.get("channel") else "",
             comp_tv=match_tv(m),
-            jump=Markup(jump), cal_menu=Markup(cal_menu),
+            jump=Markup(jump), cal_menu=Markup(cal_menu), side_scorers=Markup(side_scorers),
             article_block=Markup(article_block), pre_read=Markup(pre_read),
             post_read=Markup(post_read), details=Markup(details), absence=Markup(absence),
             prediction=Markup(_pb or ""), info=info_rows, show_info=st != "FINISHED",

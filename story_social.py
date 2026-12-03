@@ -556,6 +556,71 @@ def abroad_week(matches, archive, today=None, players=None):
                      players=who, week=[lo, hi])]
 
 
+# ---------------------------------------------------------------- «مواعيد مباريات الشهر»
+# A club's fixtures of the month that has just begun, as a list and a card
+# (fixtures_card.py; 2026-12-03, item 38 of the rival-sites review: «مواعيد
+# مباريات الأهلي في ديسمبر» is what yallakora and kooora post on the first of
+# a month, and what people search). One club a day in the first days of the
+# month, the morning - the same clubs and order as «ساعة أهداف الشهر», which
+# posts in the evening. A NEW wording: behind its own switch FB_MONTH.
+KIND_FIXTURES = "club-fixtures-month"
+FIXTURES_FROM_H = 10
+FIXTURES_MIN, FIXTURES_MAX = 2, 8
+
+
+def fixtures_month_event(slug, matches, fixtures, day):
+    """The event of `slug` for the month of `day`: its matches still to play
+    from `day` to the month's end. None under FIXTURES_MIN matches."""
+    from site_lib.arabic import _AR_DAYS, _AR_MONTHS
+    from site_lib.clubs import TEAM_PAGES
+    SE = _se()
+    tp = next((t for t in TEAM_PAGES if t["slug"] == slug), None)
+    if not tp:
+        return None
+    ym = day.strftime("%Y-%m")
+    rows, badge = [], None
+    for m in sorted(SE.upcoming_pool(matches, fixtures),
+                    key=lambda m: (str(m.get("kickoff") or ""), m.get("koff_time") or "99")):
+        k = str(m.get("kickoff") or "")[:10]
+        side = SE.club_side(tp, m) if k[:7] == ym and k >= day.isoformat() else None
+        if not side:
+            continue
+        h, a = SE._side_names(m)
+        badge = badge or m.get("home_badge" if side == "h" else "away_badge")
+        dt = datetime.date.fromisoformat(k)
+        rows.append({"match_id": m.get("match_id"), "date": k, "day": dt.day, "weekday": _AR_DAYS[dt.weekday()],
+                     "time": (m.get("koff_time") or "").strip(), "opponent": a if side == "h" else h,
+                     "badge": m.get("away_badge" if side == "h" else "home_badge"),
+                     "comp": SE.comp_label(m.get("competition"))})
+    if len(rows) < FIXTURES_MIN:
+        return None
+    more = len(rows) - FIXTURES_MAX
+    rows = rows[:FIXTURES_MAX]
+    club, month_txt = tp.get("name") or slug, _AR_MONTHS[day.month]
+    lines = [f"🗓 مواعيد مباريات {club} في {month_txt}."]
+    for r in rows:
+        lines.append(f"{r['weekday']} {r['day']} {month_txt}: أمام {r['opponent']} — {r['comp']}"
+                     + (f" — الساعة {r['time']}" if r["time"] else " — الموعد لم يُحدد بعد") + ".")
+    if more > 0:
+        lines.append(f"وباقي مباريات الشهر في صفحة {club}.")
+    lines.append("المواعيد بتوقيت القاهرة.")
+    return SE.event(KIND_FIXTURES, f"{slug}:{ym}", f"مواعيد مباريات {club} في {month_txt}", lines,
+                    f"{SE.SITE}/team/{slug}", f"صفحة {club}", [SE._club_tag(club)],
+                    club=club, slug=slug, month=ym, month_txt=month_txt, badge=badge, rows=rows)
+
+
+def club_fixtures_month(matches, fixtures, today=None, clubs=None):
+    """The club whose day it is (day 1 = the first of `clubs` ...), from the morning."""
+    SE = _se()
+    clubs = MONTH_CLUBS if clubs is None else clubs
+    now = SE._now(today)
+    day = _cairo_day(now)
+    if day.day > len(clubs) or not _after(now, today, FIXTURES_FROM_H):
+        return []
+    ev = fixtures_month_event(clubs[day.day - 1], matches, fixtures, day)
+    return [ev] if ev else []
+
+
 # ---------------------------------------------------------------- «ساعة الأهداف»
 # The night's ONE match on the goal dial (goal_clock.py; user 2026-11-20:
 # «شكل ساعة الأهداف جميلة اعملها»). Not a SOCIAL kind: he saw the card and

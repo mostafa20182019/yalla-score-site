@@ -1484,6 +1484,15 @@ ROUND_KINDS = ("round-result",)
 
 def round_on():
     return (os.environ.get("FB_ROUND", "") or "").strip().lower() == "on"
+
+
+# «مواعيد مباريات الشهر» (story_social.club_fixtures_month, 2026-12-03): a new
+# wording and a new card, so its own switch - FB_MONTH - until he has read one
+MONTH_KINDS = ("club-fixtures-month",)
+
+
+def month_on():
+    return (os.environ.get("FB_MONTH", "") or "").strip().lower() == "on"
 FACTS_DAILY_MAX = 3
 
 
@@ -1517,7 +1526,8 @@ def would_post(ev):
     if (store.get_post(kind, ev["ref"]) or {}).get("post_id"):
         return False
     if (kind in SOCIAL_KINDS and not social_on()) or (kind in FACTS_KINDS and not facts_on()) \
-            or (kind in FORM_KINDS and not form_on()) or (kind in ROUND_KINDS and not round_on()):
+            or (kind in FORM_KINDS and not form_on()) or (kind in ROUND_KINDS and not round_on()) \
+            or (kind in MONTH_KINDS and not month_on()):
         return False
     if kind in FORM_KINDS and sum(len(store.posted_since(k, _day_start())) for k in FORM_KINDS) >= FORM_DAILY_MAX:
         return False
@@ -1576,6 +1586,13 @@ def post_event(token, ev):
             return post_photo(token, CClock.render_bytes(ev["info"]), event_text(ev))
         except Exception as e:  # noqa: BLE001
             print(f"{ev['kind']} {ev['ref']}: card failed ({e}) - posting the text")
+    # «مواعيد مباريات الشهر»: the list as a card (fixtures_card.py)
+    if ev.get("kind") in MONTH_KINDS:
+        try:
+            import fixtures_card as XFix
+            return post_photo(token, XFix.render_bytes(ev), event_text(ev))
+        except Exception as e:  # noqa: BLE001
+            print(f"{ev['kind']} {ev['ref']}: card failed ({e}) - posting the text")
     # «رقم الليلة» and «سؤال الجون» as a CARD (social_card.py) with the text as
     # its caption; the text alone when the card cannot be drawn
     if ev.get("kind") in SOCIAL_CARD_KINDS:
@@ -1632,6 +1649,9 @@ def events_post(token, dry=False, today=None):
     armed_round = round_on()
     if not dry and armed and not armed_round and any(ev["kind"] in ROUND_KINDS for ev in evs):
         print("events: FB_ROUND is not on - «نتيجة الجولة» is printed, not posted")
+    armed_month = month_on()
+    if not dry and armed and not armed_month and any(ev["kind"] in MONTH_KINDS for ev in evs):
+        print("events: FB_MONTH is not on - «مواعيد مباريات الشهر» is printed, not posted")
     rc = 0
     for ev in evs:
         kind, ref, title = ev["kind"], ev["ref"], (ev.get("title") or "")[:80]
@@ -1639,7 +1659,8 @@ def events_post(token, dry=False, today=None):
         if rec and rec.get("post_id"):
             print(f"{kind} {ref}: already posted ({rec['post_id']})"); continue
         if (dry or not armed or (kind in FORM_KINDS and not armed_form) or (kind in SOCIAL_KINDS and not armed_social)
-                or (kind in FACTS_KINDS and not armed_facts) or (kind in ROUND_KINDS and not armed_round)):
+                or (kind in FACTS_KINDS and not armed_facts) or (kind in ROUND_KINDS and not armed_round)
+                or (kind in MONTH_KINDS and not armed_month)):
             how = " (the form card as a photo; the reel behind FB_REELS)" if kind in FORM_KINDS else ""
             print(f"--- {kind} / {ref}{how}\n{event_text(ev)}\n"); continue
         if not token:

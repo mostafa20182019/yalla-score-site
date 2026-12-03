@@ -1,0 +1,46 @@
+/* «ثبّت الجون» (2026-12-03, item 40 of the rival-sites review): the home-screen
+   install, asked ONCE the reader has come back - from the second visit (a
+   visit = a browser session), never on the first page of a first visit.
+   Chrome / Android: the browser's own prompt, kept until the reader taps
+   «تثبيت». iPhone Safari has no prompt: one line says where the button is.
+   Never inside an app's own browser (it cannot install), never when already
+   installed, and a closed bar stays closed for 30 days. No storage = no bar. */
+(function(){
+  var ua=navigator.userAgent||'';
+  if(/FBAN|FBAV|FB_IAB|Instagram|Line\/|; wv\)/.test(ua)) return;
+  var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  if(standalone) return;
+  var visits=0;
+  try{
+    var shut=parseInt(localStorage.getItem('ys_inst_x')||'0',10)||0;
+    if(shut&&Date.now()-shut<30*864e5) return;
+    visits=parseInt(localStorage.getItem('ys_vis')||'0',10)||0;
+    if(!sessionStorage.getItem('ys_vis_s')){ sessionStorage.setItem('ys_vis_s','1'); visits+=1; localStorage.setItem('ys_vis',String(visits)); }
+  }catch(e){ return; }
+  if(visits<2) return;
+  var ios=/iPad|iPhone|iPod/.test(ua)&&!/CriOS|FxiOS|EdgiOS/.test(ua), ev=null, bar=null;
+  function close(){ if(bar){ bar.remove(); bar=null; } try{ localStorage.setItem('ys_inst_x',String(Date.now())); }catch(e){} }
+  function show(){
+    if(bar) return;
+    bar=document.createElement('div'); bar.className='inst-bar'; bar.setAttribute('role','region'); bar.setAttribute('aria-label','تثبيت الموقع');
+    var t=document.createElement('span'); t.className='inst-t';
+    t.textContent=ios?'أضف «الجون» إلى شاشة هاتفك: اضغط زر المشاركة في المتصفح ثم «إضافة إلى الشاشة الرئيسية».':'ثبّت «الجون» على شاشة هاتفك وافتح النتائج بضغطة واحدة.';
+    bar.appendChild(t);
+    if(!ios){
+      var go=document.createElement('button'); go.type='button'; go.className='inst-go'; go.textContent='تثبيت';
+      go.addEventListener('click',function(){
+        if(!ev) return;
+        ev.prompt();
+        var done=function(){ ev=null; close(); };
+        if(ev.userChoice&&ev.userChoice.then) ev.userChoice.then(done,done); else done();
+      });
+      bar.appendChild(go);
+    }
+    var x=document.createElement('button'); x.type='button'; x.className='inst-x'; x.setAttribute('aria-label','إغلاق'); x.textContent='×';
+    x.addEventListener('click',close); bar.appendChild(x);
+    document.body.appendChild(bar);
+  }
+  if(ios){ show(); return; }
+  window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); ev=e; show(); });
+  window.addEventListener('appinstalled',function(){ if(bar){ bar.remove(); bar=null; } });
+})();

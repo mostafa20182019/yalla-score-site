@@ -21,6 +21,9 @@ from site_lib.snippets import CSS, LEGENDS_CSS
 from site_lib.text import esc, strip_tags
 
 
+from site_lib.sitemap import SITEMAP_PARTS, sitemap_part  # noqa: E402
+
+
 def robots_sitemap_ads(articles, urls):
     # ---- robots + sitemap + ads.txt ----
     write("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {SITE_BASE}/sitemap.xml\n"
@@ -80,16 +83,37 @@ def robots_sitemap_ads(articles, urls):
     # team, standings and scorers pages are rebuilt with fresh data every
     # run -> today; legal/static pages carry none.
     _dyn = ("/", "/news.html", "/stats.html", "/analysis.html", "/insights.html")
-    sm = ['<?xml version="1.0" encoding="UTF-8"?>',
-          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    # ONE FILE PER PAGE TYPE, sitemap.xml their index (2026-12-03, item 39 of
+    # the rival-sites review): Search Console reports «indexed / not indexed»
+    # per sitemap FILE, so one file of 2,000 mixed URLs could only say «some
+    # pages are not indexed» - never whether they were matches, articles or
+    # clubs. The address in robots.txt and in Search Console stays
+    # /sitemap.xml. Every URL is in exactly one file; indexnow.sitemap_text()
+    # reads the index and its files back as one text.
+    parts = {k: [] for k, _ in SITEMAP_PARTS}
     for u in urls:
         lm = _LASTMOD.get(u)
         if not lm and (u in _dyn or u.startswith(("/news/", "/team/", "/standings/", "/scorers/", "/analysis/"))):
             lm = REF_TODAY
-        sm.append(f"  <url><loc>{esc(SITE_BASE + u)}</loc>"
-                  + (f"<lastmod>{esc(lm)}</lastmod>" if lm else "") + "</url>")
-    sm.append("</urlset>")
-    write("sitemap.xml", "\n".join(sm))
+        parts[sitemap_part(u)].append((u, lm))
+    index = ['<?xml version="1.0" encoding="UTF-8"?>',
+             '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for k, _ in SITEMAP_PARTS:
+        if not parts[k]:
+            continue
+        sm = ['<?xml version="1.0" encoding="UTF-8"?>',
+              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+        for u, lm in parts[k]:
+            sm.append(f"  <url><loc>{esc(SITE_BASE + u)}</loc>"
+                      + (f"<lastmod>{esc(lm)}</lastmod>" if lm else "") + "</url>")
+        sm.append("</urlset>")
+        write(f"sitemap-{k}.xml", "\n".join(sm))
+        newest = max((lm for _, lm in parts[k] if lm), default="")
+        index.append(f"  <sitemap><loc>{SITE_BASE}/sitemap-{k}.xml</loc>"
+                     + (f"<lastmod>{esc(newest)}</lastmod>" if newest else "") + "</sitemap>")
+    index.append("</sitemapindex>")
+    write("sitemap.xml", "\n".join(index))
+    print("  + sitemap: " + ", ".join(f"{k} {len(parts[k])}" for k, _ in SITEMAP_PARTS if parts[k]))
 
 
 def copy_root_files():

@@ -135,7 +135,8 @@ if os.path.isdir(os.path.join("dist", "m")):
         c = re.search(r'<link rel="canonical" href="https://elgoon\.com/m/(\d+)"', rd("dist", "m", f))
         if c and c.group(1) != f[:-5]:
             canon[f[:-5]] = c.group(1)
-    sm = rd("dist", "sitemap.xml")
+    import indexnow as _IN
+    sm = _IN.sitemap_text(os.path.join("dist", "sitemap.xml"))
     ck(f"a match the feed numbered twice: the second page ({len(canon)}) points at the first and is not in the sitemap",
        all(os.path.exists(os.path.join("dist", "m", v + ".html")) and f"/m/{k}<" not in sm for k, v in canon.items()))
     titles = {}

@@ -120,7 +120,8 @@ dist = os.path.join(os.getcwd(), "dist")
 if os.path.isdir(os.path.join(dist, "numbers")):
     def rd(*p):
         return io.open(os.path.join(dist, *p), encoding="utf-8").read()
-    sm = rd("sitemap.xml")
+    import indexnow as _IN
+    sm = _IN.sitemap_text(os.path.join(dist, "sitemap.xml"))
     pages = sorted(os.listdir(os.path.join(dist, "numbers")))
     bad = []
     for f in pages:

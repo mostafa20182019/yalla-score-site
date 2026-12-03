@@ -90,7 +90,8 @@ ck("14 a follower still gets the live event when the Worker dispatches one",
 dist = os.path.join(os.getcwd(), "dist")
 if os.path.isdir(os.path.join(dist, "team")):
     import io
-    sm = io.open(os.path.join(dist, "sitemap.xml"), encoding="utf-8").read()
+    import indexnow as _IN
+    sm = _IN.sitemap_text(os.path.join(dist, "sitemap.xml"))
     home = io.open(os.path.join(dist, "assets", "app.js"), encoding="utf-8").read()   # the star's dialog reads its clubs from app.js (2026-11-29)
     ck("15 the built pages: written, in the sitemap, in the «تابع فريقك» picker, with their fragment",
        all(os.path.exists(os.path.join(dist, "team", s + ".html")) and f"/team/{s}<" in sm

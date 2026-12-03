@@ -68,10 +68,26 @@ def rank(u):
     return 5
 
 
-def changed_today(sitemap_path, today=None, with_lastmod=False):
-    today = today or datetime.date.today().isoformat()
+def sitemap_text(sitemap_path):
+    """The whole sitemap as one text. Since 2026-12-03 sitemap.xml is an INDEX
+    of one file per page type (site_pages/files.py): the files it names are
+    read from the same folder and joined. A plain urlset reads as before."""
     with open(sitemap_path, encoding="utf-8") as f:
         xml = f.read()
+    if "<sitemapindex" not in xml:
+        return xml
+    out = []
+    for loc in re.findall(r"<sitemap><loc>([^<]+)</loc>", xml):
+        p = os.path.join(os.path.dirname(sitemap_path), os.path.basename(loc))
+        if os.path.exists(p):
+            with open(p, encoding="utf-8") as f:
+                out.append(f.read())
+    return "\n".join(out)
+
+
+def changed_today(sitemap_path, today=None, with_lastmod=False):
+    today = today or datetime.date.today().isoformat()
+    xml = sitemap_text(sitemap_path)
     out = []
     for loc, lastmod in re.findall(r"<loc>([^<]+)</loc><lastmod>([^<]+)</lastmod>", xml):
         if lastmod[:10] == today:

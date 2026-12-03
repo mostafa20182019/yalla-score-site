@@ -111,7 +111,8 @@ if os.path.exists(os.path.join(dist, "my")):
     ck("17 every club page has its fragment", not miss, str(miss))
     d = json.load(io.open(os.path.join(dist, "my", TEAM_PAGES[0]["slug"] + ".json"), encoding="utf-8"))
     ck("18 ...with clean URLs (no .html) like every page", ".html" not in d["html"] and 'class="my-lbl">فريقك<' in d["html"])
-    sm = io.open(os.path.join(dist, "sitemap.xml"), encoding="utf-8").read()
+    import indexnow as _IN
+    sm = _IN.sitemap_text(os.path.join(dist, "sitemap.xml"))
     ck("19 no fragment in the sitemap", "/my/" not in sm)
 
 # user 2026-11-20: the picker's x hid it for ever («مش راضى يظهرلى تانى»)

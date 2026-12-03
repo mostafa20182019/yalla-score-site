@@ -239,7 +239,8 @@ dist = os.path.join(os.getcwd(), "dist")
 if os.path.isdir(os.path.join(dist, "calc")):
     import re
     files = sorted(os.listdir(os.path.join(dist, "calc")))
-    sm = io.open(os.path.join(dist, "sitemap.xml"), encoding="utf-8").read()
+    import indexnow as _IN
+    sm = _IN.sitemap_text(os.path.join(dist, "sitemap.xml"))
     bad = []
     for f in files:
         h = io.open(os.path.join(dist, "calc", f), encoding="utf-8").read()
