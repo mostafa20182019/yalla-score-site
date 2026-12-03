@@ -232,6 +232,56 @@
     });
   }
 
+  /* ---- «صورة التشكيل» (2026-12-03, item 46 of the rival-sites review):
+     the two elevens on one pitch, read from the pitch ON THE PAGE - the same
+     players at the same places (--xv / --yv of each .pp chip), the home side
+     in the top half. A number in the disc, the name under it; no faces (they
+     come from another host and a canvas with a foreign image cannot be
+     saved) and no rating (a live rating moves; the image would keep it). */
+  function drawXI(info,pics){
+    var d=info.xi, PW=W-2*PAD-48, PH=1180, body=PH+150;
+    frame(info,pics,body,1350,function(c,top){
+      var x0=PAD+24, y0=top+75;
+      c.fillStyle='#1f8a4c'; rr(c,x0,y0,PW,PH,22); c.fill();
+      c.strokeStyle='rgba(255,255,255,.55)'; c.lineWidth=4;
+      c.beginPath(); c.moveTo(x0,y0+PH/2); c.lineTo(x0+PW,y0+PH/2); c.stroke();
+      c.beginPath(); c.arc(x0+PW/2,y0+PH/2,96,0,6.2832); c.stroke();
+      c.strokeRect(x0+PW/2-190,y0,380,120); c.strokeRect(x0+PW/2-190,y0+PH-120,380,120);
+      /* the two sides' names: home above the pitch, away under it */
+      c.direction='rtl'; c.textAlign='center'; c.fillStyle=INK;
+      c.fillText(fit(c,d.h,'900',40,26,PW-40),W/2,top+38);
+      c.fillText(fit(c,d.a,'900',40,26,PW-40),W/2,y0+PH+38);
+      d.players.forEach(function(p){
+        var x=x0+PW*(1-p.x/100), y=y0+PH*p.y/100;
+        c.fillStyle=p.home?'#ffffff':'#0f172a';
+        c.beginPath(); c.arc(x,y-14,30,0,6.2832); c.fill();
+        c.strokeStyle='rgba(15,23,42,.35)'; c.lineWidth=2; c.stroke();
+        c.direction='ltr'; c.textAlign='center'; c.font='900 28px '+FONT; c.fillStyle=p.home?'#0f172a':'#ffffff';
+        c.fillText(p.num,x,y-12);
+        c.direction='rtl'; c.fillStyle='#ffffff';
+        c.fillText(fit(c,p.name,'800',24,16,150),x,y+38);
+      });
+    });
+  }
+  function jobXI(btn){
+    var pitch=btn.closest('section').querySelector('.pitch'); if(!pitch) return null;
+    var r=document.querySelector('.mp-hero .mrow'), row=r?rowData(r):{h:'',a:'',hc:'',ac:''};
+    var chips=[].slice.call(pitch.querySelectorAll('.pp')), players=[];
+    chips.forEach(function(el){
+      var x=parseFloat(el.style.getPropertyValue('--xv')), y=parseFloat(el.style.getPropertyValue('--yv'));
+      if(isNaN(x)||isNaN(y)) return;
+      var t=txt(el.querySelector('.pp-nm')), m=/^(\d+)\s+(.*)$/.exec(t);
+      players.push({x:x, y:y, num:m?m[1]:'', name:m?m[2]:t, home:y<50});
+    });
+    if(players.length<22) return null;
+    var lh=pitch.querySelector('.pt-lab-h'), la=pitch.querySelector('.pt-lab-a');
+    var parts=r?txt(r.querySelector('.mcomp')).split(' · '):[];
+    return {info:{label:'تشكيل '+row.h+' و'+row.a, day:parts.join(' · '),
+                  xi:{h:txt(lh)||row.h, a:txt(la)||row.a, players:players}},
+            icon:iconOf(parts[0]||''), urls:[], draw:drawXI, name:'elgoon-lineups.png',
+            say:'تشكيل '+row.h+' و'+row.a};
+  }
+
   /* ---- «موسم فريقك في صورة» (2026-12-03): the club page's own image -
      the table row in three big numbers and six small ones, the last five
      results by the opponent's crest (the club's goals first, read left to
@@ -615,8 +665,8 @@
   }
   function shoot(btn){
     var k=btn.getAttribute('data-shot');
-    var job=k==='t'?jobTable(btn):(k==='s'?jobChart(btn):(k==='f'?jobFacts(btn):(k==='m'?jobMatch():(k==='c'?jobClub(btn):jobMatches(btn)))));
-    if(job) job.ev=k==='m'?'match_img':(k==='c'?'club_img':'shot_img');
+    var job=k==='x'?jobXI(btn):(k==='t'?jobTable(btn):(k==='s'?jobChart(btn):(k==='f'?jobFacts(btn):(k==='m'?jobMatch():(k==='c'?jobClub(btn):jobMatches(btn))))));
+    if(job) job.ev=k==='x'?'xi_img':(k==='m'?'match_img':(k==='c'?'club_img':'shot_img'));
     run(btn,job);
   }
   function run(btn,job,then){

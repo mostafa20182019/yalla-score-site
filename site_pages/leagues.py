@@ -75,12 +75,16 @@ def league_pages(_bycomp, _preds, as_by_comp, as_ok, forms, matches, sc_by_comp,
                     label, "جدول الترتيب",
                     [(r.get("pos"), r.get("crest"), ar_team(r.get("team")), r.get("pts"))
                      for r in st["table"][:5]],
-                    "نقطة", season, "تحديث " + " ".join(fmt_day(REF_TODAY).split()[1:]),
+                    "نقطة", season, og_card.table_stamp(st["table"], " ".join(fmt_day(REF_TODAY).split()[1:])),
                     os.path.join(DIST, "og", "standings", f"{slug}.jpg"))
+                # the image's address changes with the table (a preview cached
+                # by Facebook or WhatsApp is asked for again after a round)
+                from site_lib import shell as _SH
+                _SH.OG_VER[slug] = og_card.table_version(st["table"])
             page_head = Markup(head(f"ترتيب {label} اليوم — جدول الترتيب الكامل {season} | {SITE_NAME}",
                                     standings_desc(label, season, st["table"], st.get("zeroed")),
                                     SITE_BASE + st_url, active="leagues",
-                                    image=f"{SITE_BASE}/og/standings/{slug}.jpg" if _og else None))
+                                    image=_SH.league_og(slug) if _og else None))
             crumbs_ld = Markup(breadcrumb_ld([("الرئيسية", SITE_BASE + "/"),
                                               ("البطولات", SITE_BASE + "/leagues.html"),
                                               (f"ترتيب {label}", SITE_BASE + st_url)]))

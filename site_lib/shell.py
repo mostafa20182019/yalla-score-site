@@ -405,6 +405,11 @@ def write_text(rel, content):
         f.write(content)
 
 
+# {league slug: the state of its table when its image was drawn} - the ?v= of
+# the image's address (og_card.table_version), set by the standings page
+OG_VER = {}
+
+
 def league_og(slug):
     """The link preview of a league's OTHER pages (2026-12-03, design review):
     /calc/<slug> (17 of 17), /fixtures/<slug> (25 of 25) and 93 of 105 club
@@ -413,7 +418,7 @@ def league_og(slug):
     (og_card.league -> dist/og/standings/<slug>.jpg). The same card serves
     them: it is that league, today. None when the build drew no card."""
     if slug and os.path.exists(os.path.join(DIST, "og", "standings", f"{slug}.jpg")):
-        return f"{SITE_BASE}/og/standings/{slug}.jpg"
+        return f"{SITE_BASE}/og/standings/{slug}.jpg" + (f"?v={OG_VER[slug]}" if OG_VER.get(slug) else "")
     return None
 
 

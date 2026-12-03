@@ -1,0 +1,21 @@
+{# /day/<date> - one day's matches as a page of its own (2026-12-03): the
+   same section the home page shows for a day (_day.html), under a heading
+   that says the date. Lines are joined with NO separator by site_lib.render:
+   break between tags, never inside a sentence. #}
+{{ page_head }}
+{{ crumbs_ld }}
+<nav class="crumbs" aria-label="مسار الصفحة"><a href="/">الرئيسية</a> › {{ h1 }}</nav>
+<h1 class="page-h">{{ h1 }}</h1>
+<p class="dp-sum">{{ summary }}{% if not past %} — المواعيد بتوقيت القاهرة.{% endif %}</p>
+<nav class="dp-nav" aria-label="أيام أخرى">
+  {% for href, label, rel in nav %}
+  <a class="dp-{{ rel }}" href="{{ href }}">{% if rel == "prev" %}‹ {% endif %}{{ label }}{% if rel == "next" %} ›{% endif %}</a>
+  {% endfor %}
+  {% if not nav | selectattr(0, "equalto", "/") | list %}
+  <a class="dp-home" href="/">مباريات اليوم</a>
+  {% endif %}
+</nav>
+<div class="dp-day">
+  {% include "_day.html" %}
+</div>
+{{ page_foot }}

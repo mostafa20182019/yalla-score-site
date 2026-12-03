@@ -226,6 +226,24 @@ def match(home, away, comp, day, crest_h, crest_a, out, score=None, time=None, p
         return None
 
 
+def table_stamp(table, date_txt):
+    """The line under the season on a table's image (2026-12-03, item 41 of
+    the rival-sites review): «بعد الجولة 13» when every club has played the
+    same number of matches - a round is then whole - else «حتى <date>». A
+    table's image used to say only «تحديث <date>», which a shared copy keeps
+    long after it stopped being true; the round does not go stale."""
+    played = {r.get("played") for r in table or []}
+    if len(played) == 1 and (list(played)[0] or 0) > 0:
+        return f"بعد الجولة {list(played)[0]}"
+    return f"حتى {date_txt}"
+
+
+def table_version(table):
+    """A short state of the table for the image's address: the matches played
+    and the points, summed - it changes whenever a result enters the table."""
+    return f"{sum(int(r.get('played') or 0) for r in table or [])}-{sum(int(r.get('pts') or 0) for r in table or [])}"
+
+
 def league(label, kind, rows, unit, season, stamp, out, head="المركز · الفريق"):
     """A league hub's image. kind = the page («جدول الترتيب» / «الهدافون»);
     rows = the first lines of the list that page leads with:

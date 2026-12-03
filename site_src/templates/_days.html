@@ -31,3 +31,15 @@
   {% include "_day.html" %}
   {% endfor %}
 </div>
+{# every day has a page of its own (/day/<date>, 2026-12-03): the day before
+   today and the day after it, as plain links #}
+{% set dl = namespace(p="", n="") %}
+{% for k in (all_days if all_days is defined else []) %}
+{% if k < today %}{% set dl.p = k %}{% elif k > today and not dl.n %}{% set dl.n = k %}{% endif %}
+{% endfor %}
+{% if dl.p or dl.n %}
+<p class="day-links">
+  {% if dl.p %}<a href="/day/{{ dl.p }}.html">نتائج مباريات أمس وما قبله</a>{% endif %}
+  {% if dl.n %}<a href="/day/{{ dl.n }}.html">مواعيد المباريات القادمة</a>{% endif %}
+</p>
+{% endif %}

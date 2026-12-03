@@ -1,0 +1,53 @@
+# -*- coding: utf-8 -*-
+"""/day/<date> - the data side (2026-12-03, item 42 of the rival-sites review:
+«نتائج مباريات أمس» and «مباريات يوم السبت» are searched by DATE, and the day
+list lived only inside the home page, behind an arrow).
+
+The pool is the feed's days plus the archive's:
+  * a day the feed holds is shown as the feed has it;
+  * an older day comes from the archive, and only its FINISHED matches - an
+    archived row that never got its final score is not printed as a fixture
+    of a day that has passed;
+  * today has no page: today is the home page.
+A day's page never goes away once the archive holds it, so a link to it keeps
+working after the day leaves the feed."""
+
+MIN_INDEX = 3            # fewer matches: the page is written, not indexed
+
+
+def pool(matches, archive, today, finished):
+    """{day: [match]} for every day but `today`."""
+    feed_days = {str(m.get("kickoff") or "")[:10] for m in matches or []}
+    out, seen = {}, set()
+    for m in matches or []:
+        d = str(m.get("kickoff") or "")[:10]
+        if d and d != today:
+            out.setdefault(d, []).append(m)
+            seen.add(m.get("match_id"))
+    for m in archive or []:
+        d = str(m.get("kickoff") or "")[:10]
+        if not d or d == today or d in feed_days or m.get("match_id") in seen:
+            continue
+        if d < today and finished(m):
+            out.setdefault(d, []).append(m)
+            seen.add(m.get("match_id"))
+    return out
+
+
+def n_matches(n):
+    return ("مباراة واحدة" if n == 1 else "مباراتان" if n == 2 else f"{n} مباريات" if n <= 10 else f"{n} مباراة")
+
+
+def n_comps(n):
+    return ("بطولة واحدة" if n == 1 else "بطولتين" if n == 2 else f"{n} بطولات" if n <= 10 else f"{n} بطولة")
+
+
+def texts(day, day_txt, today, n, labels):
+    """(h1, title, description) of a day's page."""
+    past = day < today
+    h1 = f"{'نتائج' if past else 'مواعيد'} مباريات {day_txt}"
+    lead = "، ".join(labels[:4])
+    desc = (f"{n_matches(n)} في {n_comps(len(labels))} يوم {day_txt}"
+            + (f": {lead}" if lead else "")
+            + (". نتائج المباريات ومسجلو الأهداف." if past else ". المواعيد بتوقيت القاهرة."))
+    return h1, h1, desc

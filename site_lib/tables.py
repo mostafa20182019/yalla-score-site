@@ -926,6 +926,9 @@ def match_details_html(e, flipped, h_ar, a_ar):
                     f'<span class="pp-ava">{ava}{rt}{bd}{cap}</span>'
                     f'<span class="pp-nm"><bdi>{nm}</bdi></span></div>')
         parts.append('</div>')
+        # «صورة التشكيل» (2026-12-03): the pitch above as an image to share,
+        # drawn in the browser from these same chips (shot_js drawXI)
+        parts.append('<p class="xi-shot"><button type="button" class="share-btn shot-m" data-shot="x" hidden>صورة التشكيل</button></p>')
         from site_lib.snippets import PITCH_JS
         if cards_data:
             import json as _json
