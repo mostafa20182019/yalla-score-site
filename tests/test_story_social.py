@@ -255,8 +255,11 @@ ck("37 a namesake on the other side and a goal credited to the opponent are not 
 ck("38 an empty list, a quiet week, another weekday: no post",
    SS.abroad_week(wk, [], MON, players=[]) == [] and SS.abroad_week(wk[2:], [], MON, players=PL1) == []
    and SS.abroad_week(wk, [], datetime.date(2026, 11, 17), players=PL1) == [])
-ck("39 the list file is the user's: it ships empty, so nothing posts until he names the players",
-   SS.load_abroad() == [] and os.path.exists(SS.ABROAD_FILE))
+_ab = SS.load_abroad()
+ck("39 the list file is the user's (his 13 players of 2026-12-03): a name and a club on every line, no player twice",
+   os.path.exists(SS.ABROAD_FILE) and len(_ab) == 13 and len({(r["name"], r["team"]) for r in _ab}) == 13
+   and {"name": "محمد صلاح", "team": "طرابزون سبور", "nation": "مصر"} in _ab
+   and all(r["name"] == r["name"].strip() and r["team"] == r["team"].strip() for r in _ab))
 
 # ---------------------------------------------------------------- the two cards
 import social_card as SC        # noqa: E402

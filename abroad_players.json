@@ -1,4 +1,18 @@
 {
-  "_note": "«محترفونا هذا الأسبوع» (story_social.abroad_week). One line per player: his name EXACTLY as the results feed writes it, and his club as the site names it. An empty list = no post.",
-  "players": []
+  "_note": "«محترفونا هذا الأسبوع» (story_social.abroad_week). One line per player: his name EXACTLY as the results feed writes it, and his club as the site names it. An empty list = no post. The owner's list of 2026-12-03 (13 players); a player who moves club needs his line changed here.",
+  "players": [
+    {"name": "محمد صلاح", "team": "طرابزون سبور", "nation": "مصر"},
+    {"name": "عمر مرموش", "team": "توتنهام هوتسبر", "nation": "مصر"},
+    {"name": "مصطفى محمد", "team": "قونيا سبور", "nation": "مصر"},
+    {"name": "محمد عبدالمنعم", "team": "نيس", "nation": "مصر"},
+    {"name": "محمود تريزيجيه", "team": "الرياض", "nation": "مصر"},
+    {"name": "إبراهيم عادل", "team": "نوردشيللان", "nation": "مصر"},
+    {"name": "هيثم حسن", "team": "سيلتيك", "nation": "مصر"},
+    {"name": "حمزة عبدالكريم", "team": "برشلونة", "nation": "مصر"},
+    {"name": "عمر فايد", "team": "فروزينوني", "nation": "مصر"},
+    {"name": "محمد شريف", "team": "الزوراء", "nation": "مصر"},
+    {"name": "مروان حمدي", "team": "الكرمة", "nation": "مصر"},
+    {"name": "باسم مرسي", "team": "المجد", "nation": "مصر"},
+    {"name": "محمد أبوجبل", "team": "المغرب التطواني", "nation": "مصر"}
+  ]
 }
