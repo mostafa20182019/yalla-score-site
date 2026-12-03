@@ -60,6 +60,9 @@ def tv_page(m_all, urls, today=None):
                   crumbs_ld=Markup(breadcrumb_ld([("الرئيسية", SITE_BASE + "/"),
                                                   ("القنوات الناقلة", SITE_BASE + url)])),
                   date_txt=date_txt, intro=intro, days=days, not_yet=TV.NOT_YET,
+                  channels=[dict(TV.family(s), n=sum(len(d["rows"]) for d in ds))
+                            for s, ds in sorted(TV.channel_days((m_all or {}).values(), today).items(),
+                                                key=lambda kv: -sum(len(d["rows"]) for d in kv[1]))],
                   faq=Markup(faq_html), page_foot=Markup(foot()))
     if n_named >= TV.INDEX_MIN:
         urls.append(url)
@@ -70,3 +73,44 @@ def tv_page(m_all, urls, today=None):
     print(f"  + /tv: {len(t_rows)} match(es) today, {n_named} with a named channel"
           + ("" if n_named >= TV.INDEX_MIN else " (not indexed today)"))
     return n_named
+
+
+
+def tv_channel_pages(m_all, urls, today=None):
+    """Write /tv/<slug>.html for every channel family with a match in the
+    coming days (site_lib/tvguide.channel_days); returns how many."""
+    import os
+    from site_lib.config import DIST
+    today = today or TV.cairo_today()
+    os.makedirs(os.path.join(DIST, "tv"), exist_ok=True)
+    pages = TV.channel_days((m_all or {}).values(), today)
+    n_idx = 0
+    for slug, ds in pages.items():
+        fam = TV.family(slug)
+        n = sum(len(d["rows"]) for d in ds)
+        today_rows = next((d["rows"] for d in ds if d["date"] == today.isoformat()), [])
+        days = [{"date_txt": ("اليوم " if d["date"] == today.isoformat() else "") + day_month(d["date"], weekday=True),
+                 "rows": d["rows"]} for d in ds]
+        h1 = f"مباريات {fam['name']} اليوم وهذا الأسبوع"
+        m_txt = _cnt(n, "مباراة واحدة", "مباراتان", "مباريات", "مباراة")
+        first = next((r for d in ds for r in d["rows"] if r["cairo"] and not r["state"]), None)
+        desc = (f"{m_txt} على {fam['name']} ({fam['alt']}) خلال {TV.CHANNEL_DAYS} أيام بمواعيدها بتوقيت القاهرة ومكة المكرمة"
+                + (f"، أقربها {first['home']} و{first['away']} الساعة {first['cairo']}." if first else "."))
+        intro = (f"{m_txt} على {fam['name']} من اليوم {day_month(today.isoformat(), weekday=True)} ولمدة {TV.CHANNEL_DAYS} أيام"
+                 + (f"، منها {_cnt(len(today_rows), 'مباراة واحدة', 'مباراتان', 'مباريات', 'مباراة')} اليوم."
+                    if today_rows else "، ولا مباراة منها اليوم."))
+        url = f"/tv/{slug}.html"
+        html = render("tv_channel.html",
+                      page_head=Markup(head(f"{h1}: الموعد والقناة | {SITE_NAME}", desc, SITE_BASE + url, active="matches")),
+                      crumbs_ld=Markup(breadcrumb_ld([("الرئيسية", SITE_BASE + "/"), ("القنوات الناقلة", SITE_BASE + "/tv.html"),
+                                                      (fam["name"], SITE_BASE + url)])),
+                      h1=h1, fam=fam, intro=intro, days=days, page_foot=Markup(foot()))
+        if n >= TV.CHANNEL_INDEX_MIN:
+            urls.append(url)
+            _LASTMOD[url] = today.isoformat()
+            n_idx += 1
+        else:
+            html = noindex(html)
+        write(f"tv/{slug}.html", html)
+    print(f"  + /tv/<channel>: {len(pages)} page(s), {n_idx} indexed")
+    return len(pages)

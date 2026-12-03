@@ -113,8 +113,9 @@ from site_pages.clubs import club_pages  # noqa: E402
 from site_pages.calc import calc_pages  # noqa: E402
 from site_pages.numbers import numbers_pages  # noqa: E402
 from site_pages.h2h import h2h_pages  # noqa: E402
-from site_pages.tv import tv_page  # noqa: E402
+from site_pages.tv import tv_channel_pages, tv_page  # noqa: E402
 from site_pages.abroad import abroad_page  # noqa: E402
+from site_pages.pastseason import past_season_pages  # noqa: E402
 from site_pages.days import day_pages  # noqa: E402
 from site_pages.search import search_index  # noqa: E402
 from site_pages.rounds import round_pages  # noqa: E402
@@ -269,13 +270,17 @@ def build():
                         charts=(sc_by_comp, sc_ok, as_by_comp, as_ok))
     from site_lib import league_numbers as _LN
     _LN.READY = {c for c in COMP_SLUG if _LN.league_numbers((_bycomp or {}).get(c), md_idx)}
+    # last season's pages (data/season_prev): settled HERE, so a league page links one only when it will exist
+    from site_lib import pastseason as _PS
+    from site_lib.names import ar_team_in as _ar_in
+    _past = _PS.set_ready(COMP_SLUG, _ar_in)
     _comps_with_table, season = league_pages(_bycomp, _preds, as_by_comp, as_ok, forms, matches,
                                              sc_by_comp, sc_ok, st_by_comp, urls,
                                              fx_by_comp, m_all, ge_idx, md_idx=md_idx)
     group_standings_pages(groups_by_comp, fx_by_comp, season, urls, m_all=m_all, bycomp=_bycomp)
     fixtures_pages(fx_by_comp, season, st_by_comp, urls, groups_by_comp,
                    m_all=m_all, bycomp=_bycomp)
-    round_pages(fx_by_comp, st_by_comp, forms, m_all, urls)   # a league round as its own page (2026-11-27)
+    round_pages(fx_by_comp, st_by_comp, forms, m_all, urls, md_idx=md_idx)   # a league round as its own page (2026-11-27)
     calc_pages(fx_by_comp, season, st_by_comp, urls)    # «حاسبة الترتيب» (2026-11-19)
     numbers_pages(_bycomp, md_idx, season, fx_by_comp, st_by_comp, urls)   # «أرقام الدوري» (2026-11-19)
     leagues_page(_comps_with_table, fx_by_comp, urls)   # «البطولات» tab (2026-10-26)
@@ -308,6 +313,8 @@ def build():
     # «أهداف المباريات» (2026-11-02): data/highlights.json from highlights.py
     goals_page(list(HL.load()[0].values()), m_all, urls)
     tv_page(m_all, urls)           # «القنوات الناقلة لمباريات اليوم» (2026-11-27)
+    tv_channel_pages(m_all, urls)  # /tv/<channel> (2026-12-03)
+    past_season_pages(_past, urls)  # /season/<slug>-<years> (2026-12-03)
     abroad_page(m_all, urls)       # «المحترفون المصريون في الخارج» (2026-12-03)
     day_pages(matches, ge_idx, st_by_comp, fx_by_comp, urls)   # /day/<date> (2026-12-03)
     search_index()                 # /search.json: after every page it points at

@@ -470,7 +470,14 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
             details += _SD.xi_diff_html(_sides, m, _lu[0], _lu[1], fmt_day)
         if st == "FINISHED":
             # «أرقام المباراة»: xG + shots (match_stats.py), above the lineups
-            details = match_stats_html((mstats or {}).get(str(mid)), h_ar, a_ar) + details
+            # then «N أرقام من المباراة» (site_lib/five.py, 2026-12-03): the same
+            # numbers and the match's own events as lines, with their image
+            from site_lib import five as _FV
+            details = (match_stats_html((mstats or {}).get(str(mid)), h_ar, a_ar)
+                       + _FV.five_html(m, (mstats or {}).get(str(mid)), _det[0] if _det else None,
+                                       _det[1] if _det else False, h_ar, a_ar,
+                                       _PF._shot_attrs(m, "أرقام من المباراة", True), _PF.SHOT_BTN)
+                       + details)
         # «هدافو الفريقين» before the match (sides.scorers_html): only when
         # both sides' goals add up in every match of theirs we hold
         side_scorers = (_SD.scorers_html(_sides, m, comp, (st_by_comp.get(m.get("competition")) or {}).get("table"))

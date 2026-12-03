@@ -34,6 +34,16 @@
 </section>
 {% endif %}
 {% endfor %}
+{% if channels %}
+<section class="minfo">
+  <h2>مباريات كل قناة هذا الأسبوع</h2>
+  <p class="tv-chs">
+    {% for c in channels %}
+    <a href="/tv/{{ c.slug }}.html"><bdi>{{ c.name }}</bdi> <small>{{ c.n }}</small></a>
+    {% endfor %}
+  </p>
+</section>
+{% endif %}
 {{ faq }}
 <section class="minfo">
   <p class="more-link"><a href="/">كل مباريات اليوم والنتائج المباشرة ←</a></p>

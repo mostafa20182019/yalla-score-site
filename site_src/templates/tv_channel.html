@@ -1,0 +1,33 @@
+{# /tv/<slug> - one channel family's matches of the coming days (2026-12-03).
+   The channel cell is the match's own text: it says WHICH of the family's
+   channels when the feed has named it. Lines are joined with NO separator by
+   site_lib.render: break between tags, never inside a sentence. #}
+{{ page_head }}
+{{ crumbs_ld }}
+<nav class="crumbs" aria-label="مسار الصفحة"><a href="/">الرئيسية</a> › <a href="/tv.html">القنوات الناقلة</a> › {{ fam.name }}</nav>
+<h1 class="page-h">{{ h1 }}</h1>
+<section class="minfo">
+  <p>{{ intro }}</p>
+  <p class="hintline tv-note">الموعد بتوقيت القاهرة، وتحته توقيت مكة المكرمة. رقم القناة يُكتب حين تعلنه بيانات المباراة، وقبل ذلك يُكتب اسم الشبكة الناقلة للبطولة.</p>
+</section>
+{% for day in days %}
+<section class="minfo">
+  <h2>{{ day.date_txt }}</h2>
+  <table class="nb-t tv-t">
+    <thead><tr><th>الموعد</th><th class="nb-n">المباراة</th><th class="nb-n">القناة</th></tr></thead>
+    <tbody>
+      {% for r in day.rows %}
+      <tr>
+        <td class="tv-k">{% if r.cairo %}<b>{{ r.cairo }}</b><small>{{ r.mecca }} مكة</small>{% else %}—{% endif %}</td>
+        <td class="nb-n"><a href="/m/{{ r.id }}.html"><bdi>{{ r.home }}</bdi> — <bdi>{{ r.away }}</bdi></a><small class="tv-cl">{{ r.comp_label }}</small>{% if r.state %} <span class="tv-st">{{ r.state }}</span>{% endif %}</td>
+        <td class="nb-n tv-ch"><bdi>{{ r.channel }}</bdi></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endfor %}
+<section class="minfo">
+  <p class="more-link"><a href="/tv.html">القنوات الناقلة لكل مباريات اليوم ←</a></p>
+</section>
+{{ page_foot }}

@@ -93,3 +93,55 @@ def faq(rows):
     return [(f"ما القناة الناقلة لمباراة {r['home']} و{r['away']} اليوم؟",
              f"تُنقل مباراة {r['home']} و{r['away']} اليوم الساعة {r['cairo']} بتوقيت القاهرة "
              f"({r['mecca']} بتوقيت مكة المكرمة) على {r['channel']}.") for r in pick]
+
+
+
+# ---------------------------------------------------------------- a page per channel
+# /tv/<slug> (2026-12-03, item 52 of the rival-sites review: «مباريات اليوم
+# على بي إن سبورت» is searched by the channel's name). A page is a channel
+# FAMILY - beIN Sports 1..9 and Xtra are one page, the row says which of them -
+# because the feed names the exact channel late and a page per number would
+# be empty most days. A name no rule knows gets no page (never a guess).
+FAMILIES = (
+    # (slug, the name on the page, what the reader may type, pattern)
+    ("bein-sports", "beIN Sports", "بي إن سبورت", r"bein"),
+    ("on-sport", "أون سبورت", "On Sport", r"أون سبورت|ontime|on sport"),
+    ("thmanyah", "ثمانية", "Thmanyah", r"ثمانية"),
+    ("mbc-action", "MBC Action", "إم بي سي أكشن", r"mbc action"),
+    ("shahid", "شاهد", "Shahid", r"شاهد|shahid"),
+    ("starzplay", "STARZPLAY", "ستارز بلاي", r"starzplay"),
+    ("abu-dhabi-sports", "أبوظبي الرياضية", "AD Sports", r"أبوظبي الرياضية"),
+    ("shasha", "تطبيق شاشا", "Shasha", r"شاشا"),
+    ("al-iraqiya", "العراقية الرياضية", "Al Iraqiya Sport", r"العراقية"),
+    ("arryadia", "الرياضية المغربية", "Arryadia", r"الرياضية المغربية"),
+    ("alkass", "قنوات الكأس", "Alkass", r"الكأس"),
+)
+CHANNEL_DAYS = 7         # today and the six days after it
+CHANNEL_INDEX_MIN = 3    # fewer matches: the page is written, not indexed
+
+
+def families(channel):
+    """[slug] of every family the channel text names («MBC Action وشاهد» is two)."""
+    import re
+    low = (channel or "").lower()
+    return [slug for slug, _n, _alt, pat in FAMILIES if re.search(pat, low)]
+
+
+def family(slug):
+    return next(({"slug": s, "name": n, "alt": a} for s, n, a, _p in FAMILIES if s == slug), None)
+
+
+def channel_days(matches, today, days=CHANNEL_DAYS):
+    """{slug: [{"date", "rows"}]} - each family's matches from `today` on, a
+    day at a time, days without a match left out. Finished matches of today
+    stay (the page says «انتهت»), like /tv."""
+    out = {}
+    for off in range(days):
+        d = (today + datetime.timedelta(days=off)).isoformat()
+        hit = {}
+        for r in day_rows(matches, d):
+            for slug in families(r["channel"]):
+                hit.setdefault(slug, []).append(r)
+        for slug, rows in hit.items():
+            out.setdefault(slug, []).append({"date": d, "rows": rows})
+    return out

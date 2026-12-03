@@ -133,6 +133,9 @@ def league_pages(_bycomp, _preds, as_by_comp, as_ok, forms, matches, sc_by_comp,
             if ((fx_by_comp or {}).get(comp) or {}).get("rounds"):
                 _more.append(f'<a href="/fixtures/{slug}.html">جدول مباريات {esc(label)} ومواعيد المباريات القادمة ←</a>')
             _more.append(f'<a href="{sc_url}">ترتيب هدافي {esc(label)} ←</a>')
+            from site_lib import pastseason as _PS
+            if comp in _PS.READY:
+                _more.append(f'<a href="{_PS.READY[comp]["url"]}">ترتيب {esc(label)} الموسم الماضي {_PS.READY[comp]["years"]} ←</a>')
             # «حاسبة الترتيب» (2026-11-19) - the same test the page builder uses
             from site_lib.calc import calc_data as _calc_data
             from site_lib.league_numbers import READY as _NB_READY

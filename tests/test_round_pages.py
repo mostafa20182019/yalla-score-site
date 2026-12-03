@@ -65,7 +65,7 @@ ck("20 the page: rows freshened from the day's pool and linked, the table only f
    "pool.get(m.get(\"match_id\"), m)" in src and "if table and latest and st != \"coming\":" in src
    and "if not RD.indexable(fx, n, ms):" in src and "if n in win:" in src)
 b = io.open("build_site.py", encoding="utf-8").read()
-ck("21 built once, after the match pages and before the sitemap", b.count("round_pages(fx_by_comp, st_by_comp, forms, m_all, urls)") == 1
+ck("21 built once, after the match pages and before the sitemap", b.count("round_pages(fx_by_comp, st_by_comp, forms, m_all, urls, md_idx=md_idx)") == 1
    and b.index("m_all = match_pages(") < b.index("round_pages(fx_by_comp"))
 ck("22 the league's fixtures page links the window's rounds", "_RD.round_url(comp, _n)" in io.open("site_pages/leagues.py", encoding="utf-8").read())
 msrc = io.open("site_pages/matches.py", encoding="utf-8").read()

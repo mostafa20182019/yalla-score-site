@@ -1,0 +1,54 @@
+{# /season/<slug>-<years> - last season's table and numbers (2026-12-03),
+   computed from the season's results and nothing else: the page says so, and
+   never names a champion (a points deduction is not in the results). Lines
+   are joined with NO separator by site_lib.render: break between tags, never
+   inside a sentence. #}
+{{ page_head }}
+{{ crumbs_ld }}
+<nav class="crumbs" aria-label="مسار الصفحة"><a href="/">الرئيسية</a> › <a href="/leagues.html">البطولات</a> › {{ label }} {{ years }}</nav>
+<h1 class="page-h">{{ h1 }}</h1>
+<section class="minfo">
+  <p>جدول {{ label }} موسم {{ years }} محسوب من نتائج <b>{{ nb.n }} مباراة</b>، هي كل مباريات الموسم. تصدّر {{ top.name }} الجدول بـ{{ top.pts }} نقطة.</p>
+  <p class="hintline">الجدول مجموع النتائج فقط: لا يتضمن أي خصم نقاط بقرار إداري. {% if h2h_first %}المتساوون في النقاط يُرتَّبون بالمواجهات المباشرة ثم فارق الأهداف.{% else %}المتساوون في النقاط يُرتَّبون بفارق الأهداف ثم الأهداف المسجلة.{% endif %}</p>
+  {% for grp in level %}
+  <p class="hintline">{{ grp | join(" و") }}: متساوون في كل ما يُحسب من النتائج، وترتيبهم هنا ليس فاصلًا.</p>
+  {% endfor %}
+</section>
+<section class="minfo">
+  <h2>جدول ترتيب {{ label }} {{ years }}</h2>
+  <div class="ps-wrap">
+    <table class="nb-t ps-t">
+      <thead><tr><th>#</th><th class="nb-n">الفريق</th><th>لعب</th><th>فاز</th><th>تعادل</th><th>خسر</th><th>له</th><th>عليه</th><th>الفارق</th><th>النقاط</th></tr></thead>
+      <tbody>
+        {% for r in rows %}
+        <tr><td>{{ r.pos }}</td><td class="nb-n"><bdi>{{ r.name }}</bdi></td><td>{{ r.p }}</td><td>{{ r.w }}</td><td>{{ r.d }}</td><td>{{ r.l }}</td><td>{{ r.gf }}</td><td>{{ r.ga }}</td><td dir="ltr">{{ "%+d" | format(r.gd) }}</td><td class="nb-v"><b>{{ r.pts }}</b></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+<section class="minfo">
+  <h2>{{ label }} {{ years }} بالأرقام</h2>
+  <ul class="ps-nums">
+    <li><b>{{ nb.goals }}</b><span>الأهداف في {{ nb.n }} مباراة</span></li>
+    <li><b>{{ nb.avg }}</b><span>معدل الأهداف في المباراة</span></li>
+    <li><b>{{ nb.home }}</b><span>انتصارات صاحب الأرض</span></li>
+    <li><b>{{ nb.draw }}</b><span>التعادلات</span></li>
+    <li><b>{{ nb.away }}</b><span>انتصارات الضيف</span></li>
+    <li><b>{{ nb.nil }}</b><span>مباريات بلا أهداف</span></li>
+  </ul>
+  {% if biggest %}<h3 class="tv-comp">أكبر فوز في الموسم</h3>{% endif %}
+  {% for g in biggest %}
+  <p class="ps-g"><bdi>{{ g.home }}</bdi> {{ g.score }} <bdi>{{ g.away }}</bdi>{% if g.date %} <small>{{ g.date }}</small>{% endif %}</p>
+  {% endfor %}
+  {% if most %}<h3 class="tv-comp">أكثر المباريات أهدافًا</h3>{% endif %}
+  {% for g in most %}
+  <p class="ps-g"><bdi>{{ g.home }}</bdi> {{ g.score }} <bdi>{{ g.away }}</bdi>{% if g.date %} <small>{{ g.date }}</small>{% endif %}</p>
+  {% endfor %}
+</section>
+{% if has_table %}
+<section class="minfo">
+  <p class="more-link"><a href="/standings/{{ slug }}.html">ترتيب {{ label }} في الموسم الحالي ←</a></p>
+</section>
+{% endif %}
+{{ page_foot }}

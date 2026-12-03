@@ -7,6 +7,7 @@ the day's pool, each linked to its match page."""
 import os
 
 from site_lib import rounds as RD
+from site_lib import roundteam as _RT
 from site_lib.competitions import COMP_SLUG, COMP_TV
 from site_lib.config import DIST, REF_TODAY, SITE_BASE, SITE_NAME
 from site_lib.names import comp_label
@@ -17,7 +18,7 @@ from site_lib.text import esc, jsonld
 from site_lib.urls import breadcrumb_ld, match_url
 
 
-def round_pages(fx_by_comp, st_by_comp, forms, m_all, urls):
+def round_pages(fx_by_comp, st_by_comp, forms, m_all, urls, md_idx=None):
     """One page per numbered round of every league in RD.ROUND_COMPS. In the
     sitemap: the round on show, the one before and the one after. Returns how
     many pages were written."""
@@ -78,6 +79,7 @@ def round_pages(fx_by_comp, st_by_comp, forms, m_all, urls):
                 rows=[Markup(r) for r in rows],
                 tv=(COMP_TV.get(comp) or "") if st != "done" else "",
                 table_h=table_h, table=Markup(table_html), faq=Markup(faq_html),
+                team=Markup(_RT.html(ms, md_idx, comp, n, label) if st == "done" else ""),
                 links=[Markup(x) for x in links], page_foot=Markup(foot()))
             if not RD.indexable(fx, n, ms):
                 html = noindex(html)        # a round weeks away: built and linked, not advertised

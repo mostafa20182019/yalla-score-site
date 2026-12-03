@@ -16,6 +16,10 @@ from site_lib.urls import breadcrumb_ld
 
 def numbers_pages(bycomp, md_idx, season, fx_by_comp, st_by_comp, urls):
     os.makedirs(os.path.join(DIST, "numbers"), exist_ok=True)
+    from site_lib import seasonlists as _SL
+    from site_lib import squads as _SQ
+    _squad_of = lambda c, raw: ((_SQ.load()["teams"].get(str(_SQ.team_id(c, raw))) or {}).get("p")  # noqa: E731
+                                if c not in _SQ.NT_COMPS and _SQ.team_id(c, raw) else None)
     n_pages = 0
     for comp, slug in COMP_SLUG.items():
         nb = league_numbers((bycomp or {}).get(comp), md_idx)
@@ -80,6 +84,8 @@ def numbers_pages(bycomp, md_idx, season, fx_by_comp, st_by_comp, urls):
             sent_off=[{"player": p, "team": t, "minute": mn, "opp": o} for p, t, mn, o in nb["sent_off"]],
             teams=[{"team": t, "yellow": y, "red": r} for t, y, r in nb["teams"]],
             late_teams=[{"team": t, "n": n} for t, n in nb["late_teams"]],
+            extra=Markup(_SL.month_html(_SL.month_numbers((bycomp or {}).get(comp), md_idx, _SL.last_month(REF_TODAY), comp), label)
+                         + _SL.ages_html(_SL.age_lists((bycomp or {}).get(comp), md_idx, comp, _squad_of), label)),
             faq=Markup(faq_html), links=[Markup(x) for x in links], page_foot=Markup(foot())))
         urls.append(url)
         _LASTMOD[url] = REF_TODAY
