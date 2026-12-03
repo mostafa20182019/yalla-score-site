@@ -413,6 +413,65 @@ def s365_pens(h, a, status):
     return {"home_pens": int(hp), "away_pens": int(ap)}
 
 
+def pens_from_stages(game):
+    """{home_pens, away_pens} of a finished shoot-out from the game's own
+    page, else {}. The LIST's penaltyScore is a counter the feed stops
+    updating: اليونان × الإكوادور تحت 17 (2026-12-01) stayed 2-2 on the site -
+    a shoot-out that nobody won - and كرواتيا × أوروغواي said 3-1. The game
+    page's «ركلات الترجيح» stage (id 11) carries the final count ADDED to the
+    match score (1-1 and 4-3 = Greece 3-2; 0-0 and 2-3 = the Egypt Cup tie of
+    2026-11-09, where both numbers agree), so the kicks are stage - score.
+    A count that is negative or level is not a result and is not returned."""
+    st = next((x for x in (game or {}).get("stages") or [] if x.get("id") == 11), None)
+    h, a = (game or {}).get("homeCompetitor") or {}, (game or {}).get("awayCompetitor") or {}
+    try:
+        hp = int(st["homeCompetitorScore"]) - int(h["score"])
+        ap = int(st["awayCompetitorScore"]) - int(a["score"])
+    except (TypeError, KeyError, ValueError):
+        return {}
+    if hp < 0 or ap < 0 or hp == ap:
+        return {}
+    return {"home_pens": hp, "away_pens": ap}
+
+
+_PENS_DONE = None      # match_id -> pens already read from a game page (a finished shoot-out never changes)
+
+
+def s365_shootout(g, h, a, status):
+    """The pens fields of a 365scores list row: the game page's count
+    (pens_from_stages, marked pens_src so the next run does not ask again),
+    else the list's own penaltyScore - unless it is level, which no
+    shoot-out ends on: better no line than a wrong one."""
+    base = s365_pens(h, a, status)
+    if status != "FINISHED" or not (base or "ترجيح" in (g.get("statusText") or "")):
+        return {}
+    global _PENS_DONE
+    if _PENS_DONE is None:
+        _PENS_DONE = {}
+        try:
+            prev = list(read_items("matches.json") or [])
+            prev += [m for f in read_items("fixtures.json") or [] for r in f.get("rounds") or []
+                     for m in r.get("matches") or []]
+            for m in prev:
+                if m.get("pens_src") == "stages" and m.get("home_pens") is not None:
+                    _PENS_DONE[m.get("match_id")] = {"home_pens": m["home_pens"], "away_pens": m["away_pens"],
+                                                     "pens_src": "stages"}
+        except Exception as e:          # noqa: BLE001 - a cache, never a reason to stop a fetch
+            print(f"  ! shoot-out cache not read: {e}")
+    gid = g.get("id")
+    if gid not in _PENS_DONE:
+        try:
+            time.sleep(1)
+            got = pens_from_stages(_s365(f"game/?gameId={gid}&langId=27&timezoneName=Africa/Cairo").get("game"))
+        except Exception as e:          # noqa: BLE001
+            print(f"  ! shoot-out of game {gid} not read: {e}")
+            got = None
+        if got is None:                 # the call failed: ask again next run
+            return base if base and base["home_pens"] != base["away_pens"] else {}
+        _PENS_DONE[gid] = dict(got, pens_src="stages") if got else {}
+    return _PENS_DONE[gid] or (base if base and base["home_pens"] != base["away_pens"] else {})
+
+
 def fd_score(score):
     """(home, away, pens dict) from a football-data `score`. Its fullTime ADDS
     the shoot-out to the goals on a PENALTY_SHOOTOUT match, so the score is
@@ -990,7 +1049,7 @@ def fetch_s365_league(matches_out, lid, comp_name):
             "round": int(rd) if rd else None,
             "channel": None,
             # a shoot-out's kicks (2026-11-10)
-            **s365_pens(h, a, status),
+            **s365_shootout(g, h, a, status),
             # a knock-out cup's stage («تصفيات», «دور الـ 32»): its rounds
             # panel is built from these (STAGE_ROUNDS, 2026-11-03)
             **({"stage": g.get("stageName") or "", "stage_num": g.get("stageNum")}
