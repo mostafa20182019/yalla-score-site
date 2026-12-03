@@ -1222,7 +1222,8 @@ html.lt-lock{overflow:hidden}
 .head-bell.is-on .bell-fill{fill:currentColor}
 /* Facebook + Telegram beside the bell (2026-10-26), same size and ring */
 .head-social{margin-inline-start:auto;display:inline-flex;gap:8px;flex:none}
-.head-social~.head-bell{margin-inline-start:8px}
+/* the four icons stand together at the header's far end (user, 2026-12-03: «قربلى ال icons دى من بعضها ... وتخليهم يسار الشاشة»): the row's own 26px gap put 34px between two of them; the margin takes it back to 8px (6px on a phone) */
+.head-social~.head-bell{margin-inline-start:-18px}
 .head-social .nf-fb,.head-social .nf-tg{width:40px;height:40px;border:1.5px solid rgba(255,255,255,.85);box-shadow:none}
 .head-social svg{width:20px;height:20px}
 .push-cta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 6px;padding:12px 14px;border:1px solid #cfe6f5;background:#f1f8fd;border-radius:12px;font-size:.92rem;font-weight:700}
@@ -1513,7 +1514,7 @@ div.shot-h{margin:0 0 10px}div.shot-h>h2{margin:0}
   .head-bell{width:34px;height:34px}
   .head-bell svg{width:18px;height:18px}
   .head-social{gap:6px}
-  .head-social~.head-bell{margin-inline-start:6px}
+  .head-social~.head-bell{margin-inline-start:-20px}
   .head-social .nf-fb,.head-social .nf-tg{width:34px;height:34px}
   .head-social svg{width:18px;height:18px}
   /* the tabs become a fixed white bar at the bottom (no ancestor transforms,
