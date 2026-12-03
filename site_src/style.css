@@ -1751,6 +1751,9 @@ a.fx:hover{background:#f4f8fb}
 /* «تابع فريقك» (2026-11-19): the club page's button, the home page's picker and block */
 .follow-btn{margin-top:10px;font:inherit;font-weight:800;font-size:.9rem;cursor:pointer;border:1.5px solid var(--green-d);background:#fff;color:var(--green-d);border-radius:999px;padding:7px 16px;min-height:44px}
 .follow-btn.on{background:var(--green-d);color:#fff}
+/* the club page's two buttons («فريقك» + «موسم … في صورة») never touch: a gap beside, and above when the second wraps (user 2026-12-03) */
+#followBtn{margin-inline-end:8px}
+#followBtn + .shot-m{margin-top:10px}
 .follow-note{margin:8px 0 0;font-size:.82rem;font-weight:700;color:var(--muted)}
 .follow-note[hidden]{display:none}
 .follow-note p{margin:0}
