@@ -47,8 +47,12 @@ n_a = sum(1 for u in locs if kind(u) == "article")
 # design: every match that carries an article (257 pieces) or a curated
 # club stays in the sitemap for the season. 700 still catches the leak
 # (1,232 indexable match pages today); re-base, never hide rows.
+# 2026-12-03 (user decision, «ارفع الحد»): 700 -> 1000. It tripped at 707 -
+# the same growth (about 200 a month since 11-05: more articles on matches,
+# another month of the curated clubs' season). 1000 still catches the leak
+# (1,956 indexable match pages today); checks 2 and 3 guard the balance.
 ck("1 the sitemap is a selection: match pages capped, articles free to grow",
-   n_m <= 700, f"{len(locs)} URLs, {n_m} match pages (was 670 total)")
+   n_m <= 1000, f"{len(locs)} URLs, {n_m} match pages (was 670 total)")
 ck("2 articles outnumber match pages in what we advertise",
    n_a > n_m, f"{n_a} articles vs {n_m} match pages")
 ck("3 the templated share is well under half",
