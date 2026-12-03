@@ -210,9 +210,11 @@ ck("the card opens from a table's team name and from the two sides of a match pa
    ".lt-tb,.mp-hero[data-tch] .team" in js)
 ck("a player's row draws his photo and his country's flag from the squad file's numbers; a row without them still shows",
    "function face(p)" in js and "if(!p[4]) return '<span class=\"sq-ph\"></span>';" in js
-   and "var nm=p[6]&&names&&names[p[6]]; if(!nm) return '';" in js and "Countries/Round/" in js and "Athletes/" in js)
-ck("the photos are asked for lazily, send no referrer, and one that does not come leaves no broken image",
-   js.count('loading="lazy"') >= 2 and js.count('referrerpolicy="no-referrer"') >= 2
+   and "var nm=p[6]&&names&&names[p[6]]; if(!nm) return '';" in js and '"/pi/a/' in js and '"/pi/c/' in js)
+ck("the photos come from OUR domain (the feed's image store is stopped by filters in the reader's browser)",
+   "365scores" not in js.split("function face(p)")[1].split("function squadHtml")[0])
+ck("the photos are asked for lazily, and one that does not come leaves no broken image",
+   js.count('loading="lazy"') >= 2
    and "onerror=\"this.style.visibility=" in js and 'onerror="this.remove()"' in js)
 ck("a match row's team opens the card from its file; the file missing = the tap opens the match as before",
    ".mrow .team[data-ti]" in js and "if(d&&d.t){ open(btn,d); return; }" in js

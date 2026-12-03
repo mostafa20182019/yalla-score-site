@@ -1331,6 +1331,45 @@ async function adminApi(request, env, url) {
 const MATCH_SLOTS = ["10:00", "13:00", "15:00", "17:00", "20:00", "23:30"];
 const REWRITTEN_NEWS_ON = false;
 const MATCH_CRONS = new Set(["0 7,8,9,10,12,13,14,16,17 * * *", "30 19,20 * * *"]);
+/* /pi/a/<image version>/<athlete id> and /pi/c/<country id> (2026-12-03): a
+ * squad's player photos and flags, served from OUR domain.
+ *
+ * The team card first asked the feed's image store straight from the reader's
+ * browser. On the owner's office PC the security software stops that host
+ * (an «untrusted certificate» page instead of every photo), and any filter
+ * that knows a scores site does the same - while a file from elgoon.com
+ * always arrives. Thousands of photos are not copied into the build either:
+ * the Worker fetches one the first time somebody opens that squad and the
+ * edge keeps it for a month. Only numbers are accepted, only an image is
+ * passed on; a failure is a short-lived 404, never an error page. */
+const PI_TTL = 30 * 24 * 3600;
+export function playerImageUrl(pathname) {
+  const m = pathname.match(/^\/pi\/(a)\/(\d{1,6})\/(\d{1,9})$/) || pathname.match(/^\/pi\/(c)\/(\d{1,6})$/);
+  if (!m) return null;
+  const base = "https://imagecache.365scores.com/image/upload/f_png,";
+  if (m[1] === "c") return `${base}w_20,h_20,c_limit,q_auto:eco,dpr_2,d_Countries:Round:default.png/Countries/Round/${m[2]}`;
+  const v = m[2] === "0" ? "" : `v${m[2]}/`;
+  return `${base}w_44,h_44,c_limit,q_auto:eco,dpr_2,d_Athletes:default.png/${v}Athletes/${m[3]}`;
+}
+async function playerImage(request, url, ctx) {
+  const src = playerImageUrl(url.pathname);
+  const miss = () => new Response("", { status: 404, headers: { "cache-control": "public, max-age=300" } });
+  if (!src || request.method !== "GET") return miss();
+  const key = new Request("https://elgoon.com" + url.pathname);
+  const cache = typeof caches !== "undefined" && caches.default;
+  try {
+    const hit = cache && await cache.match(key);
+    if (hit) return hit;
+    const r = await fetch(src, { cf: { cacheTtl: PI_TTL, cacheEverything: true } });
+    const type = r.headers.get("content-type") || "";
+    if (!r.ok || !type.startsWith("image/")) return miss();
+    const out = new Response(r.body, { headers: {
+      "content-type": type, "cache-control": `public, max-age=${PI_TTL}, immutable`, "x-content-type-options": "nosniff" } });
+    if (cache && ctx && ctx.waitUntil) ctx.waitUntil(cache.put(key, out.clone()));
+    return out;
+  } catch (e) { return miss(); }
+}
+
 /* /data/bundle (2026-09-24, step 3): the site's working data - the gzip bundle
  * data_store.py pushes into Workers KV after every publish run - for the
  * machines that hold no Cloudflare token: the user's laptop (the Oracle copy
@@ -1459,6 +1498,9 @@ export default {
     }
     if (url.pathname === "/data/bundle") {
       return dataBundle(env, ctx);
+    }
+    if (url.pathname.startsWith("/pi/")) {
+      return playerImage(request, url, ctx);
     }
     const evPath = url.pathname.match(/^\/live\/ev\/(\d{1,12})\.json$/);
     if (evPath) {

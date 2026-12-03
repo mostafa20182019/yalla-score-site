@@ -62,23 +62,24 @@
      does not come = the card without a squad, never an error line. */
   var LINES={1:'حراس المرمى',2:'الدفاع',3:'الوسط',4:'الهجوم'}, sqCache={}, seq=0;
   /* a player's photo and his country's flag (2026-12-03, user: «عايز جنب كل
-     لاعب صورته وجنسيته»): from the feed's own image store, by the athlete's
-     and the country's number in the squad file. Six thousand photos are not
-     copied into the site - they are asked for when a card is opened, lazily.
-     The store answers a missing photo with its own blank figure; a photo that
-     does not come at all is hidden, and the row keeps its name. */
-  var IMG='https://imagecache.365scores.com/image/upload/f_png,';
+     لاعب صورته وجنسيته»), by the athlete's and the country's number in the
+     squad file. They come from OUR domain - /pi/a/<image version>/<athlete>
+     and /pi/c/<country>, which the Worker fetches from the feed's image store
+     once and the edge keeps: asked straight from the reader's browser, that
+     store is stopped by filters (the owner's office PC showed no photo at
+     all). Asked lazily, when a card is opened. The store answers a missing
+     photo with its own blank figure; one that does not come at all is hidden,
+     and the row keeps its name. */
   function face(p){
     if(!p[4]) return '<span class="sq-ph"></span>';
-    return '<img class="sq-ph" src="'+IMG+'w_44,h_44,c_limit,q_auto:eco,dpr_2,d_Athletes:default.png/'
-      +(p[5]?'v'+encodeURIComponent(p[5])+'/':'')+'Athletes/'+encodeURIComponent(p[4])
-      +'" alt="" width="36" height="36" loading="lazy" decoding="async" referrerpolicy="no-referrer"'
+    return '<img class="sq-ph" src="/pi/a/'+encodeURIComponent(p[5]||0)+'/'+encodeURIComponent(p[4])
+      +'" alt="" width="36" height="36" loading="lazy" decoding="async"'
       +' onerror="this.style.visibility=\'hidden\'">';
   }
   function nation(p,names){
     var nm=p[6]&&names&&names[p[6]]; if(!nm) return '';
-    return '<span class="sq-nat"><img src="'+IMG+'w_20,h_20,c_limit,q_auto:eco,dpr_2,d_Countries:Round:default.png/Countries/Round/'
-      +encodeURIComponent(p[6])+'" alt="" width="16" height="16" loading="lazy" decoding="async" referrerpolicy="no-referrer"'
+    return '<span class="sq-nat"><img src="/pi/c/'+encodeURIComponent(p[6])
+      +'" alt="" width="16" height="16" loading="lazy" decoding="async"'
       +' onerror="this.remove()">'+esc(nm)+'</span>';
   }
   function squadHtml(d){
