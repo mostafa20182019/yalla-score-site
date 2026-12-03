@@ -104,6 +104,24 @@ export function liveFields(g) {
 // Scorer lines mirror fetch_data._goal_rows(): goal events only (VAR-disallowed
 // excluded), own-goal side flip, and the reconciliation guard against THIS
 // reply's score — a list that doesn't add up is never published.
+// A FINISHED shoot-out's count (2026-12-03). The list's penaltyScore is a
+// counter the feed stops updating: اليونان × الإكوادور تحت 17 stayed 2-2 - a
+// shoot-out nobody won - and this layer painted it over the page's own 3-2
+// for two days. The game page's «ركلات الترجيح» stage (id 11) carries the
+// final count ADDED to the match score, so the kicks are stage - score
+// (fetch_data.pens_from_stages, the same rule). Level or negative = not a
+// result = nothing. A finished shoot-out never changes: asked once an
+// isolate (PENS_DONE), not on every refresh for the days the list keeps it.
+export function pensFromStages(game) {
+  const st = ((game || {}).stages || []).find(x => x && x.id === 11);
+  const h = (game || {}).homeCompetitor || {}, a = (game || {}).awayCompetitor || {};
+  if (!st || h.score == null || a.score == null) return null;
+  const ph = Math.round(st.homeCompetitorScore) - Math.round(h.score);
+  const pa = Math.round(st.awayCompetitorScore) - Math.round(a.score);
+  return Number.isInteger(ph) && Number.isInteger(pa) && ph >= 0 && pa >= 0 && ph !== pa ? { ph, pa } : null;
+}
+const PENS_DONE = new Map();
+
 async function gameDetail(gid) {
   try {
     const r = await fetch(
@@ -123,6 +141,7 @@ async function gameDetail(gid) {
       live: sg === 3,
       ...(sg === 3 ? liveFields(game) : { min: "", gt: 0, hf: 0 }),
       goals: null,
+      pens: sg === 4 ? pensFromStages(game) : null,
     };
     const members = {};
     for (const m of game.members || []) members[m.id] = m.name;
@@ -377,10 +396,13 @@ async function liveScoresData() {
           // 365scores competition id — LIVE_JS disambiguates same-name clubs
           // across leagues with it (الأهلي = Al Ahly Egypt AND Al-Ahli Saudi)
           c,
-          // a shoot-out's kicks (2026-11-10): 365scores' penaltyScore, live
-          // during the shoot-out and final after it; absent / -1 = none
-          ...((h.penaltyScore ?? -1) >= 0 && (a.penaltyScore ?? -1) >= 0
+          // a shoot-out's kicks (2026-11-10): 365scores' penaltyScore WHILE
+          // the shoot-out is on - the running count. After the whistle that
+          // counter is not the result (see pensFromStages): an ended game
+          // carries the game page's count or none.
+          ...(sg === 3 && (h.penaltyScore ?? -1) >= 0 && (a.penaltyScore ?? -1) >= 0
               ? { ph: Math.round(h.penaltyScore), pa: Math.round(a.penaltyScore) } : {}),
+          ...(sg === 4 && PENS_DONE.has(g.id) ? PENS_DONE.get(g.id) : {}),
           // the kick-off day in Cairo: LIVE_JS paints a row only when its
           // data-d is this day - two clubs meeting twice in a week (league +
           // cup) must not have one result painted over the other fixture
@@ -388,7 +410,10 @@ async function liveScoresData() {
         });
         // detail call: EVERY live game (fresher score/minute than the list)
         // plus just-ended games with a goal the static build hasn't caught yet
-        if (g.id && (sg === 3 || (g.justEnded === true && (h.score > 0 || a.score > 0)))) {
+        // ... and an ended shoot-out whose count is not known yet (once)
+        const shoot = sg === 4 && !PENS_DONE.has(g.id)
+          && (((h.penaltyScore ?? -1) >= 0 && (a.penaltyScore ?? -1) >= 0) || /ترجيح/.test(g.statusText || ""));
+        if (g.id && (sg === 3 || shoot || (g.justEnded === true && (h.score > 0 || a.score > 0)))) {
           wantDetail.push({ idx: games.length - 1, gid: g.id, live: sg === 3,
                             first: DETAIL_FIRST.has(c) });
         }
@@ -414,6 +439,11 @@ async function liveScoresData() {
         dt++;
       }
       if (d.goals) g.goals = d.goals;
+      if (d.pens && !g.live) {
+        g.ph = d.pens.ph; g.pa = d.pens.pa;
+        PENS_DONE.set(w.gid, d.pens);
+        if (PENS_DONE.size > 500) PENS_DONE.delete(PENS_DONE.keys().next().value);
+      }
     }));
   } catch (e) { /* fail-empty */ }
   return { games, ok, src, dt, upcoming };

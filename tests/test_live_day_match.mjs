@@ -128,7 +128,9 @@ const shoot = { id: 1, h: "وادي دجلة", a: "كهرباء الاسماعي
                 min: "", gt: 0, hf: 0, c: 553, d: "2026-11-09" };
 const r9 = row("وادي دجلة", "كهرباء الاسماعيلية", "2026-11-09");
 await run([r9], [shoot]);
-ck("9 the live row shows «ترجيح 2 - 3» under the score", r9.mid.innerHTML.includes('<span class="mpen" title="ركلات الترجيح">ترجيح <b>2 - 3</b></span>'), r9.mid.innerHTML);
+// 2026-12-03: on a FINISHED row the feed's count is marked (data-lv-p) so a
+// count the page was built with is never replaced by it (test_live_pens.mjs)
+ck("9 the live row shows «ترجيح 2 - 3» under the score", r9.mid.innerHTML.includes('<span class="mpen" data-lv-p title="ركلات الترجيح">ترجيح <b>2 - 3</b></span>'), r9.mid.innerHTML);
 const r10 = row("كهرباء الاسماعيلية", "وادي دجلة", "2026-11-09");
 await run([r10], [shoot]);
 ck("10 a reversed row gets the kicks reversed too («3 - 2»)", r10.mid.innerHTML.includes("ترجيح <b>3 - 2</b>"), r10.mid.innerHTML);

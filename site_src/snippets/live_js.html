@@ -419,9 +419,17 @@
       }
     }else{
       var mid=e.querySelector('.mid'); if(!mid)return;
-      mid.innerHTML='<b class="score">'+sc+'</b>'+(g.live&&g.min?'<span class="lv-min">'+g.min+'</span>':'')
-        /* a shoot-out under the score - match_row()'s markup (2026-11-10) */
-        +(g.ph!=null&&g.pa!=null?'<span class="mpen" title="ركلات الترجيح">ترجيح <b>'+g.ph+' - '+g.pa+'</b></span>':'');
+      /* a shoot-out under the score - match_row()'s markup (2026-11-10).
+         2026-12-03: the feed's count is the RUNNING one - right while the
+         shoot-out is on, stale after it (it painted «ترجيح 2 - 2» over the
+         page's own 3 - 2 for two days). So a finished row keeps the count the
+         page was built with; the feed's is shown for a finished match only
+         when the page has none yet and somebody won it. */
+      var hasP=g.ph!=null&&g.pa!=null, pOld=mid.querySelector('.mpen'), pen='';
+      if(g.live){ if(hasP)pen='<span class="mpen" title="ركلات الترجيح">ترجيح <b>'+g.ph+' - '+g.pa+'</b></span>'; }
+      else if(pOld&&!pOld.hasAttribute('data-lv-p'))pen=pOld.outerHTML;
+      else if(hasP&&g.ph!==g.pa)pen='<span class="mpen" data-lv-p title="ركلات الترجيح">ترجيح <b>'+g.ph+' - '+g.pa+'</b></span>';
+      mid.innerHTML='<b class="score">'+sc+'</b>'+(g.live&&g.min?'<span class="lv-min">'+g.min+'</span>':'')+pen;
       e.classList.remove('mrow-up','mrow-live','mrow-fin');
       e.classList.add(g.live?'mrow-live':'mrow-fin');
       var pill=e.querySelector('.pill');

@@ -412,14 +412,19 @@ ck("24c and a later refresh without the detail still serves none (the stored row
    s24 && s24.hs === 3 && !s24.goals, JSON.stringify(s24));
 
 /* ------------------------------------------------------------- 25 a shoot-out */
-// 2026-11-10: the finished 902 decided on penalties - the list's competitors
-// carry penaltyScore; the served game carries ph / pa, LIVE_JS prints them
+// 2026-11-10: the finished 902 decided on penalties - the served game carries
+// ph / pa, LIVE_JS prints them. 2026-12-03: NOT the list's penaltyScore (a
+// counter the feed stops updating - here it stopped at 2-2, as it did for
+// اليونان × الإكوادور تحت 17) but the game page's «ركلات الترجيح» stage,
+// which adds the kicks to the 2-2 score: 6-5 = a 4-3 shoot-out.
 age(20000);
 scenario(1, 0, 30, [goalEv(11, 1, 12)]);
-LIST.games[2].homeCompetitor.penaltyScore = 4; LIST.games[2].awayCompetitor.penaltyScore = 3;
+LIST.games[2].homeCompetitor.penaltyScore = 2; LIST.games[2].awayCompetitor.penaltyScore = 2;
+DETAIL[902] = { game: { statusGroup: 4, homeCompetitor: { id: 5, score: 2 }, awayCompetitor: { id: 6, score: 2 },
+                        stages: [{ id: 11, homeCompetitorScore: 6, awayCompetitorScore: 5 }] } };
 await call(); await drain();
 const s25 = snap().games.find(g => g.id === 902);
-ck("25a a game decided on penalties is served with its kicks", s25 && s25.ph === 4 && s25.pa === 3, JSON.stringify(s25));
+ck("25a a game decided on penalties is served with the game page's kicks, not the list's stale 2-2", s25 && s25.ph === 4 && s25.pa === 3, JSON.stringify(s25));
 const s25b = snap().games.find(g => g.id === 900);
 ck("25b a game without them carries none", s25b && !("ph" in s25b), JSON.stringify(s25b));
 

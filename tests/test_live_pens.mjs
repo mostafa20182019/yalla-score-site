@@ -1,0 +1,79 @@
+// A finished shoot-out in the LIVE layer (2026-12-03).
+//
+//     node tests/test_live_pens.mjs
+//
+// The page of اليونان × الإكوادور تحت 17 was built with «ترجيح 3 - 2» and the
+// reader still saw «ترجيح 2 - 2» for two days (user: «لسه دى زى ما هيه»): the
+// live layer repainted the row from the feed's penaltyScore - a counter the
+// feed stops updating. An ended game now carries the game page's count
+// (worker.pensFromStages, the rule of fetch_data.pens_from_stages) or none,
+// and a finished row keeps the count its page was built with.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { pensFromStages } from "../worker.js";
+
+const game = (hs, as, sh, sa, extra = {}) => ({
+  homeCompetitor: { score: hs }, awayCompetitor: { score: as },
+  stages: [{ id: 9, homeCompetitorScore: hs, awayCompetitorScore: as },
+           { id: 11, homeCompetitorScore: sh, awayCompetitorScore: sa, ...extra }],
+});
+let n = 0;
+const ok = (msg, fn) => { fn(); n++; console.log("  ok   " + msg); };
+
+ok("1 the stage adds the kicks to the score: 1-1 and 4-3 is a 3-2 shoot-out (the stale 2-2 is not read)", () =>
+  assert.deepEqual(pensFromStages(game(1, 1, 4, 3, { homeCompetitorExtraScore: 2, awayCompetitorExtraScore: 2 })), { ph: 3, pa: 2 }));
+ok("2 a goalless tie: the stage is the kicks themselves", () =>
+  assert.deepEqual(pensFromStages(game(0, 0, 2, 3)), { ph: 2, pa: 3 }));
+ok("3 level, negative, no stage, no game: nothing", () => {
+  assert.equal(pensFromStages(game(1, 1, 3, 3)), null);
+  assert.equal(pensFromStages(game(2, 2, 1, 4)), null);
+  assert.equal(pensFromStages({ homeCompetitor: { score: 1 }, awayCompetitor: { score: 1 }, stages: [] }), null);
+  assert.equal(pensFromStages(null), null);
+});
+
+const w = readFileSync(new URL("../worker.js", import.meta.url), "utf8");
+ok("4 the list's penaltyScore is sent only while the game is live", () => {
+  assert.ok(w.includes("...(sg === 3 && (h.penaltyScore ?? -1) >= 0 && (a.penaltyScore ?? -1) >= 0"));
+  assert.ok(!/\.\.\.\(\(h\.penaltyScore \?\? -1\) >= 0/.test(w));
+});
+ok("5 an ended shoot-out's game page is asked once, and its count is what an ended game carries", () => {
+  assert.ok(w.includes("const shoot = sg === 4 && !PENS_DONE.has(g.id)"));
+  assert.ok(w.includes("if (d.pens && !g.live) {"));
+  assert.ok(w.includes("...(sg === 4 && PENS_DONE.has(g.id) ? PENS_DONE.get(g.id) : {}),"));
+  assert.ok(w.includes("pens: sg === 4 ? pensFromStages(game) : null,"));
+});
+
+const js = readFileSync(new URL("../site_src/snippets/live_js.html", import.meta.url), "utf8");
+ok("6 the browser: a live row shows the feed's running count; a finished row keeps the page's own", () => {
+  assert.ok(js.includes("if(g.live){ if(hasP)pen="));
+  assert.ok(js.includes("else if(pOld&&!pOld.hasAttribute('data-lv-p'))pen=pOld.outerHTML;"));
+});
+ok("7 the browser: with no count on the page, a finished match shows the feed's only when somebody won it", () =>
+  assert.ok(js.includes("else if(hasP&&g.ph!==g.pa)pen='<span class=\"mpen\" data-lv-p")));
+
+// the paint itself, with the snippet's own lines
+const m = js.match(/var hasP=[\s\S]*?\+pen;/);
+assert.ok(m, "the paint block is where the test expects it");
+const paint = (g, oldHtml) => {
+  const pOld = oldHtml == null ? null : { outerHTML: oldHtml, hasAttribute: (a) => oldHtml.includes(a) };
+  const mid = { querySelector: () => pOld, innerHTML: "" };
+  const sc = g.hs + " - " + g.as;
+  new Function("g", "mid", "sc", m[0])(g, mid, sc);
+  return mid.innerHTML;
+};
+const BUILT = '<span class="mpen" title="ركلات الترجيح">ترجيح <b>3 - 2</b></span>';
+ok("8 the screenshot: the page says 3 - 2, the feed says 2 - 2 - the reader sees 3 - 2", () => {
+  const h = paint({ hs: 1, as: 1, live: false, ph: 2, pa: 2 }, BUILT);
+  assert.ok(h.includes("3 - 2") && !h.includes("2 - 2"), h);
+});
+ok("9 a finished row with no built count and a level feed count shows no shoot-out line", () =>
+  assert.ok(!paint({ hs: 1, as: 1, live: false, ph: 2, pa: 2 }, null).includes("mpen")));
+ok("10 a shoot-out in progress shows the running count, level or not", () =>
+  assert.ok(paint({ hs: 1, as: 1, live: true, min: "ر.ت", ph: 2, pa: 2 }, null).includes("ترجيح <b>2 - 2</b>")));
+ok("11 just ended, the page not rebuilt yet: the worker's checked count shows, and a later one replaces it", () => {
+  const first = paint({ hs: 1, as: 1, live: false, ph: 3, pa: 2 }, null);
+  assert.ok(first.includes("data-lv-p") && first.includes("3 - 2"));
+  assert.ok(paint({ hs: 1, as: 1, live: false, ph: 4, pa: 3 }, first.slice(first.indexOf("<span"))).includes("4 - 3"));
+});
+
+console.log(`\nALL OK (${n})`);
