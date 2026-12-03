@@ -71,7 +71,10 @@ def state():
 def posted_ids(): return sorted(store.posted_ids("article"))
 def reset_state():
     store.sql("DELETE FROM fb_posted"); store.sql("DELETE FROM fb_failed")
-def feed_links(): return [b.split("link=")[1].split("&")[0] for u, b in calls if u == fp.GRAPH_FEED]
+# the link an article's post carries is marked ?f=art since 2026-12-03 (link_tag.py: «which post brought
+# the visit?»); the checks below read the article's own address, raw_feed_links() the link as posted
+def raw_feed_links(): return [b.split("link=")[1].split("&")[0] for u, b in calls if u == fp.GRAPH_FEED]
+def feed_links(): return [x.replace("%3Ff%3Dart", "") for x in raw_feed_links()]
 def scrapes_of(aid): return sum(1 for u, b in calls if u.rstrip("/") == fp.GRAPH and f"a%2F{aid}" in b)
 def live_checks_of(aid): return sum(1 for u, _ in calls if u.startswith(f"{fp.SITE}/a/{aid}"))
 
@@ -83,6 +86,7 @@ items = [A(362, 0.5), A(361, 0.8), A(360, 1.7), A(359, 2.6), A(358, 4.1)]
 run(items)
 assert feed_links() == [f"https%3A%2F%2Felgoon.com%2Fa%2F{i}" for i in (358, 359, 360)], feed_links()
 assert posted_ids() == ["358", "359", "360"] and all(state()[k]["og_ok"] for k in posted_ids())
+assert all(x.endswith("%3Ff%3Dart") for x in raw_feed_links()), raw_feed_links()      # every article link is marked
 assert live_checks_of(358) == 1 and scrapes_of(358) == 1
 print("1 OK: backlog → oldest 3 posted, live-checked and scraped, og_ok recorded")
 
@@ -315,7 +319,11 @@ CUP = [{"competition": "Egypt Cup", "current": 2, "rounds": [
     {"round": 1, "label": "تصفيات", "matches": [_M(900, "P1", "P2", "FINISHED", 2, 0, kick="2026-10-17")]},
     {"round": 2, "label": "دور الـ 32", "matches": R32},
     {"round": 3, "label": "دور الـ 16", "matches": R16}]}]
-feeds = lambda: [urllib.parse.parse_qs(b)["message"][0] for u, b in calls if u == fp.GRAPH_FEED]
+# the texts as written (their links are marked ?f=<kind> on the way out - link_tag.py, 2026-12-03 -
+# and the checks below compare the wording); raw_feeds() = what was really sent
+import re as _re_mark
+raw_feeds = lambda: [urllib.parse.parse_qs(b)["message"][0] for u, b in calls if u == fp.GRAPH_FEED]
+feeds = lambda: [_re_mark.sub(r"([?&])f=[a-z0-9-]+(?=$|[\s#&])", lambda m: "" if m.group(1) == "?" else "", x) for x in raw_feeds()]
 
 # 20) cup round: complete + next round's pairings -> one post; incomplete / started / no pairings -> none
 SE.load_data = lambda: _D(fixtures=CUP)

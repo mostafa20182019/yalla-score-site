@@ -463,6 +463,39 @@ def page_id(token):
 CREDIT_MARKS = ("رخصة", "📷", "🎥")      # a licence / photo / footage credit line stays, always
 
 
+REEL_LINK_SAY = "كل التفاصيل والأرقام على «الجون»:"
+
+
+def reel_link(text):
+    """The page a reel's own caption named (the first link to the site in the
+    FULL text, before reel_caption trims it to a title), marked ?f=reel - or
+    the home page when it named none."""
+    import re
+    import link_tag as LT
+    m = re.search(r"https://elgoon\.com(?:/[^\s<>\"'«»،؛]*)?", text or "")
+    url = (m.group(0).rstrip(".,:;!?)") if m else "https://elgoon.com/")
+    return LT.tag_url(url if "://elgoon.com/" in url else url + "/", "reel")
+
+
+def link_comment(token, vid, text, post=None):
+    """A reel has no way to the site (social review 2026-12-03: 33 reels a
+    week, the kind that grew the followers, and the caption is its title
+    only - the user's rule of 2026-11-23, kept). So the page it is about goes
+    in a FIRST COMMENT by the page itself. Never fails the reel: a token
+    without the comment permission, or a reel Facebook is still processing,
+    is one printed line. Returns the comment id or None."""
+    try:
+        out = (post or _post)(f"{GRAPH}/{vid}/comments",
+                              {"message": f"{REEL_LINK_SAY} {reel_link(text)}", "access_token": token})
+        cid = (out or {}).get("id")
+        if not cid:
+            print(f"  reel {vid}: the link comment was not accepted ({str(out)[:160]})")
+        return cid
+    except Exception as e:                      # noqa: BLE001
+        print(f"  reel {vid}: no link comment ({e})")
+        return None
+
+
 def reel_caption(text):
     """A reel's caption is its TITLE (user, 2026-11-23: «خلىه عنوان بس - بلاش
     نحط محتويات الريل كله فى الكابشن»): the first line, any credit line a
@@ -483,6 +516,7 @@ def post_reel(token, path, description):
     Not the feed endpoint fb_post.py uses: a reel is a resumable upload to a
     URL the API hands back, authenticated with an OAuth header rather than a
     query parameter."""
+    full_text = description                    # the link the caption named, before the caption is trimmed
     description = reel_caption(description)
     pid = page_id(token)
     if not pid:
@@ -509,6 +543,7 @@ def post_reel(token, path, description):
                  "access_token": token})
     if not fin.get("success", True):
         raise RuntimeError(f"reel finish refused: {str(fin)[:200]}")
+    link_comment(token, vid, full_text)
     return vid
 
 

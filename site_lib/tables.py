@@ -185,7 +185,7 @@ def shot_btn(kind, what, extra=""):
     snippets/shot_js.html draws the block it stands in as one image. Hidden by
     CSS until that script runs (.shot-on)."""
     return (f'<button type="button" class="comp-shot shot-sm" data-shot="{kind}"{extra} '
-            f'title="صورة {esc(what)}" aria-label="صورة {esc(what)}">{_SHOT_CAM}<span>صورة</span></button>')
+            f'title="صورة {esc(what)}" aria-label="صورة {esc(what)}">{_SHOT_CAM}<span>شارك كصورة</span></button>')
 
 
 def standings_table(comp, rows, past=False, season_label="", zeroed=False, form_map=None,

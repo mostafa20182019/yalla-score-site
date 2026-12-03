@@ -156,7 +156,7 @@
       +'<div class="tc-lv">'+liveHtml()+'</div>';
     if(v)h+='<div class="tc-grid">'
       +[['لعب',v.p],['فوز',v.w],['تعادل',v.d],['خسارة',v.l],['له',v.gf],['عليه',v.ga],['الفارق',v.gd],
-        ['النقاط/مباراة',(+v.p>0?((+v.pts)/(+v.p)).toFixed(2):'—')]]
+        ['معدل النقاط',(+v.p>0?((+v.pts)/(+v.p)).toFixed(2):'—')]]
         .map(function(x){return '<div><b dir="ltr">'+esc(x[1])+'</b><span>'+x[0]+'</span></div>';}).join('')
       +'</div>';
     if(fm&&fm.querySelector('.fm'))h+='<div class="tc-row"><span class="tc-k">آخر 5 مباريات</span><span class="tc-form">'+fm.innerHTML+'</span></div>';

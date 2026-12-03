@@ -228,7 +228,22 @@ def head(title, desc, url, image=None, og_type="website", active="",
     # used to sit on the match list's heading, which is gone
     from site_lib.cards import follow_pills
     social = follow_pills()
-    ads_head = (f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADSENSE_CLIENT}" crossorigin="anonymous"></script>'
+    # THE ADSENSE SCRIPT WAITS FOR THE READER (site review 2026-12-03, item 25):
+    # it was a plain <script async> in every page's head - 164 KB that pulls
+    # another 519 KB, four iframes and a recaptcha, with no ad unit on the
+    # site to show (ADSENSE_SLOT is empty). The whole site's own script is
+    # 128 KB. Now the page says whose account it is in a meta tag (the
+    # ownership check AdSense reads, beside ads.txt) and the script is added
+    # on the reader's first scroll / touch / key, or after five seconds.
+    # A real ad unit later needs nothing changed here: its own push() waits in
+    # the adsbygoogle queue until the script arrives.
+    ads_head = ((f'<meta name="google-adsense-account" content="{ADSENSE_CLIENT}">'
+                 '<script>(function(){var d=document,w=window,done=false;function go(){if(done)return;done=true;'
+                 'var s=d.createElement("script");s.async=true;s.crossOrigin="anonymous";'
+                 f's.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADSENSE_CLIENT}";'
+                 'd.head.appendChild(s);}'
+                 '["scroll","touchstart","keydown","mousemove"].forEach(function(e){w.addEventListener(e,go,{once:true,passive:true});});'
+                 'setTimeout(go,5000);})();</script>')
                 if ADSENSE_CLIENT else "")
     t = f"""<!doctype html>
 <html lang="ar" dir="rtl">

@@ -361,9 +361,22 @@ def _multipart(fields, files):
     return b"".join(out), f"multipart/form-data; boundary={boundary}"
 
 
+# «which post brought the visit?» (link_tag.py, 2026-12-03): every link to the
+# site in a caption carries ?f=<kind>. The two functions every post goes
+# through mark what is not marked yet with the kind in _TAG - post_event and
+# post_article set it for their own posts, anything else is the general "fb".
+_TAG = ["fb"]
+
+
+def _marked(text):
+    import link_tag as LT
+    return LT.tag_text(text, _TAG[0])
+
+
 def post_photo(token, img, caption):
     """Upload the image as a page photo with the post text as its caption.
     Returns the Graph post id, raises on failure."""
+    caption = _marked(caption)
     body, ctype = _multipart({"caption": caption, "access_token": token},
                              {"source": ("article.jpg", img, "image/jpeg")})
     req = urllib.request.Request(GRAPH_PHOTOS, data=body,
@@ -378,6 +391,7 @@ def post_article(token, art):
     post when the image can be read (every article since 2026-11-20), else
     the classic link post."""
     link = article_link(art)
+    _TAG[0] = "art"                    # an article's post (reset by the next post_event)
     title = (art.get("title") or "").strip()
     summary = (art.get("summary") or "").strip()
     # the article task writes a crafted fb_post (same text the user copies
@@ -398,7 +412,9 @@ def post_article(token, art):
             print(f"  variant=photo ({len(img) // 1024} KB)")
             return post_photo(token, img, message)
     print("  variant=link")
-    data = urllib.parse.urlencode({"message": message, "link": link, "access_token": token}).encode()
+    import link_tag as _LT
+    data = urllib.parse.urlencode({"message": _marked(message), "link": _LT.tag_url(link, "art"),
+                                   "access_token": token}).encode()
     with urllib.request.urlopen(urllib.request.Request(GRAPH_FEED, data=data), timeout=30) as r:
         resp = json.load(r)
     return resp.get("id")
@@ -1526,6 +1542,7 @@ def post_event(token, ev):
     """A club-form / club-streak event goes out as the form CARD
     (form_card.py) with the text as its caption, the text alone when the
     card cannot be drawn; every other kind as a text post."""
+    _TAG[0] = str(ev.get("kind") or "fb")[:24]      # the visit is counted under the event's own kind
     if ev.get("kind") in FORM_KINDS:
         try:
             import form_card as FCard
@@ -1657,7 +1674,7 @@ def delete_post(token, post_id):
 
 
 def post_text(token, message):
-    data = urllib.parse.urlencode({"message": message, "access_token": token}).encode()
+    data = urllib.parse.urlencode({"message": _marked(message), "access_token": token}).encode()
     with urllib.request.urlopen(urllib.request.Request(GRAPH_FEED, data=data), timeout=30) as r:
         resp = json.load(r)
     return resp.get("id")

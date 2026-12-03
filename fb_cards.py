@@ -477,6 +477,8 @@ def multipart(fields, files):
 def post_photo(token, png_bytes, caption):
     """Upload the card as a page photo with the post text as caption.
     Returns the Graph post/photo id, raises on failure."""
+    import link_tag as _LT
+    caption = _LT.tag_text(caption, "card")        # a result card's visits (link_tag.py, 2026-12-03)
     body, ctype = multipart({"caption": caption, "access_token": token},
                             {"source": ("card.png", png_bytes, "image/png")})
     req = urllib.request.Request(GRAPH_PHOTOS, data=body,

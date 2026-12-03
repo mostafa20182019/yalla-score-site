@@ -300,7 +300,53 @@ def meeting_facts(home, away, games):
 
 
 # ------------------------------------------------------------------ a match
-def match_facts(m, comp_matches, table, feed, fin_all=None, run_sides=("home", "away")):
+# ---- «لو فاز اليوم» (2026-12-03, item 28 of the review) -------------------
+# What a win does to the TOP of the table or the group, said only when it is
+# certain whatever the other matches give - points alone, no goal difference,
+# no forecast (PREDICTIONS_ON stays off: this is arithmetic, not a model).
+# Two cases, both at the top:
+#   level   the two sides are level on points and every other side is behind
+#           them: the winner is alone on top after this round;
+#   chase   one of them leads, the other is within three points of it and
+#           ahead of everyone else: a win takes the chaser to the top.
+# Only when every side has played the SAME number of matches (then «this
+# round» means one more match for each, and no side can gain more than
+# three), and only once the season has a table worth the name.
+STAKE_MIN_PLAYED = 1
+STAKE_WEIGHT = 7
+
+
+def _pts_txt(n):
+    n = int(n)
+    return ("نقطة واحدة" if n == 1 else "نقطتين" if n == 2 else f"{n} نقاط" if 3 <= n <= 10 else f"{n} نقطة")
+
+
+def stake_facts(home, away, table, where):
+    """[(weight, sentence)] - at most one. `table`: the rows the two sides
+    share (a league's table, or their group's); `where`: «الدوري المصري» /
+    «المجموعة ب»."""
+    rows = [r for r in table or [] if r.get("team")]
+    by = {r.get("team"): r for r in rows}
+    h, a = by.get(home), by.get(away)
+    if not h or not a or len(rows) < 3:
+        return []
+    played = {int(r.get("played") or 0) for r in rows}
+    if len(played) != 1 or min(played) < STAKE_MIN_PLAYED:
+        return []
+    hp, ap = int(h.get("pts") or 0), int(a.get("pts") or 0)
+    rest = max(int(r.get("pts") or 0) for r in rows if r is not h and r is not a)
+    h_ar, a_ar = ar_team(home), ar_team(away)
+    if hp == ap and hp > rest:
+        return [(STAKE_WEIGHT, f"{h_ar} و{a_ar} متساويان في {_pts_txt(hp)} في صدارة {where}، "
+                               "والفائز منهما ينفرد بالصدارة بعد هذه الجولة.")]
+    lead, chase, lp, cp = (h_ar, a_ar, hp, ap) if hp > ap else (a_ar, h_ar, ap, hp)
+    if lp > cp > rest and lp - cp < 3:
+        return [(STAKE_WEIGHT, f"{chase} يتأخر عن {lead} متصدر {where} بـ{_pts_txt(lp - cp)}، "
+                               "والفوز يضعه في الصدارة بعد هذه الجولة.")]
+    return []
+
+
+def match_facts(m, comp_matches, table, feed, fin_all=None, run_sides=("home", "away"), stake=None):
     """{"lines": [sentence], "weight": n, "games": [meeting], "tally": (...)}
     for one coming match. `comp_matches`: the competition's finished matches;
     `table`: its official rows (or None - then no runs)."""
@@ -319,6 +365,7 @@ def match_facts(m, comp_matches, table, feed, fin_all=None, run_sides=("home", "
             facts += player_facts(raw, club, comp_matches, comp_txt)
     games = meetings(home, away, feed, fin_all, before=m.get("kickoff"))
     meet = meeting_facts(home, away, games)
+    facts += stake or []
     runs = sorted(facts, key=lambda x: -x[0])
     both = runs + meet
     lines = [s for _w, s in runs] + [s for _w, s in meet]
@@ -494,6 +541,8 @@ def setup(fixtures, bycomp, standings, feed=None, matches=None, goals=None):
         fin_all=sorted((x for ms in fin.values() for x in ms), key=lambda x: x.get("kickoff") or ""),
         tables={s.get("competition"): s.get("table") for s in standings or []
                 if s.get("table") and not s.get("zeroed") and not s.get("past")},
+        # a competition played in groups: the tables «لو فاز اليوم» reads
+        groups={s.get("competition"): s.get("groups") for s in standings or [] if s.get("groups")},
         feed=load_feed() if feed is None else feed,
         nxt=next_kickoffs(fixtures, matches))
     return len(_CTX["feed"])
@@ -509,15 +558,24 @@ def for_match(m):
         day = str(m.get("kickoff") or "")[:10]
         # a side's runs only on its NEXT match in the competition
         sides = {k for k in ("home", "away") if _CTX["nxt"].get((comp, m.get(k)), day) >= day}
+        # the table the two sides share: the league's, or the group both are in
+        tb, where = _CTX["tables"].get(comp), comp_label(comp or "")
+        if not tb:
+            for g in (_CTX.get("groups") or {}).get(comp) or []:
+                names = {r.get("team") for r in g.get("table") or []}
+                if m.get("home") in names and m.get("away") in names:
+                    tb, where = g.get("table"), f"{g.get('name')} في {comp_label(comp or '')}"
+                    break
+        stake = stake_facts(m.get("home"), m.get("away"), tb, where) if sides == {"home", "away"} else []
         _MEMO[key] = match_facts(m, _CTX["fin"].get(comp), _CTX["tables"].get(comp), _CTX["feed"],
-                                 _CTX["fin_all"], run_sides=sides)
+                                 _CTX["fin_all"], run_sides=sides, stake=stake)
     return _MEMO[key]
 
 
 SHOT_BTN = ('<button type="button" class="comp-shot" data-shot="f" title="صورة الأرقام" aria-label="صورة أرقام المباراة">'
             '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M9 3 7.2 5H4a2 2 0 0 0-2 '
             '2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 5.5A4.5 4.5 0 1 1 12 17.5 4.5 4.5 0 0 1 12 8.5zm0 '
-            '2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg><span>صورة</span></button>')
+            '2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg><span>شارك كصورة</span></button>')
 
 
 def _shot_attrs(m, title, done):

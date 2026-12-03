@@ -131,7 +131,7 @@ export function goalMessage(g, ev) {
   if (ev && ev.t === "ج") who.push("ركلة جزاء");
   if (ev && ev.t === "عكسية") who.push("هدف عكسي");
   if (who.length) lines.push("🥅 " + who.join(" · "));
-  lines.push(`${COMP_AR[g.c] || ""} · المباراة لحظة بلحظة: ${SITE}/m/${g.id}`.replace(/^ · /, ""));
+  lines.push(`${COMP_AR[g.c] || ""} · المباراة لحظة بلحظة: ${SITE}/m/${g.id}?f=goal`.replace(/^ · /, ""));
   lines.push(`#الجون ${tag(g.h)} ${tag(g.a)}`);
   return lines.join("\n");
 }
@@ -154,19 +154,19 @@ export function scorerLines(g, goals) {
 
 export function htMessage(g, goals) {
   return [`⏸️ نهاية الشوط الأول: ${scoreLine(g)}`, ...scorerLines(g, goals),
-          `${COMP_AR[g.c] || ""} · المباراة لحظة بلحظة: ${SITE}/m/${g.id}`.replace(/^ · /, ""),
+          `${COMP_AR[g.c] || ""} · المباراة لحظة بلحظة: ${SITE}/m/${g.id}?f=ht`.replace(/^ · /, ""),
           `#الجون ${tag(g.h)} ${tag(g.a)}`].join("\n");
 }
 
 export function shMessage(g, goals) {
   return [`▶️ انطلق الشوط الثاني: ${scoreLine(g)}`, ...scorerLines(g, goals),
-          `${COMP_AR[g.c] || ""} · المباراة لحظة بلحظة: ${SITE}/m/${g.id}`.replace(/^ · /, ""),
+          `${COMP_AR[g.c] || ""} · المباراة لحظة بلحظة: ${SITE}/m/${g.id}?f=sh`.replace(/^ · /, ""),
           `#الجون ${tag(g.h)} ${tag(g.a)}`].join("\n");
 }
 
 export function koMessage(g) {
   return [`🔔 انطلقت المباراة: ${g.h} × ${g.a}`,
-          `${COMP_AR[g.c] || ""} · المباراة لحظة بلحظة: ${SITE}/m/${g.id}`.replace(/^ · /, ""),
+          `${COMP_AR[g.c] || ""} · المباراة لحظة بلحظة: ${SITE}/m/${g.id}?f=ko`.replace(/^ · /, ""),
           `#الجون ${tag(g.h)} ${tag(g.a)}`].join("\n");
 }
 
@@ -178,7 +178,7 @@ export const pensLine = (g) => (Number.isInteger(g.ph) && Number.isInteger(g.pa)
 
 export function ftMessage(g, goals) {
   return [`🏁 انتهت المباراة: ${scoreLine(g)}`, ...(pensLine(g) ? [pensLine(g)] : []), ...scorerLines(g, goals),
-          `${COMP_AR[g.c] || ""} · تفاصيل المباراة والهدافون: ${SITE}/m/${g.id}`.replace(/^ · /, ""),
+          `${COMP_AR[g.c] || ""} · تفاصيل المباراة والهدافون: ${SITE}/m/${g.id}?f=ft`.replace(/^ · /, ""),
           `#الجون ${tag(g.h)} ${tag(g.a)}`].join("\n");
 }
 
@@ -186,7 +186,7 @@ export function xiMessage(g, xi) {
   const side = (name, s) => [`▪️ ${name}${s.f ? ` (${s.f})` : ""}:`, s.xi.join("، ")];
   return [`📋 التشكيل الرسمي: ${g.h} × ${g.a}`, COMP_AR[g.c] || "",
           ...side(g.h, xi.h), ...side(g.a, xi.a),
-          `المباراة لحظة بلحظة: ${SITE}/m/${g.id}`,
+          `المباراة لحظة بلحظة: ${SITE}/m/${g.id}?f=xi`,
           `#الجون ${tag(g.h)} ${tag(g.a)}`].filter(Boolean).join("\n");
 }
 

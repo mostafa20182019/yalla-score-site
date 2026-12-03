@@ -1442,6 +1442,30 @@ function assetResponse(res, url) {
 // only says one was drawn) and match_img (the match page's own image)
 const EVENTS = ["pick_open", "pick_img", "table_img", "result_img", "shot_img", "shot_share", "shot_dl", "match_img", "club_img"];
 const EVENT_CAP = 2000;
+// «which post brought the visit?» (2026-12-03, link_tag.py): a link in a
+// Facebook caption carries ?f=<kind>, an image shared from the site ?s=img.
+// The visit is counted under `f:<kind>` in the same table (/e/stats.json shows
+// it) and the page is served as it is. Only the names below are counted - a
+// stranger's ?f=anything is one bounded row, «f:other» - and each name stops
+// at EVENT_CAP a day, as every counter here does.
+export const VISIT_KINDS = ["fb", "art", "card", "goal", "ht", "sh", "ko", "ft", "xi", "reel", "img",
+  "cup-round-done", "league-half", "on-this-day", "coach-left", "club-form", "club-streak", "match-facts",
+  "match-after", "night-number", "round-scenario", "sudan-corner", "goon-question", "round-movers",
+  "abroad-week", "round-result", "goal-clock", "club-month-clock"];
+export function visitKind(url) {
+  const f = url.searchParams.get("f"), s = url.searchParams.get("s");
+  if (f) return "f:" + (VISIT_KINDS.includes(f) ? f : "other");
+  return s === "img" ? "f:img" : "";
+}
+async function countVisit(env, name) {
+  if (!env.DB || !name) return;
+  try {
+    await env.DB.prepare("/*ev_add*/ INSERT INTO ui_events (day, name, n) VALUES (?, ?, 1) " +
+      "ON CONFLICT (day, name) DO UPDATE SET n = n + 1 WHERE n < ?")
+      .bind(new Date().toISOString().slice(0, 10), name, EVENT_CAP).run();
+  } catch (e) { /* a count is never worth an error page */ }
+}
+
 let eventsReady = false;
 async function countEvent(request, env, url) {
   const none = () => new Response(null, { status: 204, headers: { "cache-control": "no-store" } });
@@ -1566,6 +1590,11 @@ export default {
       if (res.status === 200) {
         return new Response(res.body, { status: 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
       }
+    }
+    // a marked visit is counted, then the page is served exactly as unmarked
+    if (request.method === "GET" && url.search) {
+      const vk = visitKind(url);
+      if (vk && ctx && ctx.waitUntil) ctx.waitUntil(countVisit(env, vk));
     }
     return assetResponse(await env.ASSETS.fetch(request), url);
   },

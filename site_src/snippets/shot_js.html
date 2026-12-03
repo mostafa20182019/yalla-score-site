@@ -445,8 +445,8 @@
     box=document.createElement('div'); box.className='shot-box'; box.hidden=true;
     box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','صورة للمشاركة');
     box.innerHTML='<div class="shot-in"><img class="shot-img" alt="صورة للمشاركة">'
-      +'<div class="shot-acts"><button type="button" class="shot-b shot-share">مشاركة</button>'
-      +'<a class="shot-b shot-dl" download>تنزيل الصورة</a>'
+      +'<div class="shot-acts"><button type="button" class="shot-b shot-share">شارك الصورة</button>'
+      +'<a class="shot-b shot-dl" download>احفظ الصورة</a>'
       +'<button type="button" class="shot-b shot-x">إغلاق</button></div></div>';
     document.body.appendChild(box);
     box.addEventListener('click',function(e){ if(e.target===box||e.target.classList.contains('shot-x')) close(); });
@@ -671,7 +671,7 @@
     x.type='button'; x.setAttribute('aria-label','إغلاق');
     tt.appendChild(mk('h2','pick-t')); tt.appendChild(mk('p','pick-s'));
     hd.appendChild(tt); hd.appendChild(x);
-    var ft=mk('div','pick-ft'), go=mk('button','pick-go','أنشئ صورة توقعاتي'); go.type='button';
+    var ft=mk('div','pick-ft'), go=mk('button','pick-go','اعرض توقعاتي في صورة'); go.type='button';
     ft.appendChild(mk('span','pick-n')); ft.appendChild(go);
     inn.appendChild(hd); inn.appendChild(mk('div','pick-ls')); inn.appendChild(ft); sheet.appendChild(inn);
     document.body.appendChild(sheet);
@@ -714,7 +714,7 @@
       });
       row.appendChild(bs); ls.appendChild(row);
     });
-    s.querySelector('.pick-n').textContent=n?('اخترت '+n+' من '+cur.ms.length):'لم تختر أي نتيجة بعد';
+    s.querySelector('.pick-n').textContent=n?('اخترت '+n+' من '+cur.ms.length):'اضغط على فريق لتبدأ';
     s.querySelector('.pick-go').disabled=!n;
   }
   function pickOpen(btn){
