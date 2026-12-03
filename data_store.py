@@ -72,6 +72,7 @@ STORE_FILES = [
     "h2h_feed.json",        # the last meetings of the coming matches' two sides (h2h_feed.py, 2026-11-26)
     "tv_feed.json",         # the channel of each coming match, by its number (tv_feed.py, 2026-11-26)
     "squads.json",          # every team's squad and stadium for the team card (squad_feed.py, 2026-12-03)
+    "venues.json",          # the ground of each coming match (fetch_data.fetch_upcoming_venues, 2026-12-03)
 ]
 
 # accumulating files: key function per item, for the merge and the shrink guard
@@ -103,6 +104,7 @@ ACCUMULATING = {
     "match_details.json": lambda e: f'{e.get("date")}|{e.get("home")}|{e.get("away")}',
     "details_archive.json": lambda e: f'{e.get("date")}|{e.get("home")}|{e.get("away")}',
     "match_stats.json": lambda e: str(e.get("match_id")),
+    "venues.json": lambda e: str(e.get("match_id")),
     "highlights.json": lambda e: str(e.get("vid")),
 }
 SHRINK_LIMIT = 0.90        # refuse a push that loses >10% of an archive's entries

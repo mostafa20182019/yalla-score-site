@@ -47,3 +47,4 @@ wp/*.xml
 # clip reels (clip_reel.py): the source videos are big and licensed per file -
 # they stay out of git; the JSON in clips/ names the file and its source URL
 clips/video/
+data/venues.json

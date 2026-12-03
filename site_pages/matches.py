@@ -513,6 +513,12 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
             # title's promise; the verified per-competition map keeps it when
             # the feed names no channel (every European league, in practice)
             info.append(("القنوات الناقلة", match_tv(m)))
+        # the match's own ground, as the feed's page of the game names it
+        # (site_lib/venue.py, 2026-12-03)
+        from site_lib import venue as _VN
+        _ven = _VN.for_match(m)
+        if _ven:
+            info.append(("الملعب", _ven["n"]))
         state_txt = {"FINISHED": "انتهت", "LIVE": "جارية الآن",
                      "UPCOMING": "لم تبدأ بعد", "POSTPONED": "مؤجلة"}.get(st)
         if state_txt:
@@ -663,7 +669,11 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
             label=comp, has_sc=bool(_sc_h), scorers=Markup(_sc_h),
             has_asst=bool(_as_h), assists=Markup(_as_h), tabs_js=Markup(ST_TABS_JS),
             games_js=Markup(LT_GAMES_JS if 'class="lt-n"' in table else ""),
-            crumbs_ld=Markup(crumbs_ld), page_foot=Markup(foot()))
+            # SportsEvent is back (2026-12-03) - only with the match's real ground
+            # AND the ground's line on the page (show_info), never for a duplicate
+            crumbs_ld=Markup(crumbs_ld + (_VN.event_ld(m, _ven, h_ar, a_ar, comp, desc, SITE_BASE + murl[:-5])
+                                          if st != "FINISHED" and mid not in canon_of else "")),
+            page_foot=Markup(foot()))
         # lastmod must be TRUE or absent (SEO review 2026-11-18: 317 match
         # pages said «today» every day, and Google drops a lastmod it catches
         # lying - the articles' real dates lose their weight with it).

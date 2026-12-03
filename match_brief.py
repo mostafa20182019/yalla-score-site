@@ -91,7 +91,7 @@ S365_HEADERS = {
     "Origin": "https://www.365scores.com",
     "Referer": "https://www.365scores.com/",
 }
-S365_ALL = "552,78,649,7,11,17,25,35,572,624,573,627,557,560,554,559,7685,553,7808,6994,5582,6822,564"
+S365_ALL = "552,78,649,7,11,17,25,35,572,624,573,627,557,560,554,559,7685,553,7808,6994,5582,6822,564,5481"
 
 
 # ---------------------------------------------------------------- helpers
@@ -110,8 +110,16 @@ def _norm(s):
     s = re.sub("[أإآ]", "ا", s).replace("ة", "ه").replace("ى", "ي").replace("ؤ", "و").replace("ئ", "ي")
     return re.sub(r"[\s\.\-']", "", s).lower()
 
+# competitions whose matches get NO preview and NO report, whoever plays: the
+# Sudanese league's feed has no scorers and no line-ups, so a report would be
+# a bare score. The user's call to lift (2026-12-03).
+NO_PIECE_COMPS = {"Sudan Premier League"}
+
+
 def curated_club(m):
     """(club page dict) for the FIRST curated club in this match, else None."""
+    if m.get("competition") in NO_PIECE_COMPS:
+        return None
     for tp in _curated():
         if b._team_match(tp, m):
             return tp
@@ -125,6 +133,8 @@ def _curated():
     return MATCH_PIECE_PAGES
 
 def curated_clubs(m):
+    if m.get("competition") in NO_PIECE_COMPS:
+        return []
     return [tp for tp in _curated() if b._team_match(tp, m)]
 
 

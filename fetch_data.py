@@ -884,6 +884,12 @@ S365_LEAGUES = [
     # feed carries no goal events, no line-ups and an empty scorers chart).
     (6822, "Iraq Stars League"),
     (564, "Syrian Premier League"),
+    # user, 2026-12-03 (item 66 of the rival-sites review; the Facebook
+    # audience grows from Sudan): 5481 «الدوري السوداني». Its 2026-27 season
+    # reached the feed in late November - 33 clubs in FOUR groups (one
+    # standings entry, rows with groupNum -> GROUP_TABLES), rounds numbered,
+    # fixtures and results ONLY: no goal events, no line-ups, no chart.
+    (5481, "Sudan Premier League"),
     # user ask 2026-11-03: «ضيف بطولتى كأس مصر وكأس عاصمة مصر». 553 egypt-cup
     # (knock-out: no table, no round numbers - its matches, results and
     # match pages, no rounds panel); 7808 = 365scores' «كأس الرابطة المصرية»
@@ -916,7 +922,7 @@ EGY_ENABLED = True
 # no page answering it. Probed the same day: stage 2 of both carries four
 # named groups (rows with groupNum; the preliminary rounds' teams have none
 # and are dropped by s365_group_tables). Group stage from 27 Nov 2026.
-GROUP_TABLES = {588, 7016, 624, 627}
+GROUP_TABLES = {588, 7016, 624, 627, 5481}   # + the Sudanese league's four groups (2026-12-03)
 
 
 def _group_name(name, num):
@@ -1278,7 +1284,7 @@ GOAL_DETAIL_CAP = 65        # per-run ceiling on game/ detail calls
 GOAL_PRIORITY = ("الأهلي", "الزمالك", "بيراميدز", "ريال مدريد", "برشلونة",
                  "مانشستر", "أرسنال", "ليفربول", "تشيلسي", "طرابزون سبور",
                  "الهلال السوداني")
-S365_ALL_COMPS = "552,78,649,7,11,17,25,35,572,624,588,7016,573,627,557,560,554,559,7685,553,7808,6994,5582,6822,564"
+S365_ALL_COMPS = "552,78,649,7,11,17,25,35,572,624,588,7016,573,627,557,560,554,559,7685,553,7808,6994,5582,6822,564,5481"
 
 def _is_shootout(ev):
     """True for an event of the penalty shoot-out (365scores stage 11, status
@@ -1481,7 +1487,100 @@ def _detail_rows(game, fallback_home_id):
         if wrong > right:
             for s in subs:
                 s["in"], s["out"] = s["out"], s["in"]
-    return {"cards": cards, "subs": subs, "lineups": lineups}
+    return {"cards": cards, "subs": subs, "lineups": lineups, "venue": _venue_of(game)}
+
+
+def _venue_of(game):
+    """The ground THIS game is played on, as its own page in the feed names it
+    (2026-12-03): {"n": name, "cc": "EG"} - `cc` only when the feed gives the
+    country - or None. Never a club's usual stadium."""
+    v = (game or {}).get("venue") or {}
+    n = (v.get("name") or "").strip()
+    if not n:
+        return None
+    cc = (v.get("countryCode") or "").strip().upper()
+    return {"n": n, "cc": cc} if len(cc) == 2 else {"n": n}
+
+
+VENUE_DAYS = 4          # the coming matches whose ground is asked for
+VENUE_CAP = 12          # game-page calls a run, on top of the others
+VENUE_REFRESH_D = 2     # a stored ground is asked again after this (grounds do move)
+
+
+def fetch_upcoming_venues(prev, fetch=None, now=None):
+    """The grounds of the matches of the next VENUE_DAYS days -> ([items], debug).
+
+    The feed's LIST names a ground for some competitions only; the game's own
+    page always does when the ground is known. So: the list's ground when it
+    carries its country, else one game-page call - VENUE_CAP a run, the
+    soonest match first, a match asked again after VENUE_REFRESH_D days.
+    Items: {match_id, home, away, date, venue: {n, cc}, at}. Never raises."""
+    fetch = fetch or _s365
+    now = now or datetime.now(CAIRO)
+    today = now.date()
+    keep_from = (today - timedelta(days=DETAILS_KEEP_DAYS)).isoformat()
+    old = {str(e.get("match_id")): e for e in prev or [] if (e.get("date") or "") >= keep_from}
+    dbg = {"in_window": 0, "from_list": 0, "fetched": 0, "kept": 0, "fails": 0}
+    q = f"appTypeId=5&competitions={S365_ALL_COMPS}&langId=27&timezoneName=Africa/Cairo"
+    try:
+        games = (fetch(f"games/current/?{q}&showOdds=false").get("games") or [])
+    except Exception as e:
+        dbg["error"] = repr(e)
+        return list(old.values()), dbg
+    cands = []
+    for g in games:
+        if g.get("statusGroup") != 2:
+            continue
+        try:
+            ko = datetime.fromisoformat(g.get("startTime") or "").astimezone(CAIRO)
+        except Exception:
+            continue
+        if not (0 <= (ko.date() - today).days <= VENUE_DAYS):
+            continue
+        cands.append((ko, g))
+    dbg["in_window"] = len(cands)
+    cands.sort(key=lambda x: x[0])
+    stamp = now.strftime("%Y-%m-%d")
+    for ko, g in cands:
+        gid = str(g.get("id"))
+        h = (g.get("homeCompetitor") or {}).get("name")
+        a = (g.get("awayCompetitor") or {}).get("name")
+        if not h or not a:
+            continue
+        row = {"match_id": g.get("id"), "home": h, "away": a, "date": ko.strftime("%Y-%m-%d"), "at": stamp}
+        v = _venue_of(g)
+        if v and v.get("cc"):
+            dbg["from_list"] += 1
+            old[gid] = dict(row, venue=v)
+            continue
+        had = old.get(gid)
+        fresh = False
+        if had and had.get("at"):
+            try:
+                fresh = (today - datetime.fromisoformat(had["at"]).date()).days < VENUE_REFRESH_D
+            except Exception:
+                fresh = False
+        if had and fresh and had.get("date") == row["date"]:
+            dbg["kept"] += 1
+            continue
+        if dbg["fetched"] + dbg["fails"] >= VENUE_CAP:
+            continue
+        try:
+            time.sleep(0.6)
+            v = _venue_of((fetch(f"game/?appTypeId=5&langId=27&gameId={gid}") or {}).get("game")) or v
+        except Exception:
+            dbg["fails"] += 1
+            continue
+        dbg["fetched"] += 1
+        if v:
+            old[gid] = dict(row, venue=v)
+        elif had:
+            old[gid] = dict(had, date=row["date"], at=stamp)
+        else:
+            # the feed names no ground yet: remembered, so it is not asked every run
+            old[gid] = dict(row, venue=None)
+    out = sorted(old.values(), key=lambda e: (e.get("date") or "", str(e.get("match_id"))))
+    return out, dbg
 
 # persistent per-match details (lineups/cards/subs) for the /m/ pages —
 # goal_events.json is a rolling window, this file accumulates so a match
@@ -2158,6 +2257,17 @@ if __name__ == "__main__":
             pre = []
             print(f"  ! pre-match lineups failed ({e})")
             _DBG["prematch_lineups"] = f"FAIL: {e!r}"
+        try:
+            # the coming matches' grounds (2026-12-03): the «الملعب» line and
+            # the SportsEvent markup of a match page
+            ven, ven_dbg = fetch_upcoming_venues(read_items("venues.json"))
+            write_items("venues.json", ven)
+            _DBG["venues"] = f"ok ({len(ven)})"
+            _DBG["venues_dbg"] = ven_dbg
+            print(f"venues: {len(ven)} matches")
+        except Exception as e:
+            print(f"  ! venues failed ({e}) - keeping existing file")
+            _DBG["venues"] = f"FAIL: {e!r}"
         try:
             n_det = update_match_details(goal_events + pre)
             _DBG["match_details"] = f"ok ({n_det})"

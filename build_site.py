@@ -191,6 +191,10 @@ def build():
     # older result gets its lineups, story and reading back - and its index
     _details_raw = merge_details(_details_raw, load("details_archive.json"))
     md_idx = match_details_index(_details_raw)
+    # the ground of a match (site_lib/venue.py, 2026-12-03): the coming matches'
+    # file, and a played match's own details entry over it
+    from site_lib import venue as _VN
+    print(f"  + grounds: {_VN.setup(_details_raw, load('venues.json'))} matches")
     # ONE rule for a finished match: the frozen archive first (results_archive.py,
     # 2026-09-24 - python's heir to Oracle's MATCH_RESULTS), the feed files below
     # it. These are dict.update() layers and the LAST one wins, so the archive is

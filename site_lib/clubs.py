@@ -27,7 +27,7 @@ NT_SCOPE = ("Africa Cup of Nations Qualification",)
 # بيراميدز, from 27 Nov 2026). Add the Sudanese league here the day
 # fetch_data.py fetches it (365scores 5481; its 2026-27 season had no
 # fixtures in the feed on 2026-11-13).
-SUDAN_SCOPE = ("CAF Champions League",)
+SUDAN_SCOPE = ("CAF Champions League", "Sudan Premier League")   # the league since 2026-12-03
 
 TICKER_TEAMS = [
     ("Real Madrid", None), ("FC Barcelona", None), ("Manchester United", None),
@@ -138,6 +138,15 @@ TEAM_PAGES = [
     # matches DO get a preview and a report - السودان 2-4 السنغال passed with
     # neither, and a data piece needs no outlets, which is exactly what the
     # Sudanese news wire lacks. Everything else about it stays page-only.
+    # المريخ (2026-12-03, item 66 of the rival-sites review): a page the day
+    # the Sudanese league reached the feed. The name is the feed's own and is
+    # matched EXACTLY - the league also has «المريخ الأبيض», «المريخ
+    # بورتسودان», «المريخ خشم القربة» and «مريخ كوستي». News: never the bare
+    # «المريخ» (the planet, and the four namesakes).
+    {"slug": "al-merrikh", "name": "المريخ", "league": "Sudan Premier League", "page_only": True,
+     "match_tokens": [("المريخ", ("Sudan Premier League", "CAF Champions League", "CAF Confederation Cup"))],
+     "news_tokens": ["المريخ السوداني", "مريخ أم درمان", "المريخ الأمدرماني", "نادي المريخ"],
+     "news_excl": ["المريخ الأبيض", "المريخ بورتسودان", "المريخ خشم القربة", "مريخ كوستي", "مريخ الفاشر"]},
     {"slug": "sudan", "name": "منتخب السودان", "league": NT_SCOPE[0], "page_only": True, "match_pieces": True,
      "match_tokens": [("السودان", NT_SCOPE)],
      "news_tokens": ["منتخب السودان", "المنتخب السوداني", "صقور الجديان"],

@@ -194,6 +194,7 @@ def comp_emoji(name):
     # before "premier" (Syrian Premier League) - 2026-11-19
     if "iraq" in n or "العراقي" in n: return "🇮🇶"
     if "syria" in n or "السوري" in n: return "🇸🇾"
+    if "sudan" in n or "السوداني" in n: return "🇸🇩"       # before "premier" - 2026-12-03
     if "conference" in n or "المؤتمر" in n: return "🇪🇺"
     if "premier" in n: return "🦁"
     if "primera" in n or "laliga" in n or "la liga" in n: return "🇪🇸"

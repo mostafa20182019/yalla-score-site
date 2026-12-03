@@ -496,7 +496,7 @@ def after_facts(m, comp_matches, table, feed, fin_all=None):
 # ------------------------------------------------------------------ the build's own
 # registered once by build_site.build() before the first page (setup), read by
 # the match pages, the home page's side column and /news
-NEWS_SKIP = {"Egyptian Second Division", "Iraq Stars League", "Syrian Premier League",
+NEWS_SKIP = {"Egyptian Second Division", "Iraq Stars League", "Syrian Premier League", "Sudan Premier League",
              "Libyan Premier League", "FIFA U-17 World Cup"}
 NEWS_MIN_WEIGHT = 12      # a match is news from this much on (a run of 4, or six meetings and the last one)
 NEWS_N = 6
