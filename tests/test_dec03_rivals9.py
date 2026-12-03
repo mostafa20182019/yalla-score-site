@@ -113,8 +113,10 @@ ck("not checked, a date that is no date, no lines, an unknown league: nothing",
    all(RL.rules_html(k, "x", 20, data=D) == "" for k in ("Y", "Z", "W", "Q")))
 ck("the lines say 20 clubs and the table has 18: nothing", RL.rules_html("X", "x", 18, data=D) == "")
 real = RL.load(force=True)
-ck("the drafts are in the file and NONE is on the site until the owner dates it",
-   len([k for k in real if not k.startswith("_")]) >= 5 and all(RL.checked(v) is None for k, v in real.items() if not k.startswith("_")))
+# the owner read the five drafts and approved them on 2026-12-03 («صحيحة، أظهرها»)
+ck("every league in the file is either dated by the owner or stays off the site",
+   len([k for k in real if not k.startswith("_")]) >= 5
+   and all(RL.checked(v) or RL.rules_html(k, "x", 0, data=real) == "" for k, v in real.items() if not k.startswith("_")))
 ck("every draft states its clubs and stays off European places",
    all(RL.clubs_stated(v["facts"]) for k, v in real.items() if not k.startswith("_"))
    and not any("أبطال أوروبا" in f for k, v in real.items() if not k.startswith("_") for f in v["facts"]))
@@ -166,7 +168,11 @@ if os.path.isdir(dist):
     vp = [p for p in glob.glob(os.path.join(dist, "m", "*.html")) if 'id="mp-vote"' in rd(p)]
     print(f"       match pages with the vote: {len(vp)}")
     ck("no finished match's page carries the vote", not any('id="mp-ribbon"' in rd(p) for p in vp[:200]))
-    ck("no standings page shows rules the owner has not checked", not any('id="lg-rules"' in rd(p) for p in glob.glob(os.path.join(dist, "standings", "*.html"))))
+    from site_lib.competitions import COMP_SLUG
+    ok_slugs = {COMP_SLUG.get(k) for k, v in real.items() if not k.startswith("_") and RL.checked(v)}
+    shown = {os.path.basename(p)[:-5] for p in glob.glob(os.path.join(dist, "standings", "*.html")) if 'id="lg-rules"' in rd(p)}
+    print(f"       standings pages with the rules: {sorted(shown)}")
+    ck("no standings page shows rules the owner has not checked", shown <= ok_slugs, str(shown - ok_slugs))
     ck("the vote script is in the bundle", "elgoonVote:" in rd(dist, "assets", "app.js"))
 
 print("\nALL OK" if not fails else f"\n{fails} FAILED")

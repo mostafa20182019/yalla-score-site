@@ -1,7 +1,7 @@
 {
   "_why": "«نظام البطولة» on a league's standings page (item 60 of the rival-sites review, 2026-12-03). These are FACTS ABOUT THE COMPETITION'S RULES, written by hand - not computed from data - so each league is shown only after the owner has read its lines and set \"checked\" to the date he checked them (YYYY-MM-DD). \"checked\": \"\" = drafted, NOT on the site. Keep each line one plain fact; no European places (they change every season).",
   "Premier League": {
-    "checked": "",
+    "checked": "2026-12-03",
     "facts": [
       "يشارك في الدوري الإنجليزي 20 ناديًا، ويلعب كل نادٍ 38 مباراة: ذهابًا وإيابًا أمام كل منافس.",
       "الفوز بثلاث نقاط، والتعادل بنقطة واحدة.",
@@ -10,7 +10,7 @@
     ]
   },
   "Primera Division": {
-    "checked": "",
+    "checked": "2026-12-03",
     "facts": [
       "يشارك في الدوري الإسباني 20 ناديًا، ويلعب كل نادٍ 38 مباراة: ذهابًا وإيابًا أمام كل منافس.",
       "الفوز بثلاث نقاط، والتعادل بنقطة واحدة.",
@@ -19,7 +19,7 @@
     ]
   },
   "Serie A": {
-    "checked": "",
+    "checked": "2026-12-03",
     "facts": [
       "يشارك في الدوري الإيطالي 20 ناديًا، ويلعب كل نادٍ 38 مباراة: ذهابًا وإيابًا أمام كل منافس.",
       "الفوز بثلاث نقاط، والتعادل بنقطة واحدة.",
@@ -29,7 +29,7 @@
     ]
   },
   "Bundesliga": {
-    "checked": "",
+    "checked": "2026-12-03",
     "facts": [
       "يشارك في الدوري الألماني 18 ناديًا، ويلعب كل نادٍ 34 مباراة: ذهابًا وإيابًا أمام كل منافس.",
       "الفوز بثلاث نقاط، والتعادل بنقطة واحدة.",
@@ -38,7 +38,7 @@
     ]
   },
   "Ligue 1": {
-    "checked": "",
+    "checked": "2026-12-03",
     "facts": [
       "يشارك في الدوري الفرنسي 18 ناديًا، ويلعب كل نادٍ 34 مباراة: ذهابًا وإيابًا أمام كل منافس.",
       "الفوز بثلاث نقاط، والتعادل بنقطة واحدة.",
