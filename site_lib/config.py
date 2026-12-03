@@ -41,6 +41,10 @@ FB_PAGE_URL = "https://www.facebook.com/104238901487012"
 # the owned Telegram channel (created by the user 2026-09-22; tg_post.py
 # posts every new article to it after deploy, same machinery as Facebook)
 TG_CHANNEL_URL = "https://t.me/yallascore"
+# the WhatsApp channel (item 59 of the rival-sites review, 2026-12-03). Empty =
+# no link anywhere. The owner opens the channel and writes its address here
+# (https://whatsapp.com/channel/...); posting to it is by hand.
+WA_CHANNEL_URL = ""
 # Every profile that IS «الجون» elsewhere - the `sameAs` of the Organization
 # in the home page's and every article's JSON-LD (SEO review 2026-11-19: one
 # entity under one name). A new account (YouTube, TikTok, ...) = its URL added

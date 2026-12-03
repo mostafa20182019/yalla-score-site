@@ -1,0 +1,49 @@
+{# /player/<athlete id> (2026-12-03, item 62): one player of a curated club's
+   squad. Everything is computed - site_lib/players.py says from what. #}
+{{ page_head }}
+{{ crumbs_ld }}
+<nav class="crumbs" aria-label="مسار الصفحة"><a href="/">الرئيسية</a> › <a href="{{ club_url }}">{{ club }}</a> › {{ p.name }}</nav>
+<header class="pl-head">
+  <img class="pl-ph" src="{{ photo }}" alt="{{ p.name }}" width="96" height="96" loading="eager" onerror="this.hidden=true">
+  <div>
+    <h1 class="page-h">{{ p.name }}</h1>
+    <p class="hintline">لاعب <a href="{{ club_url }}">{{ club }}</a>{% if p.pos %} · {{ p.pos }}{% endif %}</p>
+  </div>
+</header>
+<section class="minfo">
+  <h2>بيانات اللاعب</h2>
+  <dl class="pl-dl">
+    <dt>النادي</dt><dd><a href="{{ club_url }}">{{ club }}</a></dd>
+    {% if p.pos %}<dt>المركز</dt><dd>{{ p.pos }}</dd>{% endif %}
+    {% if p.num != "" %}<dt>رقم القميص</dt><dd>{{ p.num }}</dd>{% endif %}
+    {% if p.age %}<dt>العمر</dt><dd>{{ p.age }} سنة</dd>{% endif %}
+    {% if p.nat %}<dt>الجنسية</dt><dd>{{ p.nat }}</dd>{% endif %}
+  </dl>
+  <p class="pd-note">كما يسجّله مصدر بياناتنا في قائمة {{ club }}.</p>
+</section>
+{% if has_nums %}
+<section class="minfo" id="pl-nums">
+  <h2>أرقام {{ p.name }} مع {{ club }} {{ season }}</h2>
+  <div class="pl-nb">
+    <div><b>{{ r.apps }}</b><span>مشاركة</span></div>
+    <div><b>{{ r.starts }}</b><span>أساسيًا</span></div>
+    <div><b>{{ r.goals }}</b><span>أهداف</span></div>
+    <div><b>{{ r.yellow }}</b><span>إنذارات</span></div>
+    <div><b>{{ r.red }}</b><span>طرد</span></div>
+    {% if r.rating %}<div><b>{{ r.rating }}</b><span>متوسط التقييم</span></div>{% endif %}
+  </div>
+  <p class="pd-note">من {{ used_txt }} لـ{{ club }} هذا الموسم لدينا تشكيلها، في كل البطولات التي يتابعها الموقع. لا نحسب الدقائق ولا التمريرات الحاسمة: ليست في بياناتنا.</p>
+</section>
+{% endif %}
+{% if goals %}
+<section class="minfo" id="pl-goals">
+  <h2>أهداف {{ p.name }} هذا الموسم</h2>
+  <ul class="pl-g">
+    {% for g in goals %}
+    <li>{% if g.url %}<a href="{{ g.url }}">أمام <bdi>{{ g.opp }}</bdi></a>{% else %}أمام <bdi>{{ g.opp }}</bdi>{% endif %}{% if g.minute %} · الدقيقة {{ g.minute }}{% endif %} <small>{{ g.comp }} · {{ g.day }}</small></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+<p class="more-links"><a href="{{ club_url }}#squad">قائمة لاعبي {{ club }} ←</a></p>
+{{ page_foot }}

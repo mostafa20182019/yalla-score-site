@@ -1,0 +1,30 @@
+<script>
+/* «اختبار اليوم» (2026-12-03, item 58): a tap marks the choice right or
+   wrong, shows the right one and the answer's line; after the last question,
+   the score and a WhatsApp link that carries it. Without this script every
+   answer line is simply shown. */
+(function(){
+  var box=document.getElementById('quiz'); if(!box) return;
+  var qs=[].slice.call(box.querySelectorAll('.qz-q')), done=0, right=0, end=box.querySelector('.qz-end');
+  qs.forEach(function(q){
+    var a=q.getAttribute('data-a'), w=q.querySelector('.qz-w'), bs=[].slice.call(q.querySelectorAll('button'));
+    w.hidden=true;
+    bs.forEach(function(b){
+      b.addEventListener('click',function(){
+        if(q.classList.contains('done')) return;
+        q.classList.add('done'); done++;
+        var ok=b.getAttribute('data-i')===a; if(ok) right++;
+        b.classList.add(ok?'ok':'no');
+        bs.forEach(function(x){ x.disabled=true; if(x.getAttribute('data-i')===a) x.classList.add('ok'); });
+        w.hidden=false;
+        if(done===qs.length&&end){
+          var t='أجبت عن '+right+' من '+qs.length+' في اختبار الجون اليوم';
+          end.querySelector('.qz-s').textContent=t+'.';
+          end.querySelector('.qz-share').href='https://wa.me/?text='+encodeURIComponent(t+' — جرّب: '+(end.getAttribute('data-url')||''));
+          end.hidden=false;
+        }
+      });
+    });
+  });
+})();
+</script>

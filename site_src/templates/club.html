@@ -118,7 +118,7 @@
       <thead><tr><th>الرقم</th><th class="sq-n">اللاعب</th><th>المركز</th><th>العمر</th><th>الجنسية</th></tr></thead>
       <tbody>
         {% for r in roster.rows %}
-        <tr><td>{{ r.num }}</td><td class="sq-n"><bdi>{{ r.name }}</bdi></td><td>{{ r.pos }}</td><td>{{ r.age }}</td><td>{{ r.nat }}</td></tr>
+        <tr><td>{{ r.num }}</td><td class="sq-n">{% if r.url %}<a href="{{ r.url }}"><bdi>{{ r.name }}</bdi></a>{% else %}<bdi>{{ r.name }}</bdi>{% endif %}</td><td>{{ r.pos }}</td><td>{{ r.age }}</td><td>{{ r.nat }}</td></tr>
         {% endfor %}
       </tbody>
     </table>

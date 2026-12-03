@@ -320,10 +320,15 @@ def foot():
             f' · <a href="{TG_CHANNEL_URL}" target="_blank" rel="noopener">تيليجرام</a>')
     except Exception:                                     # noqa: BLE001
         tg_foot = ""
+    # the WhatsApp channel (item 59, 2026-12-03): shown the day its address is
+    # written in config.WA_CHANNEL_URL - the channel is the owner's to open
+    from site_lib.config import WA_CHANNEL_URL as _wa
+    if _wa:
+        tg_foot += f' · <a href="{_wa}" target="_blank" rel="noopener">قناة واتساب</a>'
     return f"""</main>
 <footer class="site-foot"><div class="wrap">
   <p>{esc(SITE_NAME)} — {esc(SITE_TAGLINE)}</p>
-  <p class="foot-links"><a href="/">الرئيسية</a> · <a href="/news.html">كل الأخبار</a>{heads_link} · <a href="/">المباريات</a> · <a href="/tv.html">القنوات الناقلة</a> · <a href="/abroad.html">المحترفون في الخارج</a> · <a href="/goals.html">أهداف المباريات</a>{pred_foot_a}{pred_foot_b} · <a href="/standings/egypt.html">ترتيب الدوري المصري</a> · <a href="/scorers/egypt.html">هدافو الدوري المصري</a> · <a href="/team/al-ahly.html">أخبار الأهلي</a> · <a href="/team/zamalek.html">أخبار الزمالك</a>{stats_link}{vids_link}{reels_link} · <a href="/about.html">من نحن</a> · <a href="/contact.html">اتصل بنا</a> · <a href="/editorial.html">السياسة التحريرية</a> · <a href="/terms.html">شروط الاستخدام</a> · <a href="/privacy.html">سياسة الخصوصية</a> · <a href="/editors.html">فريق التحرير</a> · <a href="{FB_PAGE_URL}" target="_blank" rel="noopener">فيسبوك</a>{tg_foot}</p>
+  <p class="foot-links"><a href="/">الرئيسية</a> · <a href="/news.html">كل الأخبار</a>{heads_link} · <a href="/">المباريات</a> · <a href="/tv.html">القنوات الناقلة</a> · <a href="/abroad.html">المحترفون في الخارج</a> · <a href="/quiz.html">اختبار اليوم</a> · <a href="/goals.html">أهداف المباريات</a>{pred_foot_a}{pred_foot_b} · <a href="/standings/egypt.html">ترتيب الدوري المصري</a> · <a href="/scorers/egypt.html">هدافو الدوري المصري</a> · <a href="/team/al-ahly.html">أخبار الأهلي</a> · <a href="/team/zamalek.html">أخبار الزمالك</a>{stats_link}{vids_link}{reels_link} · <a href="/about.html">من نحن</a> · <a href="/contact.html">اتصل بنا</a> · <a href="/editorial.html">السياسة التحريرية</a> · <a href="/terms.html">شروط الاستخدام</a> · <a href="/privacy.html">سياسة الخصوصية</a> · <a href="/editors.html">فريق التحرير</a> · <a href="{FB_PAGE_URL}" target="_blank" rel="noopener">فيسبوك</a>{tg_foot}</p>
   <p class="credit">صور عبر Wikimedia Commons / Unsplash — رخص حرة / المجال العام · صور لاعبي منتخب مصر 2026: Bryan Berlin، CC BY-SA 4.0</p>
   <p class="credit">© {year} {esc(SITE_NAME)}</p>
 </div></footer>
@@ -478,6 +483,7 @@ LIVE_SCORERS_JS = _src("snippets/live_scorers_js.html")
 # the league view's «الأرقام» tab (2026-11-14)
 LIVE_LEAGUE_JS = _src("snippets/live_league_js.html")
 MP_STICK_JS = _src("snippets/mp_stick_js.html")   # the match page's sticky score line (2026-12-03)
+VOTE_JS = _src("snippets/vote_js.html")           # «من يفوز؟» on a match page (2026-12-03)
 INSTALL_JS = _src("snippets/install_js.html")     # «ثبّت الجون» from the second visit (2026-12-03)
 SHOT_JS = _src("snippets/shot_js.html")      # the «صورة» button: day list, tables, charts (2026-11-25)
 LIVE_FX_JS = _src("snippets/live_fx_js.html")   # the rounds list, live (2026-11-15)
@@ -519,6 +525,7 @@ def app_js():
         + "try{" + _js_body(SHOT_JS) + "\n}catch(e){}\n" \
         + "try{" + _js_body(MP_STICK_JS) + "\n}catch(e){}\n" \
         + "try{" + _js_body(INSTALL_JS) + "\n}catch(e){}\n" \
+        + "try{" + _js_body(VOTE_JS) + "\n}catch(e){}\n" \
         + _FOLLOW.pick_data_js() + "\n" \
         + "try{" + _js_body(FOLLOW_JS) + "\n}catch(e){}\n" \
         + "try{" + _js_body(_DARK.BUTTON_JS) + "\n}catch(e){}\n"   # «الوضع الليلي»: the footer's switch (site_lib/dark.py)

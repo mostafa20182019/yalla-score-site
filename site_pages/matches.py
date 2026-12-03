@@ -11,6 +11,7 @@ from site_lib.clubs import TEAM_PAGES
 from site_lib.competitions import COMP_ORDER, COMP_SLUG, match_tv
 from site_lib import h2h as _H2H
 from site_lib import prefacts as _PF
+from site_lib import vote as _VT
 from site_lib.config import DIST, REF_TODAY, SITE_BASE, SITE_NAME, load
 from site_lib.crests import comp_icon, local_crest
 from site_lib.dates import fmt_day
@@ -667,6 +668,8 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
             # behind every match post was a dead end)
             video=Markup(_video), video_js=Markup(VIDEO_JS if _video else ""),
             lead=({"slug": Markup(_clubs[0]["slug"]), "name": _clubs[0]["name"]} if _clubs else None),
+            # «من يفوز؟»: the readers' vote, before kick-off (item 57, 2026-12-03)
+            vote=Markup(_VT.vote_html(m, mid, h_ar, a_ar)),
             # the club's own notifications line (item 64, 2026-12-03)
             push_cta=Markup(push_cta({"slug": _clubs[0]["slug"], "name": _clubs[0]["name"],
                                       "live": not _clubs[0].get("page_only")}) if _clubs else ""),

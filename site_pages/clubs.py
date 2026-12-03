@@ -39,6 +39,8 @@ def club_pages(_plog, _preds, articles, forms, m_all, season, st_by_comp, urls,
     from site_lib import yearnums as _YN
     from site_lib.names import ar_team_in as _ar_in
     _prev_seasons = _PSN.load_all()
+    from site_lib import players as _PLR
+    _PLR.reset()
     for tp in TEAM_PAGES:
         name, slug = tp["name"], tp["slug"]
         league_ar = comp_label(tp["league"])
@@ -299,6 +301,15 @@ def club_pages(_plog, _preds, articles, forms, m_all, season, st_by_comp, urls,
             from site_lib.stats import _cnt as _cr
             _n_txt = _cr(_ro["n"], "لاعب واحد", "لاعبان", "لاعبين", "لاعبًا")
             roster = {"rows": _ro["rows"], "n_txt": _n_txt}
+            # a page for each player of a curated club's squad (item 62,
+            # 2026-12-03 - site_lib/players.py); the squad table links them
+            for _r in roster["rows"]:
+                _r["url"] = ""
+            if not tp.get("page_only"):
+                from site_lib import players as _PLY
+                _purl = _PLY.write_pages(tp, league_ar, season, srow.get("team"), cm, md_idx, m_all, urls)
+                for _r in roster["rows"]:
+                    _r["url"] = Markup(_purl[_r["name"]]) if _r["name"] in _purl else ""
             _nat = "، ".join(f"{c} من {n}" for n, c in _ro["nations"][:6])
             faq.append((f"كم لاعبًا في قائمة {name} هذا الموسم؟",
                         f"تضم قائمة {name} {_n_txt}" + (f": {_nat}." if _nat else ".")))

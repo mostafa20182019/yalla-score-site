@@ -1,0 +1,28 @@
+{# /quiz - «اختبار اليوم» (2026-12-03, item 58). The questions come computed
+   from site_lib/quiz.py. The right answer is in the page (data-a): this is a
+   game, not an exam. Without the script the page still reads: each question,
+   its choices, and its answer line shown. #}
+{{ page_head }}
+<nav class="crumbs" aria-label="مسار الصفحة"><a href="/">الرئيسية</a> › اختبار اليوم</nav>
+<h1 class="page-h">اختبار الجون اليوم</h1>
+<section class="minfo qz" id="quiz">
+  {% if not qs %}<p>لا اختبار اليوم: الأسئلة تُحسب من جداول الترتيب ونتائج الأسبوع، ولا يكفي ما لدينا منها اليوم. عُد غدًا.</p>{% endif %}
+  {% if qs %}<p class="hintline">{{ day }} · {{ n }} أسئلة من جداول الترتيب والهدافين ونتائج الأسبوع، كما هي في الموقع الآن.</p>{% endif %}
+  {% for q in qs %}
+  <div class="qz-q" data-a="{{ q.a }}">
+    <h2>{{ loop.index }}. {{ q.q }}</h2>
+    <div class="qz-o">
+      {% for o in q.opts %}
+      <button type="button" data-i="{{ loop.index0 }}"><bdi>{{ o }}</bdi></button>
+      {% endfor %}
+    </div>
+    <p class="qz-w">{{ q.why }}{% if q.url %} <a href="{{ q.url }}">تفاصيل المباراة ←</a>{% endif %}</p>
+  </div>
+  {% endfor %}
+  <div class="qz-end" data-url="{{ share_url }}" hidden>
+    <p class="qz-s"></p>
+    <a class="share-btn qz-share" href="https://wa.me/" target="_blank" rel="noopener">شارك نتيجتك ↗</a>
+  </div>
+</section>
+{{ quiz_js }}
+{{ page_foot }}

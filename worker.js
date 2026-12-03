@@ -1491,6 +1491,54 @@ async function countEvent(request, env, url) {
   return none();
 }
 
+// «من يفوز؟» (2026-12-03, item 57): the readers' vote on a match page.
+// GET /vote/<match id> reads the three numbers; POST /vote/<match id>/<h|d|a>
+// adds one. Nothing about the reader is stored - one vote a browser is the
+// page's own rule (vote_js.html), so the numbers are «for fun» and the page
+// says so. A day's votes over the whole site stop at VOTE_CAP: the day's
+// counter (ui_events, name «vote») is raised FIRST and a vote is written only
+// when it moved, so a flood costs at most 2 x VOTE_CAP writes a day.
+export const VOTE_CAP = 3000;
+let votesReady = false;
+export async function handleVote(request, env, url) {
+  const json = (o, status = 200) => new Response(JSON.stringify(o), { status,
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex" } });
+  const m = url.pathname.match(/^\/vote\/(\d{1,12})(?:\/([hda]))?$/);
+  if (!m) return json({ ok: false }, 404);
+  if (!env.DB) return json({ ok: false }, 503);
+  const id = Number(m[1]), pick = m[2] || "";
+  try {
+    if (!votesReady) {
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS match_votes (match_id INTEGER NOT NULL, pick TEXT NOT NULL, " +
+        "n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (match_id, pick))").run();
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS ui_events (day TEXT NOT NULL, name TEXT NOT NULL, " +
+        "n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, name))").run();
+      votesReady = true;
+    }
+    let added = false;
+    if (request.method === "POST") {
+      const origin = request.headers.get("origin");
+      if (!pick || (origin && origin !== "https://elgoon.com")) return json({ ok: false }, 400);
+      const cap = await env.DB.prepare("/*vote_day*/ INSERT INTO ui_events (day, name, n) VALUES (?, 'vote', 1) " +
+        "ON CONFLICT (day, name) DO UPDATE SET n = n + 1 WHERE n < ?")
+        .bind(new Date().toISOString().slice(0, 10), VOTE_CAP).run();
+      if (cap && cap.meta && cap.meta.changes > 0) {
+        await env.DB.prepare("/*vote_add*/ INSERT INTO match_votes (match_id, pick, n) VALUES (?, ?, 1) " +
+          "ON CONFLICT (match_id, pick) DO UPDATE SET n = n + 1").bind(id, pick).run();
+        added = true;
+      }
+    } else if (request.method !== "GET" || pick) {
+      return json({ ok: false }, 400);
+    }
+    const r = await env.DB.prepare("/*vote_read*/ SELECT pick, n FROM match_votes WHERE match_id = ?").bind(id).all();
+    const c = { h: 0, d: 0, a: 0 };
+    for (const row of r.results || []) if (row.pick in c) c[row.pick] = Number(row.n) || 0;
+    return json({ ok: true, c, added });
+  } catch (e) {
+    return json({ ok: false }, 503);
+  }
+}
+
 export default {
   async fetch(request, env, ctx) {
     // Permanent redirect from any non-canonical host — the legacy
@@ -1525,6 +1573,9 @@ export default {
     }
     if (url.pathname === "/health") {
       return healthResponse(env, ctx);
+    }
+    if (url.pathname.startsWith("/vote/")) {
+      return handleVote(request, env, url);
     }
     if (url.pathname.startsWith("/e/")) {
       return countEvent(request, env, url);

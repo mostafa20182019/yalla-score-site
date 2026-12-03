@@ -129,6 +129,7 @@ def league_pages(_bycomp, _preds, as_by_comp, as_ok, forms, matches, sc_by_comp,
             # pages had no link from any page body. A bottom row, not a pane
             # heading (those stay plain text, user 2026-10-31).
             from site_lib import h2h as _H2H
+            from site_lib import rules as _RL
             _more = []
             if ((fx_by_comp or {}).get(comp) or {}).get("rounds"):
                 _more.append(f'<a href="/fixtures/{slug}.html">جدول مباريات {esc(label)} ومواعيد المباريات القادمة ←</a>')
@@ -154,7 +155,9 @@ def league_pages(_bycomp, _preds, as_by_comp, as_ok, forms, matches, sc_by_comp,
                 sc_url=Markup(sc_url), scorers=Markup(scorers),
                 has_asst=bool(asst), assists=Markup(assists), tabs_js=Markup(ST_TABS_JS), games_js=Markup(LT_GAMES_JS),
                 next_rows=[Markup(r) for r in next_rows], next_title=next_title,
-                faq=Markup(_faq), more=[Markup(x) for x in _more],
+                # «نظام البطولة» (item 60, 2026-12-03): hand-written rules, shown only
+                # once the owner has checked them - site_lib/rules.py
+                faq=Markup(_faq + _RL.rules_html(comp, label, len(st.get("table") or []))), more=[Markup(x) for x in _more],
                 popup=Markup(popup), page_foot=Markup(foot())))
             urls.append(st_url)
             n_lp += 1

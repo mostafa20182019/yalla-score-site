@@ -1,0 +1,51 @@
+<script>
+/* «من يفوز؟» (2026-12-03, item 57): the readers' vote on a match page.
+   site_lib/vote.py writes the block [hidden]; the Worker counts
+   (/vote/<match id> reads, POST /vote/<match id>/<h|d|a> adds one).
+   One vote a browser (localStorage) - a browser with no storage cannot
+   vote and sees the numbers only. After kick-off the buttons go; the
+   numbers stay if anybody voted. A failed request shows nothing wrong:
+   the block stays as it was or stays hidden. */
+(function(){
+  var box=document.getElementById('mp-vote'); if(!box||!window.fetch) return;
+  var mid=box.getAttribute('data-mid'), ko=parseInt(box.getAttribute('data-ko'),10)||0;
+  if(!/^\d{1,12}$/.test(mid)) return;
+  var btns=box.querySelector('.vt-b'), res=box.querySelector('.vt-r'), note=box.querySelector('.vt-n');
+  var KEY='elgoonVote:'+mid, LS=null, mine='';
+  try{ LS=window.localStorage; mine=LS.getItem(KEY)||''; }catch(e){ LS=null; }
+  function votes(n){ return n===1?'صوت واحد':n===2?'صوتان':(n>=3&&n<=10)?n+' أصوات':n+' صوتًا'; }
+  function show(c){
+    var t=(c.h||0)+(c.d||0)+(c.a||0); if(!t) return false;
+    [].slice.call(res.querySelectorAll('.vt-row')).forEach(function(r){
+      var p=r.getAttribute('data-p'), n=c[p]||0, pc=Math.round(n*100/t);
+      r.querySelector('i').style.width=pc+'%'; r.querySelector('.vt-pc').textContent=pc+'%';
+      r.classList.toggle('mine',p===mine);
+    });
+    res.hidden=false; btns.hidden=true; box.hidden=false;
+    note.textContent=votes(t)+' من زوار الجون'+(mine?' · سُجّل صوتك':'')+'. تصويت للتسلية، صوت واحد من كل متصفح'
+      +(Date.now()>=ko?'، وأُغلق مع انطلاق المباراة.':'.');
+    return true;
+  }
+  function read(){ return fetch('/vote/'+mid,{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(j){ return j&&j.ok?j.c:null; }); }
+  var closed=Date.now()>=ko;
+  if(closed||mine||!LS){
+    /* nothing to ask of this reader: the numbers, when there are any */
+    read().then(function(c){ if(c) show(c); }).catch(function(){});
+    return;
+  }
+  box.hidden=false;
+  var busy=false;
+  [].slice.call(btns.querySelectorAll('button')).forEach(function(b){
+    b.addEventListener('click',function(){
+      if(busy) return; busy=true;
+      if(Date.now()>=ko){ btns.hidden=true; read().then(function(c){ if(!c||!show(c)) box.hidden=true; }).catch(function(){ box.hidden=true; }); return; }
+      var p=b.getAttribute('data-p');
+      fetch('/vote/'+mid+'/'+p,{method:'POST'}).then(function(r){ return r.ok?r.json():null; }).then(function(j){
+        if(!j||!j.ok){ busy=false; return; }
+        if(j.added){ mine=p; try{ LS.setItem(KEY,p); }catch(e){} }
+        if(!show(j.c)) busy=false;
+      }).catch(function(){ busy=false; });
+    });
+  });
+})();
+</script>
