@@ -370,7 +370,8 @@ _TAG = ["fb"]
 
 def _marked(text):
     import link_tag as LT
-    return LT.tag_text(text, _TAG[0])
+    from site_lib.clubs import shown            # the reader's spelling of a club (2026-12-03)
+    return shown(LT.tag_text(text, _TAG[0]))
 
 
 def post_photo(token, img, caption):

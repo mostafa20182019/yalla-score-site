@@ -147,7 +147,7 @@ ck("a reel's caption is its TITLE + the hashtags (user, 2026-11-23: «خلىه �
 ck("...but a licence credit line always stays (CC BY needs it)",
    "رخصة CC BY 4.0" in R.reel_caption("هدف صلاح\nتفاصيل\n📷 الصورة: X — رخصة CC BY 4.0 عبر ويكيميديا كومنز\n"))
 ck("post_reel trims every reel at the one place they all go up",
-   "description = reel_caption(description)" in open("fb_reel.py", encoding="utf-8").read())
+   "description = shown(reel_caption(description))" in open("fb_reel.py", encoding="utf-8").read())
 ck("the result reel's title is its hook",
    "' '.join(cfg['hook'])" in open("fb_reel.py", encoding="utf-8").read())
 ck("numpy is in requirements.txt (the music needs it on the runner)",

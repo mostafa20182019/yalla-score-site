@@ -332,6 +332,19 @@ TEAM_SPELLINGS = {"غلطة سراي": "جلطة سراي", "جالطة سراي
 # data-h / data-a - what the live layer pairs with the feed - keep it too.
 DISPLAY_SPELLINGS = {"جلطة سراي": "غلطة سراي"}
 
+
+def shown(text):
+    """A text that LEAVES the site (a Facebook post, a comment, the words drawn
+    on a card or a reel - user 2026-12-03: «صلّح جلطة سراي في بوستات فيسبوك»)
+    with the reader's spelling, the hashtag form («#جلطة_سراي») too. The last
+    step before the text goes out; nothing that matches or stores a name
+    calls it. liveposts.js `shown` is the same table for the Worker's posts."""
+    text = str(text or "") if not isinstance(text, str) else text
+    for feed, disp in DISPLAY_SPELLINGS.items():
+        if feed.split()[0] in text:
+            text = text.replace(feed, disp).replace(feed.replace(" ", "_"), disp.replace(" ", "_"))
+    return text
+
 # Arabic display names for football-data's Latin team names (365scores
 # leagues arrive Arabic-native). Unmapped names fall through unchanged.
 AR_TEAM = {

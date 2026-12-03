@@ -94,7 +94,10 @@ def ar(text):
     text = str(text or "")
     if not any("؀" <= ch <= "ۿ" for ch in text):
         return text
-    return get_display(_reshaper.reshape(text))
+    # every card and every reel draws its words through here: the reader's
+    # spelling of a club, not the feed's (clubs.shown, 2026-12-03)
+    from site_lib.clubs import shown
+    return get_display(_reshaper.reshape(shown(text)))
 
 def text_w(draw, s, f):
     l, t, r, bt = draw.textbbox((0, 0), s, font=f)
@@ -479,6 +482,8 @@ def post_photo(token, png_bytes, caption):
     Returns the Graph post/photo id, raises on failure."""
     import link_tag as _LT
     caption = _LT.tag_text(caption, "card")        # a result card's visits (link_tag.py, 2026-12-03)
+    from site_lib.clubs import shown
+    caption = shown(caption)
     body, ctype = multipart({"caption": caption, "access_token": token},
                             {"source": ("card.png", png_bytes, "image/png")})
     req = urllib.request.Request(GRAPH_PHOTOS, data=body,

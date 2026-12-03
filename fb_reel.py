@@ -517,7 +517,8 @@ def post_reel(token, path, description):
     URL the API hands back, authenticated with an OAuth header rather than a
     query parameter."""
     full_text = description                    # the link the caption named, before the caption is trimmed
-    description = reel_caption(description)
+    from site_lib.clubs import shown            # the reader's spelling of a club (2026-12-03)
+    description = shown(reel_caption(description))
     pid = page_id(token)
     if not pid:
         raise RuntimeError("could not read the page id from the token")

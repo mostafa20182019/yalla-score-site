@@ -253,7 +253,21 @@ async function findPost(env, kind, ref) {
 }
 
 /* ----------------------------------------------------------- Facebook */
+// The reader's spelling of a club, not the feed's (site_lib/clubs.py
+// DISPLAY_SPELLINGS + shown(), user 2026-12-03): the last step before a text
+// leaves for Facebook, the hashtag form too. Nothing that pairs a name with
+// the feed calls it.
+export const DISPLAY_SPELLINGS = { "جلطة سراي": "غلطة سراي" };
+export function shown(text) {
+  let s = String(text == null ? "" : text);
+  for (const [feed, disp] of Object.entries(DISPLAY_SPELLINGS)) {
+    s = s.split(feed).join(disp).split(feed.replace(/ /g, "_")).join(disp.replace(/ /g, "_"));
+  }
+  return s;
+}
 async function graph(env, path, params) {
+  params = { ...params };
+  for (const k of ["message", "caption"]) if (typeof params[k] === "string") params[k] = shown(params[k]);
   const body = new URLSearchParams({ ...params, access_token: env.FB_PAGE_TOKEN });
   const r = await fetch(`${FB_GRAPH}/${path}`, {
     method: "POST", body,
