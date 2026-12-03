@@ -55,7 +55,9 @@
     var hi=r.querySelector('.team.th img'), ai=r.querySelector('.team.ta img');
     var sides=r.querySelectorAll('.mgoals .mg-side');
     var pen=r.querySelector('.mpen b'), pm=pen?/^(\d+)\s*-\s*(\d+)$/.exec(txt(pen)):null;
-    return {h:r.getAttribute('data-h')||'', a:r.getAttribute('data-a')||'',
+    /* the names as the reader SEES them (data-h / data-a are the feed's keys) */
+    return {h:txt(r.querySelector('.team.th bdi'))||r.getAttribute('data-h')||'',
+            a:txt(r.querySelector('.team.ta bdi'))||r.getAttribute('data-a')||'',
             hc:hi?hi.getAttribute('src'):'', ac:ai?ai.getAttribute('src'):'',
             hs:m?m[1]:null, as:m?m[2]:null, live:live&&!stale, fin:fin, stale:stale,
             min:txt(r.querySelector('.lv-min')), ko:txt(r.querySelector('.ko')),
@@ -95,6 +97,12 @@
      paint(c, top) draws inside the card. */
   function frame(info,pics,body,minH,paint){
     var H=Math.max(minH, HEAD+GAP+body+GAP+FOOT);
+    /* the sizes a feed and a story show whole (design review 2026-12-03: the
+       heights ran free from 1350 to 2382, and a feed crops what is taller
+       than 4:5 from the middle - the foot with our name and address goes).
+       A square for a short list (minH), 4:5 up to 1350, and a long image is
+       set to the 9:16 of a story once it is nearly that tall anyway. */
+    if(H>1620&&H<1920) H=1920;
     var c=cv.getContext('2d'); cv.width=W; cv.height=H;
     c.fillStyle='#eef2f6'; c.fillRect(0,0,W,H);
     var g=c.createLinearGradient(0,0,W,0); g.addColorStop(0,'#15658f'); g.addColorStop(1,'#1676ad');
@@ -133,7 +141,8 @@
   /* ---- the day's matches of one league ---- */
   function drawMatches(info,pics){
     var rows=info.rows, hs=rows.map(rowH), body=hs.reduce(function(a,b){return a+b;},0), CX=W/2;
-    frame(info,pics,body,1350,function(c,top){
+    /* two or three matches: a square, not a 4:5 that is mostly grey */
+    frame(info,pics,body,rows.length<=3?1080:1350,function(c,top){
       var y=top;
       rows.forEach(function(d,i){
         var h=hs[i], cy=y+75, CREST=76, MIDW=96;
@@ -221,6 +230,76 @@
         });
       }
     });
+  }
+
+  /* ---- «موسم فريقك في صورة» (2026-12-03): the club page's own image -
+     the table row in three big numbers and six small ones, the last five
+     results by the opponent's crest (the club's goals first, read left to
+     right), the top scorer and the next match. Every number is the page's. */
+  function drawClub(info,pics){
+    var d=info.club, last=d.last||[], two=!!(d.sc||d.nx);
+    var body=250+24+150+(last.length?24+236:0)+(two?24+232:0);
+    frame(info,pics,body,1350,function(c,top){
+      var x0=PAD, w=W-2*PAD, y=top;
+      function box(yy,h,xx,ww){ c.fillStyle='#f6f9fc'; rr(c,xx==null?x0+20:xx,yy,ww==null?w-40:ww,h,22); c.fill(); }
+      /* the card itself is white (frame): the blocks are tinted panels in it */
+      box(y+20,230);
+      [['المركز',d.pos,'#15658f'],['النقاط',d.pts,'#15658f'],['لعب',d.p,INK]].forEach(function(t,i){
+        var cx=W-PAD-20-(w-40)/6-i*(w-40)/3;
+        c.direction='ltr'; c.textAlign='center'; c.font='900 120px '+FONT; c.fillStyle=t[2]; c.fillText(String(t[1]),cx,y+112);
+        c.direction='rtl'; c.font='800 30px '+FONT; c.fillStyle=MUTED; c.fillText(t[0],cx,y+204);
+      });
+      y+=250+24; box(y,150);
+      var gd=d.gf-d.ga;
+      [['فوز',d.w,'#16a34a'],['تعادل',d.d,FIN],['خسارة',d.l,'#dc2626'],['له',d.gf,INK],['عليه',d.ga,INK],['الفارق',(gd>0?'+':'')+gd,INK]].forEach(function(t,i){
+        var cx=W-PAD-20-(w-40)/12-i*(w-40)/6;
+        c.direction='ltr'; c.textAlign='center'; c.font='900 58px '+FONT; c.fillStyle=t[2]; c.fillText(String(t[1]),cx,y+58);
+        c.direction='rtl'; c.font='800 26px '+FONT; c.fillStyle=MUTED; c.fillText(t[0],cx,y+116);
+      });
+      y+=150;
+      if(last.length){
+        y+=24; box(y,236);
+        c.direction='rtl'; c.textAlign='right'; c.font='900 32px '+FONT; c.fillStyle=INK;
+        c.fillText('آخر '+(last.length>2&&last.length<11?last.length+' مباريات':'المباريات'),W-PAD-52,y+46);
+        last.forEach(function(g,i){
+          var cx=W-PAD-20-(w-40)/10-i*(w-40)/5, im=pics.crest[g.c];
+          if(im) contain(c,im,cx-37,y+74,74);
+          else{ c.fillStyle='#e2e8f0'; c.beginPath(); c.arc(cx,y+111,34,0,6.2832); c.fill(); }
+          c.fillStyle=g.r==='w'?'#16a34a':g.r==='l'?'#dc2626':FIN; rr(c,cx-56,y+164,112,48,24); c.fill();
+          c.direction='ltr'; c.textAlign='center'; c.font='900 28px '+FONT; c.fillStyle='#fff'; c.fillText(g.s,cx,y+189);
+        });
+        y+=236;
+      }
+      if(two){
+        y+=24;
+        var hw=(w-40-24)/2, rx=x0+20+hw+24;
+        if(d.sc){
+          box(y,232,d.nx?rx:x0+20,d.nx?hw:w-40);
+          var sx=W-PAD-52;
+          c.direction='rtl'; c.textAlign='right'; c.font='800 28px '+FONT; c.fillStyle=MUTED; c.fillText('هدافه في '+d.lg,sx,y+52);
+          c.fillStyle=INK; c.fillText(fit(c,d.sc.n,'900',44,26,(d.nx?hw:w-40)-70),sx,y+122);
+          c.font='800 32px '+FONT; c.fillStyle='#15658f';
+          c.fillText(d.sc.g===1?'هدف واحد':d.sc.g===2?'هدفان':(d.sc.g<=10?d.sc.g+' أهداف':d.sc.g+' هدفًا'),sx,y+184);
+        }
+        if(d.nx){
+          var bx=x0+20, bw=d.sc?hw:w-40, nx=bx+bw-32, im2=pics.crest[d.nx.c];
+          box(y,232,bx,bw);
+          c.direction='rtl'; c.textAlign='right'; c.font='800 28px '+FONT; c.fillStyle=MUTED; c.fillText('المباراة القادمة',nx,y+52);
+          if(im2){ contain(c,im2,nx-64,y+90,64); }
+          c.fillStyle=INK; c.fillText(fit(c,d.nx.n,'900',42,24,bw-70-(im2?80:0)),nx-(im2?80:0),y+122);
+          c.font='800 28px '+FONT; c.fillStyle='#15658f'; c.fillText(fit(c,d.nx.w,'800',28,20,bw-64),nx,y+184);
+        }
+      }
+    });
+  }
+  function jobClub(btn){
+    var d=null; try{ d=JSON.parse(btn.getAttribute('data-club')||'null'); }catch(e){}
+    if(!d||!d.n) return null;
+    var hero=btn.closest('header')||document, ci=hero.querySelector('.club-crest'), urls=[];
+    (d.last||[]).forEach(function(g){ urls.push(g.c); }); if(d.nx) urls.push(d.nx.c);
+    return {info:{label:d.n, day:'موسمه في '+d.lg+' '+d.se+' · حتى '+today().replace(/ \d{4}$/,''), club:d, live:false},
+            icon:ci?ci.getAttribute('src'):'', urls:urls, draw:drawClub, name:'elgoon-club.png',
+            say:'موسم '+d.n+' في صورة: المركز '+d.pos+' برصيد '+d.pts+' نقطة.'};
   }
 
   /* ---- a standings table: # · club · لعب ف ت خ +/- نقاط ---- */
@@ -410,6 +489,13 @@
     if(!rows.length) return null;
     var ic=comp.querySelector('.comp-h img'), urls=[];
     rows.forEach(function(d){ urls.push(d.hc,d.ac); });
+    /* ONE match that day: the match image (two big crests), not a list of one
+       row in a frame that was 85% empty */
+    if(rows.length===1) return {info:{label:comp.getAttribute('data-label')||'', day:txt(sec&&sec.querySelector('.day-h')),
+                  row:rows[0], live:rows[0].live},
+            icon:ic?ic.getAttribute('src'):'', urls:urls, draw:drawMatch,
+            say:rows[0].h+' '+(rows[0].hs!==null?rows[0].hs+' - '+rows[0].as:'×')+' '+rows[0].a,
+            name:'elgoon-'+(sec?sec.getAttribute('data-day'):'match')+'.png'};
     return {info:{label:comp.getAttribute('data-label')||'', day:txt(sec&&sec.querySelector('.day-h')),
                   rows:rows, live:rows.some(function(d){return d.live;})},
             icon:ic?ic.getAttribute('src'):'', urls:urls, draw:drawMatches,
@@ -529,8 +615,8 @@
   }
   function shoot(btn){
     var k=btn.getAttribute('data-shot');
-    var job=k==='t'?jobTable(btn):(k==='s'?jobChart(btn):(k==='f'?jobFacts(btn):(k==='m'?jobMatch():jobMatches(btn))));
-    if(job) job.ev=k==='m'?'match_img':'shot_img';
+    var job=k==='t'?jobTable(btn):(k==='s'?jobChart(btn):(k==='f'?jobFacts(btn):(k==='m'?jobMatch():(k==='c'?jobClub(btn):jobMatches(btn)))));
+    if(job) job.ev=k==='m'?'match_img':(k==='c'?'club_img':'shot_img');
     run(btn,job);
   }
   function run(btn,job,then){

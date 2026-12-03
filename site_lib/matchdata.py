@@ -45,6 +45,31 @@ def goal_events_index(goal_events):
     return idx
 
 
+def scorers_line(goals, limit=5):
+    """«سجّل الأهداف: فلان (12′)، فلان (38′، 73′).» for a result page's
+    description (SEO review 2026-12-03: 1,417 result pages ended their snippet
+    with «مسجلو الأهداف وترتيب البطولة هنا.» while the names sat in the page).
+    The scorers in the order they scored, a player's goals on one entry, the
+    goal's tag kept (a penalty, an own goal). "" when we hold no goals."""
+    seen, order = {}, []
+    for g in goals or []:
+        p = (g.get("player") or "").strip()
+        if not p:
+            continue
+        mn = str(g.get("minute") or "").strip()
+        bit = (mn + "′" if mn else "") + (f" {g['tag']}" if g.get("tag") else "")
+        if p not in seen:
+            seen[p] = []
+            order.append(p)
+        if bit:
+            seen[p].append(bit)
+    if not order:
+        return ""
+    parts = [p + (f" ({'، '.join(seen[p])})" if seen[p] else "") for p in order[:limit]]
+    more = f" و{len(order) - limit} آخرون" if len(order) > limit else ""
+    return "سجّل الأهداف: " + "، ".join(parts) + more + "."
+
+
 def match_goals(idx, m):
     """Scorer lines for a match row — FINISHED only.
 

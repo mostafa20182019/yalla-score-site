@@ -44,6 +44,7 @@ KIND_SUDAN = "sudan-corner"
 KIND_QUESTION = "goon-question"
 KIND_MOVERS = "round-movers"
 KIND_ABROAD = "abroad-week"
+KIND_ROUND_RESULT = "round-result"
 # «الصاعد والهابط» is a REEL since 2026-11-20 (movers_reel.py posts it nightly
 # with this event's text as its caption) - no longer a text post of its own
 SOCIAL_KINDS = (KIND_NUMBER, KIND_SCENARIO, KIND_SUDAN, KIND_QUESTION, KIND_ABROAD)
@@ -53,7 +54,16 @@ XG_GAP = 1.0                 # the loser's xG minus the winner's, at least
 SHOTS_RATIO = 1.5            # ...and the loser shot this many times the winner's shots
 NUMBER_FROM_H = 23           # Cairo: after the evening's matches
 # ---- «سيناريو الجولة»
-SCENARIO_COMPS = ("Egyptian Premier League",)
+# 2026-12-03 (item 12 of the review): the same post for the three other
+# leagues the audience follows and the predictions page covers. It went out
+# ONCE in two weeks (Egypt only, round 9) while «توقّع وشارك» was opened 30
+# times in nine days - the page had almost no door from Facebook.
+SCENARIO_COMPS = ("Egyptian Premier League", "Premier League", "Primera Division", "Saudi Pro League")
+# ---- «نتيجة الجولة» (KIND_ROUND_RESULT): the day after a round's last match,
+# the way back to «نتيجة توقعاتك» - the page marks a reader's picks right or
+# wrong and draws «صورة نتيجتي», and nothing told him the round was over
+# (result_img = 1 in nine days). A NEW wording: behind its own switch FB_ROUND.
+RESULT_FROM_H = 13           # Cairo, the day after the round's last kick-off
 SCENARIO_FROM_H = 19         # Cairo, the day before the round's first match
 SCENARIO_MIN_PLAYED = 5      # the calculator's own floor (site_lib/calc.MIN_MATCHES)
 # ---- «ركن السودان»
@@ -198,13 +208,62 @@ def round_scenario(matches, fixtures, standings, today=None, comps=SCENARIO_COMP
             season = SE.season_of(first)
             events.append(SE.event(
                 KIND_SCENARIO, f"{comp}:R{rn}:{season}", f"الجولة {rn} من {SE.comp_label(comp)}: اختر نتائجك",
-                lines, f"{SE.SITE}/calc/{COMP_SLUG[comp]}", "حاسبة الترتيب",
+                lines, f"{SE.SITE}/calc/{COMP_SLUG[comp]}#r={rn}", "حاسبة الترتيب",
                 [SE.comp_tag(comp)] + [SE._club_tag(SE.ar_team(r.get("team"))) for r in top[:2]],
                 competition=comp, round=rn, season=season,
                 table=[{"pos": r.get("pos"), "team": SE.ar_team(r.get("team")), "pts": r.get("pts")} for r in top],
                 pairs=[{"match_id": m.get("match_id"), "home": SE.ar_team(m.get("home")), "away": SE.ar_team(m.get("away")),
                         "kickoff": m.get("kickoff"), "koff_time": m.get("koff_time")} for m in ms]))
             break
+    return events
+
+
+# ---------------------------------------------------------------- «نتيجة الجولة»
+def round_result(matches, fixtures, standings, today=None, comps=SCENARIO_COMPS):
+    """One event per league round, the day AFTER its last match: every match
+    of the round is finished with a score, and its last kick-off was
+    yesterday. It says the round is over, who leads now (the table's own
+    row), and sends the reader to the page that marks his picks."""
+    SE = _se()
+    from site_lib.competitions import COMP_SLUG
+    now = SE._now(today)
+    if not _after(now, today, RESULT_FROM_H):
+        return []
+    yesterday = (_cairo_day(now) - datetime.timedelta(days=1)).isoformat()
+    fresh = {str(m.get("match_id")): m for m in matches or []}
+    tables = {s.get("competition"): s for s in standings or []}
+    events = []
+    for fx in fixtures or []:
+        comp = fx.get("competition")
+        if comp not in comps or not COMP_SLUG.get(comp):
+            continue
+        st = tables.get(comp) or {}
+        table = sorted(st.get("table") or [], key=lambda r: int(r.get("pos") or 0))
+        if st.get("zeroed") or len(table) < 4:
+            continue
+        for rd in fx.get("rounds") or []:
+            if rd.get("label") or not isinstance(rd.get("round"), int):
+                continue
+            ms = [fresh.get(str(m.get("match_id")), m) for m in rd.get("matches") or []]
+            if len(ms) < 4:
+                continue
+            if any((m.get("status") or "").upper() != "FINISHED" or m.get("home_score") is None for m in ms):
+                continue                    # a postponed or unplayed match: the round is not over
+            if max(str(m.get("kickoff") or "")[:10] for m in ms) != yesterday:
+                continue
+            rn, top = rd["round"], table[0]
+            goals = sum(int(m["home_score"]) + int(m["away_score"]) for m in ms)
+            season = SE.season_of(yesterday)
+            lines = [f"🏁 انتهت الجولة {rn} من {SE.comp_label(comp)}: {len(ms)} مباريات و{goals} هدفًا."
+                     if 3 <= len(ms) <= 10 else f"🏁 انتهت الجولة {rn} من {SE.comp_label(comp)}.",
+                     f"{SE.ar_team(top.get('team'))} أول الجدول بـ{_pts(top.get('pts'))}.",
+                     "اخترت نتائج الجولة؟ افتح الحاسبة لترى كم نتيجة أصبت.",
+                     "صوّر نتيجتك وأرسلها في التعليقات."]
+            events.append(SE.event(
+                KIND_ROUND_RESULT, f"{comp}:R{rn}:{season}", f"انتهت الجولة {rn} من {SE.comp_label(comp)}: كم نتيجة أصبت؟",
+                lines, f"{SE.SITE}/calc/{COMP_SLUG[comp]}", "نتيجة اختياراتك",
+                [SE.comp_tag(comp), SE._club_tag(SE.ar_team(top.get("team")))],
+                competition=comp, round=rn, season=season, matches=len(ms), goals=goals))
     return events
 
 

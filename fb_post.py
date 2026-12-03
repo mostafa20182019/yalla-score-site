@@ -1460,6 +1460,13 @@ SOCIAL_CARD_KINDS = ("night-number", "goon-question")       # social_card.CARD_K
 # «أرقام قبل المباراة» (story_events.KIND_FACTS, 2026-11-26): its own switch
 # too - FB_FACTS - until he has read the wording of a few real ones
 FACTS_KINDS = ("match-facts", "match-after")      # before a match / after it - three of each a day
+# «نتيجة الجولة» (story_social.round_result, 2026-12-03): a new wording, so
+# its own switch - FB_ROUND - until he has read a few real ones
+ROUND_KINDS = ("round-result",)
+
+
+def round_on():
+    return (os.environ.get("FB_ROUND", "") or "").strip().lower() == "on"
 FACTS_DAILY_MAX = 3
 
 
@@ -1493,7 +1500,7 @@ def would_post(ev):
     if (store.get_post(kind, ev["ref"]) or {}).get("post_id"):
         return False
     if (kind in SOCIAL_KINDS and not social_on()) or (kind in FACTS_KINDS and not facts_on()) \
-            or (kind in FORM_KINDS and not form_on()):
+            or (kind in FORM_KINDS and not form_on()) or (kind in ROUND_KINDS and not round_on()):
         return False
     if kind in FORM_KINDS and sum(len(store.posted_since(k, _day_start())) for k in FORM_KINDS) >= FORM_DAILY_MAX:
         return False
@@ -1604,6 +1611,9 @@ def events_post(token, dry=False, today=None):
     armed_facts = facts_on()
     if not dry and armed and not armed_facts and any(ev["kind"] in FACTS_KINDS for ev in evs):
         print("events: FB_FACTS is not on - the pre-match facts are printed, not posted")
+    armed_round = round_on()
+    if not dry and armed and not armed_round and any(ev["kind"] in ROUND_KINDS for ev in evs):
+        print("events: FB_ROUND is not on - «نتيجة الجولة» is printed, not posted")
     rc = 0
     for ev in evs:
         kind, ref, title = ev["kind"], ev["ref"], (ev.get("title") or "")[:80]
@@ -1611,7 +1621,7 @@ def events_post(token, dry=False, today=None):
         if rec and rec.get("post_id"):
             print(f"{kind} {ref}: already posted ({rec['post_id']})"); continue
         if (dry or not armed or (kind in FORM_KINDS and not armed_form) or (kind in SOCIAL_KINDS and not armed_social)
-                or (kind in FACTS_KINDS and not armed_facts)):
+                or (kind in FACTS_KINDS and not armed_facts) or (kind in ROUND_KINDS and not armed_round)):
             how = " (the form card as a photo; the reel behind FB_REELS)" if kind in FORM_KINDS else ""
             print(f"--- {kind} / {ref}{how}\n{event_text(ev)}\n"); continue
         if not token:

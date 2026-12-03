@@ -390,10 +390,41 @@ def write_text(rel, content):
         f.write(content)
 
 
+def league_og(slug):
+    """The link preview of a league's OTHER pages (2026-12-03, design review):
+    /calc/<slug> (17 of 17), /fixtures/<slug> (25 of 25) and 93 of 105 club
+    pages shared with the site's general banner, while the league's standings
+    page has its own card - the top of the table, drawn at build time
+    (og_card.league -> dist/og/standings/<slug>.jpg). The same card serves
+    them: it is that league, today. None when the build drew no card."""
+    if slug and os.path.exists(os.path.join(DIST, "og", "standings", f"{slug}.jpg")):
+        return f"{SITE_BASE}/og/standings/{slug}.jpg"
+    return None
+
+
+_KEEP_FEED = re.compile(r'\bdata-(?:h|a)="[^"]*"')
+
+
+def show_names(text, keep_keys=True):
+    """A page's text with the reader's spelling of a club instead of the
+    feed's (clubs.DISPLAY_SPELLINGS). The attributes the live layer pairs with
+    the feed (data-h, data-a) keep the feed's spelling."""
+    from site_lib.clubs import DISPLAY_SPELLINGS
+    for feed, shown in DISPLAY_SPELLINGS.items():
+        if feed not in text:
+            continue
+        text = text.replace(feed, shown)
+        if keep_keys:
+            text = _KEEP_FEED.sub(lambda m: m.group(0).replace(shown, feed), text)
+    return text
+
+
 def write(rel, content):
     path = os.path.join(DIST, rel)
     if rel.endswith((".html", ".xml")):
         content = _clean_urls(content)
+    if rel.endswith(".html"):
+        content = show_names(content)
     with open(path, "w", encoding="utf-8") as f:
         f.write(content)
 

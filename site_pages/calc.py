@@ -40,7 +40,8 @@ def calc_pages(fx_by_comp, season, st_by_comp, urls):
         desc = (f"حاسبة ترتيب {label} {_season}: اختر نتائج المباريات القادمة وشاهد الترتيب يتغيّر فورًا. "
                 f"المتصدر الآن {top['n']} برصيد {top['pts']} نقطة، والمتبقي "
                 + _cnt(n_matches, "مباراة واحدة", "مباراتان", "مباريات", "مباراة") + ".")
-        page_head = head(title, desc, SITE_BASE + url)
+        from site_lib.shell import league_og
+        page_head = head(title, desc, SITE_BASE + url, image=league_og(slug))
         crumbs_ld = breadcrumb_ld([("الرئيسية", SITE_BASE + "/"),
                                    ("البطولات", SITE_BASE + "/leagues.html"),
                                    (f"حاسبة ترتيب {label}", SITE_BASE + url)])

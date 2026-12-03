@@ -82,6 +82,17 @@
   /* slug -> the club's name as its page spelled it: only for drawing a chip */
   function names(){ try{ return JSON.parse(LS.getItem(KEY+'Names')||'{}')||{}; }catch(e){ return {}; } }
   tab();
+  /* the same list for a button drawn by another script (the team card,
+     2026-12-03): has(slug); toggle(slug, name) -> true followed / false
+     dropped / null the list is full */
+  window.elgoonFollow={
+    has:function(s){ return list().indexOf(s)>=0; },
+    toggle:function(s,nm){
+      if(!ok(s)) return null;
+      if(list().indexOf(s)>=0){ drop(s); return false; }
+      return add(s,nm)?true:null;
+    }
+  };
 
   /* 1. the follow button: on the club page (#followBtn, with its note) and,
      since the site review of 2026-11-19, under every article that names a

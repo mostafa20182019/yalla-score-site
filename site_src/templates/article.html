@@ -37,6 +37,22 @@
   {# a door to «توقّع وشارك» (2026-12-03): the predictions page of the league
      of the club the title names, when that league has one #}
   {% if pick_door %}<a class="whatif pick-door" href="{{ pick_door.href }}">{{ pick_door.label }} ←</a>{% endif %}
+  {# «للمتابعة» (SEO audit 2026-11-06): the lead club's next match, last
+     result, table, scorers and club page - resolved from the data, so every
+     story links the pages that answer «موعد / نتيجة / ترتيب».
+     2026-12-03 (site review): it sat 3.9-4.3 screens down, under «اقرأ أيضًا»
+     and «مباريات اليوم», as 19px text links. It is the reader's next tap, so
+     it comes FIRST after the story, each link a 44px button. #}
+  {% if follow %}
+  <nav class="a-sources club-next" aria-label="للمتابعة">
+    <h2>للمتابعة</h2>
+    <ul>
+      {% for f in follow %}
+      <li><a href="{{ f.href }}">{{ f.text }}</a></li>
+      {% endfor %}
+    </ul>
+  </nav>
+  {% endif %}
   {% if related %}
   <section class="a-rel">
     <h2>اقرأ أيضًا</h2>
@@ -57,19 +73,6 @@
   {# «مباريات اليوم» (2026-10-18): 1.18 pages per visit said the reader leaves
      after one story - today's matches, live first, each a link to its page #}
   {{ today_strip }}
-  {# «للمتابعة» (SEO audit 2026-11-06): the lead club's next match, last
-     result, table, scorers and club page - resolved from the data, so every
-     story links the pages that answer «موعد / نتيجة / ترتيب» #}
-  {% if follow %}
-  <nav class="a-sources club-next" aria-label="للمتابعة">
-    <h2>للمتابعة</h2>
-    <ul>
-      {% for f in follow %}
-      <li><a href="{{ f.href }}">{{ f.text }}</a></li>
-      {% endfor %}
-    </ul>
-  </nav>
-  {% endif %}
   {# named sources (transparency - «المصادر») and a short FAQ, written by the
      article tasks since 2026-09-06; older articles have neither #}
   {% if sources %}

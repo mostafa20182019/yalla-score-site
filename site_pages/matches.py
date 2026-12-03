@@ -16,7 +16,7 @@ from site_lib.crests import comp_icon, local_crest
 from site_lib.dates import fmt_day
 from site_lib.daylist import comp_hrefs, day_sections, inline_days, write_day_fragments
 from site_lib.league_desc import matches_desc
-from site_lib.matchdata import absence_block, match_details_for, match_goals, prematch_for
+from site_lib.matchdata import absence_block, match_details_for, match_goals, prematch_for, scorers_line
 from site_lib.media import highlight_links, highlight_video
 from site_lib.names import _team_match, ar_team, ar_team_in, comp_label
 from site_lib.predictions import pred_block, pred_pop
@@ -273,16 +273,18 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
         # then answers «أهداف مباراة X وY» / «ملخص مباراة X وY», what readers
         # type the day after (user, 2026-11-04: «Yes, change it»)
         _hl = highlight_links().get(str(m.get("match_id")))
+        # the scorers BY NAME in the snippet (SEO review 2026-12-03): the names
+        # and minutes the page holds, instead of «مسجلو الأهداف ... هنا.»
+        _who = scorers_line(match_goals(ge_idx, m)) if st == "FINISHED" else ""
         if st == "FINISHED" and hs is not None and _hl:
             title = f"أهداف وملخص مباراة {h_ar} و{a_ar} {hs}-{as_}{_pens} — {comp} | {SITE_NAME}"
             _chn = f" من {_hl[1]}" if _hl[1] else ""
-            desc = (f"شاهد أهداف وملخص مباراة {h_ar} و{a_ar} بالفيديو{_chn}. "
-                    f"انتهت المباراة بنتيجة {hs}-{as_} في {comp} يوم {day_txt}. "
-                    "مسجلو الأهداف وترتيب البطولة هنا.")
+            desc = (f"شاهد أهداف وملخص مباراة {h_ar} و{a_ar} {hs}-{as_} بالفيديو{_chn}. "
+                    + (_who if _who else f"انتهت المباراة في {comp} يوم {day_txt}. مسجلو الأهداف وترتيب البطولة هنا."))
         elif st == "FINISHED" and hs is not None:
             title = f"نتيجة مباراة {h_ar} و{a_ar} {hs}-{as_}{_pens} — {comp} | {SITE_NAME}"
-            desc = (f"انتهت مباراة {h_ar} و{a_ar} في {comp} يوم {day_txt} "
-                    f"بنتيجة {hs}-{as_}{_pen_win}. مسجلو الأهداف وترتيب البطولة هنا.")
+            desc = (f"انتهت مباراة {h_ar} و{a_ar} بنتيجة {hs}-{as_}{_pen_win} يوم {day_txt} في {comp}. "
+                    + (_who if _who else "مسجلو الأهداف وترتيب البطولة هنا."))
         elif st == "LIVE":
             title = f"مباراة {h_ar} و{a_ar} مباشر الآن — {comp} | {SITE_NAME}"
             desc = (f"تابع الآن مباشرة مباراة {h_ar} و{a_ar} في {comp} — "
@@ -304,6 +306,11 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
         # run left none) is the page's og:image. Without it the 95px crest
         # fell through to the site banner on every Facebook link preview
         # (2026-10-18, the Brentford x Liverpool report).
+        # a title Google cuts loses its end: over 65 characters the competition
+        # goes (the clubs and the score are the query), the brand goes in head()
+        _brand = f" | {SITE_NAME}"
+        if title.endswith(f" — {comp}{_brand}") and len(title) - len(_brand) > 65:
+            title = title[:-len(f" — {comp}{_brand}")] + _brand
         _art = pick_match_article(_match_arts.get(str(mid)) or [], st)
         img = ensure_match_image(m, _art, st) if _art else None
         if not img and m.get("home_badge"):

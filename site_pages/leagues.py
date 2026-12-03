@@ -438,7 +438,8 @@ def fixtures_pages(fx_by_comp, season, st_by_comp, urls, groups_by_comp=None, m_
                     if len(t) <= 62), f"مواعيد مباريات {label}")   # 62 = seo_title's own limit
         page_head = Markup(head(f"{_ft} | {SITE_NAME}",
                                 fixtures_desc(label, season, rounds, n_m),
-                                SITE_BASE + f"/fixtures/{slug}.html", active="leagues"))
+                                SITE_BASE + f"/fixtures/{slug}.html", active="leagues",
+                                image=__import__("site_lib.shell", fromlist=["league_og"]).league_og(slug)))
         rounds_panel = league_rounds_panel(comp, fx, embedded=True,
                                            pages=m_all if m_all is not None else None)
         # the match pages this competition has that the rounds above do not list

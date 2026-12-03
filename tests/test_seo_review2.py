@@ -143,7 +143,8 @@ if os.path.isdir(os.path.join(dist, "numbers")):
     ck("24 each one is linked from its league's hub page (where the hub is built)",
        hubbed and len(linked) == len(hubbed), f"{len(linked)}/{len(hubbed)}")
     h2 = sorted(os.listdir(os.path.join(dist, "h2h")))
-    ck(f"25 every pair has its built page ({len(h2)})", {s + ".html" for s in slugs} == set(h2), str(sorted(set(s + '.html' for s in slugs) ^ set(h2))))
+    # 2026-12-03: the feed's own pairs have pages too (h2h.set_auto_pairs) - the hand list is a part of them
+ck(f"25 every hand-listed pair has its built page ({len(h2)} pages)", {s + ".html" for s in slugs} <= set(h2), str(sorted({s + '.html' for s in slugs} - set(h2))))
 
 print("ALL OK" if not fails else f"{fails} FAILED")
 sys.exit(1 if fails else 0)

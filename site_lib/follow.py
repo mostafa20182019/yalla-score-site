@@ -84,7 +84,9 @@ def pick_data_js():
     """window.__pick = [[key, label, [[slug, name], ...]], ...] - the dialog's
     leagues and clubs, written once into app.js."""
     data = [[k, label, [[tp["slug"], tp["name"]] for tp in clubs]] for k, label, clubs in pick_groups()]
-    return "window.__pick=" + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";"
+    # a club's name as the reader sees it (clubs.DISPLAY_SPELLINGS): names only here
+    from site_lib.shell import show_names
+    return show_names("window.__pick=" + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";")
 
 
 def my_block_html(name, slug, crest, chip, row, news, calc=None):

@@ -243,6 +243,10 @@ def build():
     # the standings tables' team card: last result, next match, top scorer,
     # club page per row (site_lib.tables.set_team_info) - the ids with a match
     # page are match_pages' own pool (the archive + today's file)
+    # a head-to-head page for every pair the feed holds (2026-12-03): the pairs
+    # are settled HERE, before any page that links one is written
+    from site_lib import h2h as _H2H_ALL
+    print(f"  + head-to-head pairs from the feed: {_H2H_ALL.set_auto_pairs(fx_by_comp)}")
     from site_lib.tables import set_team_info
     set_team_info(fx_by_comp, sc_by_comp, sc_ok,
                   [m.get("match_id") for m in (load("matches_archive.json") or []) + (matches or [])

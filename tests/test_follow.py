@@ -84,7 +84,7 @@ ck("13 the club page's button and note are hidden in the HTML",
 ck("13b the push button sits OUTSIDE the sentence (inline it cut the link beside it in two)",
    club.index('id="followNote"') < club.index("</p>", club.index('id="followNote"')) < club.index('class="push-btn follow-push"'))
 ck("13c no answer from the server can drop a followed club any more: only the reader's own tap does",
-   "'gone'" not in js and js.count("drop(") == 3)       # its definition, the follow button, a chip in the dialog       # its definition, the follow button, a chip on the row
+   "'gone'" not in js and js.count("drop(") == 4)       # + window.elgoonFollow.toggle (the team card's button, 2026-12-03)       # its definition, the follow button, a chip in the dialog       # its definition, the follow button, a chip on the row
 ck("13d nothing of the picker is left on the home page: no row, no reserved room, no pre-paint script",
    not hasattr(F, "MY_BOOT") and not hasattr(F, "my_pick_html") and "my_boot" not in home and "my_pick" not in home
    and "myPick" not in home and "myTeam" not in home)

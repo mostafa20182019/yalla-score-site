@@ -26,7 +26,7 @@
      minute; one that ended and is not yet the row's «آخر نتيجة» (the site
      rebuilds after the whistle) shows as just finished. Nothing else moves:
      the table's numbers change only with the official standings. */
-  function norm(s){return(s||'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[.'’]/g,'').replace(/\s+/g,'');}
+  function norm(s){return(s||'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[.'’]/g,'').replace(/\s+/g,'').replace('غلطهسراي','جلطهسراي');}   /* the reader's spelling = the feed's */
   var cur=null;
   function liveHtml(){
     if(!cur) return '';
@@ -177,9 +177,27 @@
     }
     if(c.sc)h+=line('الهداف',esc(c.sc.n)+' <small>('+esc(c.sc.g)+')</small>');
     if(c.st)h+=line('الملعب',esc(c.st));
+    /* the club's page and «تابع» come BEFORE the squad (site review
+       2026-12-03: they sat under 24-30 players, ~1,360px of scrolling down).
+       The follow button is the star's own list (follow_js.html:
+       window.elgoonFollow), so the header star and the «فريقي» tab agree. */
+    if(c.tp){
+      var slug=String(c.tp).replace(/^\/team\//,''), F=window.elgoonFollow;
+      h+='<div class="tc-acts"><a class="tc-more" href="'+esc(c.tp)+'">صفحة '+esc(name)+' ←</a>'
+        +(F&&/^[a-z0-9-]{2,40}$/.test(slug)?'<button type="button" class="tc-fol" data-slug="'+esc(slug)+'"></button>':'')+'</div>';
+    }
     if(c.q)h+='<div class="tc-sq"></div>';
-    if(c.tp)h+='<a class="tc-more" href="'+esc(c.tp)+'">صفحة '+esc(name)+': الأخبار والمباريات ←</a>';
     body.innerHTML=h; body.scrollTop=0;
+    var fb=body.querySelector('.tc-fol');
+    if(fb){
+      var FW=window.elgoonFollow, sl=fb.getAttribute('data-slug');
+      var paintF=function(){ var on=FW.has(sl); fb.textContent=on?'✓ تتابعه':'⭐ تابع'; fb.classList.toggle('on',on); fb.setAttribute('aria-pressed',on?'true':'false'); };
+      paintF();
+      fb.addEventListener('click',function(){
+        if(FW.toggle(sl,name)===null){ fb.textContent='تتابع 4 فرق بالفعل'; setTimeout(paintF,2500); return; }
+        paintF();
+      });
+    }
     last=btn; pop.hidden=false; document.documentElement.classList.add('lt-lock');
     pop.querySelector('.lt-pop-x').focus();
     seq++; if(c.q) loadSquad(c.q);

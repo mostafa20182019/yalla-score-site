@@ -57,6 +57,53 @@ def card_fields(comp, team):
     return out
 
 
+# the line a player is listed in, as a word for a table cell
+POSITION = {1: "حارس مرمى", 2: "مدافع", 3: "لاعب وسط", 4: "مهاجم"}
+# a national team's file is the feed's pool of names, not a call-up: no roster
+# section is written for these competitions' sides
+NT_COMPS = ("Africa Cup of Nations Qualification", "UEFA Nations League", "FIFA U-17 World Cup")
+
+
+def roster(comp, team):
+    """The squad as the CLUB PAGE writes it in words (SEO review 2026-12-03:
+    «قائمة لاعبي X», «ارقام لاعبي X», «اعمار لاعبي X», «جنسيات لاعبي X» are
+    all typed, and the squad lived only in a popup fetched by script - a
+    search engine saw none of it).
+
+    {"rows": [{num, name, pos, age, nat}], "n", "nations": [(name, count)],
+     "youngest", "oldest": (name, age) or None, "ten": name or None} or None
+    (no squad, fewer than MIN_PLAYERS names, a national team). Nothing is
+    judged or filled in: an empty number or age stays empty, «youngest» is
+    said only when one player alone is the youngest."""
+    if comp in NT_COMPS:
+        return None
+    tid = team_id(comp, team)
+    t = load()["teams"].get(str(tid)) if tid else None
+    ps = (t or {}).get("p") or []
+    if len(ps) < MIN_PLAYERS:
+        return None
+    names = load().get("countries") or {}
+    rows, count = [], {}
+    for p in ps:
+        nat = names.get(str(p[6])) if len(p) > 6 and p[6] else ""
+        rows.append({"num": p[0] if p[0] is not None else "", "name": p[1], "pos": POSITION.get(p[2], ""),
+                     "age": p[3] if p[3] else "", "nat": nat or ""})
+        if nat:
+            count[nat] = count.get(nat, 0) + 1
+    aged = [(r["age"], r["name"]) for r in rows if r["age"]]
+
+    def only(pick):
+        if not aged:
+            return None
+        v = pick(a for a, _ in aged)
+        who = [n for a, n in aged if a == v]
+        return (who[0], v) if len(who) == 1 else None
+    tens = [r["name"] for r in rows if r["num"] == 10]
+    return {"rows": rows, "n": len(rows),
+            "nations": sorted(count.items(), key=lambda kv: (-kv[1], kv[0])),
+            "youngest": only(min), "oldest": only(max), "ten": tens[0] if len(tens) == 1 else None}
+
+
 def squad_doc(t, countries=None):
     """The card's file for one team: its name, its players [number, name,
     line 1-4, age, athlete id, image version, nationality id] and `c`, the

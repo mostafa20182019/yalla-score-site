@@ -135,8 +135,13 @@ def club_pages(_plog, _preds, articles, forms, m_all, season, st_by_comp, urls,
         # on every club page (designer review 2026-11-13). `img` stays the
         # crest for the SportsTeam logo below.
         _card = f"{slug}-identity-card.jpg"
+        # no identity card (every league page, and الأهلي until its card is
+        # chosen): the league's own table card instead of a 136px crest that
+        # Facebook replaces with the general banner
+        from site_lib.shell import league_og
         og_img = (f"{SITE_BASE}/media/{_card}"
-                  if os.path.exists(os.path.join(HERE, "media", _card)) else img)
+                  if os.path.exists(os.path.join(HERE, "media", _card))
+                  else (league_og(COMP_SLUG.get(tp["league"])) or img))
         page_head = head(title, desc, SITE_BASE + t_url, image=og_img)
         crumbs_ld = breadcrumb_ld([("الرئيسية", SITE_BASE + "/"),
                                    (name, SITE_BASE + t_url)])
@@ -260,6 +265,44 @@ def club_pages(_plog, _preds, articles, forms, m_all, season, st_by_comp, urls,
                 from site_lib.qualify import QUALIFY as _QUALIFY
                 faq.append((f"هل تأهل {name} إلى {_QUALIFY[_gc]['to']}؟" if "يضمن" not in _ql
                             else f"ماذا يحتاج {name} للتأهل إلى {_QUALIFY[_gc]['to']}؟", _ql))
+        # the next match IN EACH COMPETITION (SEO review 2026-12-03: «مباراة
+        # الاهلي القادمة في الكونفدرالية / في كأس مصر» are typed as such; the
+        # page answered «القادمة» once). From the same list, the first match
+        # of every other competition the side still has to play in.
+        _seen_c = {up_next[0].get("competition")} if up_next else set()
+        for _n in _up_all:
+            _c = _n.get("competition")
+            if _c in _seen_c or len(_seen_c) >= 4:
+                continue
+            _seen_c.add(_c)
+            faq.append((f"متى مباراة {name} القادمة في {comp_label(_c)}؟",
+                        f"{ar_team(_n.get('home'))} ضد {ar_team(_n.get('away'))} "
+                        f"يوم {day_month(_n.get('kickoff'), weekday=True)}"
+                        + (f" الساعة {_n.get('koff_time')} بتوقيت القاهرة" if _n.get("koff_time") else "") + "."))
+        # «ترتيب مجموعة X» in the searcher's words: the group's table, row by row
+        for _gc, _g, _row, _ql in _my_groups:
+            _tb = [r for r in _g.get("table") or [] if r.get("team")]
+            if len(_tb) >= 3 and any(int(r.get("played") or 0) for r in _tb):
+                faq.append((f"ما ترتيب مجموعة {name} في {comp_label(_gc)}؟",
+                            "، ".join(f"{i}- {_ar(r.get('team'))} ({int(r.get('pts') or 0)})"
+                                      for i, r in enumerate(_tb, 1)) + " - بين القوسين النقاط."))
+        # «قائمة لاعبي X» as text on the page (site_lib/squads.roster)
+        from site_lib.squads import roster as _roster
+        _ro = _roster(tp["league"], srow.get("team")) if srow else None
+        roster = None
+        if _ro:
+            from site_lib.stats import _cnt as _cr
+            _n_txt = _cr(_ro["n"], "لاعب واحد", "لاعبان", "لاعبين", "لاعبًا")
+            roster = {"rows": _ro["rows"], "n_txt": _n_txt}
+            _nat = "، ".join(f"{c} من {n}" for n, c in _ro["nations"][:6])
+            faq.append((f"كم لاعبًا في قائمة {name} هذا الموسم؟",
+                        f"تضم قائمة {name} {_n_txt}" + (f": {_nat}." if _nat else ".")))
+            if _ro["ten"]:
+                faq.append((f"من يرتدي القميص رقم 10 في {name}؟", f"{_ro['ten']}."))
+            if _ro["youngest"] and _ro["oldest"]:
+                faq.append((f"من أصغر وأكبر لاعب في قائمة {name}؟",
+                            f"الأصغر {_ro['youngest'][0]} ({_ro['youngest'][1]} سنة)، "
+                            f"والأكبر {_ro['oldest'][0]} ({_ro['oldest'][1]} سنة)."))
         from site_lib.squad_stats import squad_stats
         _sq = squad_stats(tp, cm, md_idx)
         squad = None
@@ -317,12 +360,44 @@ def club_pages(_plog, _preds, articles, forms, m_all, season, st_by_comp, urls,
             **({"logo": img} if img else {}),
             "memberOf": {"@type": "SportsOrganization", "name": league_ar},
         })
+        # «موسم فريقك في صورة» (2026-12-03, item 11): the numbers of the club's
+        # season as ONE image the fan saves or shares - drawn in his browser
+        # (SHOT_JS drawClub) from this attribute. Only for a side with a real
+        # table row; every number is the table's or the rows' above.
+        season_shot = ""
+        if srow and not (st or {}).get("zeroed") and int(srow.get("played") or 0):
+            import json as _js
+
+            def _mine(m):
+                home = _team_match(tp, {"home": m.get("home"), "away": "", "competition": m.get("competition")})
+                g, o = ((m.get("home_score"), m.get("away_score")) if home
+                        else (m.get("away_score"), m.get("home_score")))
+                ob = m.get("away_badge") if home else m.get("home_badge")
+                return {"c": local_crest(ob) if ob else "", "s": f"{g} - {o}",
+                        "r": "w" if g > o else "d" if g == o else "l"}
+            _gf, _ga = int(srow.get("gf") or 0), int(srow.get("ga") or 0)
+            _sd = {"n": name, "lg": league_ar, "se": str(season), "pos": srow.get("pos"),
+                   "pts": int(srow.get("pts") or 0), "p": int(srow.get("played") or 0),
+                   "w": int(srow.get("won") or 0), "d": int(srow.get("draw") or 0), "l": int(srow.get("lost") or 0),
+                   "gf": _gf, "ga": _ga,
+                   "last": [_mine(m) for m in last_res[:5] if m.get("home_score") is not None]}
+            if _top:
+                _sd["sc"] = {"n": _top["name"], "g": int(_top["goals"])}
+            if up_next:
+                _n = up_next[0]
+                _home = _team_match(tp, {"home": _n.get("home"), "away": "", "competition": _n.get("competition")})
+                _ob = _n.get("away_badge") if _home else _n.get("home_badge")
+                _sd["nx"] = {"n": ar_team(_n.get("away") if _home else _n.get("home")),
+                             "c": local_crest(_ob) if _ob else "",
+                             "w": day_month(_n.get("kickoff"), weekday=True)
+                                  + (f" · {_n['koff_time']}" if _n.get("koff_time") else "")}
+            season_shot = _js.dumps(_sd, ensure_ascii=False, separators=(",", ":"))
         # the popup is added only when a row carries a prediction button
         popup = pred_pop([page_head, crumbs_ld, _img, _pos] + up_rows + last_rows
                          + [table_heading, table, club_ld])
         write(f"team/{slug}.html", render(
             "club.html", page_head=Markup(page_head), crumbs_ld=Markup(crumbs_ld),
-            name=name, slug=Markup(slug), push_on=bool(VAPID_PUBLIC_KEY), squad=squad, crest_img=Markup(_img), position=Markup(_pos),
+            name=name, slug=Markup(slug), push_on=bool(VAPID_PUBLIC_KEY), squad=squad, roster=roster, season_shot=season_shot, crest_img=Markup(_img), position=Markup(_pos),
             up_rows=[Markup(x) for x in up_rows], last_rows=[Markup(x) for x in last_rows],
             news=news_items, has_table=bool(st and st.get("table")),
             table_heading=Markup(table_heading), table=Markup(table),

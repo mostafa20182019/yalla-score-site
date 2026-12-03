@@ -1440,7 +1440,7 @@ function assetResponse(res, url) {
 // (the conflict clause's WHERE leaves the row untouched past the cap).
 // 2026-12-03: shot_share / shot_dl (what a reader DID with an image - shot_img
 // only says one was drawn) and match_img (the match page's own image)
-const EVENTS = ["pick_open", "pick_img", "table_img", "result_img", "shot_img", "shot_share", "shot_dl", "match_img"];
+const EVENTS = ["pick_open", "pick_img", "table_img", "result_img", "shot_img", "shot_share", "shot_dl", "match_img", "club_img"];
 const EVENT_CAP = 2000;
 let eventsReady = false;
 async function countEvent(request, env, url) {

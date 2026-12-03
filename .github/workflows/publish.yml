@@ -428,6 +428,8 @@ jobs:
           CF_D1_ID: ${{ secrets.CF_D1_ID }}
           FB_SOCIAL: ${{ vars.FB_SOCIAL }}
           FB_FACTS: ${{ vars.FB_FACTS }}
+          # «نتيجة الجولة» (story_social.round_result, 2026-12-03) prints until this one is "on"
+          FB_ROUND: ${{ vars.FB_ROUND }}
           FB_RACE: ${{ vars.FB_RACE }}
           # the same switches the posting run reads: a kind that is off is not
           # pending (FB_FORM), and the poster is due only when it is on

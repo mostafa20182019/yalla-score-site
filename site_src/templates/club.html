@@ -12,6 +12,8 @@
     {# «تابع فريقك» (2026-11-19): [hidden] until FOLLOW_JS finds storage it can
        use - a dead button is worse than none. The choice stays in the browser. #}
     <button id="followBtn" class="follow-btn" type="button" data-slug="{{ slug }}" data-name="{{ name }}" aria-pressed="false" hidden></button>
+    {# the season as one image (2026-12-03): [hidden] until SHOT_JS runs #}
+    {% if season_shot %}<button type="button" class="share-btn shot-m" data-shot="c" data-club="{{ season_shot }}" hidden>موسم {{ name }} في صورة</button>{% endif %}
     <div id="followNote" class="follow-note" hidden>
       <p>تظهر مباريات {{ name }} وأخباره أولًا في <a href="/">الصفحة الرئيسية</a>.</p>
       {% if push_on %}
@@ -87,7 +89,7 @@
    hold - the first line says how many. #}
 {% if squad %}
 <section class="minfo squad">
-  <h2>أرقام لاعبي {{ name }} هذا الموسم</h2>
+  <h2>إحصائيات لاعبي {{ name }} هذا الموسم</h2>
   <p class="hintline">من {{ squad.n_txt }} لدينا تشكيلها لـ{{ name }} هذا الموسم، في كل البطولات. «شارك» = أساسيًا أو بديلًا.</p>
   <div class="sq-wrap">
     <table class="sq-t">
@@ -95,6 +97,26 @@
       <tbody>
         {% for r in squad.rows %}
         <tr><td class="sq-n"><bdi>{{ r.name }}</bdi>{% if r.pos %}<span class="sq-p">{{ r.pos }}</span>{% endif %}</td><td>{{ r.apps }}</td><td>{{ r.starts }}</td><td>{{ r.goals }}</td><td>{{ r.yellow }}</td><td>{{ r.red }}</td>{% if squad.rated %}<td>{{ r.rating }}</td>{% endif %}</tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+{# «قائمة لاعبي X» as TEXT (SEO review 2026-12-03): shirt numbers, positions,
+   ages, nationalities - what «ارقام لاعبي X» / «قائمة لاعبي X» ask for. The
+   same squad the team card shows, here where a search engine reads it.
+   Closed on screen after the first rows; all of it is in the HTML. #}
+{% if roster %}
+<section class="minfo roster" id="squad">
+  <h2>قائمة لاعبي {{ name }} {{ season }}: أرقام القمصان والمراكز والأعمار والجنسيات</h2>
+  <p class="hintline">{{ roster.n_txt }} كما يسجّلهم مصدر بياناتنا للفريق، وقد تضم القائمة لاعبين من قطاع الناشئين.</p>
+  <div class="sq-wrap">
+    <table class="sq-t ro-t">
+      <thead><tr><th>الرقم</th><th class="sq-n">اللاعب</th><th>المركز</th><th>العمر</th><th>الجنسية</th></tr></thead>
+      <tbody>
+        {% for r in roster.rows %}
+        <tr><td>{{ r.num }}</td><td class="sq-n"><bdi>{{ r.name }}</bdi></td><td>{{ r.pos }}</td><td>{{ r.age }}</td><td>{{ r.nat }}</td></tr>
         {% endfor %}
       </tbody>
     </table>

@@ -39,7 +39,7 @@ def h2h_pages(articles, m_all, urls, fx_by_comp=None):
         return ""
 
     written = 0
-    for pair in H.PAIRS:
+    for pair in H.all_pairs():
         a, b, slug = pair["a"], pair["b"], pair["slug"]
         history = H.load_history(pair)
         notes = H.notes_for(pair, history)

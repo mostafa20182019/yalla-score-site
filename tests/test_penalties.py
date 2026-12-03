@@ -95,7 +95,7 @@ ck("9 no shoot-out, no line", "mpen" not in match_row(dict(row, status="FINISHED
 # ---------------------------------------------------------------- page text
 mp = open("site_pages/matches.py", encoding="utf-8").read()
 ck("10 the match page title and description name the shoot-out",
-   '{hs}-{as_}{_pens} — {comp}' in mp and '{_pen_win}. مسجلو' in mp and "بركلات الترجيح" in mp)
+   '{hs}-{as_}{_pens} — {comp}' in mp and 'بنتيجة {hs}-{as_}{_pen_win} يوم' in mp and "بركلات الترجيح" in mp)
 rd = open("site_lib/reads.py", encoding="utf-8").read()
 ck("11 the FAQ's «كم انتهت» answer names the winner on penalties", "بركلات الترجيح" in rd and "{_pen}." in rd)
 

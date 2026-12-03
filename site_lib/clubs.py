@@ -321,6 +321,17 @@ MATCH_PIECE_PAGES = [tp for tp in TEAM_PAGES if not tp.get("page_only") or tp.ge
 # (2026-11-17) - its «لعب / ف / ت / خ» list showed 1 match of 4 (user 2026-11-18).
 TEAM_SPELLINGS = {"غلطة سراي": "جلطة سراي", "جالطة سراي": "جلطة سراي", "أثيوبيا": "إثيوبيا"}
 
+# WHAT THE READER SEES, when it is not what the feed writes (user, 2026-12-03,
+# item 14 of the review; open since 11-13). The feed spells the club «جلطة
+# سراي»; people type «غلطة سراي» - Google's own suggestions for «جلطة سراي»
+# are all «غلطة سراي …» - and the site said «جلطة» in 405 pages, 25 of them in
+# the <title>, in the one league where it ranks near the first page.
+# This is a DISPLAY layer only (shell.show_names, applied to every page as it
+# is written): the data, the match keys, the club's tokens, the articles'
+# name gate and the live layer all keep the feed's spelling, and a row's
+# data-h / data-a - what the live layer pairs with the feed - keep it too.
+DISPLAY_SPELLINGS = {"جلطة سراي": "غلطة سراي"}
+
 # Arabic display names for football-data's Latin team names (365scores
 # leagues arrive Arabic-native). Unmapped names fall through unchanged.
 AR_TEAM = {

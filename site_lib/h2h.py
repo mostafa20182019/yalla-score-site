@@ -88,6 +88,90 @@ PAIRS = [
      "a_slug": "liverpool", "b_slug": "chelsea", "league": "Premier League", "game": 4741968},
 ]
 
+# ---- EVERY PAIR WE HOLD (SEO review 2026-12-03, item 15) ----------------
+# Nineteen pairs by hand above; data/h2h_feed.json (h2h_feed.py, «only grows»)
+# holds the meetings of every pair that has been about to play since 26
+# November - eighty of them between two sides that both have a /team page and
+# with four meetings or more, and none had a page. /h2h is the one kind of
+# page that took clicks beyond the site's name.
+#
+# AUTO is filled once a build (set_auto_pairs) and joins PAIRS everywhere a
+# pair is looked up or linked. What a pair needs:
+#   - its competition, read from OUR fixtures (the two raw names meet there):
+#     the feed's key is names only, and a name alone is not a club here;
+#   - exactly ONE club page for each side inside that competition;
+#   - neither Arabic name answering to two pages («الأهلي» is Cairo and
+#     Jeddah - the hand list left those out for the same reason: a pair's two
+#     names are its title);
+#   - four played meetings on record.
+# The slug is the two page slugs in alphabetical order - the same two clubs
+# always give the same address. SLUGS ARE NEVER RENAMED.
+AUTO = []
+MIN_MEETINGS = 4
+
+
+def all_pairs():
+    return PAIRS + AUTO
+
+
+def _feed_games(entry):
+    """A feed entry's games in the saved history's shape (home / away by name)."""
+    ra, rb = entry.get("a") or "", entry.get("b") or ""
+    return [{"id": g.get("id"), "date": g.get("date"), "comp": g.get("comp"),
+             "home": ra if g.get("home") == "a" else rb, "away": rb if g.get("home") == "a" else ra,
+             "hg": g.get("hg"), "ag": g.get("ag"), "status": g.get("status") or ""}
+            for g in entry.get("games") or [] if g.get("home") in ("a", "b")]
+
+
+def set_auto_pairs(fx_by_comp, feed=None, pages=None):
+    """Fill AUTO from the head-to-head feed. Returns how many pairs."""
+    from site_lib.clubs import TEAM_PAGES
+    from site_lib.names import _team_match
+    pages = TEAM_PAGES if pages is None else pages
+    feed = _load("h2h_feed.json") if feed is None else feed
+    comp_of = {}
+    for comp, fx in (fx_by_comp or {}).items():
+        for r in (fx or {}).get("rounds") or []:
+            for m in r.get("matches") or []:
+                if m.get("home") and m.get("away"):
+                    comp_of.setdefault(pair_key(m["home"], m["away"]), comp)
+
+    def answers(name):                    # how many club pages a bare Arabic name means
+        return sum(1 for tp in pages if tp["name"] == name or any(t == name for t, _ in tp["match_tokens"]))
+
+    def page(comp, raw):
+        hit = [tp for tp in pages if _team_match(tp, {"competition": comp, "home": raw, "away": ""})]
+        return hit[0] if len(hit) == 1 else None
+    have = {pair_key(p["a"], p["b"]) for p in PAIRS}
+    slugs = {p["slug"] for p in PAIRS}
+    out = []
+    for key in sorted(feed):
+        e = feed[key]
+        ra, rb = e.get("a") or "", e.get("b") or ""
+        comp = comp_of.get(pair_key(ra, rb))
+        if not comp:
+            continue
+        played = [g for g in _feed_games(e) if g.get("hg") is not None and g.get("ag") is not None and g.get("date")]
+        if len(played) < MIN_MEETINGS:
+            continue
+        pa, pb = page(comp, ra), page(comp, rb)
+        if not pa or not pb or pa is pb:
+            continue
+        a, b = ar_team(ra), ar_team(rb)
+        if answers(a) > 1 or answers(b) > 1 or pair_key(a, b) in have:
+            continue
+        (s1, n1), (s2, n2) = sorted(((pa["slug"], a), (pb["slug"], b)))
+        slug = f"{s1}-{s2}"
+        if slug in slugs or f"{s2}-{s1}" in slugs:
+            continue
+        slugs.add(slug)
+        have.add(pair_key(a, b))
+        out.append({"slug": slug, "a": n1, "b": n2, "a_slug": s1, "b_slug": s2,
+                    "league": comp, "auto": True, "feed_key": key})
+    AUTO[:] = out
+    return len(out)
+
+
 # how the feed says a game ended (h2h_history.py keeps its words)
 _AWARDED = "فوز تقني"
 _PENS = "ركلات الترجيح"
@@ -100,7 +184,7 @@ def pair_key(a, b):
 
 def pairs_for_club(slug):
     """Every pair this club page belongs to."""
-    return [p for p in PAIRS if slug and slug in (p["a_slug"], p["b_slug"])]
+    return [p for p in all_pairs() if slug and slug in (p["a_slug"], p["b_slug"])]
 
 
 def pair_for_club(slug):
@@ -110,12 +194,12 @@ def pair_for_club(slug):
 
 def pairs_for_league(comp):
     """The pairs whose home competition is `comp` (links on its hub pages)."""
-    return [p for p in PAIRS if p["league"] == comp]
+    return [p for p in all_pairs() if p["league"] == comp]
 
 
 def pair_of_match(home, away):
     """The pair these two sides make, or None."""
-    for p in PAIRS:
+    for p in all_pairs():
         if is_pair(p, home, away):
             return p
     return None
@@ -124,6 +208,8 @@ def pair_of_match(home, away):
 def pair_in_text(text):
     """The first pair whose two names both appear in `text` (an article
     title), or None."""
+    # the hand list only: an auto pair's two names in one title are not
+    # enough to call it THE story of that pair (a round-up names many clubs)
     for p in PAIRS:
         if p["a"] in (text or "") and p["b"] in (text or ""):
             return p
@@ -134,16 +220,24 @@ def link_label(pair):
     return f"تاريخ مواجهات {pair['a']} و{pair['b']}"
 
 
+_FILES = {}
+
+
 def _load(name):
-    try:
-        with open(os.path.join(DATA, name), encoding="utf-8") as f:
-            return json.load(f).get("pairs") or {}
-    except (OSError, ValueError):
-        return {}
+    """A pairs file, read once a build (eighty auto pairs ask for the feed)."""
+    if name not in _FILES:
+        try:
+            with open(os.path.join(DATA, name), encoding="utf-8") as f:
+                _FILES[name] = json.load(f).get("pairs") or {}
+        except (OSError, ValueError):
+            _FILES[name] = {}
+    return _FILES[name]
 
 
 def load_history(pair):
     """[{id, date, comp, home, away, hg, ag}] saved from the feed, or []."""
+    if pair.get("feed_key"):              # an auto pair: its games are in the coming-matches feed
+        return _feed_games(_load("h2h_feed.json").get(pair["feed_key"]) or {})
     return list((_load("h2h_history.json").get(pair_key(pair["a"], pair["b"])) or {}).get("games") or [])
 
 

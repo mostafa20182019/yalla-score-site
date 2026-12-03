@@ -145,6 +145,8 @@ jobs:
           FB_SOCIAL: ${{ vars.FB_SOCIAL }}
           # «أرقام قبل المباراة» (story_events.KIND_FACTS, 2026-11-26) prints until this one is "on"
           FB_FACTS: ${{ vars.FB_FACTS }}
+          # «نتيجة الجولة» (story_social.round_result, 2026-12-03) prints until this one is "on"
+          FB_ROUND: ${{ vars.FB_ROUND }}
           # the match-day poster (match_poster.py) and the title-race reel
           # (race_reel.py), 2026-11-20: each prints until its own variable is "on"
           FB_POSTER: ${{ vars.FB_POSTER }}

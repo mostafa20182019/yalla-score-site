@@ -13,7 +13,7 @@
      twice. Own goals never count for the scorer. A player not on the list is
      left out (his earlier total is unknown). Goals this page has counted
      stay counted after the whistle until the page is reloaded. */
-  function norm(s){return(s||'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[.'’]/g,'').replace(/\s+/g,'');}
+  function norm(s){return(s||'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[.'’]/g,'').replace(/\s+/g,'').replace('غلطهسراي','جلطهسراي');}   /* the reader's spelling = the feed's */
   function txt(e){return e?(e.textContent||'').trim():'';}
   var MEM={};   /* "gameId|kind|player|minute" -> {cid,k,n,t} counted once */
   function minuteOf(m){var p=String(m||'').replace(/[^0-9+]/g,'').split('+');return [parseInt(p[0],10)||0,parseInt(p[1],10)||0];}
