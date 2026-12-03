@@ -940,7 +940,8 @@ button.dn-label::after{content:"▾";margin-inline-start:6px;font-size:.8em;colo
 .lu-l{list-style:none;margin:0;padding:0}
 .lu-l li{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:.85rem;font-weight:600;border-bottom:1px solid #f1f5f9;min-width:0}
 .lu-l li:last-child{border-bottom:0}
-.lu-l li bdi{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+/* a player's name is never cut (2026-12-04): a long one takes a second line */
+.lu-l li bdi{min-width:0;overflow-wrap:anywhere}
 .lu-n{flex:0 0 26px;text-align:center;background:#eef2f6;border-radius:6px;font-size:.75rem;font-weight:900;color:var(--green-d);padding:2px 0}
 .lu-p{color:var(--muted);font-size:.7em;font-weight:600;margin-inline-start:auto;white-space:nowrap}
 .lu-none{color:var(--muted);font-size:.85rem}
@@ -956,7 +957,7 @@ button.dn-label::after{content:"▾";margin-inline-start:6px;font-size:.8em;colo
   border:2px solid rgba(255,255,255,.45)}
 .pt-box-t{top:-2px;border-top:0}.pt-box-b{bottom:-2px;border-bottom:0}
 .pt-lab{position:absolute;display:flex;align-items:center;gap:6px;font-weight:900;font-size:.75rem;
-  color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);z-index:2;max-width:46%}
+  color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);z-index:2;max-width:72%}
 .pt-lab bdi{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pt-lab .lu-f{background:rgba(10,61,28,.75);color:#fff}
 .pt-lab-h{top:6px;left:8px}
@@ -982,8 +983,10 @@ button.dn-label::after{content:"▾";margin-inline-start:6px;font-size:.8em;colo
 .pp-ava img{width:36px;height:36px;border-radius:50%;object-fit:cover;object-position:top}
 .pp-fb{display:none;width:36px;height:36px;border-radius:50%;background:#eef2f6;
   align-items:center;justify-content:center;font-weight:900;font-size:.8rem;color:var(--green-d)}
-.pp-nm{max-width:76px;font-size:.68rem;font-weight:800;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7);
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+/* the name under a chip is never cut with «…» (2026-12-04): on a phone a
+   long one drops its shirt number (.pp-no-l, set in tables.py) to fit */
+.pp-nm{font-size:.68rem;font-weight:800;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.9),0 0 3px rgba(0,0,0,.6);
+  white-space:nowrap;text-align:center}
 .pp-rt{position:absolute;top:-6px;right:-10px;font-size:.68rem;font-weight:900;color:#fff;
   border-radius:6px;padding:1px 4px;direction:ltr}
 .pp-rt.r8{background:#0369a1}.pp-rt.r7{background:#15803d}
@@ -1091,7 +1094,7 @@ button.dn-label::after{content:"▾";margin-inline-start:6px;font-size:.8em;colo
   .pp{width:60px}
   .pp-ava{width:33px;height:33px}
   .pp-ava img,.pp-fb{width:29px;height:29px}
-  .pp-nm{max-width:64px;font-size:.68rem}
+  .pp-no-l{display:none}
 }
 .ko-pp{color:#b45309;background:#fdf3e3;border-radius:8px;padding:2px 10px;font-weight:800}
 /* live minute chip (painted by LIVE_JS next to a live score) */

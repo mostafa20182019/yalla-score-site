@@ -909,7 +909,12 @@ def match_details_html(e, flipped, h_ar, a_ar):
                 rt = (f'<span class="pp-rt {rc}">{float(p["rt"]):.1f}</span>'
                       if rc else "")
                 cap = '<span class="pp-cap">C</span>' if p.get("cap") else ""
-                nm = f'{num + " " if num else ""}{esc(_pshort(p.get("name")))}'
+                # a long name loses its shirt number on a phone (CSS .pp-no-l)
+                # so the whole name fits its slot - never «…», never two
+                # lines under the next row's chip (2026-12-04)
+                shortn = _pshort(p.get("name")) or ""
+                no_cls = "pp-no pp-no-l" if len(shortn) >= 9 else "pp-no"
+                nm = (f'<span class="{no_cls}">{num} </span>' if num else "") + esc(shortn)
                 tap = ""
                 if p.get("st") and not e.get("pre"):
                     tap = (f' data-i="{len(cards_data)}" role="button" tabindex="0" '

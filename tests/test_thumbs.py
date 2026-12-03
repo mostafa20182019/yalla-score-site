@@ -74,8 +74,10 @@ ck("11 every card slot maps through thumb_url (6 sites + the home preload)",
    bs.count("thumb_url(") >= 7, str(bs.count("thumb_url(")))
 ck("12 the article hero keeps the full-size file",
    'class="a-img" src="{esc(img)}"' in bs)
-ck("13 og:image is never a thumb (head() receives the original)",
-   'image=(feat and feat.get("image_url")) or None' in bs)
+# 2026-12-04: the home page's og:image is the site's banner (image=None), no
+# longer the newest article's picture - so it cannot be a thumb either
+ck("13 the home page's og:image is the banner, never an article thumb",
+   'image=None, active="home")' in bs)
 ck("14 the build ships media/thumbs into dist", 'os.path.join(DIST, "media", "thumbs")' in bs)
 
 # ---- the pipeline order ----------------------------------------------------

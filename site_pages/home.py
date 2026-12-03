@@ -33,12 +33,11 @@ def home_page(articles, fixtures, ge_idx, matches, standings):
     The news, analyses, clubs block and its league tables live in their tabs
     (/news, /insights, /leagues). Markup: site_src/templates/home.html."""
     articles = pinned_first(articles)   # HOME_PIN (site_lib/config.py)
-    feat = articles[0] if articles else None    # og:image source
     # query-form title + a full-length description (site-check 2026-11-12: the
     # title was 30 characters and the description 67). Only this page: the
     # footer, the feed and the schema keep SITE_TAGLINE / SITE_DESC.
     page_head = head(HOME_TITLE, HOME_DESC, SITE_BASE + "/",
-                     image=(feat and feat.get("image_url")) or None, active="home")
+                     image=None, active="home")
     org_ld = jsonld({
         "@context": "https://schema.org",
         "@graph": [
