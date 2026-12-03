@@ -52,9 +52,25 @@
      reader's SECOND page in this session - a first-time visitor sees the
      bell only; the ask comes after the site has shown it is worth it */
   var cta=document.querySelector('.push-cta');
+  /* A CLUB'S OWN ASK (2026-12-03, item 64 of the rival-sites review): under
+     an article about a club and on its match page the line and its button
+     carry the club (data-slug, data-name) - one tap follows the club AND
+     subscribes. follow_js.html holds the list (window.elgoonFollow, read at
+     tap time: it runs after this script); a browser with no storage has no
+     list, and the line falls back to the general one. */
+  function F(){return window.elgoonFollow||null;}
+  function clubOf(b){var s=b.getAttribute('data-slug');return s&&F()?{s:s,n:b.getAttribute('data-name')||''}:null;}
+  var ctaSlug=cta?cta.getAttribute('data-slug'):'';
   if(cta){var pv=1;try{pv=(parseInt(sessionStorage.getItem('ys_pv')||'0',10)||0)+1;sessionStorage.setItem('ys_pv',String(pv));}catch(e){}
-    if(pv>=2)cta.hidden=false;}
-  var busy=false,tmr=null;
+    if(pv>=2)cta.hidden=false;
+    /* a reader who already follows this club sees its line on the first page
+       too; and no list at all (no storage) = the general words */
+    if(ctaSlug)setTimeout(function(){
+      if(F()){if(F().has(ctaSlug))cta.hidden=false;}
+      else{var sp=cta.querySelector('span');if(sp)sp.textContent='🔔 تابع الأخبار أولًا بأول: فعّل الإشعارات ليصلك كل خبر جديد فور نشره.';
+        var lb=cta.querySelector('.push-lbl');if(lb)lb.textContent='فعّل الإشعارات';}
+    },0);}
+  var busy=false,tmr=null,isOn=false;
   function toast(msg){
     var t=document.querySelector('.push-toast');
     if(!t){t=document.createElement('div');t.className='push-toast';t.setAttribute('role','status');document.body.appendChild(t);}
@@ -62,13 +78,28 @@
     tmr=setTimeout(function(){t.hidden=true;},6000);
   }
   function mark(on){
+    isOn=on;
     btns.forEach(function(b){
-      b.classList.toggle('is-on',on);
-      b.setAttribute('aria-pressed',on?'true':'false');
-      var l=b.querySelector('.push-lbl');if(l)l.textContent=on?'الإشعارات مفعّلة':'فعّل الإشعارات';
+      /* a club's button is on only when notifications are on AND the club is followed */
+      var c=clubOf(b),mine=c?(on&&F().has(c.s)):on;
+      b.classList.toggle('is-on',mine);
+      b.setAttribute('aria-pressed',mine?'true':'false');
+      var l=b.querySelector('.push-lbl');
+      if(c){
+        if(l)l.textContent=mine?'إشعارات '+c.n+' مفعّلة':'فعّل إشعارات '+c.n;
+        b.title=mine?'إشعارات '+c.n+' مفعّلة':'فعّل إشعارات '+c.n;
+        return;
+      }
+      if(l)l.textContent=on?'الإشعارات مفعّلة':'فعّل الإشعارات';
       b.title=on?'الإشعارات مفعّلة — اضغط للإيقاف':'فعّل إشعارات الأخبار';
     });
   }
+  /* follow_js calls this when the list changes: the club's button is redrawn,
+     and its line shows once the reader follows the club */
+  window.__pushPaint=function(){
+    mark(isOn);
+    if(cta&&ctaSlug&&F()&&F().has(ctaSlug))cta.hidden=false;
+  };
   function key(s){
     s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';
     var r=atob(s),a=new Uint8Array(r.length);for(var i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a;
@@ -124,7 +155,18 @@
       toast('الإشعارات محظورة لهذا الموقع — فعّلها من إعدادات المتصفح (رمز القفل بجوار العنوان) ثم اضغط الجرس مرة أخرى.');
       return;
     }
-    if(busy)return;busy=true;
+    if(busy)return;
+    var c=clubOf(b);
+    if(c){
+      /* the club's button never switches everything off: the bell does that */
+      if(b.classList.contains('is-on')){toast('إشعارات '+c.n+' مفعّلة. لإيقاف كل الإشعارات اضغط الجرس أعلى الصفحة.');return;}
+      /* follow first (in the tap itself, so the permission prompt is still
+         its direct result); a full list says so and asks for nothing */
+      if(!F().has(c.s)&&F().toggle(c.s,c.n)===null){toast('تتابع 4 فرق: ألغِ متابعة فريق من النجمة أعلى الصفحة أولًا.');return;}
+      /* already subscribed: following told the subscription (__pushTeam) */
+      if(isOn){mark(true);toast('🔔 ستصلك إشعارات '+c.n+'.');return;}
+    }
+    busy=true;
     (b.classList.contains('is-on')?off():on()).catch(function(e){
       var m=String(e&&e.message||'');
       if(m.indexOf('perm:')===0)toast('لم يتم التفعيل — يمكنك تفعيل الإشعارات في أي وقت من زر الجرس.');

@@ -69,7 +69,11 @@
   function put(a){
     try{ if(a.length) LS.setItem(KEY,a.join(',')); else LS.removeItem(KEY); }catch(e){}
     if(window.__pushTeam) window.__pushTeam();
+    if(window.__pushPaint) window.__pushPaint();      /* a club's own «فعّل إشعارات …» button (push_js.html) */
     tab(); repaint();
+    /* the page's own follow buttons too: the club may have been followed from
+       another button (the club's notifications line, the team card) */
+    (followPaints||[]).forEach(function(f){ f(); });
   }
   /* false = the list is full: the caller says so, nothing is dropped for him */
   function add(s,nm){

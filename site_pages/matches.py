@@ -22,7 +22,7 @@ from site_lib.names import _team_match, ar_team, ar_team_in, comp_label
 from site_lib.predictions import pred_block, pred_pop
 from site_lib.reads import post_match_read, pre_match_read
 from site_lib.render import Markup, render
-from site_lib.shell import _LASTMOD, adsense_slot, foot, head, noindex, thumb_url, write
+from site_lib.shell import _LASTMOD, adsense_slot, foot, head, noindex, push_cta, thumb_url, write
 from site_lib.snippets import FILTERS_HTML, LT_GAMES_JS, MATCHES_JS, ROUNDS_JS, ST_TABS_JS, VIDEO_JS
 from site_lib.stats import _finished_by_comp
 import json as _json_tc
@@ -663,6 +663,9 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
             # behind every match post was a dead end)
             video=Markup(_video), video_js=Markup(VIDEO_JS if _video else ""),
             lead=({"slug": Markup(_clubs[0]["slug"]), "name": _clubs[0]["name"]} if _clubs else None),
+            # the club's own notifications line (item 64, 2026-12-03)
+            push_cta=Markup(push_cta({"slug": _clubs[0]["slug"], "name": _clubs[0]["name"],
+                                      "live": not _clubs[0].get("page_only")}) if _clubs else ""),
             share_href=Markup("https://wa.me/?text=" + _quote(f"{title.split(' — ')[0]} {SITE_BASE}/m/{mid}")),
             share_url=Markup(f"{SITE_BASE}/m/{mid}"), today_strip=Markup(_today_strip),
             form_card=Markup(form_card), prefacts=Markup(_pf),

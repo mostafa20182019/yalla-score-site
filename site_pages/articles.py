@@ -221,7 +221,8 @@ def article_pages(articles, articles_all, matches, urls):
             follow=follow,
             sources=sources, faq=[{"q": f["q"], "a": f["a"]} for f in _faq], faq_ld=faq_ld,
             embeds=embeds, clubs=[{"slug": Markup(tp["slug"]), "name": tp["name"]} for tp in _clubs],
-            related=related, push_cta=Markup(push_cta()), tg_url=TG_CHANNEL_URL, tg_on=_TG_ON,
+            related=related, push_cta=Markup(push_cta({"slug": _lead_tp["slug"], "name": _lead_tp["name"], "live": not _lead_tp.get("page_only")}
+                                            if _lead_tp else None)), tg_url=TG_CHANNEL_URL, tg_on=_TG_ON,
             # the club the TITLE names (_lead_tp): its follow button
             lead=({"slug": Markup(_lead_tp["slug"]), "name": _lead_tp["name"]} if _lead_tp else None),
             pick_door=_pick_door(_lead_tp),

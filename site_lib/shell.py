@@ -354,9 +354,25 @@ def push_js():
     return PUSH_JS.replace("__VAPID_PUBLIC_KEY__", VAPID_PUBLIC_KEY)
 
 
-def push_cta():
-    """The article-end line, or "" while push is dark."""
-    return PUSH_CTA if VAPID_PUBLIC_KEY else ""
+def push_cta(club=None):
+    """The article-end line, or "" while push is dark.
+
+    With `club` ({"slug", "name", "live"}) the line asks for THAT club's
+    notifications (2026-12-03, item 64 of the rival-sites review): one tap
+    follows the club and subscribes (push_js.html). It promises only what
+    push_team.py sends: goals and results for a club whose matches get the
+    live posts (`live`), its matches and news for any other club with a page."""
+    if not VAPID_PUBLIC_KEY:
+        return ""
+    if not club:
+        return PUSH_CTA
+    import html as _h
+    slug, name = _h.escape(str(club["slug"]), quote=True), _h.escape(str(club["name"]), quote=True)
+    what = "أهدافه ونتائجه وأخباره" if club.get("live") else "مواعيد مبارياته وأخباره"
+    return (f'<div class="push-cta" hidden data-slug="{slug}" data-name="{name}">'
+            f'<span>🔔 إشعارات {name}: {what} تصلك أولًا بأول.</span>'
+            f'<button type="button" class="push-btn push-cta-btn" data-slug="{slug}" data-name="{name}" '
+            f'hidden aria-pressed="false"><span class="push-lbl">فعّل إشعارات {name}</span></button></div>')
 
 
 # Live-scores ticker: still built by build() (its contract feeds the live
