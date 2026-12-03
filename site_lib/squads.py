@@ -34,7 +34,7 @@ def load(path=None, force=False):
                 d = json.load(f) or {}
         except (OSError, ValueError):
             d = {}
-        _DATA = {"ix": d.get("ix") or {}, "teams": d.get("teams") or {}}
+        _DATA = {"ix": d.get("ix") or {}, "teams": d.get("teams") or {}, "countries": d.get("countries") or {}}
     return _DATA
 
 
@@ -57,10 +57,19 @@ def card_fields(comp, team):
     return out
 
 
-def squad_doc(t):
-    """The card's file for one team: its name and its players
-    [number, name, line 1-4, age]."""
-    return {"n": t.get("n") or "", "p": t.get("p") or []}
+def squad_doc(t, countries=None):
+    """The card's file for one team: its name, its players [number, name,
+    line 1-4, age, athlete id, image version, nationality id] and `c`, the
+    names of the nationalities its players carry (2026-12-03: a player's
+    photo and flag in the card)."""
+    ps = t.get("p") or []
+    countries = countries or {}
+    used = {str(p[6]) for p in ps if len(p) > 6 and p[6]}
+    out = {"n": t.get("n") or "", "p": ps}
+    names = {k: countries[k] for k in sorted(used) if countries.get(k)}
+    if names:
+        out["c"] = names
+    return out
 
 
 def write_files(dist):
@@ -72,6 +81,6 @@ def write_files(dist):
         if len(t.get("p") or []) < MIN_PLAYERS or not str(tid).isdigit():
             continue
         with open(os.path.join(out, f"{tid}.json"), "w", encoding="utf-8", newline="\n") as f:
-            json.dump(squad_doc(t), f, ensure_ascii=False, separators=(",", ":"))
+            json.dump(squad_doc(t, load().get("countries")), f, ensure_ascii=False, separators=(",", ":"))
         n += 1
     return n

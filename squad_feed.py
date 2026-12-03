@@ -39,8 +39,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 OUT = os.path.join(HERE, "data", "squads.json")
 WHY = ("Squads and stadiums from the 365scores feed (squad_feed.py). `ix` = competition -> our team "
-       "name -> the feed's competitor id; `teams` = id -> name, players [number, name, line 1-4, age], "
-       "venue. Read by site_lib/squads.py for the team card.")
+       "name -> the feed's competitor id; `teams` = id -> name, players [number, name, line 1-4, age, "
+       "athlete id, image version, nationality id], venue; `countries` = nationality id -> name. "
+       "Read by site_lib/squads.py for the team card.")
+# the shape of a team's entry. 2 (2026-12-03, user: «عايز جنب كل لاعب صورته
+# وجنسيته») = a player also carries his athlete id, image version and
+# nationality id. An entry of an older shape is asked again, whatever its age.
+FORMAT = 2
 REFRESH_D = 7             # a squad is asked again after a week
 IX_RETRY_H = 24           # a name the feed did not have is looked for again after a day
 MAX_NEW = 40              # teams a run (about two calls each)
@@ -68,7 +73,8 @@ def load(path=OUT):
             d = json.load(f) or {}
     except (OSError, ValueError):
         d = {}
-    return {"ix": d.get("ix") or {}, "ix_at": d.get("ix_at") or {}, "teams": d.get("teams") or {}}
+    return {"ix": d.get("ix") or {}, "ix_at": d.get("ix_at") or {}, "teams": d.get("teams") or {},
+            "countries": d.get("countries") or {}}
 
 
 def wanted(standings, matches, today):
@@ -126,8 +132,10 @@ def feed_names(comp_id, fetch):
 
 
 def players(squad):
-    """[[number or None, name, line, age or None]] goalkeepers first, each
-    line by shirt number. No line = not a player (the coach): left out."""
+    """[[number or None, name, line, age or None, athlete id or None, image
+    version or None, nationality id or None]] goalkeepers first, each line by
+    shirt number. No line = not a player (the coach): left out. The last three
+    are what the card draws a player's photo and flag from."""
     rows = []
     for a in (squad or {}).get("athletes") or []:
         line = (a.get("position") or {}).get("id")
@@ -138,7 +146,9 @@ def players(squad):
         num = int(num) if isinstance(num, (int, float)) and 0 < num < 100 else None
         age = a.get("age")
         age = int(age) if isinstance(age, (int, float)) and 14 <= age <= 50 else None
-        rows.append([num, name, int(line), age])
+        ident = lambda v: int(v) if isinstance(v, (int, float)) and v > 0 else None      # noqa: E731
+        rows.append([num, name, int(line), age, ident(a.get("id")), ident(a.get("imageVersion")),
+                     ident(a.get("nationalityId"))])
     rows.sort(key=lambda r: (r[2], r[0] if r[0] is not None else 999, r[1]))
     return rows
 
@@ -178,6 +188,7 @@ def run(pairs, held, now, fetch, comp_ids, ar_team, max_new=MAX_NEW, log=print):
     retry = (now - datetime.timedelta(hours=IX_RETRY_H)).isoformat(timespec="seconds")
     old = (now - datetime.timedelta(days=REFRESH_D)).isoformat(timespec="seconds")
     ix, ix_at, teams = held["ix"], held["ix_at"], held["teams"]
+    countries = held.setdefault("countries", {})
     changed = False
     # 1. names -> ids, one competition at a time, only where a name is unknown
     need = {}
@@ -204,7 +215,7 @@ def run(pairs, held, now, fetch, comp_ids, ar_team, max_new=MAX_NEW, log=print):
         if comp in NT_COMPS:
             nt.add(tid)
         cur = teams.get(str(tid))
-        if tid not in ask and not (cur and (cur.get("at") or "") >= old):
+        if tid not in ask and not (cur and (cur.get("at") or "") >= old and cur.get("f") == FORMAT):
             ask.append(tid)
     ask = ask[:max_new]
     for i in range(0, len(ask), BATCH):
@@ -216,6 +227,10 @@ def run(pairs, held, now, fetch, comp_ids, ar_team, max_new=MAX_NEW, log=print):
             log(f"  ! squad_feed squads {part}: {e}")
             continue
         comps = {c.get("id"): c for c in j.get("competitors") or []}
+        for c in j.get("countries") or []:
+            # a real country only: the feed also lists «دولي» for a competition's home
+            if c.get("id") and c.get("name") and not c.get("isNotReal"):
+                countries[str(c["id"])] = str(c["name"]).strip()
         by = {s.get("competitorId"): s for s in j.get("squads") or []}
         for tid in part:
             c = comps.get(tid) or {}
@@ -223,7 +238,7 @@ def run(pairs, held, now, fetch, comp_ids, ar_team, max_new=MAX_NEW, log=print):
             ps = players(by.get(tid))
             ven = None if tid in nt else (venue_of(tid, c.get("mainCompetitionId"), fetch) or prev.get("v"))
             teams[str(tid)] = {"n": c.get("name") or prev.get("n") or "",
-                               "p": ps or prev.get("p") or [], "v": ven, "at": stamp}
+                               "p": ps or prev.get("p") or [], "v": ven, "at": stamp, "f": FORMAT}
             changed = True
     return held, changed
 

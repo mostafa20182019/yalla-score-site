@@ -52,7 +52,7 @@ ck("table teams first, then the sides of the window's matches, each pair once",
 
 print("2. the players")
 squad = {"athletes": [
-    {"name": "مهاجم", "jerseyNum": 9, "position": {"id": 4}, "age": 27},
+    {"name": "مهاجم", "jerseyNum": 9, "position": {"id": 4}, "age": 27, "id": 501, "imageVersion": 12, "nationalityId": 131},
     {"name": "حارس", "jerseyNum": 1, "position": {"id": 1}, "age": 31},
     {"name": "مدرب", "jerseyNum": -1, "position": None, "age": 55},
     {"name": "مدافع بلا رقم", "jerseyNum": -1, "position": {"id": 2}, "age": 0},
@@ -62,7 +62,9 @@ ps = SF.players(squad)
 ck("goalkeepers first, each line by shirt number, a missing number last",
    [p[1] for p in ps] == ["حارس", "مدافع", "مدافع بلا رقم", "مهاجم"], str(ps))
 ck("no line = not a player (the coach), no name = no row; a bad number or age is left empty, not shown as -1 or 0",
-   not any(p[1] in ("مدرب", "") for p in ps) and ps[2] == [None, "مدافع بلا رقم", 2, None])
+   not any(p[1] in ("مدرب", "") for p in ps) and ps[2] == [None, "مدافع بلا رقم", 2, None, None, None, None])
+ck("a player carries his athlete id, image version and nationality id (the card's photo and flag)",
+   ps[3] == [9, "مهاجم", 4, 27, 501, 12, 131])
 
 print("3. the stadium: the latest home match in the club's own league")
 games = [{"id": 1, "competitionId": 572, "homeCompetitor": {"id": 104}},
@@ -91,7 +93,9 @@ def fake(path):
     if path.startswith("squads/"):
         ids = [int(x) for x in re.search(r"competitors=([\d,]+)", path).group(1).split(",")]
         return {"competitors": [{"id": i, "name": f"فريق {i}", "mainCompetitionId": 7} for i in ids],
-                "squads": [{"competitorId": i, "athletes": [{"name": f"لاعب {k}", "jerseyNum": k,
+                "countries": [{"id": 131, "name": "مصر"}, {"id": 54, "name": "دولي", "isNotReal": True}],
+                "squads": [{"competitorId": i, "athletes": [{"name": f"لاعب {k}", "jerseyNum": k, "id": 1000 + k,
+                                                              "imageVersion": 3, "nationalityId": 131 if k % 2 else 54,
                                                               "position": {"id": 1 + k % 4}, "age": 20 + k}
                                                              for k in range(1, 13)]} for i in ids]}
     if path.startswith("games/results/") and "competitors=" in path:
@@ -116,6 +120,8 @@ ck("«الأهلي» is the Saudi club's id in the Saudi league and the Egyptian
 ck("a name the feed does not have gets no id - and nobody else's", "Wrexham AFC" not in ix["Premier League"])
 ck("every found team has its players and a club has its stadium", changed and len(teams) == 5
    and all(len(t["p"]) == 12 for t in teams.values()) and teams["104"]["v"]["n"] == "ملعب التجربة")
+ck("the countries the players carry are kept by name - a real country only, not the feed's «دولي»",
+   held["countries"] == {"131": "مصر"} and all(t.get("f") == SF.FORMAT for t in teams.values()))
 ck("a national team is given no stadium, and its home matches are never asked for",
    teams["5100"]["v"] is None and not any("competitors=5100&" in c and c.startswith("games/") for c in calls))
 ck("the clubs are asked in one squads/ call, not one each", sum(1 for c in calls if c.startswith("squads/")) == 1)
@@ -126,6 +132,11 @@ ck("an hour later nothing is asked again: the squads are a week fresh and the mi
 SF.run(pairs, held, NOW + datetime.timedelta(days=8), fake, CIDS, lambda t: AR.get(t, t), max_new=2, log=lambda s: None)
 ck("after a week the squads are asked again, never more than the run's budget",
    sum(1 for t in held["teams"].values() if t["at"] > NOW.isoformat()) == 2)
+old_shape = {"ix": {"Premier League": {"Arsenal FC": 104}}, "ix_at": {}, "countries": {},
+             "teams": {"104": {"n": "أرسنال", "p": [[1, "حارس", 1, 30]] * 12, "v": {"n": "ملعب"}, "at": NOW.isoformat()}}}
+SF.run([("Premier League", "Arsenal FC")], old_shape, NOW + datetime.timedelta(hours=1), fake, CIDS, lambda t: AR.get(t, t), log=lambda s: None)
+ck("a fresh entry of the old shape (no photo, no nationality) is asked again at once",
+   old_shape["teams"]["104"].get("f") == SF.FORMAT and len(old_shape["teams"]["104"]["p"][0]) == 7)
 
 print("5. what the card is given")
 tmp = tempfile.mkdtemp()
@@ -142,9 +153,13 @@ ck("a name is looked up inside its competition only: nothing for the same name e
    and SQ.card_fields("Saudi Pro League", "الأهلي")["q"] == 7001)
 n_files = SQ.write_files(tmp)
 doc = json.load(io.open(os.path.join(tmp, "sq", "104.json"), encoding="utf-8"))
-ck("one small file a team with a squad: the name and the players, and NO capacity (the feed says 1,000 for Anfield)",
-   n_files == 4 and set(doc) == {"n", "p"} and len(doc["p"]) == 12 and not os.path.exists(os.path.join(tmp, "sq", "51.json"))
+ck("one small file a team with a squad: the name, the players and their countries' names, and NO capacity (the feed says 1,000 for Anfield)",
+   n_files == 4 and set(doc) == {"n", "p", "c"} and len(doc["p"]) == 12 and not os.path.exists(os.path.join(tmp, "sq", "51.json"))
    and "1000" not in json.dumps(SQ.card_fields("Premier League", "Arsenal FC")))
+ck("the file names only the countries its own players carry, and a player whose country has no name keeps his row",
+   doc["c"] == {"131": "مصر"} and any(p[6] == 54 for p in doc["p"]))
+ck("a team of the old shape still gets its file: rows without a photo or a country",
+   SQ.squad_doc({"n": "فريق", "p": [[1, "حارس", 1, 30]] * 12}, {"131": "مصر"}) == {"n": "فريق", "p": [[1, "حارس", 1, 30]] * 12})
 SQ.load(force=True)
 
 print("6. the wiring")
@@ -158,6 +173,12 @@ ck("the card asks for the squad file only when the row names one, and a file tha
    "if(c.q) loadSquad(c.q)" in js and "'/sq/'+encodeURIComponent(q)+'.json'" in js and "box.innerHTML=''" in js)
 ck("the card opens from a table's team name and from the two sides of a match page's top row",
    ".lt-tb,.mp-hero[data-tch] .team" in js)
+ck("a player's row draws his photo and his country's flag from the squad file's numbers; a row without them still shows",
+   "function face(p)" in js and "if(!p[4]) return '<span class=\"sq-ph\"></span>';" in js
+   and "var nm=p[6]&&names&&names[p[6]]; if(!nm) return '';" in js and "Countries/Round/" in js and "Athletes/" in js)
+ck("the photos are asked for lazily, send no referrer, and one that does not come leaves no broken image",
+   js.count('loading="lazy"') >= 2 and js.count('referrerpolicy="no-referrer"') >= 2
+   and "onerror=\"this.style.visibility=" in js and 'onerror="this.remove()"' in js)
 ck("the next and the last match stay in the card, the stadium and the squad after them",
    js.index("'آخر نتيجة'") < js.index("'المباراة القادمة'") < js.index("'الملعب'") < js.index('class="tc-sq"'))
 

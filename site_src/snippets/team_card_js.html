@@ -61,15 +61,36 @@
      /sq/<q>.json when it opens. Each file is asked once a page. A file that
      does not come = the card without a squad, never an error line. */
   var LINES={1:'حراس المرمى',2:'الدفاع',3:'الوسط',4:'الهجوم'}, sqCache={}, seq=0;
+  /* a player's photo and his country's flag (2026-12-03, user: «عايز جنب كل
+     لاعب صورته وجنسيته»): from the feed's own image store, by the athlete's
+     and the country's number in the squad file. Six thousand photos are not
+     copied into the site - they are asked for when a card is opened, lazily.
+     The store answers a missing photo with its own blank figure; a photo that
+     does not come at all is hidden, and the row keeps its name. */
+  var IMG='https://imagecache.365scores.com/image/upload/f_png,';
+  function face(p){
+    if(!p[4]) return '<span class="sq-ph"></span>';
+    return '<img class="sq-ph" src="'+IMG+'w_44,h_44,c_limit,q_auto:eco,dpr_2,d_Athletes:default.png/'
+      +(p[5]?'v'+encodeURIComponent(p[5])+'/':'')+'Athletes/'+encodeURIComponent(p[4])
+      +'" alt="" width="36" height="36" loading="lazy" decoding="async" referrerpolicy="no-referrer"'
+      +' onerror="this.style.visibility=\'hidden\'">';
+  }
+  function nation(p,names){
+    var nm=p[6]&&names&&names[p[6]]; if(!nm) return '';
+    return '<span class="sq-nat"><img src="'+IMG+'w_20,h_20,c_limit,q_auto:eco,dpr_2,d_Countries:Round:default.png/Countries/Round/'
+      +encodeURIComponent(p[6])+'" alt="" width="16" height="16" loading="lazy" decoding="async" referrerpolicy="no-referrer"'
+      +' onerror="this.remove()">'+esc(nm)+'</span>';
+  }
   function squadHtml(d){
-    var ps=(d&&d.p)||[], h='', by={};
+    var ps=(d&&d.p)||[], names=(d&&d.c)||{}, h='', by={};
     ps.forEach(function(p){ (by[p[2]]=by[p[2]]||[]).push(p); });
     [1,2,3,4].forEach(function(k){
       if(!by[k]) return;
       h+='<div class="sq-g"><span class="sq-h">'+LINES[k]+'</span><ul class="sq-l">'
         +by[k].map(function(p){
-          return '<li><span class="sq-no">'+(p[0]==null?'':esc(p[0]))+'</span><bdi>'+esc(p[1])+'</bdi>'
-            +(p[3]?'<small>'+esc(p[3])+' سنة</small>':'')+'</li>';
+          var meta=nation(p,names)+(p[3]?'<small>'+esc(p[3])+' سنة</small>':'');
+          return '<li>'+face(p)+'<span class="sq-no">'+(p[0]==null?'':esc(p[0]))+'</span>'
+            +'<span class="sq-who"><bdi>'+esc(p[1])+'</bdi>'+(meta?'<span class="sq-meta">'+meta+'</span>':'')+'</span></li>';
         }).join('')+'</ul></div>';
     });
     return h?'<div class="tc-sq-t">قائمة الفريق <small>('+ps.length+' لاعبًا)</small></div>'+h:'';
