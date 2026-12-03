@@ -1614,6 +1614,24 @@ a.tc-v{color:var(--green-d)}
 .tc-form{display:inline-flex;gap:4px}
 .tc-r{font-style:normal;font-size:.72rem;font-weight:900;border-radius:999px;padding:1px 8px;color:#fff}
 .tc-w{background:#16a34a}.tc-d{background:#64748b}.tc-l{background:#dc2626}
+/* the card's squad (2026-12-03): a line's name, then its players - number, name, age */
+.tc-sq{border-top:1px solid #e2e8f0;padding-top:10px}
+.tc-sq:empty{display:none}
+.tc-sq-t{font-size:.95rem;font-weight:900;color:var(--ink);margin-bottom:6px}
+.tc-sq-t small,.tc-sq-w{font-size:.78rem;font-weight:700;color:var(--muted)}
+.sq-g{margin-bottom:8px}
+.sq-h{display:block;font-size:.76rem;font-weight:900;color:var(--green-d);margin-bottom:2px}
+.sq-l{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.sq-l li{display:flex;align-items:center;gap:8px;min-width:0;padding:5px 0;border-bottom:1px solid #eef2f6;font-weight:800;font-size:.86rem}
+.sq-l bdi{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1;color:var(--ink)}
+.sq-l small{font-size:.72rem;font-weight:700;color:var(--muted);white-space:nowrap}
+.sq-no{flex:0 0 26px;height:22px;border-radius:6px;background:#f4f8fb;color:var(--ink);font-size:.76rem;font-weight:900;
+  display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+@media(max-width:480px){.sq-l{grid-template-columns:1fr}}
+/* a match page's two sides open the same card: above the row's stretched link */
+.mp-hero[data-tch] .team{position:relative;z-index:2;cursor:pointer}
+.mp-hero[data-tch] .team:hover bdi{color:var(--green-d);text-decoration:underline;text-underline-offset:3px}
+.mp-hero[data-tch] .team:focus-visible{outline:2px solid var(--green-d);outline-offset:2px;border-radius:6px}
 /* the live table (2026-11-13) */
 .lt-lvb{font-size:.7rem;font-weight:900;background:#dc2626;color:#fff;border-radius:999px;padding:2px 9px;margin-inline-start:8px}
 .lt tr.lt-lvr{background:#fef2f2}

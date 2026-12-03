@@ -37,6 +37,7 @@ data/highlights.json
 data/details_archive.json
 data/h2h_feed.json
 data/tv_feed.json
+data/squads.json
 data/.store_state.json
 data/odds/
 

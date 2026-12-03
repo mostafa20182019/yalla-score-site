@@ -25,6 +25,8 @@ from site_lib.render import Markup, render
 from site_lib.shell import _LASTMOD, adsense_slot, foot, head, noindex, thumb_url, write
 from site_lib.snippets import FILTERS_HTML, LT_GAMES_JS, MATCHES_JS, ROUNDS_JS, ST_TABS_JS, VIDEO_JS
 from site_lib.stats import _finished_by_comp
+import json as _json_tc
+from site_lib.tables import hero_card_data as _hero_card_data
 from site_lib.tables import fixture_mini, league_rounds_panel, match_details_html, match_row, match_stats_html, motm_html, scorers_list, standings_table
 from site_lib.text import esc, jsonld
 from site_lib.urls import article_href, breadcrumb_ld, pick_match_article
@@ -297,6 +299,9 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
         # «22:00» with no day - the date sat two cards lower
         hero_row = match_row(m, show_time=True, show_comp=True, goals=_goals,
                              highlight=_hl, show_assist=True, show_date=True)
+        # the two sides open their team card (2026-12-03): the squad, the
+        # stadium, the next and the last match - tables.hero_card_data
+        _hero_tc = [_json_tc.dumps(d, ensure_ascii=False, separators=(",", ":")) for d in _hero_card_data(m)]
         # THE VIDEO PLAYS HERE (SEO review 2026-11-20: 122 «أهداف وملخص» pages
         # sent the reader to YouTube - the intent is "watch"). A thumbnail
         # until it is tapped (no player weight before that), and only for a
@@ -525,7 +530,7 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
             round_href=Markup(round_href), round_label=round_label,
             h_ar=h_ar, a_ar=a_ar,
             h1=title.split(" — ")[0],
-            hero_row=Markup(hero_row), kickoff_info=kickoff_info, round_txt=Markup(_rd),
+            hero_row=Markup(hero_row), hero_tc=_hero_tc, kickoff_info=kickoff_info, round_txt=Markup(_rd),
             when_txt=Markup(_tw), channel=str(m["channel"]) if m.get("channel") else "",
             comp_tv=match_tv(m),
             jump=Markup(jump),

@@ -8,7 +8,7 @@
      from our data: the last result, the next match, the club's top scorer in
      this competition, its club page. Nothing is fetched; nothing is guessed.
      Escape, the × and the backdrop close it; focus goes back to the name. */
-  if(!document.querySelector('.lt-tb')) return;
+  if(!document.querySelector('.lt-tb,.mp-hero[data-tch]')) return;
   var pop=document.createElement('div');
   pop.className='lt-pop tc-pop'; pop.hidden=true;
   pop.innerHTML='<div class="lt-pop-box" role="dialog" aria-modal="true" aria-label="بطاقة الفريق">'
@@ -55,27 +55,65 @@
     var box=body.querySelector('.tc-lv'); if(box) box.innerHTML=liveHtml();
   }
   document.addEventListener('lv:update',function(){ if(!pop.hidden) paintLive(); });
+  /* the squad (2026-12-03, user: «لما اضغط على فريق يجبلى الاسكواد بتاعه
+     وملعبه»): thirty players are not written into every row of every table -
+     the row carries the number of the team's file (c.q) and the card asks for
+     /sq/<q>.json when it opens. Each file is asked once a page. A file that
+     does not come = the card without a squad, never an error line. */
+  var LINES={1:'حراس المرمى',2:'الدفاع',3:'الوسط',4:'الهجوم'}, sqCache={}, seq=0;
+  function squadHtml(d){
+    var ps=(d&&d.p)||[], h='', by={};
+    ps.forEach(function(p){ (by[p[2]]=by[p[2]]||[]).push(p); });
+    [1,2,3,4].forEach(function(k){
+      if(!by[k]) return;
+      h+='<div class="sq-g"><span class="sq-h">'+LINES[k]+'</span><ul class="sq-l">'
+        +by[k].map(function(p){
+          return '<li><span class="sq-no">'+(p[0]==null?'':esc(p[0]))+'</span><bdi>'+esc(p[1])+'</bdi>'
+            +(p[3]?'<small>'+esc(p[3])+' سنة</small>':'')+'</li>';
+        }).join('')+'</ul></div>';
+    });
+    return h?'<div class="tc-sq-t">قائمة الفريق <small>('+ps.length+' لاعبًا)</small></div>'+h:'';
+  }
+  function loadSquad(q){
+    var box=body.querySelector('.tc-sq'), my=++seq; if(!box||!q) return;
+    function put(d){ if(my===seq&&!pop.hidden) box.innerHTML=squadHtml(d); }
+    if(sqCache[q]){ put(sqCache[q]); return; }
+    if(!window.fetch) return;
+    box.innerHTML='<div class="tc-sq-w">جارٍ تحميل قائمة الفريق…</div>';
+    fetch('/sq/'+encodeURIComponent(q)+'.json').then(function(r){ return r.ok?r.json():null; })
+      .then(function(d){ if(d){ sqCache[q]=d; put(d); } else if(my===seq) box.innerHTML=''; })
+      .catch(function(){ if(my===seq) box.innerHTML=''; });
+  }
   function open(btn){
-    var tr=btn.closest('tr'), table=btn.closest('.ltable'); if(!tr) return;
-    var td=tr.children, n=td.length;
-    /* the numbers from the END of the row: …, لعب, ف, ت, خ, له, عليه, +/-, نقاط */
-    var v={pts:txt(td[n-1]),gd:txt(td[n-2]),ga:txt(td[n-3]),gf:txt(td[n-4]),
-           l:txt(td[n-5]),d:txt(td[n-6]),w:txt(td[n-7]),p:txt(td[n-8]),pos:txt(td[0])};
-    var c={}; try{ c=JSON.parse(tr.getAttribute('data-tc')||'{}'); }catch(e){ c={}; }
-    var name=txt(btn.querySelector('bdi')), img=btn.querySelector('img');
-    var league=(table&&table.getAttribute('data-cl'))||'';
-    cur={name:name,cid:(table&&table.getAttribute('data-cid'))||'',c:c};
-    var h='<div class="tc-top">'+(img?'<img src="'+esc(img.getAttribute('src'))+'" alt="" width="52" height="52">':'')
+    var tr=btn.closest('tr'), table=btn.closest('.ltable'), c={}, v=null, name, src='', league, cid, fm=null;
+    if(tr){
+      var td=tr.children, n=td.length;
+      /* the numbers from the END of the row: …, لعب, ف, ت, خ, له, عليه, +/-, نقاط */
+      v={pts:txt(td[n-1]),gd:txt(td[n-2]),ga:txt(td[n-3]),gf:txt(td[n-4]),
+         l:txt(td[n-5]),d:txt(td[n-6]),w:txt(td[n-7]),p:txt(td[n-8]),pos:txt(td[0])};
+      try{ c=JSON.parse(tr.getAttribute('data-tc')||'{}'); }catch(e){ c={}; }
+      var img=btn.querySelector('img');
+      name=txt(btn.querySelector('bdi')); src=img?img.getAttribute('src'):'';
+      league=(table&&table.getAttribute('data-cl'))||''; cid=(table&&table.getAttribute('data-cid'))||'';
+      fm=tr.querySelector('.lt-form');
+    }else{
+      /* a match page's top row: no table row to read - the side's own data */
+      var hero=btn.closest('.mp-hero'); if(!hero) return;
+      try{ c=JSON.parse(hero.getAttribute(btn.classList.contains('ta')?'data-tca':'data-tch')||'{}'); }catch(e){ c={}; }
+      name=c.n||txt(btn.querySelector('bdi')); src=c.i||''; league=c.cl||''; cid=c.cid||'';
+    }
+    cur={name:name,cid:cid,c:c};
+    var h='<div class="tc-top">'+(src?'<img src="'+esc(src)+'" alt="" width="52" height="52">':'')
       +'<div class="tc-who"><b class="tc-n">'+esc(name)+'</b>'
-      +(v.pos?'<span class="tc-m">المركز '+esc(v.pos)+(league?' في '+esc(league):'')+'</span>':'')+'</div>'
-      +(v.pts!==''?'<span class="tc-pts"><b>'+esc(v.pts)+'</b>نقطة</span>':'')+'</div>'
+      +(v&&v.pos?'<span class="tc-m">المركز '+esc(v.pos)+(league?' في '+esc(league):'')+'</span>'
+        :(league?'<span class="tc-m">'+esc(league)+'</span>':''))+'</div>'
+      +(v&&v.pts!==''?'<span class="tc-pts"><b>'+esc(v.pts)+'</b>نقطة</span>':'')+'</div>'
       +'<div class="tc-lv">'+liveHtml()+'</div>';
-    h+='<div class="tc-grid">'
+    if(v)h+='<div class="tc-grid">'
       +[['لعب',v.p],['فوز',v.w],['تعادل',v.d],['خسارة',v.l],['له',v.gf],['عليه',v.ga],['الفارق',v.gd],
         ['النقاط/مباراة',(+v.p>0?((+v.pts)/(+v.p)).toFixed(2):'—')]]
         .map(function(x){return '<div><b dir="ltr">'+esc(x[1])+'</b><span>'+x[0]+'</span></div>';}).join('')
       +'</div>';
-    var fm=tr.querySelector('.lt-form');
     if(fm&&fm.querySelector('.fm'))h+='<div class="tc-row"><span class="tc-k">آخر 5 مباريات</span><span class="tc-form">'+fm.innerHTML+'</span></div>';
     function line(k,body,url){
       return '<div class="tc-row"><span class="tc-k">'+k+'</span>'
@@ -93,17 +131,26 @@
         +(c.nx.d?' <small>'+esc(c.nx.d)+(c.nx.t?' · '+esc(c.nx.t):'')+'</small>':''),c.nx.u);
     }
     if(c.sc)h+=line('الهداف',esc(c.sc.n)+' <small>('+esc(c.sc.g)+')</small>');
+    if(c.st)h+=line('الملعب',esc(c.st));
+    if(c.q)h+='<div class="tc-sq"></div>';
     if(c.tp)h+='<a class="tc-more" href="'+esc(c.tp)+'">صفحة '+esc(name)+': الأخبار والمباريات ←</a>';
-    body.innerHTML=h;
+    body.innerHTML=h; body.scrollTop=0;
     last=btn; pop.hidden=false; document.documentElement.classList.add('lt-lock');
     pop.querySelector('.lt-pop-x').focus();
+    seq++; if(c.q) loadSquad(c.q);
   }
   function close(){ pop.hidden=true; document.documentElement.classList.remove('lt-lock'); if(last) last.focus(); }
   pop.addEventListener('click',function(e){ if(e.target===pop||e.target.closest('.lt-pop-x')) close(); });
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!pop.hidden) close(); });
   document.addEventListener('click',function(e){
-    var b=e.target.closest&&e.target.closest('.lt-tb'); if(!b) return;
+    var b=e.target.closest&&e.target.closest('.lt-tb,.mp-hero[data-tch] .team'); if(!b) return;
     e.preventDefault(); open(b);
+  });
+  /* the two sides of a match page's top row are buttons too (keyboard) */
+  Array.prototype.forEach.call(document.querySelectorAll('.mp-hero[data-tch] .team'),function(t){
+    t.setAttribute('role','button'); t.setAttribute('tabindex','0');
+    t.setAttribute('aria-label','بطاقة '+txt(t.querySelector('bdi')));
+    t.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); open(t); } });
   });
 })();
 </script>

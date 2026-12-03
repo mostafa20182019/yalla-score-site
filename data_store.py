@@ -71,6 +71,7 @@ STORE_FILES = [
     "details_archive.json", # the season's lineups/cards/subs from D1 (archive_db.py --export, 2026-11-04)
     "h2h_feed.json",        # the last meetings of the coming matches' two sides (h2h_feed.py, 2026-11-26)
     "tv_feed.json",         # the channel of each coming match, by its number (tv_feed.py, 2026-11-26)
+    "squads.json",          # every team's squad and stadium for the team card (squad_feed.py, 2026-12-03)
 ]
 
 # accumulating files: key function per item, for the merge and the shrink guard

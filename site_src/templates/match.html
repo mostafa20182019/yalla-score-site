@@ -9,7 +9,7 @@
 <h1 class="page-h">{{ h1 }}</h1>
 {# .mp-hero: LIVE_JS repaints THIS row's pill/score like any match row, and
    since 2026-09-13 also the «الحالة» line of the info card below #}
-<div class="mlist mp-hero">{{ hero_row }}</div>
+<div class="mlist mp-hero"{% if hero_tc %} data-tch="{{ hero_tc[0] }}" data-tca="{{ hero_tc[1] }}"{% endif %}>{{ hero_row }}</div>
 {# follow the club + pass the match on (site review 2026-11-20) - the
    article's own block; FOLLOW_JS is on every page #}
 <div class="a-act mp-act">

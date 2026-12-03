@@ -95,6 +95,28 @@ def team_card_data(comp, team, mine=None, today=None):
         if tp.get("slug") and _team_match(tp, {"home": team, "away": "", "competition": comp}):
             out["tp"] = f"/team/{tp['slug']}"
             break
+    # the stadium and the squad file (2026-12-03, site_lib/squads.py)
+    from site_lib.squads import card_fields
+    out.update(card_fields(comp, team))
+    return out
+
+
+def hero_card_data(m):
+    """The two team cards of a match page's top row (2026-12-03, user: the
+    card opens from the match page too): team_card_data plus what a table row
+    gives the card for free - the name, the crest, the competition."""
+    from site_lib.competitions import LIVE_COMP_ID
+    comp = m.get("competition") or ""
+    out = []
+    for side in ("home", "away"):
+        d = team_card_data(comp, m.get(side))
+        d["n"] = ar_team(m.get(side))
+        if m.get(side + "_badge"):
+            d["i"] = local_crest(m[side + "_badge"])
+        d["cl"] = comp_label(comp)
+        if LIVE_COMP_ID.get(comp):
+            d["cid"] = LIVE_COMP_ID[comp]
+        out.append(d)
     return out
 
 

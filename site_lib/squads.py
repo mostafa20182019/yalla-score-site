@@ -1,0 +1,77 @@
+# -*- coding: utf-8 -*-
+"""A team's squad and stadium for the team card (2026-12-03, user: «لما اضغط
+على فريق يجبلى الاسكواد بتاعه وملعبه والمباراة القادمة ليه واخر مباراة
+لعبها»).
+
+data/squads.json is written by squad_feed.py from the 365scores feed and kept
+in the data store. Here it is only READ:
+
+  * `card_fields(comp, team)` - what a card's data carries: `st` the stadium's
+    name (a club's; a national team has none) and `q` the number of the
+    team's squad file. A team is looked up by its name INSIDE its competition,
+    exactly as the feed script stored it - never by name alone.
+  * `write_files(dist)` - one small /sq/<id>.json per team that has a squad:
+    the card fetches it when it opens, so thirty players are not repeated in
+    every row of every table.
+
+A stadium's CAPACITY is in the file and is NOT shown: the feed says 1,000 for
+Anfield. No file, no team, no squad = the card is what it was.
+"""
+import json
+import os
+
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PATH = os.path.join(HERE, "data", "squads.json")
+MIN_PLAYERS = 11          # fewer names than a line-up is not a squad
+_DATA = None
+
+
+def load(path=None, force=False):
+    global _DATA
+    if _DATA is None or force or path:
+        try:
+            with open(path or PATH, encoding="utf-8") as f:
+                d = json.load(f) or {}
+        except (OSError, ValueError):
+            d = {}
+        _DATA = {"ix": d.get("ix") or {}, "teams": d.get("teams") or {}}
+    return _DATA
+
+
+def team_id(comp, team):
+    return (load()["ix"].get(comp) or {}).get(team)
+
+
+def card_fields(comp, team):
+    """{"st": stadium, "q": squad file id} - each only when we hold it."""
+    tid = team_id(comp, team)
+    t = load()["teams"].get(str(tid)) if tid else None
+    if not t:
+        return {}
+    out = {}
+    name = ((t.get("v") or {}).get("n") or "").strip()
+    if name:
+        out["st"] = name
+    if len(t.get("p") or []) >= MIN_PLAYERS:
+        out["q"] = int(tid)
+    return out
+
+
+def squad_doc(t):
+    """The card's file for one team: its name and its players
+    [number, name, line 1-4, age]."""
+    return {"n": t.get("n") or "", "p": t.get("p") or []}
+
+
+def write_files(dist):
+    """dist/sq/<id>.json for every team with a squad. Returns how many."""
+    out = os.path.join(dist, "sq")
+    os.makedirs(out, exist_ok=True)
+    n = 0
+    for tid, t in load()["teams"].items():
+        if len(t.get("p") or []) < MIN_PLAYERS or not str(tid).isdigit():
+            continue
+        with open(os.path.join(out, f"{tid}.json"), "w", encoding="utf-8", newline="\n") as f:
+            json.dump(squad_doc(t), f, ensure_ascii=False, separators=(",", ":"))
+        n += 1
+    return n

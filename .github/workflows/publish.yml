@@ -143,6 +143,14 @@ jobs:
         continue-on-error: true
         run: python tv_feed.py
 
+      # The team card's squad and stadium (2026-12-03): every team of every
+      # table and of the day's matches, from the same feed - forty teams a
+      # run at most, each asked again after a week. Never fails the run:
+      # without it a card has no squad, never a wrong one.
+      - name: Keep the squads and the stadiums
+        continue-on-error: true
+        run: python squad_feed.py
+
       # A photo the article pipeline downloads from Wikimedia arrives at full
       # size - the library had reached 75 MB, averaging 323 KB with a 4544px,
       # 3.2 MB hero (2026-09-20). shrink_media.py caps width at 1600 and

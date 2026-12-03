@@ -114,7 +114,7 @@ tb = io.open("site_lib/tables.py", encoding="utf-8").read()
 ck("17 a table row whose club has a page links it with a real <a>; the others keep the card button",
    '<a class="lt-tb" href="{esc(_tc["tp"])}.html">' in tb and '<button type="button" class="lt-tb">' in tb)
 tc = io.open("site_src/snippets/team_card_js.html", encoding="utf-8").read()
-ck("18 the card's script still takes the tap on that link", "closest('.lt-tb')" in tc and "e.preventDefault(); open(b);" in tc)
+ck("18 the card's script still takes the tap on that link", "closest('.lt-tb,.mp-hero[data-tch] .team')" in tc and "e.preventDefault(); open(b);" in tc)
 lg = io.open("site_pages/leagues.py", encoding="utf-8").read()
 ck("19 the fixtures title drops the season before «مواعيد» or «المباريات القادمة»",
    lg.index('f"جدول مباريات {label}: مواعيد {_next} والنتائج {season}"') < lg.index('f"جدول مباريات {label}: مواعيد {_next} والنتائج",')
