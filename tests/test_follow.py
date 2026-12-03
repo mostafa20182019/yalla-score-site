@@ -170,7 +170,17 @@ ck("33 the leagues and clubs ride in app.js once, before the script that reads t
    SH.app_js().count("window.__pick=") == 1 and SH.app_js().index("window.__pick=") < SH.app_js().index("G=window.__pick||[];")
    and "data-slug" not in SH.foot() and "window.__pick" not in SH.foot())
 ck("34 the «فريقي» tab with no club, and an old /#pick link, open the dialog on the page he is on",
-   "ev.preventDefault(); open(mt);" in js and "if(!ok(get()) && location.hash==='#pick') open(star);" in js)
+   "if(n>1) goOpen(mt); else open(mt);" in js and "if(!ok(get()) && location.hash==='#pick') open(star);" in js)
+# 2026-12-03 (user: «لما بضغط على التاب دى بيجبلى اول فريق انا متابعه. انا عايز
+# يفتحلى بوب اب فيها الفرق اللى انا متابعها عشان اختار افتح صفحة مين فيهم»)
+ck("34b the «فريقي» tab with several clubs opens a list of them, each a link to its page; one club still opens its page at once",
+   "if(n===1) return;" in js and "a.href='/team/'+s;" in js and "list().forEach(function(s){" in js.split("function goOpen(from){")[1])
+ck("34c the list is its own popup, not the star's dialog (there a tap on a club drops it), with a way to that dialog",
+   "go.className='lt-pop my-go'" in js and "tap(s)" not in js.split("function goOpen(from){")[1].split("if(mt) mt.addEventListener")[0]
+   and "var f=goFrom; goShut(); open(f);" in js)
+ck("34d the list closes on ×, the backdrop and Escape, and gives the page its scroll back",
+   "if(e.target===go||e.target.closest('.lt-pop-x')) goShut();" in js and "e.key==='Escape'&&go&&!go.hidden" in js
+   and "document.documentElement.classList.remove('lt-lock')" in js.split("function goShut(){")[1].split("}")[0] + "}")
 
 # with a mouse the leagues row cannot be swiped (its scrollbar is hidden): there it
 # wraps, or the leagues on the left are out of reach (user, 2026-11-30)
@@ -178,5 +188,7 @@ _css = io.open("site_src/style.css", encoding="utf-8").read()
 ck("35 the leagues row wraps for a mouse, and still scrolls under a finger",
    "@media (hover:hover) and (pointer:fine){.pick-tabs{flex-wrap:wrap;overflow-x:visible}}" in _css
    and ".pick-tabs{display:flex;gap:8px;overflow-x:auto" in _css)
+ck("36 a club in the «فريقي» list is a 52px row - a finger's target",
+   ".my-go-a{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px" in _css)
 print("ALL OK" if not fails else f"{fails} FAILED")
 sys.exit(1 if fails else 0)

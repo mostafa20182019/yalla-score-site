@@ -206,9 +206,42 @@
   /* the «فريقي» tab with no club yet, and an old link to the home page's
      picker (/#pick): the dialog opens, on the page he is on */
   var mt=document.querySelector('.navtab.nt-my');
+  /* the «فريقي» tab with SEVERAL clubs (user, 2026-12-03: «لما بضغط على التاب
+     دى بيجبلى اول فريق انا متابعه. انا عايز يفتحلى بوب اب فيها الفرق اللى انا
+     متابعها عشان اختار افتح صفحة مين فيهم»): a small list of his clubs, each a
+     link to its page, and a way to the star's dialog to change them. ONE club
+     still opens its page at once - a list of one is a tap for nothing. The
+     star's dialog is not reused for this: there a tap on a club DROPS it. */
+  var go=null, goFrom=null;
+  function goShut(){ if(go){ go.hidden=true; document.documentElement.classList.remove('lt-lock'); if(goFrom&&goFrom.focus) goFrom.focus(); } }
+  function goOpen(from){
+    if(!go){
+      go=document.createElement('div'); go.className='lt-pop my-go'; go.hidden=true;
+      go.innerHTML='<div class="lt-pop-box" role="dialog" aria-modal="true" aria-label="فرقي">'
+        +'<div class="lt-pop-h"><b>فرقي</b><button type="button" class="lt-pop-x" aria-label="إغلاق">×</button></div>'
+        +'<div class="my-go-b"><p class="my-go-s">اختر الفريق الذي تريد فتح صفحته.</p><div class="my-go-l"></div>'
+        +'<button type="button" class="my-go-e">تعديل الفرق المفضلة</button></div></div>';
+      document.body.appendChild(go);
+      go.addEventListener('click',function(e){ if(e.target===go||e.target.closest('.lt-pop-x')) goShut(); });
+      go.querySelector('.my-go-e').addEventListener('click',function(){ var f=goFrom; goShut(); open(f); });
+      document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&go&&!go.hidden) goShut(); });
+    }
+    var l=go.querySelector('.my-go-l'), here=location.pathname.replace(/\.html$/,''); l.innerHTML='';
+    list().forEach(function(s){
+      var a=document.createElement('a'); a.className='my-go-a'; a.href='/team/'+s;
+      if(here==='/team/'+s){ a.classList.add('on'); a.setAttribute('aria-current','page'); }
+      var b=document.createElement('bdi'); b.textContent=nameOf(s); a.appendChild(b);
+      var i=document.createElement('span'); i.setAttribute('aria-hidden','true'); i.textContent='←'; a.appendChild(i);
+      l.appendChild(a);
+    });
+    goFrom=from; go.hidden=false; document.documentElement.classList.add('lt-lock');
+    var first=l.querySelector('a'); if(first&&first.focus) first.focus();
+  }
   if(mt) mt.addEventListener('click',function(ev){
-    if(ok(get())) return;                 /* a followed club: the link opens its page */
-    ev.preventDefault(); open(mt);
+    var n=list().length;
+    if(n===1) return;                     /* one followed club: the link opens its page */
+    ev.preventDefault();
+    if(n>1) goOpen(mt); else open(mt);
   });
   if(!ok(get()) && location.hash==='#pick') open(star);
 })();
