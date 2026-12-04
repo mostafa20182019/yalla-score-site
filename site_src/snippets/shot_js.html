@@ -113,6 +113,13 @@
       c.fillStyle='#fff'; c.beginPath(); c.arc(W-PAD-58,HEAD/2,58,0,6.2832); c.fill();
       contain(c,pics.icon,W-PAD-58-36,HEAD/2-36,72);
       tx=W-PAD-116-26;
+    } else if(pics.ico){
+      /* a league with no emblem (the Egyptian league): the flag the site
+         shows beside its name, in the same white disc (2026-12-04) */
+      c.fillStyle='#fff'; c.beginPath(); c.arc(W-PAD-58,HEAD/2,58,0,6.2832); c.fill();
+      c.save(); c.font=EMOJI_FONT.replace('24px','66px'); c.textAlign='center'; c.fillStyle='#000';
+      c.fillText(pics.ico,W-PAD-58,HEAD/2+4); c.restore();
+      tx=W-PAD-116-26;
     }
     c.textAlign='right'; c.fillStyle='#fff';
     c.fillText(fit(c,info.label,'900',62,36,tx-PAD),tx,HEAD/2-26);
@@ -669,8 +676,38 @@
     if(job) job.ev=k==='x'?'xi_img':(k==='m'?'match_img':(k==='c'?'club_img':'shot_img'));
     run(btn,job);
   }
+  var EMOJI_FONT='24px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+  /* does this device DRAW the flag? Windows writes the two letters «EG»
+     instead - then the head stays without a disc, as before */
+  function drawsFlag(s){
+    try{
+      var k=document.createElement('canvas'); k.width=k.height=32;
+      var x=k.getContext('2d'); x.font=EMOJI_FONT; x.textBaseline='middle'; x.textAlign='center';
+      x.fillText(s,16,16);
+      var d=x.getImageData(0,0,32,32).data;
+      for(var i=0;i<d.length;i+=4){
+        if(d[i+3]>40&&(Math.abs(d[i]-d[i+1])>24||Math.abs(d[i+1]-d[i+2])>24)) return true;
+      }
+    }catch(e){}
+    return false;
+  }
+  /* the flag of the league this button belongs to: the one in its own block,
+     else the page's only one (a page of several leagues gives none) */
+  function flagOf(btn){
+    try{
+      var box=btn&&btn.closest&&btn.closest('.comp,.ltable,.fx-block');
+      var e=box&&box.querySelector('.lg-ico'), s=e?txt(e):'';
+      if(!s){
+        var seen={}, all=[].slice.call(document.querySelectorAll('.lg-ico')).map(txt)
+          .filter(function(v){ if(!v||seen[v]) return false; seen[v]=1; return true; });
+        if(all.length===1) s=all[0];
+      }
+      return s&&drawsFlag(s)?s:'';
+    }catch(e){ return ''; }
+  }
   function run(btn,job,then){
     if(!job) return;
+    var ico=job.icon?'':flagOf(btn);
     var seen={}, keys=job.urls.filter(function(u){ if(!u||seen[u]) return false; seen[u]=1; return true; });
     btn.disabled=true;
     var fonts=(document.fonts&&document.fonts.load)
@@ -685,7 +722,7 @@
       if(!/^\/[A-Za-z0-9\/_-]*$/.test(path)) path='/';
       job.info.addr='elgoon.com'+(path==='/'?'':path);
       var say=(job.say||job.info.label||'')+' '+location.origin+path+'?s=img';
-      job.draw(job.info,{icon:r[1],logo:r[2],crest:crest});
+      job.draw(job.info,{icon:r[1],ico:ico,logo:r[2],crest:crest});
       cv.toBlob(function(blob){
         btn.disabled=false;
         if(blob){ if(then) then(); open(blob,job.name,say); if(job.ev) hit(job.ev); }

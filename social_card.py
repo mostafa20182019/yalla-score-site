@@ -167,6 +167,51 @@ def render_question(ev):
 RENDER = {"night-number": render_number, "goon-question": render_question}
 
 
+def render_scenario(ev, out=None):
+    """«الجولة N: اختر نتائجك» as a card (2026-12-04; the post was text only).
+    ev = story_social.round_scenario()'s event: competition, round, table
+    (the top three: pos, team, pts), link. Every word is the approved post's
+    own - the round, the three clubs and their points, «اختر نتائج الجولة
+    وشاهد الترتيب بعدها» - and the address is the calculator's page."""
+    import story_social as SS
+    from site_lib.names import comp_label
+    c = _Canvas("حاسبة الترتيب")
+    c.centre(W // 2, 170, f"الجولة {ev['round']}", c.FC.font("ExtraBold", 130))
+    label = comp_label(ev["competition"])
+    c.centre(W // 2, 350, label, c.fit(label, "ExtraBold", 64, W - 120, 34), GOLD)
+    c.centre(W // 2, 450, "تبدأ غدًا", c.FC.font("Bold", 40), SOFT)
+    rows = (ev.get("table") or [])[:3]
+    rh, y0 = 140, 545
+    for i, r in enumerate(rows):
+        y = y0 + i * rh
+        cy = y + (rh - 22) // 2
+        c.rrect([40, y, W - 40, y + rh - 22], 28, (255, 255, 255, 30), (255, 255, 255, 70), 2)
+        c.rrect([W - 40 - 26 - 84, cy - 42, W - 40 - 26, cy + 42], 22, (255, 255, 255, 240))
+        c.mid(W - 40 - 26 - 42, cy, str(r.get("pos") or i + 1), c.FC.font("ExtraBold", 54), INK)
+        pts = SS._pts(r.get("pts"))
+        fp = c.FC.font("ExtraBold", 44)
+        pw = c.d.textlength(c.FC.ar(pts), font=fp)
+        c.left(40 + 34, cy - 30, pts, fp, GOLD)
+        edge = W - 40 - 26 - 84 - 26
+        fn = c.fit(r["team"], "ExtraBold", 56, edge - (40 + 34 + pw + 30), 28)
+        c.right(edge, cy - fn.size * 0.62, r["team"], fn)
+    c.centre(W // 2, 1000, "اختر نتائج الجولة", c.FC.font("ExtraBold", 76))
+    c.centre(W // 2, 1110, "وشاهد الترتيب بعدها", c.FC.font("ExtraBold", 54), GOLD)
+    addr = str(ev.get("link") or "").split("://")[-1].split("#")[0].split("?")[0]
+    if addr:
+        c.mid(W // 2, 1215, addr, c.FC.font("Bold", 36), SOFT)
+    c.foot("الترتيب قبل الجولة")
+    if out:
+        c.img.save(out, "JPEG", quality=90, optimize=True)
+    return c.img
+
+
+def render_scenario_bytes(ev):
+    buf = io.BytesIO()
+    render_scenario(ev).save(buf, "JPEG", quality=90, optimize=True)
+    return buf.getvalue()
+
+
 def render(ev, out=None):
     img = RENDER[ev["kind"]](ev)
     if out:

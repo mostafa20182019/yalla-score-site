@@ -1493,6 +1493,13 @@ MONTH_KINDS = ("club-fixtures-month",)
 
 def month_on():
     return (os.environ.get("FB_MONTH", "") or "").strip().lower() == "on"
+
+
+def scenario_card_on():
+    """FB_SCENARIO_CARD = on: the round scenario goes out as a card
+    (social_card.render_scenario) with its text as the caption. Off (the
+    default): the text post, as before."""
+    return (os.environ.get("FB_SCENARIO_CARD", "") or "").strip().lower() == "on"
 FACTS_DAILY_MAX = 3
 
 
@@ -1591,6 +1598,14 @@ def post_event(token, ev):
         try:
             import fixtures_card as XFix
             return post_photo(token, XFix.render_bytes(ev), event_text(ev))
+        except Exception as e:  # noqa: BLE001
+            print(f"{ev['kind']} {ev['ref']}: card failed ({e}) - posting the text")
+    # «الجولة N: اختر نتائجك» as a card - a new LOOK for an approved post, so
+    # its own switch (FB_SCENARIO_CARD) until he has seen a real one
+    if ev.get("kind") == "round-scenario" and scenario_card_on():
+        try:
+            import social_card as SCard
+            return post_photo(token, SCard.render_scenario_bytes(ev), event_text(ev))
         except Exception as e:  # noqa: BLE001
             print(f"{ev['kind']} {ev['ref']}: card failed ({e}) - posting the text")
     # «رقم الليلة» and «سؤال الجون» as a CARD (social_card.py) with the text as

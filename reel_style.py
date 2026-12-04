@@ -352,6 +352,9 @@ class Reel:
         self.q2 = fit_text(q[1], "ExtraBold", 140, ACC, 1000)
         self.opts = [fit_text(o, "ExtraBold", 80, INK, 320) for o in cfg["options"]]
         self.cta = fit_text("اكتب رأيك في الكومنتات", "Bold", 64, WHITE, 1000)
+        # the address on the last frame (2026-12-04): a reel has no link, the
+        # other reels close on it (moment_reel's cta scene) and this one did not
+        self.addr = text_img("elgoon.com", "ExtraBold", 56, WHITE)
         tb = cfg["table"]
         self.tab_t = fit_text(tb["title"], "ExtraBold", 96, WHITE, 1000) if tb else None
         self.zone_t = text_img("منطقة الهبوط", "ExtraBold", 54, (255, 110, 125))
@@ -530,6 +533,7 @@ class Reel:
             paste_c(img, pill(360, 140, WHITE), x, 1000, a)
             paste_c(img, o, x, 1000, a)
         paste_c(img, text_img("ولا", "ExtraBold", 70, WHITE), W / 2, 1000, lin((b - q - 2.5) * 3))
+        paste_c(img, self.addr, W / 2, 1160, lin((b - q - 3.5) * 3))
         paste_c(img, self.cta, W / 2, 1260, lin((b - q - 4) * 3))
         a = lin((b - q - 4.5) * 3)
         if a > 0:
