@@ -539,7 +539,9 @@ class Reel:
         if a > 0:
             ar_ = Image.new("RGBA", (120, 90), (0, 0, 0, 0))
             ImageDraw.Draw(ar_).polygon([(10, 10), (110, 10), (60, 80)], fill=ACC)
-            paste_c(img, ar_, W / 2, 1330 + 18 * math.sin(b * math.pi), alpha=a)
+            # 1365, not 1330: the arrow sat on the line above it (user, 2026-12-04);
+            # its lowest point (1428) stays above the stripes and the safe line (1440)
+            paste_c(img, ar_, W / 2, 1365 + 18 * math.sin(b * math.pi), alpha=a)
         return img
 
 
