@@ -244,23 +244,126 @@ export function parseStats(doc, homeId) {
   }
   return Object.keys(out.h).length && Object.keys(out.a).length ? out : null;
 }
-async function gameStats(gid, homeId) {
+async function statsDoc(gid) {
   try {
     const r = await fetch(
       `https://webws.365scores.com/web/game/stats/?appTypeId=5&langId=27&timezoneName=Africa/Cairo&games=${gid}`,
       { headers: S365_HEADERS, cf: { cacheTtl: 20, cacheEverything: true } });
     if (!r.ok) return null;
-    return parseStats(await r.json(), homeId);
+    return await r.json();
   } catch (e) { return null; }
+}
+
+/* ==========================================================================
+ * «آخر ما حدث» - LIVE MOMENTS (2026-12-05).
+ *
+ * The owner: «لما اضغط على مباراة شغالة... يظهرلى احداث المباراة زى رمية تماس
+ * لبرشلونة، كورنر لسيلتا فيجو» - then «ابنيه من غير رميات التماس».
+ * The feed names only goals, cards and changes as events; its moment-by-moment
+ * strip is a licensed third-party widget and is not ours to use. What it DOES
+ * give is a counter per team (corners, offsides, shots on target, the post,
+ * free kicks). A counter that rises between two reads close together is a
+ * moment: «ركنية لصالح سيلتا فيجو».
+ *
+ * WHAT IS NEVER SAID
+ *  - a moment whose time we do not know: the first read of a game, or a read
+ *    after a gap (nobody had the page open), only takes the numbers down;
+ *  - a jump of more than MOMENT_JUMP at once (the feed catching up);
+ *  - a shot on target that was the goal (the timeline has the goal), and the
+ *    free kick an offside flag gives (the offside line says it);
+ *  - a moment the feed took back: a counter that drops removes its line.
+ * The minute is the FEED's minute at the read that saw the rise - up to about
+ * forty seconds after the moment itself.
+ *
+ * One moment = (kind, side, its number in the match): corner 3 of the home
+ * side exists once, whichever data centre saw it first. D1 keeps one row a
+ * game (live_moments: the log), written only when the log changes; the last
+ * numbers READ live in the edge cache for MOMENT_SEEN_SEC - that is the «two
+ * reads close together» test, and it costs no D1 write.
+ * ======================================================================== */
+export const MOMENT_KEYS = { 8: "co", 9: "of", 4: "so", 25: "po", 13: "fk" };
+export const MOMENT_JUMP = 2, MOMENT_KEEP = 40, MOMENT_SEEN_SEC = 90;
+export function momentCounts(doc, homeId) {
+  const out = { h: {}, a: {} };
+  if (homeId == null) return null;
+  for (const t of (doc || {}).statistics || []) {
+    const k = MOMENT_KEYS[t.id];
+    if (!k) continue;
+    const v = statNum(t.value);
+    if (v != null && Number.isInteger(v) && v >= 0) out[t.competitorId === homeId ? "h" : "a"][k] = v;
+  }
+  return Object.keys(out.h).length && Object.keys(out.a).length ? out : null;
+}
+// prev = the numbers of the last read {n, hs, as} (null = none close enough),
+// cur = this read {n, hs, as, min}, log = the stored lines [{k, s, n, m}].
+// Returns the new log (the same array object when nothing changed).
+export function momentDiff(prev, cur, log) {
+  let out = log || [];
+  const drop = (f) => { const l = out.filter(f); if (l.length !== out.length) out = l; };
+  for (const s of ["h", "a"]) {
+    const o = s === "h" ? "a" : "h";
+    for (const k of Object.values(MOMENT_KEYS)) {
+      const now = (cur.n[s] || {})[k];
+      if (now == null) continue;
+      // the feed took a moment back: its line goes, read after a gap or not
+      drop((e) => !(e.k === k && e.s === s && e.n > now));
+      if (!prev) continue;
+      const was = (prev.n[s] || {})[k];
+      if (was == null || now <= was || now - was > MOMENT_JUMP) continue;
+      if (k === "so" && (s === "h" ? cur.hs > prev.hs : cur.as > prev.as)) continue;
+      if (k === "fk" && ((cur.n[o] || {}).of || 0) > ((prev.n[o] || {}).of || 0)) continue;
+      for (let n = was + 1; n <= now; n++) {
+        if (out.some((e) => e.k === k && e.s === s && e.n === n)) continue;
+        if (out === (log || [])) out = out.slice();
+        out.push({ k, s, n, m: cur.min || "" });
+      }
+    }
+  }
+  if (out.length > MOMENT_KEEP) out = out.slice(-MOMENT_KEEP);
+  return out;
+}
+const MOMENT_SCHEMA = "CREATE TABLE IF NOT EXISTS live_moments (game_id INTEGER PRIMARY KEY, log TEXT, at INTEGER)";
+let momentsReady = false;
+// The lines to serve for one game, after taking this read into account.
+// Any failure = no lines (the page then shows none): never a guess.
+export async function moments(env, cache, gid, cur) {
+  try {
+    if (!env || !env.DB || !cur || !cur.n) return [];
+    if (!momentsReady) { await env.DB.prepare(MOMENT_SCHEMA).run(); momentsReady = true; }
+    const key = new Request(`https://elgoon.com/live/mo-seen/${gid}`);
+    let prev = null;
+    if (cache) {
+      const hit = await cache.match(key);
+      if (hit) { try { prev = await hit.json(); } catch (e) { prev = null; } }
+    }
+    const row = await env.DB.prepare("/*mo_get*/ SELECT log FROM live_moments WHERE game_id = ?").bind(gid).first();
+    let log = [];
+    try { log = row && row.log ? JSON.parse(row.log) : []; } catch (e) { log = []; }
+    if (!Array.isArray(log)) log = [];
+    // only a game in play says anything; the numbers are taken down either way
+    const next = cur.play ? momentDiff(prev, cur, log) : log;
+    if (next !== log) {
+      await env.DB.prepare("/*mo_put*/ INSERT INTO live_moments (game_id, log, at) VALUES (?, ?, ?) " +
+                           "ON CONFLICT(game_id) DO UPDATE SET log = excluded.log, at = excluded.at")
+        .bind(gid, JSON.stringify(next), Date.now()).run();
+      await env.DB.prepare("/*mo_purge*/ DELETE FROM live_moments WHERE at < ?").bind(Date.now() - STATE_KEEP_MS).run();
+    }
+    if (cache && cur.play) {
+      await cache.put(key, new Response(JSON.stringify({ n: cur.n, hs: cur.hs, as: cur.as }), {
+        headers: { "content-type": "application/json", "cache-control": `public, max-age=${MOMENT_SEEN_SEC}` } }));
+    }
+    return next;
+  } catch (e) { return []; }
 }
 
 export async function gameEvents(gid) {
   try {
-    const [r, sr] = await Promise.all([
+    const [r, sdoc] = await Promise.all([
       fetch(`https://webws.365scores.com/web/game/?appTypeId=5&langId=27&gameId=${gid}`,
             { headers: S365_HEADERS, cf: { cacheTtl: 12, cacheEverything: true } }),
-      gameStats(gid, null).then((s) => s, () => null),
+      statsDoc(gid),
     ]);
+    const sr = sdoc ? parseStats(sdoc, null) : null;
     if (!r.ok) return null;
     const game = (await r.json()).game || {};
     if (!game.id || !LIVE_COMPS.split(",").includes(String(game.competitionId))) return null;
@@ -334,9 +437,18 @@ export async function gameEvents(gid) {
     }
     // the stats reply names its own home; re-read it against THIS game's
     const stats = sr && (sr.h || sr.a) ? sr : null;
+    // what «آخر ما حدث» needs from this read (moments(), taken off the reply
+    // by the route): the counters, the score, the feed's minute, and whether
+    // the ball is in play (live and not the break)
+    const lf = game.statusGroup === 3 ? liveFields(game) : null;
+    const mn = momentCounts(sdoc, home.id);
+    const _mo = mn && home.score != null && (game.awayCompetitor || {}).score != null
+      ? { n: mn, hs: Math.round(home.score), as: Math.round(game.awayCompetitor.score),
+          min: lf && MINUTE_RE.test(lf.min || "") ? lf.min : "",
+          play: !!lf && lf.min !== "استراحة" && MINUTE_RE.test(lf.min || "") } : null;
     return { id: game.id, live: game.statusGroup === 3, cards, subs,
              ...(Object.keys(lineups).length ? { lineups } : {}),
-             ...(stats ? { stats } : {}) };
+             ...(stats ? { stats } : {}), _mo };
   } catch (e) { return null; }
 }
 
@@ -1616,6 +1728,11 @@ export default {
       const hit = await cache.match(key);
       if (hit) return hit;
       const ev = await gameEvents(evPath[1]);
+      if (ev) {
+        const cur = ev._mo; delete ev._mo;
+        const mo = await moments(env, cache, Number(evPath[1]), cur);
+        if (mo.length) ev.mo = mo;
+      }
       const res = new Response(JSON.stringify(ev ? { ok: true, ts: Date.now(), ...ev } : { ok: false }), {
         headers: { "content-type": "application/json; charset=utf-8",
                    "cache-control": ev ? "public, max-age=10, s-maxage=20" : "no-store",

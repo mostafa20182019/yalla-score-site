@@ -351,6 +351,46 @@
     var useEv=(EV.cards.length+EV.subs.length)>=baked;
     paintStats(hero,g,EV);
     paintPitch(hero,g,EV,useEv);
+    paintMoments(hero,g,EV);
+  }
+  /* «آخر ما حدث» (2026-12-05, the owner: «يظهرلى احداث المباراة... كورنر لسيلتا
+     فيجو»). The worker turns a counter of the feed that rises (corners,
+     offsides, shots on target, the post, free kicks - no throw-ins, his
+     word) into a line: ev.mo = [{k, s, n, m}], oldest first. Here: the last
+     MO_SHOW, newest on top, only while the match is live. No lines = no box.
+     MO_ON: the box is shown only to a browser that opened a page with ?mo=1
+     once - until the owner has seen it on a real match and said yes. */
+  var MO_ON=false,MO_SHOW=6;
+  try{
+    if(/[?&]mo=1(&|$)/.test(location.search))localStorage.setItem('elgoonMo','1');
+    if(/[?&]mo=0(&|$)/.test(location.search))localStorage.removeItem('elgoonMo');
+    MO_ON=localStorage.getItem('elgoonMo')==='1';
+  }catch(e){}
+  var MO_TXT={co:'ركنية لصالح ',of:'تسلل على ',so:'تسديدة على المرمى من ',po:'كرة في القائم من ',fk:'ركلة حرة لصالح '};
+  function paintMoments(hero,g,ev){
+    var sec=document.querySelector('.mmo');
+    var mo=MO_ON&&g.live&&ev.mo&&ev.mo.length?ev.mo:null;
+    if(!mo){if(sec)sec.parentNode.removeChild(sec);return;}
+    var row=hero.querySelector('[data-lv]')||hero;
+    var hn=row.getAttribute('data-h')||'',an=row.getAttribute('data-a')||'';
+    var li='';
+    mo.slice(-MO_SHOW).reverse().forEach(function(e,i){
+      if(!MO_TXT[e.k])return;
+      var home=(e.s==='h')!==!!g.sw;
+      li+='<li class="mo-i'+(i?'':' mo-new')+' mo-'+(home?'h':'a')+'">'
+        +'<span class="mo-m">'+(e.m?escH(e.m):'')+'</span>'
+        +'<span class="mo-t">'+MO_TXT[e.k]+'<bdi>'+escH(home?hn:an)+'</bdi></span></li>';
+    });
+    if(!li){if(sec)sec.parentNode.removeChild(sec);return;}
+    if(!sec){
+      hero.insertAdjacentHTML('afterend','<section class="minfo mmo"><h2>آخر ما حدث</h2><ol class="mo-l"></ol>'
+        +'<p class="hintline">تُكتب من أرقام المباراة لحظة تغيّرها، وقد تتأخر نحو نصف دقيقة. المصدر: 365scores.</p></section>');
+      sec=document.querySelector('.mmo');
+    }
+    var ol=sec.querySelector('.mo-l');
+    if(ol.getAttribute('data-ls')===li)return;
+    ol.setAttribute('data-ls',li);
+    ol.innerHTML=li;
   }
   /* replay the CSS animation on an element that may already carry the class:
      removing it is not enough, the browser needs a reflow in between. */

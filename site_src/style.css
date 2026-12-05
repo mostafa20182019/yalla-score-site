@@ -1106,6 +1106,15 @@ button.dn-label::after{content:"▾";margin-inline-start:6px;font-size:.8em;colo
 /* the running clock (2026-12-05): digits of one width so 42:31 does not
    wobble as it counts, and always read left to right (45+1:18) */
 [data-ck]{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+/* «آخر ما حدث» on a live match page (2026-12-05) */
+.mmo .mo-l{list-style:none;margin:0;padding:0}
+.mo-i{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line,#e2e8f0);font-weight:700}
+.mo-i:last-child{border-bottom:0}
+.mo-m{flex:0 0 3.2em;text-align:center;direction:ltr;font-size:.8rem;font-weight:800;color:var(--muted);
+  font-variant-numeric:tabular-nums}
+.mo-t{flex:1;color:var(--muted)}
+.mo-new .mo-t{color:var(--ink);font-weight:800}
+.mo-new .mo-m{color:#e11d48}
 /* mobile-only slim top banner */
 .ad-top{display:none}
 @media(max-width:900px){
