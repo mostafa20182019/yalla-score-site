@@ -27,7 +27,16 @@ NT_SCOPE = ("Africa Cup of Nations Qualification",)
 # بيراميدز, from 27 Nov 2026). Add the Sudanese league here the day
 # fetch_data.py fetches it (365scores 5481; its 2026-27 season had no
 # fixtures in the feed on 2026-11-13).
-SUDAN_SCOPE = ("CAF Champions League", "Sudan Premier League")   # the league since 2026-12-03
+#
+# 2026-12-05: the league is OUT of the club's scope again. The feed gives the
+# side Al Hilal fields in the Sudanese league the first team's own name and id
+# (12778), but that side is the reserves while the first team plays the
+# Champions League abroad: on 5 Dec the feed had «الهلال السوداني» at 15:00 in
+# the league AND at 21:00 in Morocco, and the form post mixed the two (a 4-0
+# league win in the first team's run, a reserve match as its next match).
+# The league keeps its own pages and table; the club's own lines (page, form,
+# next match, cards, notifications, reels) are the first team only.
+SUDAN_SCOPE = ("CAF Champions League",)
 
 TICKER_TEAMS = [
     ("Real Madrid", None), ("FC Barcelona", None), ("Manchester United", None),

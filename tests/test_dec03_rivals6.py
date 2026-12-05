@@ -59,8 +59,9 @@ ck("its name is matched exactly: never one of the league's four namesakes",
    _team_match(mk, M(N, "الفجر الأبيض", "المريخ"))
    and not any(_team_match(mk, M(N, x, "أم مغد")) for x in ("المريخ الأبيض", "المريخ بورتسودان", "المريخ خشم القربة", "مريخ كوستي")))
 ck("its news never rides the bare «المريخ»", "المريخ" not in mk["news_tokens"])
-ck("الهلال السوداني plays in the league too, and still is not the Saudi الهلال",
-   _team_match(by["al-hilal-sudan"], M(N, "السهم الدامر", "الهلال السوداني"))
+ck("الهلال السوداني: the league side is the reserves (2026-12-05), not the club's; nor the Saudi الهلال",
+   not _team_match(by["al-hilal-sudan"], M(N, "السهم الدامر", "الهلال السوداني"))
+   and _team_match(by["al-hilal-sudan"], M("CAF Champions League", "الهلال السوداني", "حوريا"))
    and not _team_match(by["al-hilal-sudan"], M("Saudi Pro League", "الهلال", "الفتح"))
    and not _team_match(by["al-hilal-sudan"], M(N, "هلال المناقل", "الهلال كريمة")))
 ck("a Sudanese league match gets no preview and no report (the feed has no scorers)",
