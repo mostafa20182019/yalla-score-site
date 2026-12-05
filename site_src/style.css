@@ -1103,6 +1103,9 @@ button.dn-label::after{content:"▾";margin-inline-start:6px;font-size:.8em;colo
 .mpen b{color:var(--ink);font-weight:900}
 .lv-min{display:inline-block;font-size:.72rem;font-weight:800;color:#e11d48;
   margin-inline-start:8px;direction:ltr;unicode-bidi:embed;vertical-align:middle}
+/* the running clock (2026-12-05): digits of one width so 42:31 does not
+   wobble as it counts, and always read left to right (45+1:18) */
+[data-ck]{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
 /* mobile-only slim top banner */
 .ad-top{display:none}
 @media(max-width:900px){

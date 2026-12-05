@@ -48,7 +48,7 @@
     [c.nx,c.ls].forEach(function(m){ if(!url&&m&&m.u&&norm(m.h)===norm(g.h)&&norm(m.a)===norm(g.a)) url=m.u; });
     var inner='<span class="tc-lv-p'+(g.live?' on':'')+'">'+(g.live?'مباشر الآن':'انتهت للتو')+'</span>'
       +'<span class="tc-lv-m"><bdi>'+esc(g.h)+'</bdi> <b>'+esc(g.hs)+' - '+esc(g.as)+'</b> <bdi>'+esc(g.a)+'</bdi></span>'
-      +(g.live&&g.min?'<span class="tc-lv-min">'+esc(g.min)+'</span>':'');
+      +(g.live&&g.min?'<span class="tc-lv-min" data-ck="'+esc(g.id)+'">'+esc(g.min)+'</span>':'');
     return url?'<a class="tc-live" href="'+esc(url)+'">'+inner+'</a>':'<div class="tc-live">'+inner+'</div>';
   }
   function paintLive(){

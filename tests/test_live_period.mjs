@@ -36,15 +36,18 @@ ck("the break is still the break", liveFields({ statusText: "شوط", shortStatu
 
 console.log("2. the page's minute clock");
 const js = fs.readFileSync(new URL("../site_src/snippets/live_js.html", import.meta.url), "utf8");
-const m = js.match(/var CAP=\{[^}]*\};\s*function calcMin\(g,at\)\{[\s\S]*?\n  \}/);
+const m = js.match(/var CAP=\{[^}]*\};[\s\S]*?function calcMin\(g,at\)\{[\s\S]*?\n  \}/);
 ck("calcMin is found in live_js.html", !!m);
 if (m) {
   const calc = new Function(`var STALE=150000; ${m[0]}; return calcMin;`)();
   const at = Date.now();                       // no time has passed: the minute is the feed's
   const show = (hf, gt) => { const x = { live: true, min: "", gt, hf }; calc(x, at); return x.min; };
   ck("in play: the minute itself", show(1, 30) === "30'" && show(2, 70) === "70'" && show(3, 97) === "97'" && show(4, 112) === "112'");
-  ck("past the end of a period: that period's own cap",
-     show(1, 47) === "45+" && show(2, 93) === "90+" && show(3, 107) === "105+" && show(4, 122) === "120+");
+  // 2026-12-05: the feed's OWN minute past the end is added time and is counted
+  ck("past the end of a period: the added minutes after that period's own cap",
+     show(1, 47) === "45+2'" && show(2, 93) === "90+3'" && show(3, 107) === "105+2'" && show(4, 122) === "120+2'");
+  const est = { live: true, min: "", gt: 45, hf: 1 }; calc(est, at - 120000);
+  ck("a minute only OUR estimate carried past the end stays the bare cap", est.min === "45+");
   ck("extra time never shows «45+» again", ![91, 97, 104, 108, 119].some(mm => show(mm > 105 ? 4 : 3, mm) === "45+"));
   ck("an old cached reply with no period: the cap is read off the minute, not assumed to be 45",
      show(0, 97) === "97'" && show(0, 30) === "30'" && show(undefined, 112) === "112'");

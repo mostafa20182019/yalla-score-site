@@ -28,11 +28,13 @@
       var g=hit.g, d=r.getAttribute('data-fd')||'';
       if(g.d&&d&&g.d!==d) return;
       var hs=hit.sw?g.as:g.hs, as_=hit.sw?g.hs:g.as;
-      var sig=(g.live?'L':'F')+hs+'-'+as_+(g.live?g.min||'':'');
+      /* the minute's own text is the ticker's (LIVE_JS, [data-ck]): the row
+         is rebuilt only when it gains or loses one */
+      var sig=(g.live?'L':'F')+hs+'-'+as_+(g.live&&g.min?'m':'');
       if(r.__sig===sig) return; r.__sig=sig;
       var mid=r.querySelector('.fx-mid,.fx-sc,.fx-time'); if(!mid) return;
       var html=g.live
-        ?'<span class="fx-mid">'+pill(hs,as_)+'<i class="fx-lv">'+(g.min?'مباشر '+esc(g.min):'مباشر')+'</i></span>'
+        ?'<span class="fx-mid">'+pill(hs,as_)+'<i class="fx-lv">'+(g.min?'مباشر <span data-ck="'+esc(g.id)+'">'+esc(g.min)+'</span>':'مباشر')+'</i></span>'
         :pill(hs,as_);
       mid.insertAdjacentHTML('beforebegin',html); mid.parentNode.removeChild(mid);
       r.classList.toggle('fx-live',!!g.live);

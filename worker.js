@@ -87,12 +87,30 @@ export function period(g) {
   return gt > 45 && ss !== "1" ? 2 : 1;
 }
 
+// THE CLOCK IN SECONDS (ps, 2026-12-05 - the owner: «عايز المباراة اللى شغالة
+// لايف تعد بالثوانى... والوقت الضايع يعد برضه»). The game page carries
+// preciseGameTime {minutes, seconds, autoProgress, clockDirection}; the list
+// does not. Measured live the same evening: 42:31 while gameTime says 43, and
+// in stoppage either 45:18 (gameTime 46, «45+1'») or - a match the feed does
+// not time past the half - 45:00 held. ps = the whole clock in seconds, and 0
+// (= no seconds, the page keeps the minute) unless the clock is one that runs
+// forward by itself AND agrees with the feed's own minute. Never in the break.
+export function preciseSecs(g) {
+  const p = g.preciseGameTime;
+  if (!p || p.autoProgress !== true || p.clockDirection !== 1) return 0;
+  const m = Number(p.minutes), s = Number(p.seconds), gt = Number(g.gameTime) || 0;
+  if (!Number.isInteger(m) || !Number.isInteger(s) || m < 0 || s < 0 || s > 59) return 0;
+  if (!(gt > 0) || Math.abs(m + 1 - gt) > 1) return 0;
+  return m * 60 + s;
+}
+
 export function liveFields(g) {
   const ht = halfTime(g);
   return {
     min: ht ? "استراحة" : (g.gameTimeDisplay || ""),
     gt: !ht && g.gameTime > 0 ? g.gameTime : 0,
     hf: period(g),
+    ps: ht ? 0 : preciseSecs(g),
   };
 }
 
@@ -139,7 +157,7 @@ async function gameDetail(gid) {
       // (3 live / 4 ended); goals are usable either way
       apply: sg === 3 || sg === 4,
       live: sg === 3,
-      ...(sg === 3 ? liveFields(game) : { min: "", gt: 0, hf: 0 }),
+      ...(sg === 3 ? liveFields(game) : { min: "", gt: 0, hf: 0, ps: 0 }),
       goals: null,
       pens: sg === 4 ? pensFromStages(game) : null,
     };
@@ -435,6 +453,7 @@ async function liveScoresData() {
       if (d.apply && w.live) {
         g.hs = d.hs; g.as = d.as; g.live = d.live;
         g.min = d.min; g.gt = d.gt; g.hf = d.hf;
+        g.ps = d.live ? (d.ps || 0) : 0;   // the clock in seconds: the detail's alone
         g.ds = 1;                 // read from the DETAIL this refresh (storeApply: the stronger source)
         dt++;
       }
@@ -639,7 +658,7 @@ export const LIST_LAG_MS = 3 * 60 * 1000;
 export function forwardOnly(g, p, now, lag = LIST_LAG_MS) {
   if (!p || g.ds) return g;
   if (!p.live && g.live) {
-    g.live = false; g.hs = p.hs; g.as = p.as_; g.min = ""; g.gt = 0; g.hf = 0;
+    g.live = false; g.hs = p.hs; g.as = p.as_; g.min = ""; g.gt = 0; g.hf = 0; g.ps = 0;
     return g;
   }
   const young = p.changed_at != null && now - Number(p.changed_at) <= lag;
@@ -667,7 +686,7 @@ export function endClaim(g, p, now, confirm = END_CONFIRM_MS) {
   if (!p || !p.live || g.live || !(confirm > 0)) return g;
   if (p.first_seen != null && now - Number(p.first_seen) >= END_SURE_MS) return g;
   if (Number(p.hf) === END_CLAIM && p.changed_at != null && now - Number(p.changed_at) >= confirm) return g;
-  g.live = true; g.min = ""; g.gt = 0; g.hf = 0; g.claim = 1;
+  g.live = true; g.min = ""; g.gt = 0; g.hf = 0; g.ps = 0; g.claim = 1;
   return g;
 }
 
@@ -909,6 +928,7 @@ async function storeApply(env, fresh, now) {
     return {
       id: g.id, h: g.h, a: g.a, hs: g.hs, as: g.as, live: !!g.live,
       min: g.min || "", gt: g.gt || 0, hf: g.hf || 0, c: g.c || 0, d: g.d || "",
+      ...(g.live && g.ps > 0 ? { ps: g.ps } : {}),
       ...(g.ph != null && g.pa != null ? { ph: g.ph, pa: g.pa } : {}),
       ...(goals ? { goals } : {}),
     };

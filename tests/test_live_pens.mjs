@@ -54,11 +54,13 @@ ok("7 the browser: with no count on the page, a finished match shows the feed's 
 // the paint itself, with the snippet's own lines
 const m = js.match(/var hasP=[\s\S]*?\+pen;/);
 assert.ok(m, "the paint block is where the test expects it");
+// the minute chip is drawn by the snippet own helper (the running clock, 2026-12-05)
+const CKS = (js.match(/function ckSpan[^]*?return [^;]*;/) || [""])[0] + "}";
 const paint = (g, oldHtml) => {
   const pOld = oldHtml == null ? null : { outerHTML: oldHtml, hasAttribute: (a) => oldHtml.includes(a) };
   const mid = { querySelector: () => pOld, innerHTML: "" };
   const sc = g.hs + " - " + g.as;
-  new Function("g", "mid", "sc", m[0])(g, mid, sc);
+  new Function("g", "mid", "sc", CKS + m[0])(g, mid, sc);
   return mid.innerHTML;
 };
 const BUILT = '<span class="mpen" title="ركلات الترجيح">ترجيح <b>3 - 2</b></span>';

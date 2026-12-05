@@ -413,7 +413,8 @@
          read «مباشر الآن» until the next build) */
       var wl=e.querySelector('.tc-when');
       if(wl){
-        wl.textContent=g.live?('مباشر الآن'+(g.min?' · '+g.min:'')):'انتهت';
+        if(g.live&&g.min)wl.innerHTML='مباشر الآن · '+ckSpan('',g);
+        else wl.textContent=g.live?'مباشر الآن':'انتهت';
         e.classList.toggle('tc-live',!!g.live);
         e.classList.toggle('tc-fin',!g.live);
       }
@@ -429,7 +430,7 @@
       if(g.live){ if(hasP)pen='<span class="mpen" title="ركلات الترجيح">ترجيح <b>'+g.ph+' - '+g.pa+'</b></span>'; }
       else if(pOld&&!pOld.hasAttribute('data-lv-p'))pen=pOld.outerHTML;
       else if(hasP&&g.ph!==g.pa)pen='<span class="mpen" data-lv-p title="ركلات الترجيح">ترجيح <b>'+g.ph+' - '+g.pa+'</b></span>';
-      mid.innerHTML='<b class="score">'+sc+'</b>'+(g.live&&g.min?'<span class="lv-min">'+g.min+'</span>':'')+pen;
+      mid.innerHTML='<b class="score">'+sc+'</b>'+(g.live&&g.min?ckSpan('lv-min',g):'')+pen;
       e.classList.remove('mrow-up','mrow-live','mrow-fin');
       e.classList.add(g.live?'mrow-live':'mrow-fin');
       var pill=e.querySelector('.pill');
@@ -443,7 +444,10 @@
       /* the match page's info card: «الحالة» follows the row (2026-09-13) */
       if(e.closest&&e.closest('.mp-hero')){
         var sd=document.querySelector('[data-lv-state]');
-        if(sd){sd.textContent=g.live?('جارية الآن'+(g.min?' · '+g.min:'')):'انتهت';}
+        if(sd){
+          if(g.live&&g.min)sd.innerHTML='جارية الآن · '+ckSpan('',g);
+          else sd.textContent=g.live?'جارية الآن':'انتهت';
+        }
         paintTimeline(e,g);
         paintExtras(e,g);
       }
@@ -493,7 +497,7 @@
         +'<span class="fv-m">'+hc+'<bdi>'+hit.h+'</bdi>'
         +sPill('fv-s',hit.hs,hit.as)
         +'<bdi>'+hit.a+'</bdi>'+ac+'</span>'
-        +(hit.min?'<span class="fv-min">'+hit.min+'</span>':'');
+        +(hit.min?ckSpan('fv-min',hit):'');
       html+='</a>';
     });
     favBox.innerHTML=html;
@@ -527,12 +531,52 @@
      «45+» throughout). */
   var last=null;
   var CAP={1:45,2:90,3:105,4:120};
+  /* THE CLOCK IN SECONDS (2026-12-05, the owner: «تعد بالثوانى... والوقت الضايع
+     يعد برضه»). A game the worker read from its own page carries ps = the
+     feed's clock in seconds. CK keeps one baseline a game: {hf, ps, at}. The
+     page counts from it every second (the ticker below) and shows 42:31; past
+     the end of a period it shows the added time, 45+1:18 / 90+3:05 - but only
+     when the FEED's clock is itself past the end. A feed that holds 45:00 is
+     not timing the stoppage and neither do we: «45+», as before. A new reply
+     a few seconds behind what is on the screen does not move the clock back. */
+  var CK={};
+  var LO={1:0,2:45,3:90,4:105};
+  function two(n){return (n<10?'0':'')+n;}
+  function ckBase(g,at){
+    var cap=CAP[g.hf]*60,ps=g.ps;
+    if(!g.live||!(ps>0)||!cap||g.min==='استراحة'||ps<LO[g.hf]*60||ps>cap+1500){delete CK[g.id];return;}
+    var o=CK[g.id],now=Date.now();
+    if(o&&o.hf===g.hf&&(o.ps<cap)===(ps<cap)&&o.ps!==cap&&ps!==cap){
+      var shown=o.ps+(now-o.at)/1000,fresh=ps+(now-at)/1000;
+      if(fresh<shown&&shown-fresh<=20)return;
+    }
+    CK[g.id]={hf:g.hf,ps:ps,at:at};
+  }
+  function clock(g){
+    var b=CK[g.id];
+    if(!b||!g.live||b.hf!==g.hf)return '';
+    var c=CAP[b.hf],cap=c*60;
+    if(b.ps===cap)return c+'+';
+    var s=Math.floor(b.ps+(Date.now()-b.at)/1000);
+    if(b.ps<cap)return s>=cap?c+'+':two(Math.floor(s/60))+':'+two(s%60);
+    s-=cap;
+    return c+'+'+Math.floor(s/60)+':'+two(s%60);
+  }
   function calcMin(g,at){
     if(!g.live||g.min==='استراحة'||!(g.gt>0))return;
     if(Date.now()-at>STALE)return;        /* an old reply's minute is not advanced by guessing */
+    var ck=clock(g);
+    if(ck){g.min=ck;return;}
     var est=Math.floor(g.gt+(Date.now()-at)/60000);
     var cap=CAP[g.hf]||(est>105?120:est>90?105:est>45?90:45);   /* an old reply without the period: read it off the minute */
-    g.min=est>cap?cap+'+':est+"'";
+    /* no seconds for this game: the minute. Added time is counted when the
+       feed's OWN minute is past the end of the period (46 in a first half =
+       45+1); a minute that only our estimate carried past it stays «45+» */
+    g.min=est>cap?(CAP[g.hf]&&g.gt>cap?cap+'+'+(est-cap)+"'":cap+'+'):est+"'";
+  }
+  /* the minute as markup: data-ck = the game, so the ticker finds it */
+  function ckSpan(cls,g){
+    return '<span'+(cls?' class="'+cls+'"':'')+' data-ck="'+(g.id||'')+'">'+g.min+'</span>';
   }
   function render(){
     if(!last)return false;
@@ -578,6 +622,10 @@
          the last good one, or the rows it painted would never age out */
       if(d.ok===false){sweep();schedule(hadLive?60000:120000);return;}
       last={gs:d.games||[],at:Date.now()-age};
+      /* the seconds count from the moment the worker READ the feed: the
+         reply says how old its store snapshot was (age, seconds) */
+      var ckAt=last.at-Math.max(0,Math.min(90,Number(d.age)||0))*1000;
+      last.gs.forEach(function(g){ckBase(g,ckAt);});
       var any=render();
       if(any)grace=3;else if(grace>0)grace--;
       hadLive=any;
@@ -590,6 +638,22 @@
     if(document.visibilityState!=='visible')return;
     if(hadLive)render();else sweep();
   },20000);
+  /* the seconds: once a second, only the text of the clocks on the page
+     ([data-ck]) - no row is repainted, nothing can flash */
+  setInterval(function(){
+    if(document.visibilityState!=='visible'||!last||!hadLive)return;
+    if(Date.now()-last.at>STALE)return;
+    var els=document.querySelectorAll('[data-ck]');
+    if(!els.length)return;
+    var by={};
+    last.gs.forEach(function(g){by[g.id]=g;});
+    for(var i=0;i<els.length;i++){
+      var g=by[els[i].getAttribute('data-ck')];
+      if(!g||!g.live)continue;
+      var t=clock(g);
+      if(t){g.min=t;if(els[i].textContent!==t)els[i].textContent=t;}
+    }
+  },1000);
   function schedule(ms){clearTimeout(timer);timer=setTimeout(tick,ms);}
   document.addEventListener('visibilitychange',function(){
     if(document.visibilityState==='visible'){clearTimeout(timer);tick();}
