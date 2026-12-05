@@ -192,7 +192,37 @@
       var x=done[k], v=past[k][0], real=x[6]>x[7]?'h':x[6]<x[7]?'a':'d';
       return {r:x[1], h:x[2], a:x[3], hc:x[4], ac:x[5], hs:String(x[6]), as:String(x[7]), v:v, ok:v===real};
     });
-    if(!resBox||!mine.length) return;
+    if(!resBox) return;
+    if(!mine.length){
+      /* he came from the «انتهت الجولة» post (?f=round-result) and this
+         browser holds no picks of his (2026-12-05, the owner: «مبلاقيش
+         توقعاتي»: picks live in the browser they were made in, Facebook opens
+         its own): say so, show the round's real scores and where to pick now */
+      var dn=D.done||[];
+      if(!/[?&]f=round-result(&|$)/.test(location.search)||!dn.length) return;
+      var rl=Math.max.apply(null,dn.map(function(x){ return x[1]; }));
+      var t0=document.getElementById('calcResT'), n0=document.getElementById('calcResN'), l0=document.getElementById('calcResL'), s0=document.getElementById('calcShotR');
+      if(t0) t0.textContent='نتائج الجولة '+rl;
+      if(s0) s0.hidden=true;
+      if(n0){
+        n0.textContent='لا توجد اختيارات محفوظة لك على هذا المتصفح.';
+        var sm=el('span','calc-res-s','الاختيارات تُحفظ في المتصفح الذي اخترت منه فقط. اختر نتائج الجولة القادمة بالأسفل، وارجع بعدها من نفس المتصفح لترى كم نتيجة أصبت.');
+        n0.appendChild(sm);
+      }
+      if(l0){
+        l0.textContent='';
+        dn.filter(function(x){ return x[1]===rl; }).forEach(function(x){
+          var row=el('div','calc-rr'), mt=el('span','calc-rm'), sc=el('span','calc-rs');
+          row.appendChild(el('span','calc-rk',''));
+          mt.appendChild(el('bdi','',x[2]));
+          sc.appendChild(el('b','',String(x[6]))); sc.appendChild(el('i','','-')); sc.appendChild(el('b','',String(x[7])));
+          mt.appendChild(sc); mt.appendChild(el('bdi','',x[3]));
+          row.appendChild(mt); l0.appendChild(row);
+        });
+      }
+      resBox.hidden=false;
+      return;
+    }
     var rmax=Math.max.apply(null,mine.map(function(d){ return d.r; }));
     resRows=mine.filter(function(d){ return d.r===rmax; });
     var hit=resRows.filter(function(d){ return d.ok; }).length, n=resRows.length;

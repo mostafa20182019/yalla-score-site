@@ -1470,6 +1470,9 @@ div.shot-h{margin:0 0 10px}div.shot-h>h2{margin:0}
 .calc-res[hidden]{display:none}
 .calc-res-n{margin:0 0 8px;font-size:1.05rem;font-weight:900;color:var(--green-d)}
 .calc-rr{display:grid;grid-template-columns:28px minmax(0,1fr);gap:2px 8px;align-items:center;padding:9px 10px;border-radius:10px;margin-top:6px}
+.calc-res-s{display:block;margin-top:4px;font-size:.82rem;font-weight:600;color:var(--muted,#475569);line-height:1.7}
+.calc-shot[hidden]{display:none}
+.calc-rr{background:#f1f5f9}
 .calc-rr.ok{background:#ecfdf3}
 .calc-rr.no{background:#fef2f2}
 .calc-rk{grid-row:1/3;font-weight:900;font-size:1.1rem;text-align:center}
