@@ -41,6 +41,7 @@ W, H, FPS = 1080, 1920, 30
 BPM = 128
 BEAT = 60.0 / BPM
 MAX_BEATS = 32                       # 15.0 s: the reel cap (user rule, 2026-11-10)
+READ_BEATS = 6                       # 2.8 s to read «الأرقام بتقول إيه؟» after its last line
 SR = 44100
 
 INK = (14, 22, 48)
@@ -207,11 +208,18 @@ def timeline(cfg):
         s_after = s_punch + (2 if cfg["punch"] else 0)
     else:
         srow, s_punch, s_after = 0, s_stats, s_stats
+    # THE NUMBERS STAY ON THE SCREEN (the owner, 2026-12-05: «بعد ميخلص كتابة
+    # الارقام بتقول ايه نزود ثانيتين او تلاتة لإن انا مبلحقش اقرى اخر جزء»).
+    # They are written at the same speed; once the last line is up the scene
+    # holds READ_BEATS more - as many of them as the 15 s cap leaves room for.
+    rest = (7 if tb else 0) + 6
+    hold = max(0, min(READ_BEATS, MAX_BEATS - s_after - rest)) if st else 0
+    s_after += hold
     s_table = s_after if tb else None
     s_q = (s_table + 7) if tb else s_after
     total = s_q + 6
     return {"step": step, "stats": s_stats if st else None, "srow": srow, "punch": s_punch,
-            "table": s_table, "q": s_q, "total": total}
+            "table": s_table, "q": s_q, "total": total, "hold": hold}
 
 
 # ================================================================ drawing

@@ -98,7 +98,15 @@ m9 = {**m, "home_score": sum(1 for g in G9 if g[1] == "h"), "away_score": sum(1 
 c9 = RS.plan(m9, G9, ST2, STD, "h", ar, ((200, 16, 46), (255, 255, 255)), ("u1", "u2"))
 ck("the worst case (nine goals + numbers + verdict + table) still fits 15 s",
    RS.timeline(c9)["total"] <= RS.MAX_BEATS and RS.timeline(c9)["step"] == 0.5, RS.timeline(c9))
+# 2026-12-05 (the owner): the numbers stay up after their last line is written
+t4, tn = RS.timeline(cfg), RS.timeline({**cfg, "table": None, "stats": cfg["stats"] + [["الاستحواذ", 60, 40, "%"]]})
+ck("with no table after it the numbers scene holds 2.8 s more for reading",
+   tn["hold"] == RS.READ_BEATS == 6 and tn["q"] - tn["punch"] == 2 + 6 and tn["total"] <= RS.MAX_BEATS, tn)
+ck("with a table it holds what the 15 s cap leaves (never over it)",
+   0 < t4["hold"] <= RS.READ_BEATS and t4["table"] - t4["punch"] == 2 + t4["hold"] and t4["total"] <= RS.MAX_BEATS, t4)
+ck("the numbers are written at the same speed as before", t4["srow"] == 1 and tn["srow"] == 2 and t4["stats"] == tn["stats"] == 11)
 c0 = RS.plan({**m, "home_score": 0, "away_score": 0}, [], {}, [], "h", ar, ((200, 16, 46), (255, 255, 255)), ("", ""))
+ck("no numbers scene, no hold", RS.timeline(c0)["hold"] == 0)
 ck("a 0-0 with no stats and no table: hook, score, question - and still a reel", RS.timeline(c0)["stats"] is None
    and RS.timeline(c0)["table"] is None and RS.timeline(c0)["total"] >= 16)
 ck("each match its own key and seed (consecutive reels do not repeat one tune)",
