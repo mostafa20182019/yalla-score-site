@@ -93,6 +93,9 @@ KITS = {
     "طرابزون سبور": ("vstripes", [(123, 31, 48), (135, 206, 235)], ("solid", [(255, 255, 255)])),
     # Sudan: Al Hilal Omdurman, blue and white (2026-11-13)
     "الهلال السوداني": ("solid", [(0, 70, 160)], ("solid", [(255, 255, 255)])),
+    # Algeria: MC Alger, green and red - GREEN first (2026-12-05: on the feed's
+    # red its half of the line-up card beside Zamalek's white read as الأهلي × الزمالك)
+    "مولودية الجزائر": ("halves", [(0, 122, 61), (214, 22, 34)], ("solid", [(255, 255, 255)])),
 }
 KITS_BY_COMP = {("Saudi Pro League", "الأهلي"): ("solid", [(11, 138, 62)], ("solid", [(255, 255, 255)]))}
 NEUTRAL = ("solid", [(176, 190, 204)], ("solid", [(120, 136, 152)]))

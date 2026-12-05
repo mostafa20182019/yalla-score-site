@@ -1,14 +1,16 @@
 # -*- coding: utf-8 -*-
-r"""The line-up card (2026-10-17): the official XI drawn on a pitch.
+r"""The line-up card: the official XI (2026-10-17), since 2026-12-05 drawn as
+a team sheet - two halves in the clubs' own colours, eleven rows each.
 
     python tests/test_lineup_card.py     (from the repo root)
 
 Offline: the fixture is the real game/ detail of Man City x Ipswich
 (2026-10-17, 4742043) as 365scores served it. The rules under test: eleven
-positioned starters per side or nothing, the keeper on his own goal line
-and the striker nearest the halfway line, names from the members table with
-the feed's stray tabs stripped, colours from our kit table first, and a
-rendered card at the Facebook portrait size.
+positioned starters per side or nothing, the keeper first and the striker
+last, names from the members table with the feed's stray tabs stripped,
+colours from our kit table first and two halves that never read as one
+colour, every name drawn whole, both columns on one grid above the foot
+band, and a rendered card at the Facebook portrait size.
 """
 import io, json, os, sys, tempfile
 sys.stdout.reconfigure(encoding="utf-8")
@@ -47,15 +49,24 @@ ck("1c the keeper is on his goal line, number 1, tab stripped", gk["y"] == 0 and
 ck("1d the striker is the line nearest halfway", max(p["y"] for p in data["home"]["players"]) == 100)
 ck("1e competition label and kick-off carried", data["comp"] == "الدوري الإنجليزي" and data["start"].startswith("2026-10-17"))
 
-# geometry: home in the top half (keeper at the top), away in the bottom half
-x0, y0, x1, y1 = LC.PITCH
-my = (y0 + y1) / 2
-top = LC._place(data["home"], True)
-bot = LC._place(data["away"], False)
-ck("2a every home disc sits in the top half, every away disc in the bottom half",
-   all(y < my for _, y, _ in top) and all(y > my for _, y, _ in bot))
-ck("2b the two keepers are the farthest from halfway", min(y for _, y, _ in top) == top[0][1] and max(y for _, y, _ in bot) == bot[0][1])
-ck("2c discs stay inside the pitch", all(x0 < x < x1 and y0 < y < y1 for x, y, _ in top + bot))
+# geometry (2026-12-05, the team sheet): home in the right half, away in the
+# left, the keeper on the first row, both columns on ONE grid of eleven rows
+lay = LC.layout(data)
+top, bot = lay["home"], lay["away"]
+ck("2a eleven rows a side, the keeper first, the line nearest halfway last",
+   len(top) == 11 and len(bot) == 11 and top[0][2]["y"] == 0 and bot[0][2]["y"] == 0
+   and top[-1][2]["y"] == 100 and bot[-1][2]["y"] == 100)
+ck("2b home discs in the right half, away discs in the left",
+   all(x > LC.W / 2 for x, _, _, _ in top) and all(x < LC.W / 2 for x, _, _, _ in bot))
+ck("2c the two columns share their rows: photo beside photo", [round(y, 3) for _, y, _, _ in top] == [round(y, 3) for _, y, _, _ in bot])
+ck("2d five lines (4-2-3-1) fit above the foot band, clear of the head rule",
+   len(LC.lines_of(data["home"])) == 5
+   and all(LC.HEAD_RULE < y - LC.R and y + LC.R < LC.FOOT_Y for _, y, _, _ in top + bot),
+   f"{top[0][1]} {top[-1][1]} {LC.FOOT_Y}")
+ck("2e no disc nearer the card's edge than the margin",
+   all(LC.EDGE <= x - LC.R and x + LC.R <= LC.W - LC.EDGE for x, _, _, _ in top + bot))
+ck("2f a rule starts every line of the team but the keeper's (4-2-3-1 -> four rules)",
+   sum(1 for r in top if r[3]) == 4 and not top[0][3])
 
 # eleven on one side without positions (2026-10-20): the layout is derived
 # from the announced formation, in the feed's order, and the side is flagged
@@ -88,39 +99,104 @@ ck("3b ten starters -> None", LC.parse(broken) is None)
 ck("4a Man City takes the kit table's sky blue", LC.kit_colour(data["home"]) == (108, 171, 221))
 ck("4b Ipswich takes the feed's colour", LC.kit_colour(data["away"]) == (0, 85, 170))
 
-# the render (the bottom keeper's photo fetch fails)
+# two halves that never read as one colour (2026-12-05: مولودية الجزائر on the
+# feed's red beside Zamalek's white read as الأهلي × الزمالك)
+def sides(home, away, hcol=None, acol=None):
+    return {"comp": "", "home": {"name": home, "colour": (hcol or (None, None))[0], "alt": (hcol or (None, None))[1]},
+            "away": {"name": away, "colour": (acol or (None, None))[0], "alt": (acol or (None, None))[1]}}
+def apart(d):
+    hf, af = LC.half_fills(d)
+    return LC._dist(hf, af) >= LC.CLOSE
+mca = LC.half_fills(sides("مولودية الجزائر", "الزمالك", ("#FF0000", None), ("#FFFFFF", "#000099")))
+ck("4c مولودية الجزائر stands on its green, Zamalek on its white", mca[0][1] > mca[0][0] + 60 and mca[1] == (255, 255, 255), str(mca))
+ck("4d City and Ipswich each keep their own main colour", LC.half_fills(data) == ((108, 171, 221), (0, 85, 170)))
+two_reds = sides("الأهلي", "ليفربول")
+ck("4e two reds: the home side keeps its red, the away side moves to a colour of its OWN",
+   apart(two_reds) and LC.half_fills(two_reds)[0] == (192, 12, 36) and LC.half_fills(two_reds)[1] in LC.own_colours(two_reds["away"])[0])
+two_whites = sides("نادٍ من الفيد", "الزمالك", ("#FFFFFF", "#0A2A66"))
+ck("4f two whites: the club outside our table moves, Zamalek keeps its white (never its red band)",
+   LC.half_fills(two_whites) == ((10, 42, 102), (255, 255, 255)), str(LC.half_fills(two_whites)))
+bare = sides("نادٍ أول", "نادٍ ثانٍ", ("#D00000", None), ("#D00000", None))
+ck("4g the same colour and no second one: the neutral dark, never an invented club colour",
+   apart(bare) and LC.half_fills(bare) == ((208, 0, 0), LC.NEUTRAL_DARK), str(LC.half_fills(bare)))
+ck("4h a club outside our table owns only what the feed gives it", LC.own_colours(bare["away"]) == ([(208, 0, 0)], False))
+
+# every name whole: the widest it may be is its column, and it is shrunk to
+# fit - never cut, never ended in dots
+name_w = LC.column_x("home")[4]
+names = [p["name"] for k in ("home", "away") for p in data[k]["players"]]
+ck("4i the 22 names fit their column at a size a phone reads",
+   len(names) == 22 and all(LC.text_width(n, LC.name_font(n, name_w)) <= name_w and LC.name_font(n, name_w).size >= LC.NAME_MIN for n in names))
+long_ = "عبد الرحمن بن عبد الله العبداللاوي الكبير"
+ck("4j a very long name is shrunk until it fits", LC.text_width(long_, LC.name_font(long_, name_w)) <= name_w)
+ck("4k both columns give a name the same width", LC.column_x("home")[4] == LC.column_x("away")[4])
+club_w = 316
+one, f1 = LC.club_lines("الزمالك", club_w)
+two, f2 = LC.club_lines("النادي الرياضي القسنطيني", club_w)
+ck("4l a short club name is one line at full size", one == ["الزمالك"] and f1.size == 46)
+ck("4m a long club name goes to two lines before it shrinks under 34",
+   len(two) == 2 and " ".join(two) == "النادي الرياضي القسنطيني" and f2.size >= 34
+   and all(LC.text_width(x, f2) <= club_w for x in two), f"{two} {f2.size}")
+
+# the render (the away keeper's photo fetch fails)
 FAIL_IDS.add(bot[0][2]["athlete"])
 tmp = os.path.join(tempfile.mkdtemp(), "xi.jpg")
 LC.render(data, tmp)
+def near(px, c, tol=40):
+    return all(abs(a - b) <= tol for a, b in zip(px, c))
 with Image.open(tmp) as im:
     ck("5a the card is the Facebook portrait size", im.size == (1080, 1350), str(im.size))
-    px = im.getpixel(((x0 + x1) // 2 + 160, int(my) + 14))     # just under the halfway line, off any disc
-    ck("5b the pitch is green where no disc sits", px[1] > px[0] + 30 and px[1] > px[2] + 30, str(px))
+    r_, l_ = im.getpixel((LC.W - 16, 700)), im.getpixel((16, 700))
+    ck("5b each half is its own club's colour (City sky blue right, Ipswich blue left)",
+       near(r_, (108, 171, 221), 45) and near(l_, (0, 85, 170), 45) and LC._dist(r_, l_) > 100, f"{r_} {l_}")
+    ck("5b2 the foot band is the dark navy across both halves", near(im.getpixel((300, 1335)), LC.FOOT, 12) and near(im.getpixel((800, 1335)), LC.FOOT, 12))
 b = LC.render_bytes(data)
 ck("5c render_bytes gives a JPEG", b[:3] == b"\xff\xd8\xff" and len(b) > 50_000, str(len(b)))
 
 # the photos (2026-10-20): the keeper's disc shows his photo, a player the feed
-# has no photo of (the default silhouette) and a failed fetch keep the kit disc
+# has no photo of (the default silhouette) and a failed fetch keep the disc in
+# the club colour with the number
 with Image.open(tmp) as im:
-    kx, ky, _ = top[0]
+    kx, ky = top[0][0], top[0][1]
     ck("6a Donnarumma's disc is his photo", im.getpixel((int(kx), int(ky)))[0] > 200 and im.getpixel((int(kx), int(ky)))[1] < 60, str(im.getpixel((int(kx), int(ky)))))
-    # sampled off-centre: the centre of a numbered disc is the number itself
-    dx, dy, dp = top[1]
-    px = im.getpixel((int(dx) + 20, int(dy) + 14))
-    ck("6b a player on the default silhouette keeps the kit-coloured disc", px[2] > 180 and px[0] < 140, str(px) + " " + dp["name"])
-    bx, by, bp = bot[0]
-    px = im.getpixel((int(bx) + 20, int(by) + 14))
-    ck("6c a failed photo fetch keeps the disc too (the bottom keeper)", bp["athlete"] in FAIL_IDS and px[2] > 120 and px[0] < 60, str(px))
+    # sampled under the number: the centre of a numbered disc is the number itself
+    dx, dy, dp = top[1][0], top[1][1], top[1][2]
+    px = im.getpixel((int(dx), int(dy) + 23))
+    ck("6b a player on the default silhouette keeps the kit-coloured disc", px[2] > 180 and px[0] < 150, str(px) + " " + dp["name"])
+    bx, by, bp = bot[0][0], bot[0][1], bot[0][2]
+    px = im.getpixel((int(bx), int(by) + 23))
+    ck("6c a failed photo fetch keeps the disc too (the away keeper)", bp["athlete"] in FAIL_IDS and px[2] > 100 and px[0] < 60, str(px))
 ck("6d the default silhouette was fetched once, under athlete 0, and every starter once", sum(u.endswith("/Athletes/0") for u in fetched) == 1 and len(set(fetched)) == 23, str(len(set(fetched))))
 ck("6e --no-photos / photos_on=False never fetches", (fetched.clear(), LC.render_bytes(data, photos_on=False), len(fetched))[2] == 0)
 der = os.path.join(tempfile.mkdtemp(), "xi_derived.jpg")
 LC.render(dd, der, photos_on=False)
 ck("6f a derived card renders at the same size", Image.open(der).size == (1080, 1350))
 
-# the two forwards never meet at halfway: the top side's name hangs towards
-# the line, so its forward line stops short of the bottom side's
-ty = max(y for _, y, _ in top); by_ = min(y for _, y, _ in bot)
-ck("7 the halfway strip keeps the top forward's name clear of the bottom forward's disc", by_ - LC.R > ty + LC.R + 30, f"{ty} {by_}")
+# a side with NO photo at all (the image host out of reach): eleven number
+# discs in the club colour, the card still goes out
+def down(url, timeout=10):
+    raise OSError("network down")
+LC._HS.clear()
+LC.fetch_bytes = down
+allfail = os.path.join(tempfile.mkdtemp(), "xi_nophoto.jpg")
+LC.render(data, allfail)
+LC.fetch_bytes = fake_fetch
+LC._HS.clear()
+with Image.open(allfail) as im:
+    ck("7a no photo loads at all: every disc is its side's colour with the number, the card still renders",
+       im.size == (1080, 1350) and all(near(im.getpixel((int(x), int(y) + 23)), (108, 171, 221), 45) for x, y, _, _ in top),
+       str([im.getpixel((int(x), int(y) + 23)) for x, y, _, _ in top][:3]))
+
+# a derived 3-4-1-2 (five lines) and a 3-5-2 (a line of five) sit on the same
+# grid, above the foot band
+for form in ("3-4-1-2", "3-5-2"):
+    g2 = json.loads(json.dumps(nopos))
+    g2["awayCompetitor"]["lineups"]["formation"] = form
+    d2 = LC.parse(g2)
+    rows2 = LC.layout(d2)["away"]
+    ck(f"7b {form} fits: eleven rows above the foot band", d2 is not None and len(rows2) == 11
+       and [len(x) for x in LC.lines_of(d2["away"])] == [1] + [int(x) for x in form.split("-")]
+       and all(y + LC.R < LC.FOOT_Y for _, y, _, _ in rows2), form)
 
 print()
 print("ALL OK" if not fails else f"{len(fails)} FAILED: " + ", ".join(fails))
