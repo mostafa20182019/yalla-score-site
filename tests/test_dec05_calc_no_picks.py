@@ -42,6 +42,10 @@ ck("11 on Android: a link that opens this very page in the phone's browser",
    "ob.href='intent://'+location.host+location.pathname+location.search+'#Intent;scheme=https;end';" in blk
    and "if(app0&&/Android/.test(ua0)){" in blk)
 ck("12 on an iPhone: the words for the app's own menu, no dead button", "اضغط ⋯ ثم «فتح في المتصفح»" in blk)
+ck("13 the page tries the jump itself, once a visit, and only where the button is",
+   "sessionStorage.setItem('elgoonOpenTried','1')" in blk and "if(!tried) setTimeout(function(){ try{ location.href=ob.href; }" in blk
+   and blk.index("if(app0&&/Android/.test(ua0)){") < blk.index("elgoonOpenTried"))
+ck("14 storage that cannot be written means no jump (never a loop)", "}catch(e){ tried=true; }" in blk)
 css = open(os.path.join(ROOT, "site_src", "style.css"), encoding="utf-8").read()
 ck("8 a hidden image button is really hidden", ".calc-shot[hidden]{display:none}" in css)
 fb = open(os.path.join(ROOT, "story_events.py"), encoding="utf-8").read() + open(os.path.join(ROOT, "fb_post.py"), encoding="utf-8").read()

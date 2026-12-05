@@ -227,6 +227,13 @@
           var ob=el('a','push-cta-btn calc-open','افتح في المتصفح');
           ob.href='intent://'+location.host+location.pathname+location.search+'#Intent;scheme=https;end';
           n0.appendChild(ob);
+          /* and the page tries the jump itself, ONCE a visit (the owner,
+             2026-12-05: «جرّب الفتح التلقائي»). An app's browser may ignore a
+             jump no tap asked for - then the button above is still there. The
+             phone's browser is not an app's, so it never jumps again. */
+          var tried=false;
+          try{ tried=!!sessionStorage.getItem('elgoonOpenTried'); sessionStorage.setItem('elgoonOpenTried','1'); }catch(e){ tried=true; }
+          if(!tried) setTimeout(function(){ try{ location.href=ob.href; }catch(e){} },600);
         }
       }
       if(l0){
