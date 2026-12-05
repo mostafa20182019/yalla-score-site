@@ -25,6 +25,18 @@ MIN_MATCHES = 5
 _CLOSED = ("FINISHED", "LIVE", "IN_PLAY", "PAUSED", "CANCELLED")
 
 
+def kickoff_epoch(day, hhmm):
+    """Seconds since 1970 of a Cairo day + «HH:MM», None when either is
+    missing or unreadable (a match with no hour is closed by the build)."""
+    import datetime
+    from zoneinfo import ZoneInfo
+    try:
+        d = datetime.datetime.strptime(f"{str(day)[:10]} {str(hhmm)[:5]}", "%Y-%m-%d %H:%M")
+    except (TypeError, ValueError):
+        return None
+    return int(d.replace(tzinfo=ZoneInfo("Africa/Cairo")).timestamp())
+
+
 def calc_data(st, fx):
     """{"teams": [...], "rounds": [...]} for one league, or None.
 
@@ -67,7 +79,15 @@ def calc_data(st, fx):
             when = "مؤجلة" if postponed else (
                 day_month(m.get("kickoff"), weekday=True) + (f" · {m['koff_time']}" if m.get("koff_time") else "")
                 if m.get("kickoff") else "")
-            ms.append([str(m.get("match_id") or f'{rd["round"]}-{h}-{a}'), h, a, when])
+            row = [str(m.get("match_id") or f'{rd["round"]}-{h}-{a}'), h, a, when]
+            # the kick-off as a clock the PAGE can read (2026-12-05, the owner:
+            # «أول ما المباراة تبدأ تتحذف من الحاسبة»): a match left the list
+            # only at the first build after the feed called it live, so a pick
+            # could still be changed while it was being played
+            ko = None if postponed else kickoff_epoch(m.get("kickoff"), m.get("koff_time"))
+            if ko:
+                row.append(ko)
+            ms.append(row)
         if ms:
             rounds.append({"r": rd["round"], "m": ms})
     if sum(len(r["m"]) for r in rounds) < MIN_MATCHES:

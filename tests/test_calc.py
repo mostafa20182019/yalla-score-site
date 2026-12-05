@@ -47,6 +47,11 @@ ST = {"table": [row(t, 12 - 2 * i) for i, t in enumerate(TEAMS)]}
 FX = {"rounds": [{"round": 6, "matches": [match(1, "أ", "ب"), match(2, "ج", "د"), match(3, "هـ", "و")]},
                  {"round": 7, "matches": [match(4, "ب", "ج", rd=7), match(5, "د", "هـ", rd=7), match(6, "و", "أ", rd=7)]}]}
 d = K.calc_data(ST, FX)
+# the fixture's matches are dated in the past: without this the page's own
+# clock (2026-12-05, a match leaves at its kick-off - tests/test_dec05_calc_kickoff.py)
+# would drop every one of them before the checks below run the script
+for _r in (d or {}).get("rounds", []):
+    _r["m"] = [_m[:4] for _m in _r["m"]]
 ck("1 a league with a table and matches to play gets the page: teams in table order, rounds in order",
    d and [t["n"] for t in d["teams"]] == TEAMS and [r["r"] for r in d["rounds"]] == [6, 7]
    and d["rounds"][0]["m"][0][:3] == ["1", 0, 1], str(d)[:200])

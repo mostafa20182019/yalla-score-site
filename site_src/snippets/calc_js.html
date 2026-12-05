@@ -10,6 +10,13 @@
   if(!root||!src) return;
   var D; try{ D=JSON.parse(src.textContent); }catch(e){ return; }
   if(!D||!D.teams||!D.rounds||!D.rounds.length) return;
+  /* a match is closed from its kick-off (m[4], seconds): it leaves the list
+     the moment it starts, on the reader's own clock, not at the next build -
+     a pick is never changed while the match is being played (2026-12-05) */
+  function started(m){ return !!m[4]&&m[4]*1000<=Date.now(); }
+  D.rounds.forEach(function(r){ r.m=r.m.filter(function(m){ return !started(m); }); });
+  D.rounds=D.rounds.filter(function(r){ return r.m.length; });
+  if(!D.rounds.length) return;
   var KEY='elgoonCalc:'+(root.getAttribute('data-slug')||''), picks={}, ri=0;
   try{ picks=JSON.parse(localStorage.getItem(KEY)||'{}')||{}; }catch(e){ picks={}; }
   /* a pick for a match that left the list (it kicked off) is no longer a
@@ -269,6 +276,9 @@
         var b=el('button','calc-b'+(v===o[0]?' on':''),(v===o[0]?'✓ ':'')+o[1]); b.type='button';
         b.setAttribute('aria-label',o[2]); b.setAttribute('aria-pressed',v===o[0]?'true':'false');
         b.addEventListener('click',function(){
+          /* it kicked off while the page was open: the pick stays as it was
+             and the page is drawn again without the match */
+          if(started(m)){ location.reload(); return; }
           if(picks[m[0]]===o[0]) delete picks[m[0]]; else picks[m[0]]=o[0];
           save(); drawRound(); effect(m,drawTable()); count(); drawHero();
         });
