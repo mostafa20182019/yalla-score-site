@@ -213,8 +213,21 @@
       if(s0) s0.hidden=true;
       if(n0){
         n0.textContent='لا توجد اختيارات محفوظة لك على هذا المتصفح.';
-        var sm=el('span','calc-res-s','الاختيارات تُحفظ في المتصفح الذي اخترت منه فقط. اختر نتائج الجولة القادمة بالأسفل، وارجع بعدها من نفس المتصفح لترى كم نتيجة أصبت.');
+        /* inside an app's own browser (Facebook opens links there; same test
+           as push_js.html) the picks he made in his phone's browser are one
+           tap away: on Android a link that opens this page there (an intent:
+           URL), on an iPhone the words for the app's own menu - the owner
+           found his picks with «Open in browser», 2026-12-05 */
+        var ua0=navigator.userAgent||'', app0=/FBAN|FBAV|FB_IAB|Instagram|Line\/|; wv\)/.test(ua0);
+        var sm=el('span','calc-res-s',!app0?'الاختيارات تُحفظ في المتصفح الذي اخترت منه فقط. اختر نتائج الجولة القادمة بالأسفل، وارجع بعدها من نفس المتصفح لترى كم نتيجة أصبت.'
+          :/Android/.test(ua0)?'أنت الآن داخل متصفح التطبيق، والاختيارات تُحفظ في المتصفح الذي اخترت منه. لو اخترت من متصفح هاتفك افتح الصفحة فيه لترى نتيجتك.'
+          :'أنت الآن داخل متصفح التطبيق، والاختيارات تُحفظ في المتصفح الذي اخترت منه. لو اخترت من متصفح هاتفك اضغط ⋯ ثم «فتح في المتصفح» لترى نتيجتك.');
         n0.appendChild(sm);
+        if(app0&&/Android/.test(ua0)){
+          var ob=el('a','push-cta-btn calc-open','افتح في المتصفح');
+          ob.href='intent://'+location.host+location.pathname+location.search+'#Intent;scheme=https;end';
+          n0.appendChild(ob);
+        }
       }
       if(l0){
         l0.textContent='';

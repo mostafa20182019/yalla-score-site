@@ -35,6 +35,13 @@ ck("4 it shows the round's real scores", "x[6]" in blk and "x[7]" in blk and "x[
 ck("5 nothing to share: the image button is hidden", "s0.hidden=true" in blk)
 ck("6 no word of prediction or prize in it", "توقّع" not in blk and "توقع" not in blk and "جائز" not in blk)
 ck("7 the box is opened", "resBox.hidden=false" in blk)
+push = open(os.path.join(ROOT, "site_src", "snippets", "push_js.html"), encoding="utf-8").read()
+APP = r"/FBAN|FBAV|FB_IAB|Instagram|Line\/|; wv\)/"
+ck("10 an app's own browser is told apart, by the same test as the notifications line", APP in blk and APP in push)
+ck("11 on Android: a link that opens this very page in the phone's browser",
+   "ob.href='intent://'+location.host+location.pathname+location.search+'#Intent;scheme=https;end';" in blk
+   and "if(app0&&/Android/.test(ua0)){" in blk)
+ck("12 on an iPhone: the words for the app's own menu, no dead button", "اضغط ⋯ ثم «فتح في المتصفح»" in blk)
 css = open(os.path.join(ROOT, "site_src", "style.css"), encoding="utf-8").read()
 ck("8 a hidden image button is really hidden", ".calc-shot[hidden]{display:none}" in css)
 fb = open(os.path.join(ROOT, "story_events.py"), encoding="utf-8").read() + open(os.path.join(ROOT, "fb_post.py"), encoding="utf-8").read()
