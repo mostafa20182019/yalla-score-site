@@ -40,6 +40,8 @@ raw = json.load(open("data/standings.json", encoding="utf-8"))
 items = raw.get("results") if isinstance(raw, dict) else raw
 if items and isinstance(items[0], dict) and "items" in items[0]:
     items = items[0]["items"]
+from site_lib.config import _feed_names          # the names as the site reads them (2026-12-05)
+items = _feed_names(items or [])
 group_comps = [s for s in items or []
                if s.get("competition") in COMP_SLUG and not s.get("table")
                and any(g.get("table") for g in s.get("groups") or [])]

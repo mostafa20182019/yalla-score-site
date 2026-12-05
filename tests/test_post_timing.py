@@ -46,7 +46,12 @@ ck("a kind whose switch is off is not pending: form, facts, social",
    not fp.would_post(ev("club-form")) and not fp.would_post(ev("match-facts")) and not fp.would_post(ev("night-number")))
 ck("a kind with no switch of its own is", fp.would_post(ev("cup-round-done")))
 os.environ["FB_FORM"] = "on"
+# the real store may already hold today's form post (2026-12-05: this check
+# failed on the day one went out) - the day's count is not what is tested here
+_since0 = fp.store.posted_since
+fp.store.posted_since = lambda kind, since: []
 ck("FB_FORM on: the form card is pending", fp.form_on() and fp.would_post(ev("club-form")))
+fp.store.posted_since = _since0
 os.environ.pop("FB_FORM", None)
 fsrc = io.open("fb_post.py", encoding="utf-8").read()
 ck("a kind whose posts for the day are all out is not pending either",

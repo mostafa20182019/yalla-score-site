@@ -7,7 +7,7 @@
   if((!els.length&&!document.getElementById('favLive')
       &&!document.querySelector('.ltable[data-cid],.sc-list[data-cid],.lg-num[data-cid],.fx[data-fh]'))||!window.fetch)return;
   function norm(s){return(s||'').replace(/[أإآ]/g,'ا')
-    .replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[.'’]/g,'').replace(/\s+/g,'').replace('غلطهسراي','جلطهسراي');}   /* the reader's spelling = the feed's (clubs.DISPLAY_SPELLINGS) */
+    .replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[.'’]/g,'').replace(/\s+/g,'').replace('غلطهسراي','جلطهسراي').replace('الهلال(الرديف)','الهلالالسوداني');}   /* the reader's spelling = the feed's (clubs.DISPLAY_SPELLINGS) */
   /* rows register under BOTH name orders: the sources can disagree on who
      is at home (FD: PSG x Rennes vs 365scores: Rennes x PSG) — a reversed
      hit paints with home/away swapped so the numbers stay correct. */

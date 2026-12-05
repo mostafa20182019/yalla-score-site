@@ -26,7 +26,7 @@
      Tie order: points, difference, goals for, then the official
      order - leagues break ties differently, which is why the label says
      «لو انتهت المباريات الآن». */
-  function norm(s){return(s||'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[.'’]/g,'').replace(/\s+/g,'').replace('غلطهسراي','جلطهسراي');}   /* the reader's spelling = the feed's */
+  function norm(s){return(s||'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[.'’]/g,'').replace(/\s+/g,'').replace('غلطهسراي','جلطهسراي').replace('الهلال(الرديف)','الهلالالسوداني');}   /* the reader's spelling = the feed's */
   function txt(e){return e?(e.textContent||'').trim():'';}
   function num(e){var n=parseInt(txt(e).replace(/[^\d\-+]/g,''),10);return isNaN(n)?0:n;}
   function tc(tr){try{return JSON.parse(tr.getAttribute('data-tc')||'{}');}catch(e){return {};}}

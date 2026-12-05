@@ -140,6 +140,35 @@ def _src(rel):
         return f.read()
 
 
+# A side the feed names like another team, per competition. Al Hilal's side in
+# the Sudanese league carries the first team's name and id, but it is the
+# reserves while the first team plays the Champions League abroad (2026-12-05:
+# both «played» on one day, 15:00 at home and 21:00 in Morocco). The user's
+# word: «غيّر الاسم إلى الهلال (الرديف) في الدوري السوداني». Renamed where the
+# data is READ, so every page and card built from it says the same; the day
+# the first team returns to the league, delete the line.
+FEED_NAMES = {"Sudan Premier League": {"الهلال السوداني": "الهلال (الرديف)"}}
+_NAME_KEYS = ("home", "away", "team")
+
+
+def _feed_names(o, comp=None):
+    """Apply FEED_NAMES in place to rows (home/away/team) of a competition -
+    a row's own `competition`, or the one of the entry that holds it."""
+    if isinstance(o, dict):
+        c = o.get("competition")
+        comp = c if isinstance(c, str) else comp
+        fix = FEED_NAMES.get(comp or "")
+        for k, v in o.items():
+            if fix and k in _NAME_KEYS and isinstance(v, str):
+                o[k] = fix.get(v, v)
+            elif isinstance(v, (dict, list)):
+                _feed_names(v, comp)
+    elif isinstance(o, list):
+        for v in o:
+            _feed_names(v, comp)
+    return o
+
+
 def load(name):
     """Load a SQLcl `set sqlformat json` export -> list of row dicts (tolerant)."""
     p = os.path.join(DATA, name)
@@ -148,7 +177,7 @@ def load(name):
     try:
         with open(p, encoding="utf-8") as f:
             doc = json.load(f)
-        return doc["results"][0]["items"]
+        return _feed_names(doc["results"][0]["items"])
     except Exception as e:
         print("  ! could not parse %s (%s) - skipping" % (name, e))
         return []

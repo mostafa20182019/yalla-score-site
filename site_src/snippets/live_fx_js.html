@@ -9,7 +9,7 @@
      on who is at home), same day only (two meetings in a week). A row the
      reply does not name is left as built. */
   function norm(s){return(s||'').replace(/[أإآ]/g,'ا')
-    .replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[.'’]/g,'').replace(/\s+/g,'').replace('غلطهسراي','جلطهسراي');}   /* the reader's spelling = the feed's (clubs.DISPLAY_SPELLINGS) */
+    .replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[.'’]/g,'').replace(/\s+/g,'').replace('غلطهسراي','جلطهسراي').replace('الهلال(الرديف)','الهلالالسوداني');}   /* the reader's spelling = the feed's (clubs.DISPLAY_SPELLINGS) */
   function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
     .replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
   function pill(hs,as_){return '<b class="fx-sc sc-in"><span>'+esc(hs)+'</span><i>-</i><span>'+esc(as_)+'</span></b>';}
