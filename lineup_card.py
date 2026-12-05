@@ -127,7 +127,10 @@ def parse(game):
     for key, side in (("home", "homeCompetitor"), ("away", "awayCompetitor")):
         c = game.get(side) or {}
         lu = c.get("lineups") or {}
-        if not isinstance(lu, dict):
+        # a PROBABLE eleven is not a line-up (2026-12-05: the feed shows its own
+        # guess, isProbable, hours before the clubs announce - one was posted
+        # as «التشكيل الرسمي» with a starter who began on the bench)
+        if not isinstance(lu, dict) or lu.get("isProbable"):
             return None
         players, positioned = [], bool(lu.get("hasFieldPositions"))
         for mm in lu.get("members") or []:
@@ -164,7 +167,10 @@ def parse_names(game):
     for key, side in (("home", "homeCompetitor"), ("away", "awayCompetitor")):
         c = game.get(side) or {}
         lu = c.get("lineups") or {}
-        if not isinstance(lu, dict):
+        # a PROBABLE eleven is not a line-up (2026-12-05: the feed shows its own
+        # guess, isProbable, hours before the clubs announce - one was posted
+        # as «التشكيل الرسمي» with a starter who began on the bench)
+        if not isinstance(lu, dict) or lu.get("isProbable"):
             return None
         names = []
         for mm in lu.get("members") or []:

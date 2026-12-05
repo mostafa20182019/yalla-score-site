@@ -280,7 +280,7 @@ export async function gameEvents(gid) {
     const lineups = {};
     for (const [k, comp] of [["h", home], ["a", game.awayCompetitor || {}]]) {
       const lu = comp.lineups;
-      if (!lu || typeof lu !== "object") continue;
+      if (!lu || typeof lu !== "object" || lu.isProbable) continue;   // the feed's guess is not a line-up
       const xi = [];
       for (const mm of lu.members || []) {
         if (mm.status !== 1) continue;

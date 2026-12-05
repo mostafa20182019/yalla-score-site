@@ -418,6 +418,9 @@ export function parseLineups(game) {
   for (const [side, comp] of [["h", game.homeCompetitor || {}], ["a", game.awayCompetitor || {}]]) {
     const lu = comp.lineups;
     if (!lu || typeof lu !== "object") return null;
+    // a PROBABLE eleven is the feed's guess, not the clubs' sheet (2026-12-05:
+    // one went out as «التشكيل الرسمي» with a starter who began on the bench)
+    if (lu.isProbable) return null;
     const xi = [];
     if (!lu.hasFieldPositions) out.pos = false;
     for (const mm of lu.members || []) {

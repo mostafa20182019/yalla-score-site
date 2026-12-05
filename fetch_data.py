@@ -1443,7 +1443,10 @@ def _detail_rows(game, fallback_home_id):
     lineups = {}
     for side, comp in (("h", home), ("a", away)):
         lu = comp.get("lineups")
-        if not isinstance(lu, dict):
+        # a PROBABLE eleven is not a line-up (2026-12-05: the feed shows its own
+        # guess, isProbable, hours before the clubs announce - one was posted
+        # as «التشكيل الرسمي» with a starter who began on the bench)
+        if not isinstance(lu, dict) or lu.get("isProbable"):
             continue
         xi = []
         for mm in (lu.get("members") or []):
