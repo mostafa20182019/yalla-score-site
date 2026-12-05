@@ -358,14 +358,9 @@
      offsides, shots on target, the post, free kicks - no throw-ins, his
      word) into a line: ev.mo = [{k, s, n, m}], oldest first. Here: the last
      MO_SHOW, newest on top, only while the match is live. No lines = no box.
-     MO_ON: the box is shown only to a browser that opened a page with ?mo=1
-     once - until the owner has seen it on a real match and said yes. */
-  var MO_ON=false,MO_SHOW=6;
-  try{
-    if(/[?&]mo=1(&|$)/.test(location.search))localStorage.setItem('elgoonMo','1');
-    if(/[?&]mo=0(&|$)/.test(location.search))localStorage.removeItem('elgoonMo');
-    MO_ON=localStorage.getItem('elgoonMo')==='1';
-  }catch(e){}
+     MO_ON: shown to every visitor since 2026-12-05 - the owner saw it on a
+     live match («شفته وعجبنى، اظهره لكل الزوار»). */
+  var MO_ON=true,MO_SHOW=6;
   var MO_TXT={co:'ركنية لصالح ',of:'تسلل على ',so:'تسديدة على المرمى من ',po:'كرة في القائم من ',fk:'ركلة حرة لصالح '};
   function paintMoments(hero,g,ev){
     var sec=document.querySelector('.mmo');

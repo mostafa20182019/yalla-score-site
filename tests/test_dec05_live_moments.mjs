@@ -109,8 +109,8 @@ ck("names and minutes are escaped", blk.includes("escH(e.m)") && blk.includes("e
 ck("the wording: five kinds, no throw-in, and it says where it comes from",
    js.includes("MO_TXT={co:'ركنية لصالح ',of:'تسلل على ',so:'تسديدة على المرمى من ',po:'كرة في القائم من ',fk:'ركلة حرة لصالح '}")
    && !/تماس/.test(blk) && blk.includes("وقد تتأخر نحو نصف دقيقة"));
-ck("until the owner says yes it shows only to a browser that asked with ?mo=1",
-   js.includes("var MO_ON=false,MO_SHOW=6;") && js.includes("MO_ON=localStorage.getItem('elgoonMo')==='1';"));
+ck("shown to every visitor (the owner saw it live and said yes, 2026-12-05)",
+   js.includes("var MO_ON=true,MO_SHOW=6;") && !js.includes("elgoonMo"));
 
 console.log(fails ? `\n${fails} FAILED` : "\nALL OK");
 process.exit(fails ? 1 : 0);
