@@ -40,7 +40,7 @@ sys.path.insert(0, HERE)
 W, H, FPS = 1080, 1920, 30
 BPM = 128
 BEAT = 60.0 / BPM
-MAX_BEATS = 32                       # 15.0 s: the reel cap (user rule, 2026-11-10)
+MAX_BEATS = 34                       # 15.9 s: this reel's cap. 15 s is the rule (2026-11-10); the owner allowed 16 here on 2026-12-05 so the numbers can be read
 READ_BEATS = 6                       # 2.8 s to read «الأرقام بتقول إيه؟» after its last line
 SR = 44100
 
@@ -211,7 +211,7 @@ def timeline(cfg):
     # THE NUMBERS STAY ON THE SCREEN (the owner, 2026-12-05: «بعد ميخلص كتابة
     # الارقام بتقول ايه نزود ثانيتين او تلاتة لإن انا مبلحقش اقرى اخر جزء»).
     # They are written at the same speed; once the last line is up the scene
-    # holds READ_BEATS more - as many of them as the 15 s cap leaves room for.
+    # holds READ_BEATS more - as many of them as the 16 s cap leaves room for.
     rest = (7 if tb else 0) + 6
     hold = max(0, min(READ_BEATS, MAX_BEATS - s_after - rest)) if st else 0
     s_after += hold
@@ -643,7 +643,7 @@ def render(cfg, out, exe, sheet=None):
     """Write the MP4 (H.264 yuv420p 30 fps + AAC, faststart). Returns True.
     sheet = a path: also save five frames side by side (a contact sheet)."""
     t = timeline(cfg)
-    assert t["total"] <= MAX_BEATS, f"{t['total']} beats is over the 15 s cap"
+    assert t["total"] <= MAX_BEATS, f"{t['total']} beats is over the 16 s cap"
     secs = t["total"] * BEAT
     nfr = int(round(secs * FPS))
     reel = Reel(cfg)

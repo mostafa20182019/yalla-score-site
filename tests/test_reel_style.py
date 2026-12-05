@@ -6,7 +6,7 @@ r"""The new-style result reel (reel_style.py, 2026-11-22).
 The words are rules over the data, so they are tested as rules: the hook
 says what the score says from the side the page follows, the verdict line
 appears only when the numbers say it plainly, the table scene only for a
-top or drop-zone side of a big league, and the reel never runs past 15 s.
+top or drop-zone side of a big league, and the reel never runs past 16 s.
 """
 import os
 import sys
@@ -92,17 +92,17 @@ cfg = RS.plan(m, G4, ST2, STD, None, ar, ((200, 16, 46), (255, 255, 255)), ("u1"
 ck("both sides ours (or neither): the winner's story", cfg["hook"][0] == "ليفربول")
 ck("with a table the numbers scene keeps two rows (chances, shots on target)",
    [r[0] for r in cfg["stats"]] == ["فرص محققة", "تسديدات على المرمى"])
-ck("Liverpool 4-0 United fits 15 s", RS.timeline(cfg)["total"] * RS.BEAT <= 15.0, RS.timeline(cfg))
+ck("Liverpool 4-0 United fits 16 s (the owner allowed 16 for the reading hold, 2026-12-05)", RS.timeline(cfg)["total"] * RS.BEAT <= 16.0, RS.timeline(cfg))
 G9 = [(str(10 * k), "h" if k % 2 else "a", f"لاعب {k}", "") for k in range(1, 10)]
 m9 = {**m, "home_score": sum(1 for g in G9 if g[1] == "h"), "away_score": sum(1 for g in G9 if g[1] == "a")}
 c9 = RS.plan(m9, G9, ST2, STD, "h", ar, ((200, 16, 46), (255, 255, 255)), ("u1", "u2"))
-ck("the worst case (nine goals + numbers + verdict + table) still fits 15 s",
+ck("the worst case (nine goals + numbers + verdict + table) still fits the cap",
    RS.timeline(c9)["total"] <= RS.MAX_BEATS and RS.timeline(c9)["step"] == 0.5, RS.timeline(c9))
 # 2026-12-05 (the owner): the numbers stay up after their last line is written
 t4, tn = RS.timeline(cfg), RS.timeline({**cfg, "table": None, "stats": cfg["stats"] + [["الاستحواذ", 60, 40, "%"]]})
 ck("with no table after it the numbers scene holds 2.8 s more for reading",
    tn["hold"] == RS.READ_BEATS == 6 and tn["q"] - tn["punch"] == 2 + 6 and tn["total"] <= RS.MAX_BEATS, tn)
-ck("with a table it holds what the 15 s cap leaves (never over it)",
+ck("with a table it holds what the 16 s cap leaves (never over it)",
    0 < t4["hold"] <= RS.READ_BEATS and t4["table"] - t4["punch"] == 2 + t4["hold"] and t4["total"] <= RS.MAX_BEATS, t4)
 ck("the numbers are written at the same speed as before", t4["srow"] == 1 and tn["srow"] == 2 and t4["stats"] == tn["stats"] == 11)
 c0 = RS.plan({**m, "home_score": 0, "away_score": 0}, [], {}, [], "h", ar, ((200, 16, 46), (255, 255, 255)), ("", ""))
