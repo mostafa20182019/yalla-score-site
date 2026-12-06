@@ -1296,6 +1296,15 @@ def _is_shootout(ev):
     return ev.get("stageId") == 11 or ev.get("statusId") == 11 or gt > 120
 
 
+_STATUS_TEXT = re.compile(r"(^|\s)(ملغ[يى]|ملغاة?|ألغي|أُلغي|الغي|إلغاء|الغاء|يلغى|مراجعة)(\s|$)|(^|\s)VAR(\s|$)", re.I)
+
+
+def is_status_text(s):
+    """«الهدف الغي» / «هدف ملغي» / «مراجعة الفيديو» / VAR in a name field -
+    whole words, so «الغامدي» is a name. worker.js STATUS_TEXT."""
+    return isinstance(s, str) and bool(_STATUS_TEXT.search(s.strip()))
+
+
 def _goal_rows(game, fallback_home_id):
     """game detail -> (goals list, health) — tolerant of field-name drift."""
     members = {m.get("id"): m.get("name") for m in (game.get("members") or [])}
@@ -1328,6 +1337,10 @@ def _goal_rows(game, fallback_home_id):
         if not player:
             player = ev.get("playerName")
         if not player:
+            continue
+        # a STATUS where the name goes («الهدف الغي», 2026-12-06 طرابزون سبور
+        # 90+1) is not a scorer - worker.js isStatusText, the same words
+        if is_status_text(player) or is_status_text(ev.get("subTypeName")):
             continue
         minute = ""
         try:

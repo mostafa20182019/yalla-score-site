@@ -742,6 +742,29 @@ ck("D5 the same scorer's NEW goal 35 minutes later is a new goal: its own row an
    && db.goals.filter(g => g.game_id === 2005).length === 2 && db.goals.find(g => g.game_id === 2005 && g.seq === 1).cancelled,
    JSON.stringify(db.goals.filter(g => g.game_id === 2005)));
 
+// A STATUS IN THE NAME FIELD (user, 2026-12-06: طرابزون سبور 90+1 - the card
+// said «الهدف الغي» as the scorer; the feed then named بول أوناتشو, 3-0 stood)
+{
+  const withStatus = (d) => { d.game.members.push({ id: 13, name: "الهدف الغي" }); return d; };
+  LIST = { games: [live(2006, 78, "طرابزون سبور", "كورام بيليديسبور", 2, 0), ...filler] };
+  detailFor[2006] = DETAIL(2, 0, [{ s: "h", pid: 11, m: 10 }, { s: "h", pid: 12, m: 24 }]);
+  await tick();
+  const nS = posts().length;
+  detailFor[2006] = withStatus(DETAIL(3, 0, [{ s: "h", pid: 11, m: 10 }, { s: "h", pid: 12, m: 24 }, { s: "h", pid: 13, m: 91 }]));
+  LIST.games[0] = live(2006, 78, "طرابزون سبور", "كورام بيليديسبور", 3, 0);
+  {
+    await tick();
+    ck("H1 «الهدف الغي» is no scorer: nothing is posted, the goal is held from the score",
+       posts().length === nS && !posts().some(p => (p.caption || "").includes("الغي"))
+       && db.goals.some(g => g.game_id === 2006 && g.held === 1 && !g.player), JSON.stringify(db.goals.filter(g => g.game_id === 2006)));
+    detailFor[2006] = DETAIL(3, 0, [{ s: "h", pid: 11, m: 10 }, { s: "h", pid: 12, m: 24 }, { s: "h", pid: 100, m: 91 }]);
+    await tick();
+    ck("H2 the real scorer arrives: ONE goal post, with his name",
+       posts().length === nS + 1 && posts()[nS].caption.includes("🥅 لاعب 1 · الدقيقة 91") && !posts()[nS].caption.includes("الغي"),
+       JSON.stringify(posts().slice(nS)));
+  }
+}
+
 // THE END, CONFIRMED (الزمالك 1-0 النادي الأفريقي, 28 November 2026: the feed
 // said «ended» in the 79th minute, the full-time post and the push went out,
 // then the match was live again). As production runs: no END_CONFIRM_MS in env.

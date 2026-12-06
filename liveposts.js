@@ -125,6 +125,11 @@ const tag = (name) => "#" + (name || "").trim().replace(/[^\p{L}\p{N}]+/gu, "_")
 // the away score next to the home name in an RTL line (the .tl lesson)
 const scoreLine = (g) => `${g.h} ${g.hs} - ${g.as} ${g.a}`;
 // «63» / «45+2» - anything else (the break label «استراحة», 2026-10-24) is no minute
+// «الهدف الغي» / «هدف ملغي» / «إلغاء الهدف» / «مراجعة الفيديو» / VAR - whole
+// words only, so a real name (الغامدي) never matches; fetch_data.is_status_text
+export const STATUS_TEXT = /(^|\s)(ملغ[يى]|ملغاة?|ألغي|أُلغي|الغي|إلغاء|الغاء|يلغى|مراجعة)(\s|$)|(^|\s)VAR(\s|$)/i;
+export const isStatusText = (s) => typeof s === "string" && STATUS_TEXT.test(s.trim());
+
 export const isMinute = (m) => /^\d+(\+\d+)?['′]?$/.test(String(m || ""));
 
 export function goalMessage(g, ev) {
@@ -388,7 +393,8 @@ export async function livePosts(env, r, dispatch = null) {
   for (const { g, seq, ev } of posts) {
     // no scorer, no goal post (user, 2026-10-24): the Worker holds nameless
     // goals until a detail names them, and this is the edge's own refusal
-    if (!ev || !ev.p) { out.skipped += 1; continue; }
+    // ...nor one whose «scorer» is a status (2026-12-06: «الهدف الغي»)
+    if (!ev || !ev.p || isStatusText(ev.p)) { out.skipped += 1; continue; }
     const ref = `${g.id}:${seq}`;
     const msg = goalMessage(g, ev);
     // the claim keeps the whole text: goalFallbacks() resends it if the card never comes

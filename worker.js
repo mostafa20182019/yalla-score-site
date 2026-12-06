@@ -11,7 +11,7 @@ import { healthResponse, watchdog } from "./health.js";
 import { pushApi } from "./push.js";
 // live Facebook posts (goal / VAR / lineup) for the Egyptian scope - see its header;
 // needs the Worker secret FB_PAGE_TOKEN, a no-op without it
-import { livePosts, lineupPosts, postScope, curatedLive, goalFallbacks, cancelConfirms, homeScope } from "./liveposts.js";
+import { livePosts, lineupPosts, postScope, curatedLive, goalFallbacks, cancelConfirms, homeScope, isStatusText } from "./liveposts.js";
 
 // Live-scores edge endpoint (/live.json): proxies 365scores' current-games
 // feed with a 30s edge cache, so every visitor polls US (cheap, same-origin)
@@ -179,6 +179,12 @@ async function gameDetail(gid) {
       const player = members[ev.playerId]
         || (ev.player && ev.player.name) || ev.playerName;
       if (!player) continue;
+      // a STATUS where the name goes (user, 2026-12-06: طرابزون سبور 90+1 -
+      // the goal card said «الهدف الغي» as the scorer, a minute later the
+      // feed named بول أوناتشو and the goal stood): not a named goal. Left
+      // out, the list stops adding up to the score, so the goal is held until
+      // a detail names a real player - the post carries him.
+      if (isStatusText(player) || isStatusText(ev.subTypeName)) continue;
       let minute = "";
       const gt = Math.trunc(Number(ev.gameTime));
       if (gt > 0) {
