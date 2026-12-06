@@ -1069,6 +1069,8 @@ def goal_post(token, payload, dry=False):
     except Exception as e:  # noqa: BLE001
         print(f"--goal: bad payload ({e})"); return 1
     ref = f"{g['id']}:{seq}"
+    if d.get("fix"):
+        return goal_fix(token, g, ev, seq, d["fix"], dry=dry)
     rec = store.get_post("goal", ref)
     if rec and rec.get("post_id"):
         print(f"goal {ref}: already posted ({rec['post_id']})"); return 0
@@ -1124,6 +1126,62 @@ def goal_post(token, payload, dry=False):
         if not rec:
             store.release("goal", ref)
         return 1
+    return 0
+
+
+def goal_fix(token, g, ev, seq, fix, dry=False):
+    """The feed gave a posted goal to another player (worker.js storeApply's
+    fixes, user 2026-12-06: حوريا × بيراميدز, «إبراهيما كابا» posted, the feed
+    then said «عبد الرحمن مجدي»). His pick: the card is drawn again under the
+    right name and posted, the record points at the new post, and the wrong
+    post is DELETED. The Worker holds a claim per (goal, new scorer), so this
+    runs once per correction. A recorded post that is no longer the one the
+    Worker saw (fix.pid) was already replaced - nothing to do."""
+    import goal_card as GC
+    ref = f"{g['id']}:{seq}"
+    old_pid = str((fix or {}).get("pid") or "")
+    old = (fix or {}).get("old") or {}
+    rec = store.get_post("goal", ref)
+    if not (ev.get("p") or "").strip() or not old_pid:
+        print(f"goal fix {ref}: no scorer or no old post - nothing to do"); return 0
+    if not rec or str(rec.get("post_id") or "") != old_pid:
+        print(f"goal fix {ref}: the recorded post is not {old_pid} any more - already replaced"); return 0
+    caption = goal_caption(g, ev)
+    print(f"goal fix {ref}: «{old.get('p')}» -> «{ev['p']}»")
+    if dry:
+        print(caption); return 0
+    if not token:
+        print("FB_PAGE_TOKEN not set - skipping"); return 0
+    try:
+        game = GC._s365_game(g["id"])
+    except Exception:  # noqa: BLE001
+        game = {}
+    img = None
+    try:
+        try:
+            hb, ab = GC.badges_for(game)
+            img = GC.render_bytes({"side": ev.get("s") or "h", "player": ev["p"], "minute": ev.get("m") or "",
+                                   "tag": ev.get("t") or "", "home": g["h"], "away": g["a"], "hs": g["hs"], "as": g["as"],
+                                   "comp": g.get("c") or 0, "home_badge": hb, "away_badge": ab})
+            pid = post_photo(token, img, caption)
+        except Exception as e:  # noqa: BLE001 - the picture failed: the text, now
+            print(f"goal fix {ref}: card failed ({e}) - posting the text")
+            img = None
+            pid = post_text(token, caption)
+    except Exception as e:  # noqa: BLE001 - nothing new went out: the old post stays, edited
+        print(f"goal fix {ref}: new post FAILED ({e}) - editing the old caption instead")
+        try:
+            edit_post(token, old_pid, f"✏️ تصحيح: سجّل الهدف {ev['p']} وليس {old.get('p')}\n" + caption)
+        except Exception as e2:  # noqa: BLE001
+            print(f"  edit failed too: {e2}")
+        return 1
+    print(f"goal fix {ref}: posted {pid}")
+    store.record_post("goal", ref, pid, title=caption.split("\n")[0])
+    if delete_post(token, old_pid):
+        print(f"goal fix {ref}: deleted the wrong post {old_pid}")
+    else:
+        print(f"::warning::goal fix {ref}: could not delete the wrong post {old_pid} - delete it by hand")
+    _tg_card("goal", f"{ref}:fix", img, caption)
     return 0
 
 
@@ -1716,6 +1774,13 @@ def delete_post(token, post_id):
     except Exception as e:  # noqa: BLE001
         print(f"delete {post_id} failed: {e}")
         return False
+
+
+def edit_post(token, post_id, message):
+    """Replace a post's text (a photo post: its caption). Raises on failure."""
+    data = urllib.parse.urlencode({"message": _marked(message), "access_token": token}).encode()
+    with urllib.request.urlopen(urllib.request.Request(f"{GRAPH}/{post_id}", data=data), timeout=30) as r:
+        return json.load(r)
 
 
 def post_text(token, message):

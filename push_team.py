@@ -112,6 +112,14 @@ def goal_payload(g, ev):
     return _base(cap[0], body, GP.page_url(g), f"g-{g['id']}")
 
 
+def fix_payload(g, ev):
+    """«✏️ تصحيح: حوريا 0 - 1 بيراميدز» / «🥅 عبد الرحمن مجدي · الدقيقة 38» -
+    the goal's own tag, so it takes the wrong notification's place."""
+    cap = FB.goal_caption(g, ev).split("\n")
+    body = cap[1] if len(cap) > 1 and cap[1].startswith("🥅") else ""
+    return _base("✏️ تصحيح: " + cap[0].replace("⚽ هدف! ", ""), body, GP.page_url(g), f"g-{g['id']}")
+
+
 def whistle_payload(kind, g, goals):
     cap = FB.whistle_caption(kind, g, goals).split("\n")
     body = " · ".join(x for x in cap[1:] if x and "elgoon.com" not in x and not x.startswith("#"))
@@ -211,10 +219,19 @@ def goal(payload, dry=False, sender=None):
     rec = store.get_post("goal", f"{g['id']}:{seq}")
     if not dry and not (rec and rec.get("post_id")):
         print(f"push-team goal {g['id']}:{seq}: the goal card was not posted - not pushed"); return 0
-    data = goal_payload(g, ev)
+    fix = d.get("fix")
+    data = fix_payload(g, ev) if fix else goal_payload(g, ev)
     send = sender or _sender(GOAL_TTL, f"g{g['id']}", "high")
     seen = set()
     for slug in slugs:
+        if fix:
+            # the scorer corrected (2026-12-06): only where the wrong goal
+            # notification went out, once per new scorer; the same tag makes
+            # it REPLACE that notification on the phone if it is still there
+            if not dry and not (store.get_post(KIND, f"goal:{g['id']}:{seq}:{slug}") or {}).get("post_id"):
+                continue
+            deliver(f"goalfix:{g['id']}:{seq}:{ev.get('p')}", slug, data, key, send, data[:80], dry, seen)
+            continue
         deliver(f"goal:{g['id']}:{seq}", slug, data, key, send, data[:80], dry, seen)
     return 0
 

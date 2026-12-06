@@ -136,6 +136,12 @@ export function goalMessage(g, ev) {
   return lines.join("\n");
 }
 
+// the caption of a goal post whose scorer the feed corrected (the edit-only
+// path; with the runner the post is replaced by a new card)
+export function fixMessage(g, ev, old) {
+  return `✏️ تصحيح: سجّل الهدف ${ev.p} وليس ${old.p}\n` + goalMessage(g, ev);
+}
+
 // the scorers as one line per side. `goals` = [{s, p, m, t}] - the store's
 // own goal log (live_goals, cancelled rows left out), read by goalsLogged();
 // a game object's own list may be missing on an ended game, the log is not
@@ -205,6 +211,7 @@ const FB_STALE = "/*fb_stale*/ SELECT ref_id, title, claimed_at FROM fb_posted W
 // before it draws (store.take), so a card finishing at the four-minute mark
 // and the text fallback can no longer both go out.
 const FB_TAKE = "/*fb_take*/ UPDATE fb_posted SET claimed_at = ? WHERE kind = ? AND ref_id = ? AND post_id IS NULL AND claimed_at = ?";
+const FB_RETITLE = "/*fb_retitle*/ UPDATE fb_posted SET title = ? WHERE kind = ? AND ref_id = ? AND post_id IS NULL";
 const FB_DROP = "/*fb_drop*/ DELETE FROM fb_posted WHERE kind = ? AND ref_id = ? AND post_id IS NULL";
 const LG_LIST = "/*lg_list*/ SELECT side, player, minute, tag FROM live_goals WHERE game_id = ? AND cancelled = 0 ORDER BY seq";
 const LG_ROW = "/*lg_row*/ SELECT cancelled FROM live_goals WHERE game_id = ? AND seq = ?";
@@ -341,11 +348,12 @@ export async function livePosts(env, r, dispatch = null) {
   const out = { posted: 0, edited: 0, skipped: 0, dispatched: 0 };
   const posts = (r && r.posts || []).filter(x => goalScope(x.g));
   const cancels = (r && r.cancels || []).filter(x => goalScope(x.g));
+  const fixes = (r && r.fixes || []).filter(x => goalScope(x.g));
   const hts = (r && r.hts || []).filter(x => postScope(x.g));
   const ends = (r && r.ends || []).filter(x => postScope(x.g));
   const kos = (r && r.kos || []).filter(x => postScope(x.g));
   const shs = (r && r.shs || []).filter(x => postScope(x.g));
-  if (!posts.length && !cancels.length && !hts.length && !ends.length && !kos.length && !shs.length) return out;
+  if (!posts.length && !cancels.length && !fixes.length && !hts.length && !ends.length && !kos.length && !shs.length) return out;
   if (!env.FB_PAGE_TOKEN) { console.log("live posts: no FB_PAGE_TOKEN -", posts.length + hts.length + ends.length, "post(s) not posted"); return out; }
   for (const { g, seq, ev } of posts) {
     // no scorer, no goal post (user, 2026-10-24): the Worker holds nameless
@@ -377,6 +385,35 @@ export async function livePosts(env, r, dispatch = null) {
     const head = ev.p ? "❌ أُلغي الهدف بعد مراجعة الفيديو (VAR)" : "❌ الهدف لم يُحتسب - تراجعت النتيجة";
     const msg = `${head}\n` + goalMessage(g, ev).replace("⚽ هدف! ", "كان: ");
     const j = await graph(env, pid, { message: msg });
+    if (j) out.edited += 1;
+  }
+  // THE SCORER CORRECTED (worker.js storeApply, 2026-12-06): the feed gave a
+  // posted goal to another player. With the runner: it draws the card again
+  // under the right name, posts it, deletes the wrong post, and the push
+  // replaces the wrong notification (same tag). Without one: the caption is
+  // edited - the card keeps the old name, but the text says which is right.
+  // A claim per (goal, new scorer) keeps two overlapping refreshes to one fix.
+  for (const { g, seq, ev, old } of fixes) {
+    const ref = `${g.id}:${seq}`;
+    const row = await fbRow(env, "goal", ref);
+    if (!row) continue;                                   // never posted: nothing is wrong anywhere
+    const msg = goalMessage(g, ev);
+    if (!row.post_id) {
+      // claimed, not yet out: the text fallback publishes what the claim
+      // holds, so it must hold the right name (the runner reads the feed itself)
+      try { await env.DB.prepare(FB_RETITLE).bind(dispatch ? msg : msg.split("\n")[0], "goal", ref).run(); } catch (e) { /* the fallback keeps its text */ }
+      continue;
+    }
+    if (!(await claim(env, "goalfix", `${ref}:${arNorm(ev.p)}`, msg.split("\n")[0]))) { out.skipped += 1; continue; }
+    if (dispatch) {
+      let ok = false;
+      try {
+        ok = await dispatch({ goal: JSON.stringify({ g: { id: g.id, c: g.c, h: g.h, a: g.a, hs: g.hs, as: g.as }, seq, ev,
+                                                     fix: { pid: row.post_id, old: { p: old.p, m: old.m || "" } } }) });
+      } catch (e) { ok = false; }
+      if (ok) { out.dispatched += 1; continue; }
+    }
+    const j = await graph(env, row.post_id, { message: fixMessage(g, ev, old) });
     if (j) out.edited += 1;
   }
   // half-time and full-time, after the goals so a 90' goal is announced before

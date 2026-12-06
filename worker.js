@@ -748,6 +748,9 @@ async function storeRead(env, now) {
   return { games, last, rr };
 }
 
+// one scorer spelled two ways is not a correction (liveposts.js arNorm)
+const arNormW = (x) => (x || "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/\s+/g, " ").trim();
+
 // the same goal on both sides: side + player + minute
 const goalKey = (g) => `${g.s}|${g.p || ""}|${g.m || ""}`;
 
@@ -822,6 +825,7 @@ async function storeApply(env, fresh, now) {
   const stmts = [];
   let upserts = 0, events = 0, ended = 0;
   const posts = [], cancels = [];   // goals discovered LIVE + VAR reversals -> liveposts.js
+  const fixes = [];                 // a posted goal whose scorer the feed corrected -> liveposts.js
   const hts = [], ends = [], kos = [], shs = [];   // half-time / final whistle / kick-off / second half -> liveposts.js
   const goalRow = (g, seq, ev, p = null, held = 0) => (p
     ? env.DB.prepare(GOAL_INS_IF).bind(g.id, seq, ev.s, ev.p || null, ev.m || null, ev.t || null, g.hs, g.as, g.c, g.h, g.a, now, held,
@@ -897,6 +901,32 @@ async function storeApply(env, fresh, now) {
         // the detail's goal list is the truth about WHICH goals: a new key is
         // an event, a vanished key is a VAR reversal
         const prevKeys = new Set(oldGoals.map(goalKey)), nextKeys = new Set(newGoals.map(goalKey));
+        // THE SCORER CORRECTED (user, 2026-12-06: حوريا × بيراميدز - the goal
+        // post and the push said «إبراهيما كابا», the feed then gave the 38'
+        // goal to «عبد الرحمن مجدي», and the half-time post named him). A side
+        // whose score did not move, with as many named goals gone as new ones
+        // come, has had its goals RE-ATTRIBUTED, not one cancelled and another
+        // scored: the same log row (same seq) takes the new name and minute,
+        // and when the scorer himself changed, a fix goes to liveposts.js -
+        // which reposts the card under the right name and deletes the wrong
+        // post (his pick: «Repost + delete old»).
+        for (const side of ["h", "a"]) {
+          if ((side === "h" ? g.hs - p.hs : g.as - p.as_) !== 0) continue;
+          const byMin = (x, y) => (parseInt(x.m, 10) || 0) - (parseInt(y.m, 10) || 0);
+          const come = newGoals.filter(ev => ev.s === side && ev.p && !prevKeys.has(goalKey(ev))).sort(byMin);
+          const gone = oldGoals.filter(ev => ev.s === side && ev.p && !nextKeys.has(goalKey(ev))).sort(byMin);
+          if (!come.length || come.length !== gone.length) continue;
+          come.forEach((ev, i) => {
+            const old = gone[i];
+            const row = openRows.find(r => r.side === side && (r.player || "") === old.p && (r.minute || "") === (old.m || ""));
+            prevKeys.add(goalKey(ev)); nextKeys.add(goalKey(old));     // handled here, not below
+            if (!row) return;
+            stmts.push(env.DB.prepare("/*lg_fix*/ UPDATE live_goals SET player = ?, minute = ?, tag = ? WHERE game_id = ? AND seq = ?")
+              .bind(ev.p, ev.m || null, ev.t || null, g.id, row.seq));
+            events += 1;
+            if (!Number(row.held) && arNormW(ev.p) !== arNormW(old.p)) fixes.push({ g, seq: Number(row.seq), ev, old });
+          });
+        }
         for (const ev of newGoals) if (!prevKeys.has(goalKey(ev))) {
           const open = ev.p && nameless[ev.s] && nameless[ev.s].length ? nameless[ev.s].shift() : null;
           if (open) {
@@ -1057,7 +1087,7 @@ async function storeApply(env, fresh, now) {
   // insert above reports 0 changes when an overlapping refresh got there
   // first (that refresh posted it), or when the seq already existed
   const applied = (i) => { const r = res[i]; return !(r && r.meta && r.meta.changes === 0); };
-  return { upserts, events, ended, posts: posts.filter(x => x.at == null || applied(x.at)), cancels, hts, ends, kos, shs };
+  return { upserts, events, ended, posts: posts.filter(x => x.at == null || applied(x.at)), cancels, fixes, hts, ends, kos, shs };
 }
 
 // One refresh: upstream -> store. A failed upstream read changes nothing (the

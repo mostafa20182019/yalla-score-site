@@ -35,6 +35,8 @@ function fakeD1() {
     }
     if (sql.includes("/*lg_open*/")) return { results: goals.filter(g => g.game_id === b[0]).map(g => ({ seq: g.seq, side: g.side, player: g.player || null, minute: g.minute || null, cancelled: g.cancelled ? 1 : 0, held: g.held || 0 })) };
     if (sql.includes("/*lg_name*/")) { const g = goals.find(x => x.game_id === b[3] && x.seq === b[4]); if (g) { g.player = b[0]; g.minute = b[1] || ""; g.tag = b[2] || ""; g.held = 0; } return { results: [], meta: { changes: g ? 1 : 0 } }; }
+    if (sql.includes("/*lg_fix*/")) { const g = goals.find(x => x.game_id === b[3] && x.seq === b[4]); if (g) { g.player = b[0]; g.minute = b[1] || ""; g.tag = b[2] || ""; } return { results: [], meta: { changes: g ? 1 : 0 } }; }
+    if (sql.includes("/*fb_retitle*/")) { const r = fb.get(`${b[1]}|${b[2]}`); if (r && !r.post_id) r.title = b[0]; return { results: [], meta: { changes: r ? 1 : 0 } }; }
     if (sql.includes("/*lg_confirm*/")) { const g = goals.find(x => x.game_id === b[0] && x.seq === b[1] && x.held && !x.cancelled); if (g) g.held = 0; return { results: [], meta: { changes: g ? 1 : 0 } }; }
     if (sql.includes("/*lg_ins*/")) {
       // the conditional form carries (game_id, changed_at) the refresh diffed against
@@ -783,6 +785,56 @@ await tick();
 ck("F4 a score that moved with no goal list reads its log too (the held row needs the next seq)",
    opened === 1 && db.goals.filter(g => g.game_id === 4002 && g.held).length === 1, `${opened} lg_open`);
 db.prepare = realPrepare;
+
+// THE SCORER CORRECTED (user, 2026-12-06: حوريا × بيراميدز - «إبراهيما كابا»
+// posted, the feed then gave the goal to «عبد الرحمن مجدي»)
+const pidG2 = db.fb.get("goal|4001:2") && db.fb.get("goal|4001:2").post_id;
+const nG = posts().length, cG = fbCalls.length;
+detailFor[4001] = DETAIL(2, 0, [{ s: "h", pid: 11, m: 12 }, { s: "h", pid: 12, m: 40 }]);   // same 2-0, 40' now عمر جابر
+await tick();
+const g4001 = db.goals.filter(g => g.game_id === 4001);
+ck("G1 a corrected scorer RENAMES the same log row: no new row, nothing cancelled",
+   g4001.length === 2 && !g4001.some(g => g.cancelled) && g4001.find(g => g.seq === 2).player === "عمر جابر", JSON.stringify(g4001));
+const fixEdit = fbCalls.slice(cG).find(c => c.path === pidG2);
+ck("G2 without the runner the wrong post's caption is EDITED to say who scored, nothing new is posted",
+   !!pidG2 && !!fixEdit && fixEdit.message.startsWith("✏️ تصحيح: سجّل الهدف عمر جابر وليس زيزو") && posts().length === nG,
+   JSON.stringify(fbCalls.slice(cG)));
+await tick();
+ck("G3 ...once", fbCalls.slice(cG).filter(c => c.path === pidG2).length === 1);
+detailFor[4001] = DETAIL(2, 0, [{ s: "h", pid: 11, m: 12 }, { s: "h", pid: 12, m: 41 }]);   // only the minute moved
+const cG2 = fbCalls.length;
+await tick();
+ck("G4 the same scorer at a corrected minute: the row follows, no correction is announced",
+   db.goals.find(g => g.game_id === 4001 && g.seq === 2).minute === "41" && fbCalls.length === cG2, JSON.stringify(fbCalls.slice(cG2)));
+// the card path: the runner reposts and deletes (fb_post.goal_fix)
+detailFor[4010] = DETAIL(0, 0, []);
+LIST = { games: [live(4010, 624, "حوريا", "بيراميدز", 0, 0), ...filler] };
+await tickGh();
+detailFor[4010] = DETAIL(0, 1, [{ s: "a", pid: 11, m: 38 }]);
+LIST.games[0] = live(4010, 624, "حوريا", "بيراميدز", 0, 1);
+await tickGh();
+db.fb.get("goal|4010:1").post_id = "P-WRONG";                    // the runner posted «زيزو»
+const ghG = ghCalls.length;
+detailFor[4010] = DETAIL(0, 1, [{ s: "a", pid: 12, m: 38 }]);
+await tickGh();
+const fixD = ghCalls.slice(ghG).find(c => c.inputs && c.inputs.goal);
+const fixJ = fixD ? JSON.parse(fixD.inputs.goal) : {};
+ck("G5 with GH_TOKEN the correction is DISPATCHED: the new scorer, the wrong post's id and the old name",
+   fixJ.seq === 1 && fixJ.ev && fixJ.ev.p === "عمر جابر" && fixJ.fix && fixJ.fix.pid === "P-WRONG" && fixJ.fix.old.p === "زيزو",
+   JSON.stringify(ghCalls.slice(ghG)));
+await tickGh();
+ck("G6 ...once", ghCalls.slice(ghG).filter(c => c.inputs && c.inputs.goal).length === 1);
+// a correction that lands while the card is still being drawn: the fallback text must name the right scorer
+detailFor[4011] = DETAIL(0, 0, []);
+LIST = { games: [live(4011, 624, "حوريا", "بيراميدز", 0, 0), ...filler] };
+await tickGh();
+detailFor[4011] = DETAIL(0, 1, [{ s: "a", pid: 11, m: 38 }]);
+LIST.games[0] = live(4011, 624, "حوريا", "بيراميدز", 0, 1);
+await tickGh();
+detailFor[4011] = DETAIL(0, 1, [{ s: "a", pid: 12, m: 38 }]);
+await tickGh();
+ck("G7 an open claim (not posted yet) takes the corrected text, so the fallback cannot post the wrong name",
+   db.fb.get("goal|4011:1").title.includes("عمر جابر") && !db.fb.get("goal|4011:1").title.includes("زيزو"), db.fb.get("goal|4011:1").title);
 
 console.log(fails.length ? `\n${fails.length} FAILED: ${fails.join("; ")}` : "\nALL LIVE POST TESTS PASSED");
 process.exit(fails.length ? 1 : 0);

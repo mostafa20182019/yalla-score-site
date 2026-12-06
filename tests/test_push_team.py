@@ -151,6 +151,48 @@ snd, calls = fake()
 ck("18 no private key: nothing is sent", T.goal(GOAL, sender=snd) == 0 and calls == [])
 os.environ["VAPID_PRIVATE_KEY"] = PRIV
 
+# ------------------------------------------- 3b. the scorer corrected (2026-12-06)
+# حوريا × بيراميدز: the push said «إبراهيما كابا», the feed then gave the goal
+# to «عبد الرحمن مجدي». The runner reposts the card and deletes the wrong post
+# (fb_post.goal_fix); the push replaces the wrong notification (same tag).
+import fb_post as FBP            # noqa: E402
+import goal_card as GCD          # noqa: E402
+reset()
+sub("https://e/ahly1", "al-ahly")
+sub("https://e/pyr", "pyramids")
+store.record_post("goal", "900:1", "fb_wrong", title="x")
+store.record_post(T.KIND, "goal:900:1:al-ahly", "1/1", title="x")    # the wrong goal reached al-ahly only
+FIXP = {"g": G(552, "الأهلي", "بيراميدز"), "seq": 1, "ev": {"s": "h", "p": "تريزيجيه", "m": "34"},
+        "fix": {"pid": "fb_wrong", "old": {"p": "إمام عاشور", "m": "34"}}}
+fbcalls = []
+_saved = (FBP.post_photo, FBP.post_text, FBP.delete_post, FBP._tg_card, GCD._s365_game, GCD.badges_for, GCD.render_bytes)
+FBP.post_photo = lambda tok, img, cap: fbcalls.append(("photo", cap)) or "fb_right"
+FBP.post_text = lambda tok, cap: fbcalls.append(("text", cap)) or "fb_text"
+FBP.delete_post = lambda tok, pid: fbcalls.append(("delete", pid)) or True
+FBP._tg_card = lambda *a: None
+GCD._s365_game = lambda gid: {}
+GCD.badges_for = lambda game: (None, None)
+GCD.render_bytes = lambda spec: fbcalls.append(("draw", spec["player"])) or b"jpg"
+try:
+    FBP.goal_post("tok", json.dumps(FIXP))
+    ck("C1 the runner draws the card under the RIGHT name, posts it, then deletes the wrong post",
+       fbcalls[:3] == [("draw", "تريزيجيه"), ("photo", fbcalls[1][1]), ("delete", "fb_wrong")] and "تريزيجيه" in fbcalls[1][1]
+       and "إمام عاشور" not in fbcalls[1][1], str(fbcalls))
+    ck("C2 the goal's record now points at the new post", store.get_post("goal", "900:1")["post_id"] == "fb_right")
+    n = len(fbcalls)
+    FBP.goal_post("tok", json.dumps(FIXP))
+    ck("C3 the same correction dispatched again does nothing (the record is not the wrong post any more)", len(fbcalls) == n, str(fbcalls[n:]))
+finally:
+    (FBP.post_photo, FBP.post_text, FBP.delete_post, FBP._tg_card, GCD._s365_game, GCD.badges_for, GCD.render_bytes) = _saved
+snd, calls = fake()
+T.goal(json.dumps(FIXP), sender=snd)
+ck("C4 the corrected notification goes only where the wrong one went", [e for e, _ in calls] == ["https://e/ahly1"], str(calls))
+fx = json.loads(T.fix_payload(FIXP["g"], FIXP["ev"]))
+ck("C5 it says «تصحيح», names the right scorer, and carries the goal's tag (it replaces the wrong one)",
+   fx["title"] == "✏️ تصحيح: الأهلي 1 - 0 بيراميدز" and "تريزيجيه" in fx["body"] and fx["tag"] == "g-900", str(fx))
+T.goal(json.dumps(FIXP), sender=snd)
+ck("C6 ...once", len(calls) == 1)
+
 
 # ------------------------------------------------------------- 4. club news
 def art(aid, title, pub, **kw):
