@@ -934,7 +934,7 @@ def xi_caption(data, names=True):
             lines.append("، ".join(p["name"] for p in side["players"]))
     else:
         lines = [f"📋 التشكيل الرسمي لمباراة {data['home']['name']} × {data['away']['name']}", comp]
-    lines.append(f"المباراة لحظة بلحظة: https://elgoon.com/m/{data['gid']}")
+    lines.append(f"المباراة لحظة بلحظة: {_game_url({'id': data['gid'], 'h': data['home']['name'], 'a': data['away']['name'], 'd': data.get('d')})}")
     tag = _tag
     lines.append(f"#الجون {tag(data['home']['name'])} {tag(data['away']['name'])}")
     return "\n".join(x for x in lines if x)
@@ -1015,6 +1015,14 @@ GOAL_COMP_AR = {552: "الدوري المصري", 624: "دوري أبطال أف
                 649: "الدوري السعودي", 572: "دوري أبطال أوروبا", 573: "الدوري الأوروبي", 7016: "دوري الأمم الأوروبية"}
 
 
+def _game_url(g):
+    """The game's page: football-data's id for the European leagues, the 365 id
+    otherwise (site_lib/game_page.py - /m/<365 id> of a Premier League game is
+    a 404, 2026-12-06)."""
+    from site_lib.game_page import page_url
+    return page_url(g)
+
+
 def goal_caption(g, ev):
     """The «⚽ هدف!» text - the same lines liveposts.js writes (goalMessage)."""
     import goal_card
@@ -1027,7 +1035,7 @@ def goal_caption(g, ev):
     if ev.get("t") == "عكسية": who.append("هدف عكسي")
     if who: lines.append("🥅 " + " · ".join(who))
     comp = GOAL_COMP_AR.get(int(g.get("c") or 0), "")
-    lines.append((f"{comp} · " if comp else "") + f"المباراة لحظة بلحظة: https://elgoon.com/m/{g['id']}")
+    lines.append((f"{comp} · " if comp else "") + f"المباراة لحظة بلحظة: {_game_url(g)}")
     lines.append(f"#الجون {tag(g['h'])} {tag(g['a'])}")
     return "\n".join(lines)
 
@@ -1160,7 +1168,7 @@ def whistle_caption(kind, g, goals):
     if by["a"]: lines.append(f"{g['a']}: " + "، ".join(by["a"]))
     comp = GOAL_COMP_AR.get(int(g.get("c") or 0), "")
     link = "المباراة لحظة بلحظة" if kind in ("ht", "ko", "sh") else "تفاصيل المباراة والهدافون"
-    lines.append((f"{comp} · " if comp else "") + f"{link}: https://elgoon.com/m/{g['id']}")
+    lines.append((f"{comp} · " if comp else "") + f"{link}: {_game_url(g)}")
     lines.append(f"#الجون {tag(g['h'])} {tag(g['a'])}")
     return "\n".join(lines)
 

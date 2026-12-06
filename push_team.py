@@ -53,6 +53,7 @@ import store                                             # noqa: E402
 from site_lib import config as C                         # noqa: E402
 from site_lib.clubs import TEAM_PAGES                    # noqa: E402
 from site_lib.competitions import LIVE_COMP_ID           # noqa: E402
+from site_lib import game_page as GP                     # noqa: E402
 from site_lib.names import _in_scope, _team_news         # noqa: E402
 
 KIND = "push-team"
@@ -108,7 +109,7 @@ def _base(title, body, url, tag):
 def goal_payload(g, ev):
     cap = FB.goal_caption(g, ev).split("\n")
     body = cap[1] if len(cap) > 1 and cap[1].startswith("🥅") else ""
-    return _base(cap[0], body, f"{C.SITE_BASE}/m/{g['id']}", f"g-{g['id']}")
+    return _base(cap[0], body, GP.page_url(g), f"g-{g['id']}")
 
 
 def whistle_payload(kind, g, goals):
@@ -116,7 +117,7 @@ def whistle_payload(kind, g, goals):
     body = " · ".join(x for x in cap[1:] if x and "elgoon.com" not in x and not x.startswith("#"))
     if not body:                          # a kick-off has no scorers: say where it is played
         body = FB.GOAL_COMP_AR.get(int(g.get("c") or 0), "")
-    return _base(cap[0], body, f"{C.SITE_BASE}/m/{g['id']}", f"g-{g['id']}")
+    return _base(cap[0], body, GP.page_url(g), f"g-{g['id']}")
 
 
 # ---------------------------------------------------------------- sending
