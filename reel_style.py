@@ -57,9 +57,13 @@ LATE_MIN = 85                        # a one-goal win decided from here on is «
 
 # ================================================================ the words
 def short(name):
-    """«محمد صلاح» -> «صلاح»: the surname reads at a glance; one word stays."""
-    w = (name or "").split()
-    return " ".join(w[1:]) if len(w) >= 2 else (name or "")
+    """The scorer's FIRST AND SECOND name (user, 2026-12-06: «اكتب الاسم الاول
+    والتانى» - the surname alone was the rule before): «محمد صلاح» stays,
+    «سيدني لوبيز كابرال» -> «سيدني لوبيز». «عبد الرحمن» is ONE name, so
+    «عبد الرحمن مجدي» stays whole - never «الرحمن مجدي»."""
+    from site_lib.names import name_words
+    w = name_words(name)
+    return " ".join(w[:2]) if w else (name or "")
 
 
 def li(name):

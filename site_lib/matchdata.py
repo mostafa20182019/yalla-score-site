@@ -258,8 +258,10 @@ def _min_key(mn):
 
 
 def _pshort(name):
-    """Pitch-chip name: surname only when the full name is long."""
-    w = (name or "").split()
+    """Pitch-chip name: surname only when the full name is long («محمد عبد
+    الله» -> «عبد الله», never «الله» - names.name_words, 2026-12-06)."""
+    from site_lib.names import name_words
+    w = name_words(name)
     return name if len(name or "") <= 9 or len(w) == 1 else w[-1]
 
 

@@ -9,6 +9,24 @@ from site_lib.competitions import COMP_LABEL, S365_COMP_IDS
 from site_lib.text import esc
 
 
+# «عبد الرحمن» is ONE name, not two (user, 2026-12-06: the result reel wrote
+# «الرحمن مجدي» for عبد الرحمن مجدي). The feed spells these compounds with a
+# space; a word below and the one after it are one name.
+_JOINED = {"عبد", "أبو", "ابو", "أبي", "ابي", "بن", "ابن", "إبن"}
+
+
+def name_words(name):
+    """«عبد الرحمن مجدي» -> ["عبد الرحمن", "مجدي"]; «محمد صلاح» -> ["محمد", "صلاح"]."""
+    w, out = (name or "").split(), []
+    i = 0
+    while i < len(w):
+        if w[i] in _JOINED and i + 1 < len(w):
+            out.append(w[i] + " " + w[i + 1]); i += 2
+        else:
+            out.append(w[i]); i += 1
+    return out
+
+
 def _crest_name(url):
     ext = ".png"
     for e in (".png", ".svg", ".jpg", ".jpeg", ".gif", ".webp"):

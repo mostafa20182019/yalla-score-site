@@ -112,8 +112,9 @@ ck("a 0-0 with no stats and no table: hook, score, question - and still a reel",
 ck("each match its own key and seed (consecutive reels do not repeat one tune)",
    RS.plan({**m, "match_id": 2}, G4, ST2, STD, None, ar, ((0, 0, 0), (9, 9, 9)), ("", ""))["key"] != cfg["key"]
    or RS.plan({**m, "match_id": 3}, G4, ST2, STD, None, ar, ((0, 0, 0), (9, 9, 9)), ("", ""))["key"] != cfg["key"])
-ck("short names: the surname reads («محمد صلاح» -> «صلاح»; one word stays)",
-   RS.short("محمد صلاح") == "صلاح" and RS.short("دومينيك كالفيرت لوين") == "كالفيرت لوين" and RS.short("نيمار") == "نيمار")
+ck("scorer names: the first and second name (user 2026-12-06: «اكتب الاسم الاول والتانى»); «عبد الرحمن» is one name",
+   RS.short("محمد صلاح") == "محمد صلاح" and RS.short("دومينيك كالفيرت لوين") == "دومينيك كالفيرت" and RS.short("نيمار") == "نيمار"
+   and RS.short("عبد الرحمن مجدي") == "عبد الرحمن مجدي")
 
 print("6. frames")
 reel = RS.Reel(cfg)
