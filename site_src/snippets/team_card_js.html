@@ -113,8 +113,85 @@
       .then(function(d){ if(d){ sqCache[q]=d; put(d); } else if(my===seq) box.innerHTML=''; })
       .catch(function(){ if(my===seq) box.innerHTML=''; });
   }
+  /* THE LINE-UP OF THIS MATCH (2026-12-06, the owner: «عايز يظهر بيانات خاصة
+     للفريق ده خاصة بالمباراة دي. هنشيل المباراة القادمة ونشيل الاسكواد، نحط
+     تشكيلة الفريق للماتش ده ونسيب لينك الذهاب الى صفحة الفريق»). A card opened
+     from a match (a match row, a match page's top row) asks for
+     /lu/<match id>.json - the build writes it once the feed has ANNOUNCED the
+     eleven - and shows the tapped side's. No file yet and the match is on
+     now: the Worker's reply for that game (/live/ev/<id>.json, the same
+     announced eleven). Neither = one plain line saying so; never a probable
+     eleven, never the squad in its place. A card opened from a standings
+     table is not about a match and stays as it was. */
+  var luCache={}, POSLN={'حارس مرمى':1,'الدفاع':2,'الوسط':3,'الهجوم':4};
+  function xiHtml(side,name){
+    var ps=(side&&side.xi)||[], by={}, h='';
+    if(ps.length!==11) return '';
+    ps.forEach(function(p){ (by[p[2]]=by[p[2]]||[]).push(p); });
+    [1,2,3,4].forEach(function(k){
+      if(!by[k]) return;
+      h+='<div class="sq-g"><span class="sq-h">'+LINES[k]+'</span><ul class="sq-l">'
+        +by[k].map(function(p){
+          return '<li>'+face([p[0],p[1],p[2],0,p[3],p[4]])+'<span class="sq-no">'+(p[0]==null?'':esc(p[0]))+'</span>'
+            +'<span class="sq-who"><bdi>'+esc(p[1])+'</bdi></span></li>';
+        }).join('')+'</ul></div>';
+    });
+    return '<div class="tc-sq-t">تشكيل '+esc(name)+' في المباراة'
+      +(side.f?' <small dir="ltr">('+esc(side.f)+')</small>':'')+'</div>'+h;
+  }
+  /* the Worker's side {f, xi:[{n, num, pos}]} in the file's shape */
+  function fromEv(s){
+    if(!s||!s.xi||s.xi.length!==11) return null;
+    var xi=[];
+    for(var i=0;i<s.xi.length;i++){
+      var p=s.xi[i], ln=POSLN[p.pos];
+      if(!ln||!p.n) return null;
+      xi.push([p.num==null?null:p.num,p.n,ln,0,0]);
+    }
+    xi.sort(function(a,b){ return a[2]-b[2]; });
+    return {f:s.f||'',xi:xi};
+  }
+  function loadXI(mx){
+    var box=body.querySelector('.tc-xi'), my=++seq; if(!box) return;
+    function mine(){ return my===seq&&!pop.hidden; }
+    function none(){ if(mine()) box.innerHTML='<div class="tc-sq-w">'+(mx.done?'التشكيل غير متاح لهذه المباراة.':'لم يُعلن التشكيل بعد.')+'</div>'; }
+    function put(side){ var h=xiHtml(side,mx.name); if(!h){ none(); return; } if(mine()) box.innerHTML=h; }
+    function live(){
+      /* the match as the live reply knows it: by the two names, either order */
+      var gs=window.__lvGames||[], g=null, nm=norm(mx.name), on=norm(mx.other);
+      for(var i=0;i<gs.length;i++){
+        var x=gs[i], xh=norm(x.h), xa=norm(x.a);
+        if((xh===nm&&xa===on)||(xa===nm&&xh===on)){ if(mx.day&&x.d&&x.d!==mx.day) continue; g=x; break; }
+      }
+      if(!g||!g.id||!window.fetch){ none(); return; }
+      fetch('/live/ev/'+encodeURIComponent(g.id)+'.json?b='+Math.floor(Date.now()/2e4),{cache:'no-store'})
+        .then(function(r){ return r.ok?r.json():null; })
+        .then(function(d){
+          var lu=d&&d.ok!==false&&d.lineups, s=lu&&fromEv(norm(g.h)===nm?lu.h:lu.a);
+          if(s) put(s); else none();
+        }).catch(none);
+    }
+    function use(d){ var s=d&&d[mx.side]; if(s) put(s); else live(); }
+    if(!mx.id||!window.fetch){ live(); return; }
+    if(luCache[mx.id]){ use(luCache[mx.id]); return; }
+    box.innerHTML='<div class="tc-sq-w">جارٍ تحميل التشكيل…</div>';
+    fetch('/lu/'+encodeURIComponent(mx.id)+'.json').then(function(r){ return r.ok?r.json():null; })
+      .then(function(d){ if(d&&(d.h||d.a)) luCache[mx.id]=d; use(d); }).catch(function(){ live(); });
+  }
+  /* which match a tapped side belongs to: {id, side, name, other, day, done} */
+  function matchOf(btn,row,hero){
+    var away=btn.classList.contains('ta'), box=row||hero, id='';
+    var go=row&&row.querySelector('.mstretch'), m=/\/m\/(\d+)/.exec(go?go.getAttribute('href')||'':location.pathname);
+    if(m) id=m[1];
+    var lv=row&&row.hasAttribute('data-lv')?row:(box&&box.querySelector('[data-lv]'));
+    var names=box?box.querySelectorAll('.team bdi'):[], o='';
+    for(var i=0;i<names.length;i++){ if(!btn.contains(names[i])){ o=txt(names[i]); break; } }
+    var r=lv||row;
+    return {id:id,side:away?'a':'h',other:o,day:(lv&&lv.getAttribute('data-d'))||'',
+            done:!!(r&&(r.classList.contains('mrow-fin')||r.classList.contains('mrow-live')))};
+  }
   function open(btn,file){
-    var tr=btn.closest('tr'), table=btn.closest('.ltable'), c={}, v=null, name, src='', league, cid, fm=null;
+    var tr=btn.closest('tr'), table=btn.closest('.ltable'), c={}, v=null, name, src='', league, cid, fm=null, mx=null;
     var hero=btn.closest('.mp-hero[data-tch]');
     if(!tr&&!hero){
       /* a team in a MATCH ROW (2026-12-03, user: «ينفع نعمل هنا نقطة الضغط على
@@ -129,9 +206,10 @@
         });
         return;
       }
-      c=file.t||{}; if((file.p||[]).length>=11) c.q=id; else delete c.q;
+      c=file.t||{}; delete c.q;
       var im=btn.querySelector('img');
       name=txt(btn.querySelector('bdi')); src=im?im.getAttribute('src'):''; league=c.cl||''; cid='';
+      mx=matchOf(btn,row,null);
     }else if(tr){
       var td=tr.children, n=td.length;
       /* the numbers from the END of the row: …, لعب, ف, ت, خ, له, عليه, +/-, نقاط */
@@ -146,7 +224,9 @@
       /* a match page's top row: no table row to read - the side's own data */
       try{ c=JSON.parse(hero.getAttribute(btn.classList.contains('ta')?'data-tca':'data-tch')||'{}'); }catch(e){ c={}; }
       name=c.n||txt(btn.querySelector('bdi')); src=c.i||''; league=c.cl||''; cid=c.cid||'';
+      mx=matchOf(btn,null,hero);
     }
+    if(mx) mx.name=name;
     cur={name:name,cid:cid,c:c};
     var h='<div class="tc-top">'+(src?'<img src="'+esc(src)+'" alt="" width="52" height="52">':'')
       +'<div class="tc-who"><b class="tc-n">'+esc(name)+'</b>'
@@ -171,7 +251,7 @@
         +'<bdi>'+esc(c.ls.h)+'</bdi> '+esc(c.ls.s)+' <bdi>'+esc(c.ls.a)+'</bdi>'
         +(c.ls.d?' <small>'+esc(c.ls.d)+'</small>':''),c.ls.u);
     }
-    if(c.nx){
+    if(c.nx&&!mx){
       h+=line('المباراة القادمة','<bdi>'+esc(c.nx.h)+'</bdi> × <bdi>'+esc(c.nx.a)+'</bdi>'
         +(c.nx.d?' <small>'+esc(c.nx.d)+(c.nx.t?' · '+esc(c.nx.t):'')+'</small>':''),c.nx.u);
     }
@@ -186,7 +266,8 @@
       h+='<div class="tc-acts"><a class="tc-more" href="'+esc(c.tp)+'">صفحة '+esc(name)+' ←</a>'
         +(F&&/^[a-z0-9-]{2,40}$/.test(slug)?'<button type="button" class="tc-fol" data-slug="'+esc(slug)+'"></button>':'')+'</div>';
     }
-    if(c.q)h+='<div class="tc-sq"></div>';
+    if(mx)h+='<div class="tc-xi tc-sq"></div>';
+    else if(c.q)h+='<div class="tc-sq"></div>';
     body.innerHTML=h; body.scrollTop=0;
     var fb=body.querySelector('.tc-fol');
     if(fb){
@@ -200,7 +281,7 @@
     }
     last=btn; pop.hidden=false; document.documentElement.classList.add('lt-lock');
     pop.querySelector('.lt-pop-x').focus();
-    seq++; if(c.q) loadSquad(c.q);
+    seq++; if(mx) loadXI(mx); else if(c.q) loadSquad(c.q);
   }
   function close(){ pop.hidden=true; document.documentElement.classList.remove('lt-lock'); if(last) last.focus(); }
   pop.addEventListener('click',function(e){ if(e.target===pop||e.target.closest('.lt-pop-x')) close(); });
