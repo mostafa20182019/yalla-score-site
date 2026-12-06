@@ -267,13 +267,22 @@ st = store._statements("-- carries it; the rest of the sentence\n"
 ck("32 a semicolon inside a comment does not split a statement",
    len(st) == 1 and st[0].startswith("CREATE TABLE"), str(st))
 
-# and the whole point of phase B: a player-level question, in SQL
+# and the whole point of phase B: a player-level question, in SQL.
+# 2026-12-06: it asked for the Egyptian league by name. The detail files are a
+# window of about forty days, and the league had played two rounds in it (cups
+# and the national team in between) - nobody had three rated matches and the
+# check failed on the calendar, not on the code. The question is now asked of
+# whichever competition has the most rated appearances in the window.
+top = store.sql("""SELECT comp_ar FROM v_player_ratings WHERE rating IS NOT NULL
+                     GROUP BY comp_ar ORDER BY COUNT(*) DESC LIMIT 1""")
+top = top[0]["comp_ar"] if top else ""
 q = store.sql("""SELECT player, club_ar, COUNT(*) apps, ROUND(AVG(rating), 2) avg_rt
                    FROM v_player_ratings
-                  WHERE comp_ar = 'الدوري المصري' AND rating IS NOT NULL
+                  WHERE comp_ar = ? AND rating IS NOT NULL
                   GROUP BY player_id HAVING apps >= 3
-                  ORDER BY avg_rt DESC LIMIT 5""")
-ck("33 a player-level question answers in SQL", len(q) == 5, f"{len(q)} rows")
+                  ORDER BY avg_rt DESC LIMIT 5""", [top])
+ck("33 a player-level question answers in SQL", bool(top) and len(q) == 5
+   and all(r["apps"] >= 3 and r["club_ar"] and 0 < r["avg_rt"] <= 10 for r in q), f"{top}: {len(q)} rows")
 for r in q:
     print(f"        {r['player']:<22} {r['club_ar']:<16} apps={r['apps']}  avg={r['avg_rt']}")
 
