@@ -55,6 +55,10 @@ export const XI_POS_WAIT_MS = 10 * 60 * 1000;   // eleven names but no field pos
                                                 // them until this close to XI_MIN_MS (2026-10-20: the
                                                 // Petrol Assiut x Zamalek XI went out the minute the
                                                 // names appeared, before the feed placed Zamalek's)
+// a VAR check or a feed slip takes a goal back for a refresh or two: «أُلغي»
+// is written on the post only when the goal is still gone this long after
+// (user, 2026-12-06, طرابزون سبور 24')
+export const CANCEL_CONFIRM_MS = 3 * 60 * 1000;
 export const GOAL_FALLBACK_MS = 4 * 60 * 1000;  // a goal card not posted by then -> the text (a goal cannot wait 12)
 
 const COMP_AR = {
@@ -212,6 +216,7 @@ const FB_STALE = "/*fb_stale*/ SELECT ref_id, title, claimed_at FROM fb_posted W
 // and the text fallback can no longer both go out.
 const FB_TAKE = "/*fb_take*/ UPDATE fb_posted SET claimed_at = ? WHERE kind = ? AND ref_id = ? AND post_id IS NULL AND claimed_at = ?";
 const FB_RETITLE = "/*fb_retitle*/ UPDATE fb_posted SET title = ? WHERE kind = ? AND ref_id = ? AND post_id IS NULL";
+const FB_FORGET = "/*fb_forget*/ DELETE FROM fb_posted WHERE kind = ? AND ref_id = ?";
 const FB_DROP = "/*fb_drop*/ DELETE FROM fb_posted WHERE kind = ? AND ref_id = ? AND post_id IS NULL";
 const LG_LIST = "/*lg_list*/ SELECT side, player, minute, tag FROM live_goals WHERE game_id = ? AND cancelled = 0 ORDER BY seq";
 const LG_ROW = "/*lg_row*/ SELECT cancelled FROM live_goals WHERE game_id = ? AND seq = ?";
@@ -342,6 +347,31 @@ export async function goalFallbacks(env, now) {
   return out;
 }
 
+// runs every refresh with a page token, with or without the runner
+export async function cancelConfirms(env, now) {
+  const out = { edited: 0 };
+  // the confirmed cancellations: a goal STILL cancelled CANCEL_CONFIRM_MS after
+  // the score fell has its post edited with the text the claim kept; one the
+  // feed gave back meanwhile (the row is open again) is forgotten
+  let pend = [];
+  try { pend = (await env.DB.prepare(FB_STALE).bind("goalcancel", Math.floor((now - CANCEL_CONFIRM_MS) / 1000), Math.floor((now - 6 * 3600 * 1000) / 1000)).all()).results || []; }
+  catch (e) { pend = []; }
+  for (const row of pend) {
+    const [gid, seq] = String(row.ref_id).split(":");
+    let lg = null;
+    try { lg = await env.DB.prepare(LG_ROW).bind(Number(gid), Number(seq)).first(); } catch (e) { continue; }
+    if (!lg || !Number(lg.cancelled)) { await drop(env, "goalcancel", String(row.ref_id)); continue; }
+    let mine = false;
+    try { mine = await take(env, "goalcancel", String(row.ref_id), row.claimed_at); } catch (e) { mine = false; }
+    if (!mine) continue;
+    const pid = await findPost(env, "goal", String(row.ref_id));
+    if (!pid) { await drop(env, "goalcancel", String(row.ref_id)); continue; }
+    const j = await graph(env, pid, { message: row.title });
+    if (j) { await record(env, "goalcancel", String(row.ref_id), pid); out.edited += 1; }
+  }
+  return out;
+}
+
 // r = storeApply's result: posts [{g, seq, ev}], cancels [{g, ev}], hts, ends;
 // `dispatch(inputs)` = worker.js's fb-post.yml dispatcher (null = no GH_TOKEN)
 export async function livePosts(env, r, dispatch = null) {
@@ -353,7 +383,7 @@ export async function livePosts(env, r, dispatch = null) {
   const ends = (r && r.ends || []).filter(x => postScope(x.g));
   const kos = (r && r.kos || []).filter(x => postScope(x.g));
   const shs = (r && r.shs || []).filter(x => postScope(x.g));
-  if (!posts.length && !cancels.length && !fixes.length && !hts.length && !ends.length && !kos.length && !shs.length) return out;
+  if (!posts.length && !cancels.length && !fixes.length && !(r && r.restores || []).length && !hts.length && !ends.length && !kos.length && !shs.length) return out;
   if (!env.FB_PAGE_TOKEN) { console.log("live posts: no FB_PAGE_TOKEN -", posts.length + hts.length + ends.length, "post(s) not posted"); return out; }
   for (const { g, seq, ev } of posts) {
     // no scorer, no goal post (user, 2026-10-24): the Worker holds nameless
@@ -384,8 +414,24 @@ export async function livePosts(env, r, dispatch = null) {
     // (the score-only path) only went back down - say that, not «VAR»
     const head = ev.p ? "❌ أُلغي الهدف بعد مراجعة الفيديو (VAR)" : "❌ الهدف لم يُحتسب - تراجعت النتيجة";
     const msg = `${head}\n` + goalMessage(g, ev).replace("⚽ هدف! ", "كان: ");
-    const j = await graph(env, pid, { message: msg });
-    if (j) out.edited += 1;
+    // NOT edited now (user, 2026-12-06: طرابزون سبور 24' read «أُلغي» and
+    // then stood): the edit waits CANCEL_CONFIRM_MS in a claim that keeps its
+    // text; goalFallbacks() makes it only if the goal is still cancelled then
+    await claim(env, "goalcancel", `${g.id}:${row.seq}`, msg);
+  }
+  // a cancelled goal the feed gave back (worker.js restores): a pending
+  // cancellation is simply dropped; one already on the post is undone
+  for (const { g, seq, ev } of (r && r.restores || []).filter(x => goalScope(x.g))) {
+    const ref = `${g.id}:${seq}`;
+    const crow = await fbRow(env, "goalcancel", ref);
+    if (!crow) continue;
+    if (!crow.post_id) { await drop(env, "goalcancel", ref); continue; }
+    const pid = await findPost(env, "goal", ref);
+    if (pid) {
+      const j = await graph(env, pid, { message: "✅ الهدف قائم بعد المراجعة\n" + goalMessage(g, ev) });
+      if (j) out.edited += 1;
+    }
+    await env.DB.prepare(FB_FORGET).bind("goalcancel", ref).run();   // a later cancellation is announced again
   }
   // THE SCORER CORRECTED (worker.js storeApply, 2026-12-06): the feed gave a
   // posted goal to another player. With the runner: it draws the card again

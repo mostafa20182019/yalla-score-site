@@ -11,7 +11,7 @@ import { healthResponse, watchdog } from "./health.js";
 import { pushApi } from "./push.js";
 // live Facebook posts (goal / VAR / lineup) for the Egyptian scope - see its header;
 // needs the Worker secret FB_PAGE_TOKEN, a no-op without it
-import { livePosts, lineupPosts, postScope, curatedLive, goalFallbacks, homeScope } from "./liveposts.js";
+import { livePosts, lineupPosts, postScope, curatedLive, goalFallbacks, cancelConfirms, homeScope } from "./liveposts.js";
 
 // Live-scores edge endpoint (/live.json): proxies 365scores' current-games
 // feed with a 30s edge cache, so every visitor polls US (cheap, same-origin)
@@ -826,6 +826,7 @@ async function storeApply(env, fresh, now) {
   let upserts = 0, events = 0, ended = 0;
   const posts = [], cancels = [];   // goals discovered LIVE + VAR reversals -> liveposts.js
   const fixes = [];                 // a posted goal whose scorer the feed corrected -> liveposts.js
+  const restores = [];              // a cancelled goal the feed gave back -> liveposts.js
   const hts = [], ends = [], kos = [], shs = [];   // half-time / final whistle / kick-off / second half -> liveposts.js
   const goalRow = (g, seq, ev, p = null, held = 0) => (p
     ? env.DB.prepare(GOAL_INS_IF).bind(g.id, seq, ev.s, ev.p || null, ev.m || null, ev.t || null, g.hs, g.as, g.c, g.h, g.a, now, held,
@@ -928,7 +929,31 @@ async function storeApply(env, fresh, now) {
           });
         }
         for (const ev of newGoals) if (!prevKeys.has(goalKey(ev))) {
-          const open = ev.p && nameless[ev.s] && nameless[ev.s].length ? nameless[ev.s].shift() : null;
+          // THE GOAL GIVEN BACK (user, 2026-12-06: طرابزون سبور 24' - posted,
+          // then «أُلغي», then standing again). A named goal that returns
+          // after its row was cancelled - a VAR check, or the feed dropping it
+          // for a refresh - is the SAME goal: its row is restored (same seq,
+          // same post), never a second goal post. Same scorer, same side, the
+          // same minute give or take two (the feed re-times a goal); a goal
+          // of his disallowed at 40' does not swallow a real one at 75'. A
+          // nameless row the score already logged for this side comes first
+          // (the branch below names it).
+          const _mn = (x) => parseInt(x, 10);
+          const backs = ev.p && !(nameless[ev.s] && nameless[ev.s].length)
+            ? logRows.filter(r => Number(r.cancelled) && r.side === ev.s && (r.player || "") === ev.p
+                                  && Math.abs((_mn(r.minute) || -99) - (_mn(ev.m) || 99)) <= 2)
+            : [];
+          const back = backs.find(r => (r.minute || "") === (ev.m || "")) || backs[backs.length - 1];
+          if (back) {
+            back.cancelled = 0;
+            stmts.push(env.DB.prepare("/*lg_restore*/ UPDATE live_goals SET cancelled = 0, cancelled_at = NULL, minute = ?, tag = ? WHERE game_id = ? AND seq = ?")
+              .bind(ev.m || null, ev.t || null, g.id, back.seq));
+            events += 1;
+            if (up > 0) up -= 1;
+            if (g.live) restores.push({ g, seq: Number(back.seq), ev });
+            continue;
+          }
+          const open =ev.p && nameless[ev.s] && nameless[ev.s].length ? nameless[ev.s].shift() : null;
           if (open) {
             // the score-only path already logged this goal without a name:
             // name that row, no second row. Posted now if it was still held
@@ -1087,7 +1112,7 @@ async function storeApply(env, fresh, now) {
   // insert above reports 0 changes when an overlapping refresh got there
   // first (that refresh posted it), or when the seq already existed
   const applied = (i) => { const r = res[i]; return !(r && r.meta && r.meta.changes === 0); };
-  return { upserts, events, ended, posts: posts.filter(x => x.at == null || applied(x.at)), cancels, fixes, hts, ends, kos, shs };
+  return { upserts, events, ended, posts: posts.filter(x => x.at == null || applied(x.at)), cancels, fixes, restores, hts, ends, kos, shs };
 }
 
 // One refresh: upstream -> store. A failed upstream read changes nothing (the
@@ -1107,6 +1132,11 @@ async function refreshLive(env) {
     const fbDispatch = env.GH_TOKEN ? (inputs) => dispatchWorkflow(env, "fb-post.yml", inputs) : null;
     try { fb = await livePosts(env, r, fbDispatch); }     // after the batch: the store is the truth first
     catch (e) { console.log("live posts failed:", e && e.message); }
+    if (env.FB_PAGE_TOKEN) {
+      // a cancelled goal is written on its post only once confirmed (2026-12-06)
+      try { const cc = await cancelConfirms(env, now); if (cc.edited) console.log("cancel confirms:", JSON.stringify(cc)); }
+      catch (e) { console.log("cancel confirms failed:", e && e.message); }
+    }
     if (fbDispatch && env.FB_PAGE_TOKEN) {
       // goal cards the runner never posted: the text, from the edge
       try { const gf = await goalFallbacks(env, now); if (gf.posted) console.log("goal fallbacks:", JSON.stringify(gf)); }

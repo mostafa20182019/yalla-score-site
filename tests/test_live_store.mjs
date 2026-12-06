@@ -43,6 +43,12 @@ function fakeD1() {
     }
     if (sql.includes("/*lg_open*/")) return { results: goals.filter(g => g.game_id === b[0])
       .map(g => ({ seq: g.seq, side: g.side, player: g.player, minute: g.minute, cancelled: g.cancelled ? 1 : 0, held: g.held || 0 })) };
+    if (sql.includes("/*lg_restore*/")) {
+      const [minute, tag, game_id, seq] = b;
+      const g = goals.find(x => x.game_id === game_id && x.seq === seq);
+      if (g) { g.cancelled = 0; g.cancelled_at = null; g.minute = minute; g.tag = tag; }
+      return { results: [] };
+    }
     if (sql.includes("/*lg_fix*/")) {
       const [player, minute, tag, game_id, seq] = b;
       const g = goals.find(x => x.game_id === game_id && x.seq === seq);

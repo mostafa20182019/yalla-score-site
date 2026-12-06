@@ -35,6 +35,8 @@ function fakeD1() {
     }
     if (sql.includes("/*lg_open*/")) return { results: goals.filter(g => g.game_id === b[0]).map(g => ({ seq: g.seq, side: g.side, player: g.player || null, minute: g.minute || null, cancelled: g.cancelled ? 1 : 0, held: g.held || 0 })) };
     if (sql.includes("/*lg_name*/")) { const g = goals.find(x => x.game_id === b[3] && x.seq === b[4]); if (g) { g.player = b[0]; g.minute = b[1] || ""; g.tag = b[2] || ""; g.held = 0; } return { results: [], meta: { changes: g ? 1 : 0 } }; }
+    if (sql.includes("/*lg_restore*/")) { const g = goals.find(x => x.game_id === b[2] && x.seq === b[3]); if (g) { g.cancelled = 0; g.cancelled_at = 0; g.minute = b[0] || ""; g.tag = b[1] || ""; } return { results: [], meta: { changes: g ? 1 : 0 } }; }
+    if (sql.includes("/*fb_forget*/")) { fb.delete(`${b[0]}|${b[1]}`); return { results: [], meta: { changes: 1 } }; }
     if (sql.includes("/*lg_fix*/")) { const g = goals.find(x => x.game_id === b[3] && x.seq === b[4]); if (g) { g.player = b[0]; g.minute = b[1] || ""; g.tag = b[2] || ""; } return { results: [], meta: { changes: g ? 1 : 0 } }; }
     if (sql.includes("/*fb_retitle*/")) { const r = fb.get(`${b[1]}|${b[2]}`); if (r && !r.post_id) r.title = b[0]; return { results: [], meta: { changes: r ? 1 : 0 } }; }
     if (sql.includes("/*lg_confirm*/")) { const g = goals.find(x => x.game_id === b[0] && x.seq === b[1] && x.held && !x.cancelled); if (g) g.held = 0; return { results: [], meta: { changes: g ? 1 : 0 } }; }
@@ -236,8 +238,12 @@ ck("11 the same refresh again posts nothing", posts().length === 1);
 detailFor[901] = DETAIL(1, 0, [{ s: "h", pid: 11, m: 20 }]);
 LIST.games[0] = live(901, 552, "الزمالك", "الإسماعيلي", 1, 0);
 await tick();
+ck("12a a VAR reversal is NOT written on the post at once (user, 2026-12-06: طرابزون سبور 24')",
+   !fbCalls.some(c => c.path === "P1") && db.fb.has("goalcancel|901:2") && !db.fb.get("goalcancel|901:2").post_id);
+db.fb.get("goalcancel|901:2").claimed_at -= 4 * 60;             // still cancelled three minutes on
+await tick();
 const edit = fbCalls.find(c => c.path === "P1");
-ck("12 a VAR reversal EDITS the goal's own post", !!edit && edit.message.startsWith("❌ أُلغي الهدف"), JSON.stringify(fbCalls.slice(-1)));
+ck("12 a VAR reversal still standing after the wait EDITS the goal's own post", !!edit && edit.message.startsWith("❌ أُلغي الهدف"), JSON.stringify(fbCalls.slice(-1)));
 ck("13 ...and posts nothing new", posts().length === 1);
 
 /* ---------------------------------------- 6 score-only goal (no list) */
@@ -563,6 +569,8 @@ const phantomId = `P${fbCalls.indexOf(posts()[n5]) + 1}`;
 delete detailFor[997];                                           // the detail fails again; the list falls back to 2-0
 LIST.games[0] = live(997, 624, "بيراميدز", "المريخ بنتو", 2, 0);
 await tick();
+db.fb.get(`goalcancel|997:${db.goals.filter(g => g.game_id === 997 && g.side === "a").slice(-1)[0].seq}`).claimed_at -= 4 * 60;
+await tick();
 const edit2 = fbCalls.slice(-1)[0];
 ck("42 the score falling after the post EDITS it («لم يُحتسب», not «VAR» - nobody named it)",
    posts().length === n5 + 1 && edit2 && edit2.path === phantomId && edit2.message.startsWith("❌ الهدف لم يُحتسب")
@@ -691,10 +699,48 @@ await tick();
 ck("D1 the goal is cancelled", db.goals.filter(g => g.game_id === 2004 && !g.cancelled).length === 0);
 detailFor[2004] = DETAIL(1, 0, [{ s: "h", pid: 11, m: 33 }]);  // ...and given again
 LIST.games[0] = live(2004, 552, "الأهلي", "الجونة", 1, 0);
-const nD = posts().length;
+const nD = posts().length, cD = fbCalls.length;
 await tick();
-ck("D2 the same goal given again is logged and posted again - not ignored against a row left cancelled",
-   db.goals.filter(g => g.game_id === 2004 && !g.cancelled).length === 1 && posts().length === nD + 1, JSON.stringify(db.goals.filter(g => g.game_id === 2004)));
+// changed 2026-12-06 (طرابزون سبور 24': posted, «أُلغي», standing again): the
+// goal given back is the SAME goal - its row is restored, never a second post,
+// and the cancellation still waiting is dropped, so the post was never touched
+ck("D2 the same goal given back RESTORES its row: one goal, no second post, the post never edited",
+   db.goals.filter(g => g.game_id === 2004).length === 1 && !db.goals.find(g => g.game_id === 2004).cancelled
+   && posts().length === nD && fbCalls.length === cD && !db.fb.has("goalcancel|2004:1"), JSON.stringify([db.goals.filter(g => g.game_id === 2004), fbCalls.slice(cD)]));
+// ...and when the cancellation was already on the post, it is undone
+const pD = db.fb.get("goal|2004:1").post_id;
+delete detailFor[2004];
+LIST.games[0] = live(2004, 552, "الأهلي", "الجونة", 0, 0);
+await tick();
+db.fb.get("goalcancel|2004:1").claimed_at -= 4 * 60;
+await tick();
+ck("D3 a goal still gone after the wait: the post says «أُلغي»",
+   fbCalls.slice(-1)[0].path === pD && fbCalls.slice(-1)[0].message.startsWith("❌"), JSON.stringify(fbCalls.slice(-1)));
+detailFor[2004] = DETAIL(1, 0, [{ s: "h", pid: 11, m: 33 }]);
+LIST.games[0] = live(2004, 552, "الأهلي", "الجونة", 1, 0);
+const nD4 = posts().length;
+await tick();
+ck("D4 given back after that: the same post is edited back to the goal, still no second post",
+   fbCalls.slice(-1)[0].path === pD && fbCalls.slice(-1)[0].message.startsWith("✅ الهدف قائم بعد المراجعة\n⚽ هدف! الأهلي 1 - 0 الجونة")
+   && posts().length === nD4 && db.goals.filter(g => g.game_id === 2004 && !g.cancelled).length === 1, JSON.stringify(fbCalls.slice(-1)));
+
+// ...but his goal disallowed at 40' does not swallow a real one of his at 75'
+LIST = { games: [live(2005, 552, "الأهلي", "الجونة", 0, 0), ...filler] };
+await tick();
+detailFor[2005] = DETAIL(1, 0, [{ s: "h", pid: 11, m: 40 }]);
+LIST.games[0] = live(2005, 552, "الأهلي", "الجونة", 1, 0);
+await tick();
+detailFor[2005] = DETAIL(0, 0, []);
+LIST.games[0] = live(2005, 552, "الأهلي", "الجونة", 0, 0);
+await tick();
+detailFor[2005] = DETAIL(1, 0, [{ s: "h", pid: 11, m: 75 }]);
+LIST.games[0] = live(2005, 552, "الأهلي", "الجونة", 1, 0);
+const nD5 = posts().length;
+await tick();
+ck("D5 the same scorer's NEW goal 35 minutes later is a new goal: its own row and its own post",
+   posts().length === nD5 + 1 && posts()[nD5].caption.includes("الدقيقة 75")
+   && db.goals.filter(g => g.game_id === 2005).length === 2 && db.goals.find(g => g.game_id === 2005 && g.seq === 1).cancelled,
+   JSON.stringify(db.goals.filter(g => g.game_id === 2005)));
 
 // THE END, CONFIRMED (الزمالك 1-0 النادي الأفريقي, 28 November 2026: the feed
 // said «ended» in the 79th minute, the full-time post and the push went out,
