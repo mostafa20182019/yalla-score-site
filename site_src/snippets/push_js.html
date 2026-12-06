@@ -28,7 +28,7 @@
     var c0=document.querySelector('.push-cta');
     if(c0){
       var t0='';try{t0=localStorage.getItem('elgoonTeam')||'';}catch(e){}
-      var q0=/^[a-z0-9-]{2,40}(,[a-z0-9-]{2,40}){0,3}$/.test(t0)?(location.search?'&':'?')+'team='+t0:'';
+      var q0=/^[a-z0-9-]{2,40}(,[a-z0-9-]{2,40}){0,199}$/.test(t0)?(location.search?'&':'?')+'team='+t0:'';
       var s0=document.createElement('span');
       c0.textContent='';
       if(/Android/.test(ua)){
@@ -112,7 +112,7 @@
      so its goals, results and news can be sent to its followers only */
   function team(){
     var t='';try{t=localStorage.getItem('elgoonTeam')||'';}catch(e){}
-    return /^[a-z0-9-]{2,40}(,[a-z0-9-]{2,40}){0,3}$/.test(t)&&t!=='none'?t:'';     /* up to four clubs, joined by commas (2026-11-26) */
+    return /^[a-z0-9-]{2,40}(,[a-z0-9-]{2,40}){0,199}$/.test(t)&&t!=='none'?t:'';     /* any number of clubs, joined by commas (2026-12-06) */
   }
   function withTeam(j){j.team=team();return j;}
   function current(){
@@ -162,7 +162,7 @@
       if(b.classList.contains('is-on')){toast('إشعارات '+c.n+' مفعّلة. لإيقاف كل الإشعارات اضغط الجرس أعلى الصفحة.');return;}
       /* follow first (in the tap itself, so the permission prompt is still
          its direct result); a full list says so and asks for nothing */
-      if(!F().has(c.s)&&F().toggle(c.s,c.n)===null){toast('تتابع 4 فرق: ألغِ متابعة فريق من النجمة أعلى الصفحة أولًا.');return;}
+      if(!F().has(c.s)&&F().toggle(c.s,c.n)===null){toast('لا يمكن إضافة فرق أخرى الآن.');return;}
       /* already subscribed: following told the subscription (__pushTeam) */
       if(isOn){mark(true);toast('🔔 ستصلك إشعارات '+c.n+'.');return;}
     }

@@ -125,15 +125,17 @@ ck("22 the star is revealed by the script, and filled while a club is followed",
    "star.hidden=false; star.classList.toggle('is-on',!!list().length);" in js
    and "star.classList.toggle('is-on',!!a.length)" in js)
 
-# up to four clubs (user, 2026-11-26), chosen in the star's dialog (2026-11-29)
+# several clubs (user, 2026-11-26: four), chosen in the star's dialog (2026-11-29);
+# ANY number since 2026-12-06 (user: «عايز اضيف اى عدد من الفرق»)
 pk = F.pick_dialog_html()
 css_now = io.open("site_src/style.css", encoding="utf-8").read()
-ck("23 the same key holds up to four slugs joined by commas: valid ones only, no club twice, a browser with one club unchanged",
-   "var MAX=4;" in js and "if(ok(s)&&out.indexOf(s)<0&&out.length<MAX) out.push(s);" in js
+ck("23 the same key holds the slugs joined by commas - any number the reader picks (the guard is above every club page): valid ones only, no club twice, a browser with one club unchanged",
+   "var MAX=200;" in js and len(__import__("site_lib.clubs", fromlist=["TEAM_PAGES"]).TEAM_PAGES) < 200 and "if(ok(s)&&out.indexOf(s)<0&&out.length<MAX) out.push(s);" in js
    and "LS.setItem(KEY,a.join(','))" in js)
-ck("24 a fifth club is refused and said so - on the club page and in the dialog; nothing he follows is dropped for it",
-   "if(a.length>=MAX) return false;" in js and "else if(!add(slug,nm)){" in js and "setTimeout(paint,3000)" in js
-   and "فرق على الأكثر: ألغِ متابعة فريق أولًا." in js and "dlgS.textContent=full ? FULL" in js)
+ck("24 no limit is ever shown: no «four», no «at most», the dialog counts his clubs without a ceiling",
+   "على الأكثر" not in js and "ألغِ متابعة فريق أولًا" not in js and "'+MAX+'" not in js
+   and "اختر ما تريد من الفرق من كل الدوريات." in js and "'عدد فرقك: '+a.length" in js
+   and "{0,3}" not in js and "{0,199}" in js)
 ck("25 a tap follows a club or drops it; the followed clubs are marked in the lists and sit on top of the dialog",
    "if(list().indexOf(s)>=0){ full=false; drop(s); }" in js
    and "c.classList.toggle('on',on); c.setAttribute('aria-pressed',on?'true':'false');" in js

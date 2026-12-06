@@ -151,12 +151,23 @@ console.log("64. the club's own notifications line");
   ck("dropping the club turns its button back into an ask", !p.cbtn.classList.contains("is-on") && p.lbl.textContent === "فعّل إشعارات الزمالك");
 }
 {
-  const p = page({ pv: 1, store: { elgoonTeam: "a-a,b-b,c-c,d-d" } });
+  // no limit since 2026-12-06 (user: «عايز اضيف اى عدد من الفرق»): a fifth club is followed like the first
+  const p = page({ subscribed: true, store: { elgoonTeam: "a-a,b-b,c-c,d-d" } });
   await tick();
   p.cbtn.click();
   await tick();
-  ck("four clubs already: the tap says so, follows nothing, asks nothing",
-     p.mem.elgoonTeam === "a-a,b-b,c-c,d-d" && p.asked.length === 0 && p.posts.length === 0 && p.toast.textContent.indexOf("4") >= 0);
+  ck("four clubs already: the tap still adds this one, and the subscription carries all five",
+     p.mem.elgoonTeam === "a-a,b-b,c-c,d-d,zamalek" && p.posts.some((x) => x[1].team === "a-a,b-b,c-c,d-d,zamalek"), JSON.stringify([p.mem.elgoonTeam, p.posts]));
+}
+{
+  // only the guard (200 slugs - more than every club page) refuses, and says so without a number
+  const full = Array.from({ length: 200 }, (_, i) => `c${i}x`).join(",");
+  const p = page({ pv: 1, store: { elgoonTeam: full } });
+  await tick();
+  p.cbtn.click();
+  await tick();
+  ck("at the guard: the tap says so, follows nothing, asks nothing",
+     p.mem.elgoonTeam === full && p.asked.length === 0 && p.posts.length === 0 && p.toast.textContent.indexOf("لا يمكن إضافة") >= 0);
 }
 {
   const p = page({ pv: 1, storage: false });

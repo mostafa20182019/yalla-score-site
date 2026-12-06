@@ -275,7 +275,7 @@
       var paintF=function(){ var on=FW.has(sl); fb.textContent=on?'✓ تتابعه':'⭐ تابع'; fb.classList.toggle('on',on); fb.setAttribute('aria-pressed',on?'true':'false'); };
       paintF();
       fb.addEventListener('click',function(){
-        if(FW.toggle(sl,name)===null){ fb.textContent='تتابع 4 فرق بالفعل'; setTimeout(paintF,2500); return; }
+        if(FW.toggle(sl,name)===null){ fb.textContent='لا يمكن إضافة فرق أخرى الآن'; setTimeout(paintF,2500); return; }
         paintF();
       });
     }

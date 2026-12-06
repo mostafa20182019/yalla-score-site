@@ -131,7 +131,7 @@ def whistle_payload(kind, g, goals):
 # ---------------------------------------------------------------- sending
 def followers(slug):
     try:
-        # the column holds up to four slugs joined by commas (2026-11-26):
+        # the column holds the followed slugs joined by commas (any number since 2026-12-06):
         # the commas around both sides keep «al-ahly» out of «al-ahly-tripoli»
         return store.sql("SELECT endpoint, p256dh, auth FROM push_subs WHERE team = ? "
                          "OR (',' || team || ',') LIKE ?", [slug, f"%,{slug},%"])

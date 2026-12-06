@@ -1,9 +1,12 @@
 <script>
 /* «تابع فريقك» (2026-11-19): the visitor picks a club, kept in this browser
-   (localStorage, no account). Up to FOUR since 2026-11-26 (user: «نخلى اليوزر
+   (localStorage, no account). Up to four from 2026-11-26 (user: «نخلى اليوزر
    يختار اكتر من فريق مفضل... الزمالك وبيراميدز وريال مدريد ومانشستر
    يونايتد»): the same key holds the slugs joined by commas, so a browser that
-   followed one club before is a list of one and changes nothing. It reaches us in ONE case only: a reader who
+   followed one club before is a list of one and changes nothing. NO LIMIT
+   since 2026-12-06 (user: «عايز اضيف اى عدد من الفرق»): MAX only guards the
+   stored list (more than every club page the site has); the reader never
+   meets it. It reaches us in ONE case only: a reader who
    has switched notifications on - the club's slug is then stored with the
    push subscription (push_js.html, window.__pushTeam), so that club's goals,
    results and news go to its followers. The club page carries
@@ -34,10 +37,10 @@
      when this browser has no club yet; a slug with no page is dropped by
      load() below, as any other. */
   try{
-    var qt=(location.search.match(/[?&]team=([a-z0-9-]{2,40}(?:,[a-z0-9-]{2,40}){0,3})(?:&|$)/)||[])[1];
+    var qt=(location.search.match(/[?&]team=([a-z0-9-]{2,40}(?:,[a-z0-9-]{2,40}){0,199})(?:&|$)/)||[])[1];
     if(qt && !LS.getItem(KEY)) LS.setItem(KEY,qt);
   }catch(e){}
-  var MAX=4;
+  var MAX=200;
   function ok(s){ return /^[a-z0-9-]{2,40}$/.test(s); }
   /* the followed clubs, in the order they were followed: valid slugs only,
      no club twice, never more than MAX */
@@ -116,7 +119,7 @@
     b.addEventListener('click',function(){
       if(list().indexOf(slug)>=0) drop(slug);
       else if(!add(slug,nm)){               /* four already: say so, then the button comes back */
-        b.textContent='تتابع '+MAX+' فرق: ألغِ متابعة فريق أولًا';
+        b.textContent='لا يمكن إضافة فرق أخرى الآن';
         setTimeout(paint,3000); return;
       }
       paint();
@@ -127,8 +130,8 @@
      ولما اضغط عليها يظهرلى بعض الدوريات popup واختار منهم الفرق المميزة لى
      واستغنى عن الجزء اللى تحت»). Its dialog: the reader's clubs on top (a
      tap drops one), the leagues as tabs, the tapped league's clubs under
-     them - a tap follows a club or drops it, four at most over all the
-     leagues - and one line on what following gives: the notifications of
+     them - a tap follows a club or drops it, as many as he likes over all
+     the leagues - and one line on what following gives: the notifications of
      their matches. The leagues and clubs come with this file
      (window.__pick, written by the build): no page carries the list. */
   var dlg=document.getElementById('myDlg'), star=document.querySelector('.my-star'), G=window.__pick||[];
@@ -136,7 +139,7 @@
   var tabs=dlg.querySelector('.pick-tabs'), ls=dlg.querySelector('.pick-ls'), mine=dlg.querySelector('.pick-mine'),
       dlgS=document.getElementById('myDlgS'), dlgN=dlg.querySelector('.pick-n'),
       note=document.getElementById('myNote'), noteT=note&&note.querySelector('.mp-note-t'), bell=note&&note.querySelector('.push-btn');
-  var FULL='يمكنك متابعة '+MAX+' فرق على الأكثر: ألغِ متابعة فريق أولًا.', full=false, fullT, NAME={}, HOME={};
+  var FULL='لا يمكن إضافة فرق أخرى الآن.', full=false, fullT, NAME={}, HOME={};
   function nameOf(s){ return NAME[s]||names()[s]||s; }
   function tap(s){
     if(!ok(s)) return;
@@ -187,8 +190,8 @@
         mine.appendChild(c);
       });
     }
-    if(dlgS){ dlgS.textContent=full ? FULL : 'اختر حتى '+MAX+' فرق من كل الدوريات.'; dlgS.classList.toggle('is-full',full); }
-    if(dlgN) dlgN.textContent=a.length ? 'تتابع '+a.length+' من '+MAX : 'لم تختر أي فريق بعد';
+    if(dlgS){ dlgS.textContent=full ? FULL : 'اختر ما تريد من الفرق من كل الدوريات.'; dlgS.classList.toggle('is-full',full); }
+    if(dlgN) dlgN.textContent=a.length ? 'عدد فرقك: '+a.length : 'لم تختر أي فريق بعد';
     /* the star is filled while he follows a club */
     if(star){ star.classList.toggle('is-on',!!a.length); star.setAttribute('aria-pressed',a.length?'true':'false'); }
     followPaints.forEach(function(f){ f(); });

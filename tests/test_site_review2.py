@@ -211,7 +211,7 @@ ck("R20-6 ...the bell and the subscribe code still never run there",
    _pj.split("if(inapp){")[1].split("if(!(can||(ios&&!standalone)))return;")[0].rstrip().endswith("return;\n  }".rstrip())
    or "    return;\n  }\n  if(!(can" in _pj.replace("\r\n", "\n"))
 ck("R20-7 the followed club travels in the address and is taken only by a browser with no club yet",
-   "'team='+t0" in _pj and "[?&]team=([a-z0-9-]{2,40}(?:,[a-z0-9-]{2,40}){0,3})" in _fj and "if(qt && !LS.getItem(KEY)) LS.setItem(KEY,qt);" in _fj)
+   "'team='+t0" in _pj and "[?&]team=([a-z0-9-]{2,40}(?:,[a-z0-9-]{2,40}){0,199})" in _fj and "if(qt && !LS.getItem(KEY)) LS.setItem(KEY,qt);" in _fj)
 # ---- the club's own sentence under its group table (2026-11-27)
 _C = "CAF Champions League"
 _grp = {"name": "المجموعة الأولى", "table": tb}

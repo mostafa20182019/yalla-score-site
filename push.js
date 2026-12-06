@@ -29,7 +29,9 @@
  */
 
 const ORIGIN = "https://elgoon.com";
-const MAX_BODY = 4096;
+// 16 KB: the endpoint and keys (~1.2 KB) + a followed-clubs list of any
+// length the site allows (200 slugs, 2026-12-06)
+const MAX_BODY = 16384;
 
 // the push services the browsers actually use (Chrome/Edge-Android/Samsung =
 // FCM, Firefox = Mozilla autopush, Edge desktop = WNS, Safari = Apple)
@@ -46,9 +48,10 @@ const SCHEMA = "CREATE TABLE IF NOT EXISTS push_subs (endpoint TEXT PRIMARY KEY,
   "p256dh TEXT NOT NULL, auth TEXT NOT NULL, created_at INTEGER NOT NULL)";
 // the followed club, added 2026-11-19 to a table that already existed
 const ADD_TEAM = "/*push_team_col*/ ALTER TABLE push_subs ADD COLUMN team TEXT";
-// up to four followed clubs since 2026-11-26, joined by commas in the SAME
-// column: a row that holds one club is a list of one
-const TEAM = /^[a-z0-9-]{2,40}(,[a-z0-9-]{2,40}){0,3}$/;
+// the followed clubs joined by commas in the SAME column (four from
+// 2026-11-26, any number since 2026-12-06 - 200 bounds the row, more than
+// every club page): a row that holds one club is a list of one
+const TEAM = /^[a-z0-9-]{2,40}(,[a-z0-9-]{2,40}){0,199}$/;
 let ready = false;
 async function ensure(env) {
   if (ready) return;

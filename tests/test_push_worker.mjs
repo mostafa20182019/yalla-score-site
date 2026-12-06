@@ -93,7 +93,7 @@ const refused = [
    req("/push/subscribe", { ...SUB, endpoint: "https://evil.example/hook" }), 400],
   ["12 malformed keys are refused (400)", req("/push/subscribe", { ...SUB, keys: { p256dh: "x", auth: "y" } }), 400],
   ["13 broken JSON is refused (400)", req("/push/subscribe", null, { raw: "{nope" }), 400],
-  ["14 an oversized body is refused (400)", req("/push/subscribe", null, { raw: JSON.stringify({ ...SUB, pad: "x".repeat(5000) }) }), 400],
+  ["14 an oversized body is refused (400)", req("/push/subscribe", null, { raw: JSON.stringify({ ...SUB, pad: "x".repeat(17000) }) }), 400],   // the cap is 16 KB since 2026-12-06 (any number of clubs)
 ];
 for (const [name, rq, want] of refused) {
   db = fakeDB();
@@ -124,12 +124,17 @@ tb = await teamBinds(SUB);
 ck("19 a body WITHOUT the key leaves the stored club alone (sw.js re-subscribes without it)", tb[1] === null && tb[2] === 0, String(tb));
 tb = await teamBinds({ ...SUB, team: "" });
 ck("20 an empty club clears it", tb[1] === null && tb[2] === 1, String(tb));
-// up to four clubs on the row, joined by commas (2026-11-26)
+// the followed clubs on the row, joined by commas (four from 2026-11-26, any number since 2026-12-06)
 tb = await teamBinds({ ...SUB, team: "zamalek,pyramids,real-madrid,manchester-united" });
 ck("20b four followed clubs are stored as they came", tb[0] === 200 && tb[1] === "zamalek,pyramids,real-madrid,manchester-united" && tb[2] === 1, String(tb));
-for (const bad of ["a,b,c,d,e".replace(/(\w)/g, "$1$1"), "zamalek,", ",zamalek", "zamalek,,pyramids", "zamalek, pyramids"]) {
+const many = Array.from({ length: 106 }, (_, i) => `club-page-number-${i}`).join(",");     // every club page and more
+tb = await teamBinds({ ...SUB, team: many });
+ck("20d a reader following every club the site has is stored whole", tb[0] === 200 && tb[1] === many && tb[2] === 1, String(tb[1]).slice(0, 40));
+tb = await teamBinds({ ...SUB, team: Array.from({ length: 201 }, (_, i) => `c${i}x`).join(",") });
+ck("20e past the guard (201 slugs) nothing is stored", tb[0] === 200 && tb[1] === null, String(tb));
+for (const bad of ["zamalek,", ",zamalek", "zamalek,,pyramids", "zamalek, pyramids"]) {
   tb = await teamBinds({ ...SUB, team: bad });
-  ck(`20c five clubs or a broken list is never stored (${bad.slice(0, 14)})`, tb[0] === 200 && tb[1] === null, String(tb));
+  ck(`20c a broken list is never stored (${bad.slice(0, 14)})`, tb[0] === 200 && tb[1] === null, String(tb));
 }
 for (const bad of ["../x", "AL-AHLY", "a", "x".repeat(41), 7, { a: 1 }, "al ahly"]) {
   tb = await teamBinds({ ...SUB, team: bad });
