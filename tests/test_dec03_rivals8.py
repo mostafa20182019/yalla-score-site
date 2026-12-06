@@ -124,6 +124,9 @@ ck("an entry with no readable time, or with two empty sides, is not shown",
    MS.setup([dict(E, at="x"), dict(E, at=None), dict(E, missing={"h": [], "a": []})], now=T) == 0)
 MS.setup([dict(E, missing={"h": [{"n": "", "k": "inj"}], "a": []})], now=T)
 ck("a side with no printable player: no block", MS.missing_html(m, "a", "b") == "")
+# 2026-12-06: the feed sent «Geoffrey Kondogbia» untranslated and every publish stopped
+ck("a player whose name is still in English is left out", MS._rows([{"n": "Geoffrey Kondogbia", "k": "inj"}]) == []
+   and len(MS._rows([{"n": "Geoffrey Kondogbia", "k": "inj"}, {"n": "كوندوجبيا", "k": "inj"}])) == 1)
 
 dist = "dist"
 if os.path.isdir(dist):

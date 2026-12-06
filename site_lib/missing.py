@@ -104,8 +104,15 @@ def for_match(m):
     return _IDX.get((f"{h}|{a}", str(m.get("kickoff") or "")[:10]))
 
 
+_LATIN = __import__("re").compile(r"[A-Za-z]{3,}")
+
+
 def _rows(ps):
     out = []
+    # a name the feed has not put into Arabic is not printed (2026-12-06:
+    # «Geoffrey Kondogbia» beside «كوندوجبيا» on one page - the same player
+    # twice, once in English; the deploy gate stopped every publish for hours)
+    ps = [p for p in ps if not _LATIN.search(str(p.get("n") or ""))]
     for p in ps[:MAX_ROWS]:
         name = " ".join(str(p.get("n") or "").split())
         if not name:

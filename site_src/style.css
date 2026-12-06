@@ -1106,6 +1106,11 @@ button.dn-label::after{content:"▾";margin-inline-start:6px;font-size:.8em;colo
 /* the running clock (2026-12-05): digits of one width so 42:31 does not
    wobble as it counts, and always read left to right (45+1:18) */
 [data-ck]{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+/* the clock sits UNDER the score, centred (the owner, 2026-12-06: beside it the
+   minutes pushed the score off its place - «شكلهم مع بعض مش كويس») */
+.mid .score{white-space:nowrap}
+.mid .lv-min{display:block;margin:3px 0 0;line-height:1.15;text-align:center;font-size:.74rem}
+.mlist.mp-hero>.mrow .mid .lv-min{font-size:.95rem;margin-top:4px}
 /* «آخر ما حدث» on a live match page (2026-12-05) */
 .mmo .mo-l{list-style:none;margin:0;padding:0}
 .mo-i{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line,#e2e8f0);font-weight:700}
