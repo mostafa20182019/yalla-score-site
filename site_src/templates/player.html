@@ -32,7 +32,41 @@
     <div><b>{{ r.red }}</b><span>طرد</span></div>
     {% if r.rating %}<div><b>{{ r.rating }}</b><span>متوسط التقييم</span></div>{% endif %}
   </div>
-  <p class="pd-note">من {{ used_txt }} لـ{{ club }} هذا الموسم لدينا تشكيلها، في كل البطولات التي يتابعها الموقع. لا نحسب الدقائق ولا التمريرات الحاسمة: ليست في بياناتنا.</p>
+  {% for s in say %}<p class="pl-say">{{ s }}</p>{% endfor %}
+  {% if p_apps or tables %}
+  <ul class="pl-rk">
+    {% if p_apps == 1 %}<li>الأكثر مشاركة في {{ club }} هذا الموسم، من {{ squad_n }} لاعبًا في القائمة.</li>{% elif p_apps %}<li>رقم <b>{{ p_apps }}</b> في {{ club }} بعدد المشاركات، من {{ squad_n }} لاعبًا في القائمة.</li>{% endif %}
+    {% for t in tables %}<li>المركز <b>{{ t.place }}</b> في ترتيب {{ "الهدافين" if t.kind == "scorers" else "صناع الأهداف" }} — {{ t.comp }} ({{ t.value }}).</li>{% endfor %}
+  </ul>
+  {% endif %}
+  <p class="pd-note">من {{ used_txt }} لـ{{ club }} هذا الموسم لدينا تشكيلها، في كل البطولات التي يتابعها الموقع. لا نحسب مجموع الدقائق: ليس في بياناتنا.</p>
+</section>
+{% endif %}
+{% if rec %}
+<section class="minfo" id="pl-rec">
+  <h2>نتائج {{ club }} حين يبدأ {{ p.name }} أساسيًا</h2>
+  <div class="pl-nb">
+    <div><b>{{ rec.n }}</b><span>مباريات</span></div>
+    <div class="w"><b>{{ rec.w }}</b><span>فوز</span></div>
+    <div><b>{{ rec.d }}</b><span>تعادل</span></div>
+    <div class="l"><b>{{ rec.l }}</b><span>خسارة</span></div>
+    <div><b>{{ rec.gf }}</b><span>له</span></div>
+    <div><b>{{ rec.ga }}</b><span>عليه</span></div>
+  </div>
+</section>
+{% endif %}
+{% if log %}
+<section class="minfo" id="pl-log">
+  <h2>مباريات {{ p.name }} مع {{ club }} هذا الموسم</h2>
+  <ul class="pl-log">
+    {% for x in log %}
+    <li>
+      <span class="pl-m">{% if x.res %}<i class="pl-r {{ x.res }}">{{ {"w": "ف", "d": "ت", "l": "خ"}[x.res] }}</i>{% endif %}{% if x.url %}<a href="{{ x.url }}">{% endif %}<bdi>{{ x.home }}</bdi> {{ x.score }} <bdi>{{ x.away }}</bdi>{% if x.url %}</a>{% endif %}</span>
+      <span class="pl-w">{% if x.start %}أساسي{% if x.off %}، خرج في الدقيقة {{ x.off }}{% endif %}{% else %}بديل{% if x.on %}، دخل في الدقيقة {{ x.on }}{% endif %}{% endif %}{% if x.goals == 1 %} · هدف{% elif x.goals == 2 %} · هدفان{% elif x.goals > 2 %} · {{ x.goals }} أهداف{% endif %}{% if x.yellow %} · إنذار{% endif %}{% if x.red %} · طرد{% endif %}{% if x.rt %} · التقييم {{ x.rt }}{% endif %}</span>
+      <small>{{ x.comp }} · {{ x.day }}</small>
+    </li>
+    {% endfor %}
+  </ul>
 </section>
 {% endif %}
 {% if goals %}
@@ -43,6 +77,18 @@
     <li>{% if g.url %}<a href="{{ g.url }}">أمام <bdi>{{ g.opp }}</bdi></a>{% else %}أمام <bdi>{{ g.opp }}</bdi>{% endif %}{% if g.minute %} · الدقيقة {{ g.minute }}{% endif %} <small>{{ g.comp }} · {{ g.day }}</small></li>
     {% endfor %}
   </ul>
+</section>
+{% endif %}
+{% if nxt %}
+<section class="minfo" id="pl-next">
+  <h2>مباراة {{ club }} القادمة</h2>
+  <p class="pl-say">{% if nxt.url %}<a href="{{ nxt.url }}">أمام <bdi>{{ nxt.opp }}</bdi></a>{% else %}أمام <bdi>{{ nxt.opp }}</bdi>{% endif %} · {{ nxt.day }}{% if nxt.time %} · {{ nxt.time }}{% endif %} <small>{{ nxt.comp }}</small></p>
+</section>
+{% endif %}
+{% if mates %}
+<section class="minfo" id="pl-mates">
+  <h2>{{ p.pos }} — باقي لاعبي {{ club }} في المركز نفسه</h2>
+  <p class="pl-mt">{% for q in mates %}<a href="{{ q.url }}">{{ q.name }}</a>{% endfor %}</p>
 </section>
 {% endif %}
 <p class="more-links"><a href="{{ club_url }}#squad">قائمة لاعبي {{ club }} ←</a></p>

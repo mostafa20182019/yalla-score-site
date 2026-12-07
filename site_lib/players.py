@@ -11,18 +11,27 @@ page is computed from what the site holds:
     ATHLETE ID in the eleven - never by a name alone; a substitute's
     appearance, a goal and a card are his by the exact name(s) the feed
     printed for that id (or his squad name when he never started);
-  * his goals, each linked to its match.
+  * his goals, each linked to its match;
+  * (2026-12-07) his matches one by one - started or came on, the minute of
+    the change, goals, cards, rating - each linked to its match page; the
+    club's results in the matches he STARTED; his place in the squad by
+    appearances and goals; his place in the feed's scorers / assists table
+    (by athlete id, never by name); a few plain sentences that read those
+    same numbers; the club's next match; the squad's players of his position.
 The page says how many of the club's matches the numbers come from. No
-minutes, no assists, no «market value», no career history: we hold none.
+minutes total, no «market value», no career history: we hold none.
 
 Thin pages are kept out of search: a player with fewer than MIN_APPS
 appearances in our data gets his page (the squad table links it) but it is
-not indexed and not in the sitemap."""
+not indexed and not in the sitemap. MIN_APPS was 3 until 2026-12-07: Google
+crawled the 3-appearance pages and left them out, so an indexed page now
+carries at least five rows of his own matches."""
 from site_lib.matchdata import _side_of, match_details_for
 from site_lib.squad_stats import MIN_RATED, _our_side
 from site_lib.squads import POSITION, load as _squads, team_id
 
-MIN_APPS = 3
+MIN_APPS = 5
+MATES = 12              # players of the same position linked at the foot of the page
 _WRITTEN = {}            # athlete id -> the club slug whose page was written first
 
 
@@ -44,8 +53,10 @@ def squad(comp, team):
 
 def numbers(tp, club_matches, md_idx, players):
     """(matches used, {athlete id: {apps, starts, goals, yellow, red, rating,
-    scored: [(match, minute)]}}) for the squad's players."""
-    P = {p["id"]: {"apps": 0, "starts": 0, "goals": 0, "yellow": 0, "red": 0, "_rt": [], "scored": [],
+    scored: [(match, minute)], log: [one dict per match he played - m, start,
+    on, off (minutes of the change, "" when none / unknown), goals, yellow,
+    red, rt]}}) for the squad's players."""
+    P = {p["id"]: {"apps": 0, "starts": 0, "goals": 0, "yellow": 0, "red": 0, "_rt": [], "scored": [], "log": [],
                    "_names": {p["name"]}} for p in players}
     used, seen = 0, set()
     for m in club_matches or []:
@@ -64,6 +75,11 @@ def numbers(tp, club_matches, md_idx, players):
         used += 1
         sd = _side_of(flipped)
         played = {}                                   # the name printed in THIS match -> athlete id
+        row = {}                                      # athlete id -> his line of THIS match
+
+        def _row(aid, start, on=""):
+            row[aid] = {"m": m, "start": start, "on": on, "off": "", "goals": 0, "yellow": 0, "red": 0, "rt": None}
+            P[aid]["log"].append(row[aid])
         for x in xi:
             r = P.get(x.get("aid"))
             nm = " ".join(str(x.get("name") or "").split())
@@ -73,8 +89,10 @@ def numbers(tp, club_matches, md_idx, players):
             r["starts"] += 1
             r["_names"].add(nm)
             played[nm] = x.get("aid")
+            _row(x.get("aid"), True)
             if isinstance(x.get("rt"), (int, float)) and x["rt"] > 0:
                 r["_rt"].append(float(x["rt"]))
+                row[x.get("aid")]["rt"] = float(x["rt"])
         by_name = {}
         for aid, r in P.items():
             for nm in r["_names"]:
@@ -88,22 +106,86 @@ def numbers(tp, club_matches, md_idx, players):
             if aid:
                 P[aid]["apps"] += 1
                 played[nm] = aid
+                _row(aid, False, str(s.get("minute") or ""))
+        for s in e.get("subs") or []:                 # who went off, and when
+            nm = " ".join(str(s.get("out") or "").split())
+            if sd(s.get("side")) == side and nm in played and not row[played[nm]]["off"]:
+                row[played[nm]]["off"] = str(s.get("minute") or "")
         for g in e.get("goals") or []:
             nm = " ".join(str(g.get("player") or "").split())
             if sd(g.get("side")) != side or (g.get("tag") or "") == "عكسية" or nm not in played:
                 continue
             P[played[nm]]["goals"] += 1
             P[played[nm]]["scored"].append((m, str(g.get("minute") or "")))
+            row[played[nm]]["goals"] += 1
         for c in e.get("cards") or []:
             nm = " ".join(str(c.get("player") or "").split())
             if sd(c.get("side")) != side or nm not in played:
                 continue
-            P[played[nm]]["red" if (c.get("color") or "") == "r" else "yellow"] += 1
+            _k = "red" if (c.get("color") or "") == "r" else "yellow"
+            P[played[nm]][_k] += 1
+            row[played[nm]][_k] += 1
     for r in P.values():
         rt = r.pop("_rt")
         r.pop("_names")
         r["rating"] = f"{sum(rt) / len(rt):.1f}" if len(rt) >= MIN_RATED else ""
     return used, P
+
+
+def _result(m, side):
+    """('w' / 'd' / 'l', our goals, their goals) of a finished match, or None."""
+    hs, as_ = m.get("home_score"), m.get("away_score")
+    if not isinstance(hs, int) or not isinstance(as_, int):
+        return None
+    gf, ga = (hs, as_) if side == "h" else (as_, hs)
+    return ("w" if gf > ga else "l" if gf < ga else "d"), gf, ga
+
+
+def started_record(tp, log):
+    """{n, w, d, l, gf, ga} of the club in the matches he STARTED (those with a
+    stored score)."""
+    out = {"n": 0, "w": 0, "d": 0, "l": 0, "gf": 0, "ga": 0}
+    for x in log:
+        res = _result(x["m"], _our_side(tp, x["m"])) if x["start"] else None
+        if not res:
+            continue
+        out["n"] += 1
+        out[res[0]] += 1
+        out["gf"] += res[1]
+        out["ga"] += res[2]
+    return out
+
+
+def place(nums, aid, key):
+    """His place in the squad by nums[..][key]: 1 + how many have MORE. 0 when
+    his own number is 0 (a place among those who never scored says nothing)."""
+    mine = nums[aid][key]
+    return 0 if not mine else 1 + sum(1 for r in nums.values() if r[key] > mine)
+
+
+_TABLES = {}
+
+
+def league_place(aid):
+    """[{kind: 'scorers' / 'assists', comp, value, place}] - where the feed's
+    own tables list him. Matched by the ATHLETE ID in the row's photo address,
+    never by a name."""
+    import re
+    from site_lib.config import load
+    if not _TABLES:
+        for kind in ("scorers", "assists"):
+            _TABLES[kind] = load(kind + ".json") or []
+    out = []
+    for kind, comps in _TABLES.items():
+        for c in comps:
+            rows = c.get(kind) or []
+            for r in rows:
+                got = re.search(r"/Athletes/(\d+)", str(r.get("photo") or ""))
+                if got and int(got.group(1)) == aid and r.get("value"):
+                    out.append({"kind": kind, "comp": c.get("competition"), "value": int(r["value"]),
+                                "place": 1 + sum(1 for o in rows if (o.get("value") or 0) > r["value"])})
+                    break
+    return out
 
 
 def claim(aid, slug):
@@ -126,6 +208,7 @@ def write_pages(tp, league_ar, season, team, club_matches, md_idx, m_all, urls):
     from site_lib.render import Markup, render
     from site_lib.shell import _LASTMOD, foot, head, noindex, write
     from site_lib.stats import _cnt
+    from site_lib.matchdata import score_pill
     from site_lib.urls import breadcrumb_ld, match_url
     ps = squad(tp["league"], team)
     if len(ps) < 11:
@@ -138,6 +221,18 @@ def write_pages(tp, league_ar, season, team, club_matches, md_idx, m_all, urls):
     for p in ps:
         name_n[p["name"]] = name_n.get(p["name"], 0) + 1
     games = lambda n: _cnt(n, "مباراة واحدة", "مباراتين", "مباريات", "مباراة")     # noqa: E731
+    goals_t = lambda n: _cnt(n, "هدفًا واحدًا", "هدفين", "أهداف", "هدفًا")            # noqa: E731
+    link = lambda m: Markup(match_url(m)) if (m_all is None or m.get("match_id") in m_all) else ""   # noqa: E731
+    vs = lambda m: ar_team_in(m.get("away") if _our_side(tp, m) == "h" else m.get("home"), m.get("competition"))  # noqa: E731
+    coming = sorted((m for m in club_matches or []
+                     if (m.get("status") or "").upper() not in ("FINISHED", "CANCELLED", "POSTPONED")
+                     and str(m.get("kickoff") or "")[:10] >= REF_TODAY and _our_side(tp, m)),
+                    key=lambda m: (str(m.get("kickoff")), str(m.get("koff_time") or "")))
+    nxt = None
+    if coming:
+        nxt = {"opp": vs(coming[0]), "day": fmt_day(str(coming[0].get("kickoff"))[:10]),
+               "time": str(coming[0].get("koff_time") or ""), "comp": comp_label(coming[0].get("competition")),
+               "url": link(coming[0])}
     out, indexed = {}, 0
     for p in ps:
         if not claim(p["id"], tp["slug"]):
@@ -152,6 +247,45 @@ def write_pages(tp, league_ar, season, team, club_matches, md_idx, m_all, urls):
                           "comp": comp_label(m.get("competition")),
                           "url": Markup(match_url(m)) if (m_all is None or m.get("match_id") in m_all) else ""})
         has_nums = used > 0 and r["apps"] > 0
+        # ---- 2026-12-07: his matches one by one, newest first
+        log = []
+        for x in sorted(r["log"], key=lambda x: str(x["m"].get("kickoff")), reverse=True):
+            m = x["m"]
+            res = _result(m, _our_side(tp, m))
+            log.append({"day": fmt_day(str(m.get("kickoff"))[:10]), "comp": comp_label(m.get("competition")),
+                        "home": ar_team_in(m.get("home"), m.get("competition")),
+                        "away": ar_team_in(m.get("away"), m.get("competition")),
+                        "score": Markup(score_pill(m.get("home_score"), m.get("away_score"), "sc-in")),
+                        "res": res[0] if res else "", "url": link(m), "opp": vs(m),
+                        "start": x["start"], "on": x["on"], "off": x["off"], "goals": x["goals"],
+                        "yellow": x["yellow"], "red": x["red"], "rt": f"{x['rt']:.1f}" if x["rt"] else ""})
+        rec = started_record(tp, r["log"])
+        p_apps, p_goals = place(nums, p["id"], "apps"), place(nums, p["id"], "goals")
+        tables = [dict(t, comp=comp_label(t["comp"])) for t in league_place(p["id"])]
+        # ---- the same numbers, read out: one fact per sentence, verb first
+        say = []
+        if has_nums:
+            subs_n = r["apps"] - r["starts"]
+            say.append(f"شارك {p['name']} في {games(r['apps'])} من أصل {used} لـ{tp['name']} لدينا تشكيلها هذا الموسم.")
+            if r["starts"] and subs_n:
+                say.append(f"بدأ {games(r['starts'])} أساسيًا، ودخل بديلًا في {games(subs_n)}.")
+            elif r["starts"]:
+                say.append("بدأ كل مشاركاته أساسيًا.")
+            else:
+                say.append("دخل بديلًا في كل مشاركاته.")
+            if r["goals"]:
+                say.append(f"سجّل {goals_t(r['goals'])}"
+                           + (f"، وهو هداف {tp['name']} في هذه المباريات." if p_goals == 1 else "."))
+            if rec["n"] >= 3:
+                # a zero is not read out: «وتعادل في 0» says nothing
+                _wdl = [t for v, t in ((rec["w"], _cnt(rec["w"], "فوز واحد", "فوزان", "انتصارات", "فوزًا")),
+                                       (rec["d"], _cnt(rec["d"], "تعادل واحد", "تعادلان", "تعادلات", "تعادلًا")),
+                                       (rec["l"], _cnt(rec["l"], "خسارة واحدة", "خسارتان", "خسائر", "خسارة"))) if v]
+                say.append(f"بدأ {rec['n']} مباراة لها نتيجة عندنا، وحصيلة {tp['name']} فيها: {'، '.join(_wdl)}.")
+            if log:
+                say.append(f"آخر ظهور له كان أمام {log[0]['opp']} يوم {log[0]['day']}.")
+        mates = [{"name": q["name"], "url": Markup(f"/player/{q['id']}.html")}
+                 for q in ps if q["id"] != p["id"] and p["pos"] and q["pos"] == p["pos"]][:MATES]
         title = f"{p['name']}: أرقامه مع {tp['name']} {season}" if has_nums else f"{p['name']} — لاعب {tp['name']}"
         bits = [b for b in (p["pos"], f"{p['age']} سنة" if p["age"] else "", p["nat"]) if b]
         desc = (f"{p['name']}، لاعب {tp['name']}" + (f" ({'، '.join(bits)})" if bits else "")
@@ -164,7 +298,8 @@ def write_pages(tp, league_ar, season, team, club_matches, md_idx, m_all, urls):
                                             (p["name"], SITE_BASE + url)])),
             p=p, photo=Markup(f"/pi/a/{p['img']}/{p['id']}"), club=tp["name"], club_url=Markup(f"/team/{tp['slug']}.html"),
             league=league_ar, season=season, has_nums=has_nums, r=r, used_txt=games(used), apps_txt=games(r["apps"]),
-            goals=goals, page_foot=Markup(foot()))
+            goals=goals, log=log, rec=rec if rec["n"] >= 3 else None, p_apps=p_apps, p_goals=p_goals,
+            squad_n=len(ps), tables=tables, say=say, nxt=nxt, mates=mates, page_foot=Markup(foot()))
         if has_nums and r["apps"] >= MIN_APPS:
             urls.append(url)
             _LASTMOD[url] = REF_TODAY

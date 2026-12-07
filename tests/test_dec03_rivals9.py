@@ -141,6 +141,29 @@ ck("a substitute's appearance and goal by his exact squad name", n[3]["apps"] ==
 ck("the other side's substitute and goal are not ours; an own goal is nobody's", n[4]["apps"] == 0 and n[2]["goals"] == 0)
 ck("a card is his; a booked coach is not a player", n[2]["yellow"] == 1 and sum(r["red"] for r in n.values()) == 0)
 ck("an average rating needs MIN_RATED rated starts", n[1]["rating"] == "")
+# 2026-12-07 - the enriched page: his matches one by one, the record when he starts
+E2 = dict(E, subs=[{"side": "h", "in": "بديل", "out": "أحمد", "minute": "63"}, {"side": "a", "in": "x", "out": "محمد حسن", "minute": "70"}])
+PL.match_details_for = lambda idx, m: (E2, False)
+M2 = dict(M, home_score=2, away_score=1)
+_, n2 = PL.numbers(tp, [M2], {"x": 1}, P)
+ck("the log has one line per match he played, none for a match he missed", len(n2[1]["log"]) == 1 and n2[4]["log"] == [])
+ck("a starter's line carries the minute he went off, his goal and his rating",
+   n2[1]["log"][0]["start"] and n2[1]["log"][0]["off"] == "63" and n2[1]["log"][0]["goals"] == 1 and n2[1]["log"][0]["rt"] == 7.0)
+ck("a substitute's line carries the minute he came on", (not n2[3]["log"][0]["start"]) and n2[3]["log"][0]["on"] == "63")
+ck("the other side's change takes nobody of ours off", n2[2]["log"][0]["off"] == "")
+ck("the card is on the line of its match", n2[2]["log"][0]["yellow"] == 1)
+rc = PL.started_record(tp, n2[1]["log"])
+ck("the record counts the matches he STARTED, with the club's goals", rc == {"n": 1, "w": 1, "d": 0, "l": 0, "gf": 2, "ga": 1})
+ck("a substitute's match is not in the started record", PL.started_record(tp, n2[3]["log"])["n"] == 0)
+ck("a match without a stored score is left out of the record", PL.started_record(tp, PL.numbers(tp, [M], {"x": 1}, P)[1][1]["log"])["n"] == 0)
+ck("the place in the squad: 1 + those with more; none for a zero", PL.place(n2, 1, "goals") == 1 and PL.place(n2, 4, "apps") == 0)
+PL._TABLES.clear()
+PL._TABLES.update({"scorers": [{"competition": "L", "scorers": [{"photo": "x/Athletes/9", "value": 5}, {"photo": "x/Athletes/1", "value": 3},
+                                                                 {"photo": "x/Athletes/12", "value": 3}]}], "assists": []})
+ck("the league table place is his by the athlete id (1 is not 12)", PL.league_place(1) == [{"kind": "scorers", "comp": "L", "value": 3, "place": 2}]
+   and PL.league_place(2) == [])
+PL._TABLES.clear()
+ck("an indexed page needs five appearances", PL.MIN_APPS == 5)
 PL.reset()
 ck("a player listed in two squads gets ONE page, the first club's", PL.claim(7, "a") and not PL.claim(7, "b") and PL.claim(7, "a"))
 PL.reset()
@@ -156,6 +179,8 @@ if os.path.isdir(dist):
     thin = [os.path.basename(p) for p in pages if os.path.basename(p)[:-5] not in listed and 'content="noindex"' not in rd(p)]
     ck("a page out of the sitemap is not indexed", not thin, str(thin[:3]))
     fat = [i for i in list(listed)[:60] if 'id="pl-nums"' not in rd(dist, "player", i + ".html") or 'content="noindex"' in rd(dist, "player", i + ".html")]
+    thin = [i for i in list(listed)[:60] if rd(dist, "player", i + ".html").count('class="pl-w"') < PL.MIN_APPS]
+    ck("a page in the sitemap lists at least MIN_APPS of his matches", listed and not thin, str(thin[:3]))
     ck("a page in the sitemap has the player's numbers and is indexed", listed and not fat, str(fat[:3]))
     ah = rd(dist, "team", "al-ahly.html")
     ck("a curated club's squad table links its players", len(re.findall(r'href="/player/\d+', ah)) >= 11)

@@ -608,6 +608,24 @@ html.lt-lock{overflow:hidden}
 .pl-g li{padding:8px 0;border-top:1px dashed #eef2f6;font-weight:700}
 .pl-g li:first-child{border-top:0}
 .pl-g small{display:block;color:var(--muted);font-weight:600}
+/* 2026-12-07 - the player's matches one by one, the club's record when he starts */
+.pl-say{margin:10px 0 0;line-height:1.9;font-weight:600}
+.pl-say small{color:var(--muted);font-weight:600}
+.pl-rk{margin:10px 0 0;padding:0 18px 0 0;line-height:1.9;font-weight:600}
+.pl-nb .w b{color:#15803d}
+.pl-nb .l b{color:#b91c1c}
+.pl-log{list-style:none;margin:0;padding:0}
+.pl-log li{padding:10px 0;border-top:1px dashed #eef2f6}
+.pl-log li:first-child{border-top:0}
+.pl-m{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:800}
+.pl-m a{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pl-r{flex:none;width:22px;height:22px;border-radius:6px;display:inline-grid;place-items:center;font-style:normal;font-size:.75rem;font-weight:800;color:#fff;background:#64748b}
+.pl-r.w{background:#15803d}
+.pl-r.l{background:#b91c1c}
+.pl-w{display:block;margin-top:4px;font-weight:600}
+.pl-log small{display:block;color:var(--muted);font-weight:600}
+.pl-mt{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+.pl-mt a{border:1px solid #e2e8f0;border-radius:999px;padding:5px 12px;font-weight:700}
 .ro-t .sq-n a{color:inherit;text-decoration:underline;text-decoration-color:#cfd9e3;text-underline-offset:3px}
 .qz-q{border-top:1px solid #eef2f6;padding:12px 0}
 .qz-q h2{font-size:1rem;margin:0 0 10px;line-height:1.8}
