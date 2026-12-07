@@ -13,8 +13,14 @@ running match, and an upcoming one from about an hour before kick-off
 (match_details.json, pre = True). The feed's «probable» eleven never reaches
 match_details (fetch_data refuses it), so it never reaches a file either.
 
-    {"h": {"f": "4-3-3", "xi": [[shirt, name, line, athlete, image version], ...]},
-     "a": {...}}
+    {"h": {"f": "4-3-3", "xi": [[shirt, name, line, athlete, image version], ...],
+           "b": [the substitutes, same row shape, line 0 = unknown]},
+     "a": {...}, "n": how many past meetings the match's page lists}
+
+2026-12-07 (the owner: «اول حاجة التشكيل والبدلاء ... رابع حاجة لينك لأخر
+5 مباريات تقابل فيها الفريقين ... العدد مش ثابت»): the bench rides with the
+eleven, and `n` lets the card name the link to the page's «آخر N مواجهات».
+A match with meetings and no line-up yet has a file with `n` alone.
 
 `h` / `a` are OUR match's home and away (an entry the feed holds the other
 way round is turned). line: 1 keeper, 2 defence, 3 midfield, 4 attack - the
@@ -56,7 +62,33 @@ def side_doc(lu):
         return None
     rows.sort(key=lambda r: (r[2][2], r[0], r[1]))
     f = (lu or {}).get("formation")
-    return {"f": f if isinstance(f, str) else "", "xi": [r[2] for r in rows]}
+    doc = {"f": f if isinstance(f, str) else "", "xi": [r[2] for r in rows]}
+    bench = bench_rows(lu, {r[2][1] for r in rows})
+    if bench:
+        doc["b"] = bench
+    return doc
+
+
+def bench_rows(lu, starters=()):
+    """The substitutes of one side (2026-12-07, the owner: «اول حاجة التشكيل
+    والبدلاء»), in the eleven's row shape and the feed's order, keepers
+    first. line 0 = the feed gave no position word. A name already in the
+    eleven, or written twice, is not on the bench."""
+    out, seen = [], set(starters)
+    for p in (lu or {}).get("bench") or []:
+        if not isinstance(p, dict):
+            continue
+        name = " ".join(str(p.get("name") or "").split())
+        if not name or name in seen:
+            continue
+        seen.add(name)
+        num = p.get("num")
+        out.append([num if isinstance(num, int) and 0 < num < 100 else None, name,
+                    GROUPS.get(" ".join(str(p.get("pos") or "").split()), 0),
+                    p.get("aid") if isinstance(p.get("aid"), int) else 0,
+                    p.get("iv") if isinstance(p.get("iv"), int) else 0])
+    out.sort(key=lambda r: r[2] != 1)          # stable: the keepers lead
+    return out[:15]
 
 
 def entry_for(idx, m):
@@ -69,22 +101,27 @@ def entry_for(idx, m):
     return None
 
 
-def match_doc(idx, m):
-    """The file's content for one match, or None when no side has a line-up."""
+def match_doc(idx, m, meet=None):
+    """The file's content for one match, or None when there is nothing to
+    say: no side has a line-up and the two have no past meetings.
+    `meet(m)` = how many past meetings the match's page lists («آخر N
+    مواجهات», its #mp-meet section) - the card links to them by that number."""
     got = entry_for(idx, m)
-    if not got:
-        return None
-    e, flip = got
-    lus = e.get("lineups") or {}
-    h, a = side_doc(lus.get("a" if flip else "h")), side_doc(lus.get("h" if flip else "a"))
-    if not h and not a:
-        return None
-    return {k: v for k, v in (("h", h), ("a", a)) if v}
+    h = a = None
+    if got:
+        e, flip = got
+        lus = e.get("lineups") or {}
+        h, a = side_doc(lus.get("a" if flip else "h")), side_doc(lus.get("h" if flip else "a"))
+    n = meet(m) if meet else 0
+    doc = {k: v for k, v in (("h", h), ("a", a)) if v}
+    if isinstance(n, int) and n > 0:
+        doc["n"] = n
+    return doc or None
 
 
-def write_files(dist, matches, idx):
-    """dist/lu/<match id>.json for every match with an announced line-up.
-    Returns how many."""
+def write_files(dist, matches, idx, meet=None):
+    """dist/lu/<match id>.json for every match with an announced line-up or
+    past meetings on its page. Returns how many."""
     out = os.path.join(dist, "lu")
     os.makedirs(out, exist_ok=True)
     n, seen = 0, set()
@@ -92,7 +129,7 @@ def write_files(dist, matches, idx):
         mid = str(m.get("match_id") or "")
         if not mid.isdigit() or mid in seen:
             continue
-        doc = match_doc(idx or {}, m)
+        doc = match_doc(idx or {}, m, meet)
         if not doc:
             continue
         seen.add(mid)

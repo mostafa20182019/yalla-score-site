@@ -1485,12 +1485,30 @@ def _detail_rows(game, fallback_home_id):
             if st:
                 p["st"] = st
             xi.append(p)
+        # the bench (2026-12-07, the owner: «عايز يجبلى فى البوب اب اول حاجة
+        # التشكيل والبدلاء»): the members the feed marks 2 = Substitute, in
+        # its order. Management (4) and the missing are not on the bench.
+        bench = []
+        for mm in (lu.get("members") or []):
+            if mm.get("status") != 2:
+                continue
+            pid = mm.get("id") or mm.get("playerId") or mm.get("athleteId")
+            name = members.get(pid)
+            if not name:
+                continue
+            pos = mm.get("position") or {}
+            mi = minfo.get(pid) or {}
+            bench.append({"name": name, "num": jersey.get(pid),
+                          "pos": pos.get("name") if isinstance(pos, dict) else None,
+                          "aid": mi.get("athleteId"), "iv": mi.get("imageVersion")})
         if len(xi) == 11:                      # anything else = broken feed
             f = lu.get("formation")
             lineups[side] = {"formation": (f if isinstance(f, str) else
                                            (f.get("name") if isinstance(f, dict)
                                             else None)),
                              "xi": xi}
+            if bench:
+                lineups[side]["bench"] = bench
     # substitution orientation guard: the entering player can never be in the
     # starting XI. If the parsed subs mostly violate that, the feed's
     # playerId/extraPlayers convention is the reverse of our guess - swap all.

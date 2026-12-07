@@ -1753,6 +1753,12 @@ a.tc-v{color:var(--green-d)}
 /* the club page and «تابع» side by side, above the squad (2026-12-03) */
 .tc-acts{display:flex;gap:8px;margin:10px 0 12px}
 .tc-acts .tc-more{flex:1;margin:0;min-height:44px;display:flex;align-items:center;justify-content:center;padding:0 10px}
+/* a match's card (2026-12-07): the line-up leads, so it needs air under it;
+   the meetings link is the card's second, quieter button */
+.tc-xi{margin-bottom:12px}
+.tc-xi:empty,.tc-h2h:empty{display:none}
+.tc-h2h .tc-more{margin:0 0 4px;min-height:44px;display:flex;align-items:center;justify-content:center;padding:0 10px;background:transparent;color:var(--green-d);border:1.5px solid var(--green-d)}
+.sq-h small{font-weight:700;color:var(--muted)}
 .tc-fol{appearance:none;flex:none;min-height:44px;padding:0 16px;border:1.5px solid var(--green-d);border-radius:10px;background:#fff;
   color:var(--green-d);font:inherit;font-weight:800;font-size:.9rem;cursor:pointer;white-space:nowrap}
 .tc-fol.on{background:#eaf5fc}

@@ -430,6 +430,19 @@ export async function gameEvents(gid) {
       if (xi.length === 11) {
         const f = lu.formation;
         lineups[k] = { f: typeof f === "string" ? f : ((f && f.name) || ""), xi };
+        // the bench (fetch_data._detail_rows): the members marked 2 = Substitute
+        const b = [];
+        for (const mm of lu.members || []) {
+          if (mm.status !== 2) continue;
+          const pid = mm.id ?? mm.playerId ?? mm.athleteId;
+          const n = members[pid];
+          if (!n) continue;
+          const p = { n };
+          if (jersey[pid] != null) p.num = jersey[pid];
+          if (mm.position && mm.position.name) p.pos = mm.position.name;
+          b.push(p);
+        }
+        if (b.length) lineups[k].b = b;
       }
     }
     // the substitution orientation guard of _detail_rows: the player coming

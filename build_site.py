@@ -305,7 +305,7 @@ def build():
     print(f"  + squad files: {_SQ.write_files(DIST, card=_tfc)}")
     # the team card opened from a match: that match's line-up (2026-12-06)
     from site_lib import lineup_files as _LU
-    print(f"  + line-up files: {_LU.write_files(DIST, list(m_all.values()), md_idx)}")
+    print(f"  + line-up files: {_LU.write_files(DIST, list(m_all.values()), md_idx, meet=lambda m: len(_PF.meet_rows(m)))}")
     stats_page(comp_order, fixtures, forms, league["league_stats_sec"], matches, sc_by_comp,
                sc_ok, st_by_comp, urls)
 

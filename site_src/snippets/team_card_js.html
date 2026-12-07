@@ -136,8 +136,35 @@
             +'<span class="sq-who"><bdi>'+esc(p[1])+'</bdi></span></li>';
         }).join('')+'</ul></div>';
     });
+    /* THE BENCH (2026-12-07, the owner: «اول حاجة التشكيل والبدلاء»): the
+       feed's substitutes for this match, one list under the eleven. An older
+       file without them = the eleven alone. */
+    var bn=(side.b||[]).filter(function(p){ return p&&p[1]; });
+    if(bn.length){
+      h+='<div class="sq-g"><span class="sq-h">البدلاء <small>('+bn.length+')</small></span><ul class="sq-l">'
+        +bn.map(function(p){
+          return '<li>'+face([p[0],p[1],p[2],0,p[3],p[4]])+'<span class="sq-no">'+(p[0]==null?'':esc(p[0]))+'</span>'
+            +'<span class="sq-who"><bdi>'+esc(p[1])+'</bdi></span></li>';
+        }).join('')+'</ul></div>';
+    }
     return '<div class="tc-sq-t">تشكيل '+esc(name)+' في المباراة'
       +(side.f?' <small dir="ltr">('+esc(side.f)+')</small>':'')+'</div>'+h;
+  }
+  /* THE TWO SIDES' PAST MEETINGS (2026-12-07, the owner: «رابع حاجة لينك لأخر
+     مثلا 5 مباريات تقابل فيها الفريقين او 6 او 7 العدد مش ثابت»): the match's
+     page lists them (#mp-meet) and the match's file says how many (n) - the
+     link is named by that number and is not drawn without it. On the match's
+     own page the section is in front of us: counted there. */
+  function paintMeet(mx,n){
+    var box=body.querySelector('.tc-h2h'), href=mx.href?mx.href+'#mp-meet':''; if(!box) return;
+    if(!mx.href){
+      var sec=document.getElementById('mp-meet');
+      if(sec){ href='#mp-meet'; n=sec.querySelectorAll('.h2h-g').length; } else n=0;
+    }
+    n=parseInt(n,10)||0;
+    if(!n||!href){ box.innerHTML=''; return; }
+    box.innerHTML='<a class="tc-more" href="'+esc(href)+'">'
+      +(n===1?'آخر مواجهة':n===2?'آخر مواجهتين':'آخر '+n+(n<=10?' مواجهات':' مواجهة'))+' بين الفريقين ←</a>';
   }
   /* the Worker's side {f, xi:[{n, num, pos}]} in the file's shape */
   function fromEv(s){
@@ -149,7 +176,9 @@
       xi.push([p.num==null?null:p.num,p.n,ln,0,0]);
     }
     xi.sort(function(a,b){ return a[2]-b[2]; });
-    return {f:s.f||'',xi:xi};
+    var b=[];
+    (s.b||[]).forEach(function(p){ if(p&&p.n) b.push([p.num==null?null:p.num,p.n,POSLN[p.pos]||0,0,0]); });
+    return {f:s.f||'',xi:xi,b:b};
   }
   function loadXI(mx){
     var box=body.querySelector('.tc-xi'), my=++seq; if(!box) return;
@@ -171,12 +200,12 @@
           if(s) put(s); else none();
         }).catch(none);
     }
-    function use(d){ var s=d&&d[mx.side]; if(s) put(s); else live(); }
-    if(!mx.id||!window.fetch){ live(); return; }
+    function use(d){ if(mine()) paintMeet(mx,d&&d.n); var s=d&&d[mx.side]; if(s) put(s); else live(); }
+    if(!mx.id||!window.fetch){ use(null); return; }
     if(luCache[mx.id]){ use(luCache[mx.id]); return; }
     box.innerHTML='<div class="tc-sq-w">جارٍ تحميل التشكيل…</div>';
     fetch('/lu/'+encodeURIComponent(mx.id)+'.json').then(function(r){ return r.ok?r.json():null; })
-      .then(function(d){ if(d&&(d.h||d.a)) luCache[mx.id]=d; use(d); }).catch(function(){ live(); });
+      .then(function(d){ if(d&&(d.h||d.a||d.n)) luCache[mx.id]=d; use(d); }).catch(function(){ use(null); });
   }
   /* which match a tapped side belongs to: {id, side, name, other, day, done} */
   function matchOf(btn,row,hero){
@@ -186,8 +215,10 @@
     var lv=row&&row.hasAttribute('data-lv')?row:(box&&box.querySelector('[data-lv]'));
     var names=box?box.querySelectorAll('.team bdi'):[], o='';
     for(var i=0;i<names.length;i++){ if(!btn.contains(names[i])){ o=txt(names[i]); break; } }
-    var r=lv||row;
+    var r=lv||row||(box&&box.querySelector('.mrow'));
     return {id:id,side:away?'a':'h',other:o,day:(lv&&lv.getAttribute('data-d'))||'',
+            href:(go&&go.getAttribute('href'))||'',
+            fin:!!(r&&r.classList.contains('mrow-fin')),
             done:!!(r&&(r.classList.contains('mrow-fin')||r.classList.contains('mrow-live')))};
   }
   function open(btn,file){
@@ -244,19 +275,33 @@
       return '<div class="tc-row"><span class="tc-k">'+k+'</span>'
         +(url?'<a class="tc-v" href="'+esc(url)+'">'+body+' ←</a>':'<span class="tc-v">'+body+'</span>')+'</div>';
     }
-    if(c.ls){
-      var r=RES[c.ls.r]||['',''];
+    /* A MATCH'S CARD, IN THE OWNER'S ORDER (2026-12-07: «اول حاجة التشكيل
+       والبدلاء، تانى حاجة اخر مباراة للفريق، تالت حاجة لينك صفحة الفريق،
+       رابع حاجة لينك لأخر ... مباريات تقابل فيها الفريقين»): the line-up box
+       leads, and the card carries those four things only - the scorer and
+       the stadium stay in a table's card. The last match is the one BEFORE
+       the match the card was opened on: when the team's last result is this
+       very match, the one before it (l2). */
+    if(mx)h+='<div class="tc-xi tc-sq"></div>';
+    var ls=c.ls;
+    if(mx&&ls){
+      var lid=(/\/m\/(\d+)/.exec(ls.u||'')||[])[1]||'';
+      var pair=function(m){ return (norm(m.h)===norm(name)&&norm(m.a)===norm(mx.other))||(norm(m.a)===norm(name)&&norm(m.h)===norm(mx.other)); };
+      if((lid&&lid===mx.id)||(pair(ls)&&(mx.day?ls.k===mx.day:mx.fin))) ls=c.l2||null;
+    }
+    if(ls){
+      var r=RES[ls.r]||['',''];
       /* the score with spaces between two names: each number stays on its side */
-      h+=line('آخر نتيجة',(r[0]?'<i class="tc-r '+r[1]+'">'+r[0]+'</i> ':'')
-        +'<bdi>'+esc(c.ls.h)+'</bdi> '+esc(c.ls.s)+' <bdi>'+esc(c.ls.a)+'</bdi>'
-        +(c.ls.d?' <small>'+esc(c.ls.d)+'</small>':''),c.ls.u);
+      h+=line(mx?'آخر مباراة':'آخر نتيجة',(r[0]?'<i class="tc-r '+r[1]+'">'+r[0]+'</i> ':'')
+        +'<bdi>'+esc(ls.h)+'</bdi> '+esc(ls.s)+' <bdi>'+esc(ls.a)+'</bdi>'
+        +(ls.d?' <small>'+esc(ls.d)+'</small>':''),ls.u);
     }
     if(c.nx&&!mx){
       h+=line('المباراة القادمة','<bdi>'+esc(c.nx.h)+'</bdi> × <bdi>'+esc(c.nx.a)+'</bdi>'
         +(c.nx.d?' <small>'+esc(c.nx.d)+(c.nx.t?' · '+esc(c.nx.t):'')+'</small>':''),c.nx.u);
     }
-    if(c.sc)h+=line('الهداف',esc(c.sc.n)+' <small>('+esc(c.sc.g)+')</small>');
-    if(c.st)h+=line('الملعب',esc(c.st));
+    if(c.sc&&!mx)h+=line('الهداف',esc(c.sc.n)+' <small>('+esc(c.sc.g)+')</small>');
+    if(c.st&&!mx)h+=line('الملعب',esc(c.st));
     /* the club's page and «تابع» come BEFORE the squad (site review
        2026-12-03: they sat under 24-30 players, ~1,360px of scrolling down).
        The follow button is the star's own list (follow_js.html:
@@ -266,7 +311,7 @@
       h+='<div class="tc-acts"><a class="tc-more" href="'+esc(c.tp)+'">صفحة '+esc(name)+' ←</a>'
         +(F&&/^[a-z0-9-]{2,40}$/.test(slug)?'<button type="button" class="tc-fol" data-slug="'+esc(slug)+'"></button>':'')+'</div>';
     }
-    if(mx)h+='<div class="tc-xi tc-sq"></div>';
+    if(mx)h+='<div class="tc-h2h"></div>';
     else if(c.q)h+='<div class="tc-sq"></div>';
     body.innerHTML=h; body.scrollTop=0;
     var fb=body.querySelector('.tc-fol');
@@ -284,7 +329,7 @@
     seq++; if(mx) loadXI(mx); else if(c.q) loadSquad(c.q);
   }
   function close(){ pop.hidden=true; document.documentElement.classList.remove('lt-lock'); if(last) last.focus(); }
-  pop.addEventListener('click',function(e){ if(e.target===pop||e.target.closest('.lt-pop-x')) close(); });
+  pop.addEventListener('click',function(e){ if(e.target===pop||e.target.closest('.lt-pop-x,a[href^="#"]')) close(); });
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!pop.hidden) close(); });
   document.addEventListener('click',function(e){
     var b=e.target.closest&&e.target.closest('.lt-tb,.mp-hero[data-tch] .team,.mrow .team[data-ti]'); if(!b) return;

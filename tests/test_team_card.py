@@ -47,7 +47,7 @@ T.set_team_info(FX, SC, {COMP: True}, [1, 3])
 d = T.team_card_data(COMP, "طرابزون سبور", today="2026-11-13")
 ck("1 last result: the newest finished match, the team's own result, its page",
    d.get("ls") == {"h": "ألانيا سبور", "a": "طرابزون سبور", "s": "0 - 2", "r": "w",
-                   "d": d["ls"]["d"], "u": "/m/1"} and "8 نوفمبر" in d["ls"]["d"], d.get("ls"))
+                   "d": d["ls"]["d"], "k": d["ls"]["k"], "u": "/m/1"} and len(d["ls"]["k"]) == 10 and "8 نوفمبر" in d["ls"]["d"], d.get("ls"))
 ck("2 next match: the nearest upcoming one, with its kick-off and page",
    d.get("nx", {}).get("a") == "أيوب سبور" and d["nx"]["t"] == "18:00" and d["nx"]["u"] == "/m/3", d.get("nx"))
 ck("3 top scorer: the team's first name on the chart, goals in words",
@@ -84,7 +84,7 @@ js = io.open("site_src/snippets/team_card_js.html", encoding="utf-8").read()
 ck("13 the card reads the row's numbers from the END (the form column is optional)",
    "pts:txt(td[n-1])" in js and "p:txt(td[n-8])" in js)
 ck("14 every value written into the card is escaped",
-   "esc(c.ls.h)" in js and "esc(c.nx.a)" in js and "esc(c.sc.n)" in js and "esc(name)" in js)
+   "esc(ls.h)" in js and "esc(c.nx.a)" in js and "esc(c.sc.n)" in js and "esc(name)" in js)
 ck("15 Escape, × and the backdrop close it; focus goes back to the name",
    "e.key==='Escape'" in js and "if(last) last.focus();" in js)
 sh = io.open("site_lib/shell.py", encoding="utf-8").read()

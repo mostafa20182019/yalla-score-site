@@ -75,7 +75,7 @@ ck("the file is what the card reads", json.load(open(os.path.join(tmp, "lu", "77
 src = open(os.path.join(ROOT, "fetch_data.py"), encoding="utf-8").read()
 ck("the feed's probable eleven still never reaches the details (so never a file)", "isProbable" in src)
 build = open(os.path.join(ROOT, "build_site.py"), encoding="utf-8").read()
-ck("the build writes them", "_LU.write_files(DIST, list(m_all.values()), md_idx)" in build)
+ck("the build writes them", "_LU.write_files(DIST, list(m_all.values()), md_idx, meet=" in build)
 
 print("4. the card")
 js = open(os.path.join(ROOT, "site_src", "snippets", "team_card_js.html"), encoding="utf-8").read()
@@ -106,7 +106,11 @@ if os.path.isdir(dist):
     wrong = []
     for p in files:
         doc = json.load(open(p, encoding="utf-8"))
+        if not (isinstance(doc.get("n", 1), int) and doc.get("n", 1) > 0):
+            wrong.append(os.path.basename(p))
         for k, sd in doc.items():
+            if k == "n":                  # the past meetings' count (2026-12-07)
+                continue
             if k not in ("h", "a") or len(sd["xi"]) != 11 or sd["xi"][0][2] != 1 or any(not r[1] or r[2] not in (1, 2, 3, 4) for r in sd["xi"]):
                 wrong.append(os.path.basename(p))
     ck("every file: h / a only, eleven players, the keeper first", not wrong, str(wrong[:3]))

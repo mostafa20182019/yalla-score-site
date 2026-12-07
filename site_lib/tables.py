@@ -53,9 +53,22 @@ def _page_url(m):
     return f"/m/{mid}" if mid is not None and str(mid) in _TEAM_INFO["pages"] else ""
 
 
-def team_card_data(comp, team, mine=None, today=None):
+def _last_doc(m, key):
+    """One finished match as the card's «آخر مباراة» line, seen from `key`'s
+    side. `k` = its ISO day (the card tells it from the match it was opened on)."""
+    hs, as_ = m["home_score"], m["away_score"]
+    mine_g, their = (hs, as_) if team_key(m.get("home")) == key else (as_, hs)
+    return {"h": ar_team(m.get("home")), "a": ar_team(m.get("away")), "s": f"{hs} - {as_}",
+            "r": "w" if mine_g > their else "d" if mine_g == their else "l",
+            "d": fmt_day(m.get("kickoff")) if m.get("kickoff") else "",
+            "k": str(m.get("kickoff") or "")[:10], "u": _page_url(m)}
+
+
+def team_card_data(comp, team, mine=None, today=None, two=False):
     """{ls, nx, sc, tp} for one table row (see _TEAM_INFO). ls/nx scores and
-    names in Arabic as the page writes them; every field optional."""
+    names in Arabic as the page writes them; every field optional.
+    `two`: also `l2`, the finished match before the last one - a card opened
+    on a match that IS the team's last one shows the one before it."""
     import datetime as _dt
     from site_lib.clubs import TEAM_PAGES
     from site_lib.names import _team_match
@@ -71,13 +84,9 @@ def team_card_data(comp, team, mine=None, today=None):
                     and m.get("home_score") is not None and m.get("away_score") is not None),
                    key=lambda m: (m.get("kickoff") or "", m.get("koff_time") or "")))
     if done:
-        m = done[-1]
-        hs, as_ = m["home_score"], m["away_score"]
-        home = team_key(m.get("home")) == key
-        mine_g, their = (hs, as_) if home else (as_, hs)
-        out["ls"] = {"h": ar_team(m.get("home")), "a": ar_team(m.get("away")), "s": f"{hs} - {as_}",
-                     "r": "w" if mine_g > their else "d" if mine_g == their else "l",
-                     "d": fmt_day(m.get("kickoff")) if m.get("kickoff") else "", "u": _page_url(m)}
+        out["ls"] = _last_doc(done[-1], key)
+        if two and len(done) > 1:
+            out["l2"] = _last_doc(done[-2], key)
     up = sorted((m for m in mine_fx if (m.get("status") or "").upper() in ("UPCOMING", "LIVE")
                  and (m.get("kickoff") or "") >= today),
                 key=lambda m: (m.get("kickoff") or "", m.get("koff_time") or ""))
@@ -136,12 +145,13 @@ def team_file_card(tid):
                     up.append((m, key))
     when = lambda x: (x[0].get("kickoff") or "", x[0].get("koff_time") or "")      # noqa: E731
     if done:
-        m, key = max(done, key=when)
-        hs, as_ = m["home_score"], m["away_score"]
-        mine_g, their = (hs, as_) if team_key(m.get("home")) == key else (as_, hs)
-        out["ls"] = {"h": ar_team(m.get("home")), "a": ar_team(m.get("away")), "s": f"{hs} - {as_}",
-                     "r": "w" if mine_g > their else "d" if mine_g == their else "l",
-                     "d": fmt_day(m.get("kickoff")) if m.get("kickoff") else "", "u": _page_url(m)}
+        done.sort(key=when)
+        out["ls"] = _last_doc(*done[-1])
+        # the one before it (2026-12-07): the card of a match that is itself
+        # the team's last one shows this instead
+        prev = [x for x in done if when(x) < when(done[-1])]
+        if prev:
+            out["l2"] = _last_doc(*prev[-1])
     if up:
         m, _ = min(up, key=when)
         out["nx"] = {"h": ar_team(m.get("home")), "a": ar_team(m.get("away")),
@@ -166,7 +176,7 @@ def hero_card_data(m):
     comp = m.get("competition") or ""
     out = []
     for side in ("home", "away"):
-        d = team_card_data(comp, m.get(side))
+        d = team_card_data(comp, m.get(side), two=True)
         d["n"] = ar_team(m.get(side))
         if m.get(side + "_badge"):
             d["i"] = local_crest(m[side + "_badge"])
