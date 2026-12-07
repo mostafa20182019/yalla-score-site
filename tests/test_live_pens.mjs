@@ -20,13 +20,18 @@ const game = (hs, as, sh, sa, extra = {}) => ({
 let n = 0;
 const ok = (msg, fn) => { fn(); n++; console.log("  ok   " + msg); };
 
-ok("1 the stage adds the kicks to the score: 1-1 and 4-3 is a 3-2 shoot-out (the stale 2-2 is not read)", () =>
-  assert.deepEqual(pensFromStages(game(1, 1, 4, 3, { homeCompetitorExtraScore: 2, awayCompetitorExtraScore: 2 })), { ph: 3, pa: 2 }));
+ok("1 the stage IS the kicks: 2-2 and 4-3 is a 4-3 shoot-out (2026-12-07; the stale list count is not read)", () =>
+  assert.deepEqual(pensFromStages(game(2, 2, 4, 3, { homeCompetitorExtraScore: 2, awayCompetitorExtraScore: 2 })), { ph: 4, pa: 3, hs: 2, as: 2 }));
+ok("1b a score that carries the kicks is cleaned: 7-8 with 5-6 is 2-2, 3-2 with 3-2 is 0-0; one they do not explain is left", () => {
+  assert.deepEqual(pensFromStages(game(7, 8, 5, 6)), { ph: 5, pa: 6, hs: 2, as: 2 });
+  assert.deepEqual(pensFromStages(game(3, 2, 3, 2)), { ph: 3, pa: 2, hs: 0, as: 0 });
+  assert.deepEqual(pensFromStages(game(3, 1, 4, 3)), { ph: 4, pa: 3, hs: 3, as: 1 });
+});
 ok("2 a goalless tie: the stage is the kicks themselves", () =>
-  assert.deepEqual(pensFromStages(game(0, 0, 2, 3)), { ph: 2, pa: 3 }));
+  assert.deepEqual(pensFromStages(game(0, 0, 2, 3)), { ph: 2, pa: 3, hs: 0, as: 0 }));
 ok("3 level, negative, no stage, no game: nothing", () => {
   assert.equal(pensFromStages(game(1, 1, 3, 3)), null);
-  assert.equal(pensFromStages(game(2, 2, 1, 4)), null);
+  assert.equal(pensFromStages(game(2, 2, -1, 4)), null);
   assert.equal(pensFromStages({ homeCompetitor: { score: 1 }, awayCompetitor: { score: 1 }, stages: [] }), null);
   assert.equal(pensFromStages(null), null);
 });
@@ -40,7 +45,7 @@ ok("5 an ended shoot-out's game page is asked once, and its count is what an end
   assert.ok(w.includes("const shoot = sg === 4 && !PENS_DONE.has(g.id)"));
   assert.ok(w.includes("if (d.pens && !g.live) {"));
   assert.ok(w.includes("...(sg === 4 && PENS_DONE.has(g.id) ? PENS_DONE.get(g.id) : {}),"));
-  assert.ok(w.includes("pens: sg === 4 ? pensFromStages(game) : null,"));
+  assert.ok(w.includes("const pens = sg === 4 ? pensFromStages(game) : null;"));
 });
 
 const js = readFileSync(new URL("../site_src/snippets/live_js.html", import.meta.url), "utf8");

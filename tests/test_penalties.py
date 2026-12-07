@@ -37,12 +37,18 @@ def game(hs, as_, sh, sa, **kw):
     return {"homeCompetitor": {"score": float(hs)}, "awayCompetitor": {"score": float(as_)},
             "stages": [{"id": 9, "homeCompetitorScore": float(hs), "awayCompetitorScore": float(as_)},
                        {"id": 11, "homeCompetitorScore": float(sh), "awayCompetitorScore": float(sa), **kw}]}
-ck("2a the «ركلات الترجيح» stage adds the kicks to the score: 1-1 and 4-3 is a 3-2 shoot-out",
-   F.pens_from_stages(game(1, 1, 4, 3, homeCompetitorExtraScore=2.0, awayCompetitorExtraScore=2.0)) == {"home_pens": 3, "away_pens": 2})
+ck("2a the «ركلات الترجيح» stage IS the kicks: 2-2 and 4-3 is a 4-3 shoot-out (2026-12-07, إسبانيا × الأرجنتين said 2-1)",
+   F.pens_from_stages(game(2, 2, 4, 3)) == {"home_pens": 4, "away_pens": 3}
+   and F.pens_from_stages(game(1, 1, 4, 3, homeCompetitorExtraScore=2.0, awayCompetitorExtraScore=2.0)) == {"home_pens": 4, "away_pens": 3})
+ck("2a2 a score that carries the kicks is cleaned: 7-8 with 5-6 is 2-2, 3-2 with 3-2 is 0-0",
+   F.regular_score(7, 8, 5, 6) == (2, 2) and F.regular_score(3.0, 2.0, 3, 2) == (0, 0))
+ck("2a3 a level score is the score; a score the kicks do not explain is left alone",
+   F.regular_score(2, 2, 4, 3) == (2, 2) and F.regular_score(0, 0, 2, 3) == (0, 0) and F.regular_score(3, 1, 4, 3) == (3, 1)
+   and F.regular_score(None, 1, 4, 3) == (None, 1))
 ck("2b a goalless tie: the stage is the kicks themselves (Wadi Degla 2-3)",
    F.pens_from_stages(game(0, 0, 2, 3)) == {"home_pens": 2, "away_pens": 3})
 ck("2c a level or negative count is not a result; no stage, no game: nothing",
-   F.pens_from_stages(game(1, 1, 3, 3)) == {} and F.pens_from_stages(game(2, 2, 1, 4)) == {}
+   F.pens_from_stages(game(1, 1, 3, 3)) == {} and F.pens_from_stages(game(2, 2, -1, 4)) == {}
    and F.pens_from_stages({"homeCompetitor": {"score": 1}, "awayCompetitor": {"score": 1}, "stages": []}) == {}
    and F.pens_from_stages(None) == {})
 _calls = []
@@ -52,10 +58,10 @@ def _fake(path):
 _real, F._s365, F._PENS_DONE, _sleep, F.time.sleep = F._s365, _fake, {}, F.time.sleep, lambda s: None
 lvl = ({"score": 1.0, "penaltyScore": 2.0}, {"score": 1.0, "penaltyScore": 2.0})
 G = {"id": 77, "statusText": "بعد ركلات الترجيح"}
-ck("2d a list row's level 2-2 is replaced by the game page's 3-2, and marked",
-   F.s365_shootout(G, *lvl, "FINISHED") == {"home_pens": 3, "away_pens": 2, "pens_src": "stages"})
+ck("2d a list row's level 2-2 is replaced by the game page's 4-3, and marked",
+   F.s365_shootout(G, *lvl, "FINISHED") == {"home_pens": 4, "away_pens": 3, "pens_src": "stages2"})
 ck("2e the game page is asked once a run for a game, and never for a match with no shoot-out or still in play",
-   F.s365_shootout(G, *lvl, "FINISHED")["home_pens"] == 3 and len(_calls) == 1
+   F.s365_shootout(G, *lvl, "FINISHED")["home_pens"] == 4 and len(_calls) == 1
    and F.s365_shootout({"id": 78, "statusText": "انتهت"}, {"score": 1.0}, {"score": 0.0}, "FINISHED") == {}
    and F.s365_shootout({"id": 79, "statusText": "ركلات الترجيح"}, *lvl, "LIVE") == {} and len(_calls) == 1)
 def _boom(path):

@@ -126,17 +126,24 @@ export function liveFields(g) {
 // counter the feed stops updating: اليونان × الإكوادور تحت 17 stayed 2-2 - a
 // shoot-out nobody won - and this layer painted it over the page's own 3-2
 // for two days. The game page's «ركلات الترجيح» stage (id 11) carries the
-// final count ADDED to the match score, so the kicks are stage - score
-// (fetch_data.pens_from_stages, the same rule). Level or negative = not a
-// result = nothing. A finished shoot-out never changes: asked once an
-// isolate (PENS_DONE), not on every refresh for the days the list keeps it.
+// final count. Level or negative = not a result = nothing. A finished
+// shoot-out never changes: asked once an isolate (PENS_DONE), not on every
+// refresh for the days the list keeps it.
+// 2026-12-07 (user: «النتيجة غير صحيحة»): the stage IS the kicks - it was
+// read as stage - score, and إسبانيا × الأرجنتين (2-2, stage 4-3) said 2-1.
+// The feed also hands the kicks inside the score sometimes (مالي × السنغال
+// 7-8 = 2-2 and 5-6): hs / as are the match without them - a shoot-out
+// starts level, so score - kicks is taken only when THAT is level
+// (fetch_data.pens_from_stages + regular_score, the same rule).
 export function pensFromStages(game) {
   const st = ((game || {}).stages || []).find(x => x && x.id === 11);
   const h = (game || {}).homeCompetitor || {}, a = (game || {}).awayCompetitor || {};
   if (!st || h.score == null || a.score == null) return null;
-  const ph = Math.round(st.homeCompetitorScore) - Math.round(h.score);
-  const pa = Math.round(st.awayCompetitorScore) - Math.round(a.score);
-  return Number.isInteger(ph) && Number.isInteger(pa) && ph >= 0 && pa >= 0 && ph !== pa ? { ph, pa } : null;
+  const ph = Math.round(st.homeCompetitorScore), pa = Math.round(st.awayCompetitorScore);
+  if (!(Number.isInteger(ph) && Number.isInteger(pa) && ph >= 0 && pa >= 0 && ph !== pa)) return null;
+  let hs = Math.round(h.score), as_ = Math.round(a.score);
+  if (hs !== as_ && hs - ph === as_ - pa && hs - ph >= 0) { hs -= ph; as_ -= pa; }
+  return { ph, pa, hs, as: as_ };
 }
 const PENS_DONE = new Map();
 
@@ -149,8 +156,11 @@ async function gameDetail(gid) {
     const game = (await r.json()).game || {};
     const home = game.homeCompetitor || {}, away = game.awayCompetitor || {};
     if (home.score == null || home.score < 0 || away.score == null || away.score < 0) return null;
-    const hs = Math.round(home.score), as_ = Math.round(away.score);
     const sg = game.statusGroup;
+    const pens = sg === 4 ? pensFromStages(game) : null;
+    // an ended shoot-out: the score without the kicks (the goals below are
+    // checked against it)
+    const hs = pens ? pens.hs : Math.round(home.score), as_ = pens ? pens.as : Math.round(away.score);
     const out = {
       hs, as: as_,
       // apply score/status only when the detail carries a known status group
@@ -159,7 +169,7 @@ async function gameDetail(gid) {
       live: sg === 3,
       ...(sg === 3 ? liveFields(game) : { min: "", gt: 0, hf: 0, ps: 0 }),
       goals: null,
-      pens: sg === 4 ? pensFromStages(game) : null,
+      pens,
     };
     const members = {};
     for (const m of game.members || []) members[m.id] = m.name;
@@ -591,6 +601,7 @@ async function liveScoresData() {
       if (d.goals) g.goals = d.goals;
       if (d.pens && !g.live) {
         g.ph = d.pens.ph; g.pa = d.pens.pa;
+        g.hs = d.pens.hs; g.as = d.pens.as;     // the list's score may carry the kicks
         PENS_DONE.set(w.gid, d.pens);
         if (PENS_DONE.size > 500) PENS_DONE.delete(PENS_DONE.keys().next().value);
       }
