@@ -136,6 +136,19 @@ for t in ("الحسين عموتة رحل عن تدريب الأهلي بعد خ
           "صلاح يقترب من تجديد عقده مع ليفربول حتى 2028"):
     d = copy.deepcopy(NEWS); d["title"] = t
     ck(f"w6 the past, and a present that is still to come, pass: «{t[:28]}»", not has(W(d), "already happened"))
+# user, 2026-12-08: «جاشاري يقرر اللقاء» - «يعنى ايه يقرر اللقاء»
+for t in ("نتيجة مباراة ميلان وبارما 1-0: جاشاري يقرر اللقاء في الدقيقة 83",
+          "نتيجة مباراة أتلتيكو مدريد وريال بيتيس 5-6: الزلزولي يقرر بهدفين",
+          "نتيجة مباراة ميلان وبارما 1-0: جاشاري قرّر المباراة في الدقيقة 83"):
+    d = copy.deepcopy(REPORT); d["title"] = t
+    ck(f"w11 a report title that «decides» the match is refused: «{t[-26:]}»", has(W(d), "SETTLES"))
+d = copy.deepcopy(REPORT); d["title"] = "نتيجة مباراة ميلان وبارما 1-0: جاشاري حسم اللقاء في الدقيقة 83"
+ck("w11b «حسم اللقاء» passes", not has(W(d), "SETTLES"))
+d = copy.deepcopy(NEWS); d["body"] += "<p>هدف صلاح قرر المباراة في الدقيقة 90.</p>"
+ck("w11c «قرر المباراة» in any text is refused", has(W(d), "SETTLES"))
+d = copy.deepcopy(NEWS); d["title"] = "الزمالك يقرر معاقبة فتوح بغرامة مالية بعد أزمة المعسكر"
+d["body"] += "<p>ينتظر اللاعب أن يقرر الجهاز الفني موقفه، والاتحاد قرر أن تقام المباراة الأحد.</p>"
+ck("w11d a choice somebody makes keeps «قرر»", not has(W(d), "SETTLES"), "; ".join(W(d)))
 d = copy.deepcopy(REPORT); d["title"] = "نتيجة مباراة برشلونة وأستون فيلا 3-0: رافينيا يصدر الفارق مبكرًا"
 ck("w7 a match title is not judged by this rule", not has(W(d), "already happened"))
 d = copy.deepcopy(NEWS); d["fb_post"] = "x\nhttps://elgoon.com/a/NEWID.html"

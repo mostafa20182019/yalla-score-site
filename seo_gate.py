@@ -246,6 +246,14 @@ def seo_problems(rec, brief=None):
 # the piece is saved - fb_post.own_link_text puts the real link at post time.)
 _WDL = re.compile(r"(?<![A-Za-z])[WDL]{3,}(?![A-Za-z])")
 _ISO_DATE = re.compile(r"(?<![\d/=])20\d\d-\d\d-\d\d(?!\d)")
+# «جاشاري يقرر اللقاء» (user, 2026-12-08: «يعنى ايه يقرر اللقاء»): the English
+# "decides the match" carried over word for word. A scorer SETTLES a match
+# («حسم اللقاء»); «قرر» is for a choice somebody makes («الزمالك قرر معاقبة
+# فتوح»), so it stays allowed everywhere except right before the match
+# itself - and in a report's title, where nobody is choosing anything.
+_DECIDE = re.compile(r"(?<![\u0621-\u064A])(?:ي|ت)?قر[\u0651]?ر(?:ت)?\s+"
+                     r"(?:اللقاء|المباراة|المواجهة|القمة|الديربي|الكلاسيكو|النتيجة|الفوز)")
+_DECIDE_T = re.compile(r"(?<![\u0621-\u064A])(?:ي|ت)?قر[\u0651]?ر(?:ت)?(?![\u0621-\u064A])")
 BAD_WORDS = (("فوزات", "انتصارات"), ("في عقر داره", "على ملعبه"), ("توليًا", "تواليًا"))
 # ONE name for a club or a competition (2026-11-27; the user left the choice
 # to us). The name is the one the SITE shows on its match pages, tables and
@@ -276,6 +284,12 @@ def wording_problems(rec):
     m = _ISO_DATE.search(text)
     if m:
         out.append(f"the date «{m.group(0)}» is written as a number - write «السبت 28 نوفمبر»")
+    m = _DECIDE.search(text)
+    if not m and rec.get("kind") == "report":
+        m = _DECIDE_T.search(title.split(":", 1)[-1] if ":" in title else "")
+    if m:
+        out.append(f"«{m.group(0)}» - a goal SETTLES a match, it does not «decide» it: write «حسم اللقاء» "
+                   "(«جاشاري حسم اللقاء في الدقيقة 83»); «قرر» is only for a choice a person or a club makes")
     for bad, good in BAD_WORDS:
         if bad in text:
             out.append(f"«{bad}» - write «{good}»")
