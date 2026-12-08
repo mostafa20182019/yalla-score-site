@@ -1,0 +1,43 @@
+{
+  "_why": "Hand-checked full meeting lists for the head-to-head RACE reel (h2h_race_reel.py --full), 2026-12-08, the owner: «تقدر تعمل مواجهاتهم كلها مع بعض». The 365scores feed keeps only ~15 games, so older meetings come from a public record cross-checked against news reports. Games from 2021-07 on are identical to data/h2h_history.json (the feed). `era` = the name the club played under then. Never claim more than the list holds.",
+  "pairs": {
+    "al-ahly-pyramids": {
+      "since_note": "بيراميدز هو نادي الأسيوطي سبورت بعد تغيير اسمه في 2018",
+      "sources": [
+        "https://www.theyscored.com/head-to-head/al-ahly-vs-pyramids (24 meetings since 2014, all but the 2019 cup game)",
+        "365scores head-to-head feed = data/h2h_history.json (every game from 2021-07-01)",
+        "youm7 / skynewsarabia 2019-08-17: Pyramids 1-0 Al Ahly, Egypt Cup round of 16 (missing from theyscored)",
+        "kooora / goal.com: 2018-19 league 2-1 and 1-0 to Pyramids; 2020-21 league 0-0 and 2-2",
+        "egypttelegraph: 2019-20 second round 0-0"
+      ],
+      "checked": "2026-12-08",
+      "games": [
+        {"date": "2014-10-27", "home": "بيراميدز", "away": "الأهلي", "hg": 0, "ag": 0, "comp": "الدوري المصري", "era": "الأسيوطي"},
+        {"date": "2015-04-14", "home": "الأهلي", "away": "بيراميدز", "hg": 5, "ag": 0, "comp": "الدوري المصري", "era": "الأسيوطي"},
+        {"date": "2017-12-06", "home": "الأهلي", "away": "بيراميدز", "hg": 1, "ag": 0, "comp": "الدوري المصري", "era": "الأسيوطي"},
+        {"date": "2018-02-16", "home": "بيراميدز", "away": "الأهلي", "hg": 0, "ag": 1, "comp": "الدوري المصري", "era": "الأسيوطي"},
+        {"date": "2019-01-04", "home": "بيراميدز", "away": "الأهلي", "hg": 2, "ag": 1, "comp": "الدوري المصري"},
+        {"date": "2019-04-18", "home": "الأهلي", "away": "بيراميدز", "hg": 0, "ag": 1, "comp": "الدوري المصري"},
+        {"date": "2019-08-17", "home": "الأهلي", "away": "بيراميدز", "hg": 0, "ag": 1, "comp": "كأس مصر"},
+        {"date": "2020-02-06", "home": "بيراميدز", "away": "الأهلي", "hg": 1, "ag": 2, "comp": "الدوري المصري"},
+        {"date": "2020-10-11", "home": "الأهلي", "away": "بيراميدز", "hg": 0, "ag": 0, "comp": "الدوري المصري"},
+        {"date": "2021-01-26", "home": "بيراميدز", "away": "الأهلي", "hg": 0, "ag": 0, "comp": "الدوري المصري"},
+        {"date": "2021-07-01", "home": "الأهلي", "away": "بيراميدز", "hg": 2, "ag": 2, "comp": "الدوري المصري"},
+        {"date": "2022-03-08", "home": "الأهلي", "away": "بيراميدز", "hg": 3, "ag": 0, "comp": "الدوري المصري"},
+        {"date": "2022-06-26", "home": "الأهلي", "away": "بيراميدز", "hg": 2, "ag": 1, "comp": "كأس مصر"},
+        {"date": "2022-07-16", "home": "بيراميدز", "away": "الأهلي", "hg": 2, "ag": 0, "comp": "الدوري المصري"},
+        {"date": "2023-01-02", "home": "الأهلي", "away": "بيراميدز", "hg": 3, "ag": 0, "comp": "الدوري المصري"},
+        {"date": "2023-04-10", "home": "الأهلي", "away": "بيراميدز", "hg": 2, "ag": 1, "comp": "كأس مصر", "note": "بعد الوقت الإضافي"},
+        {"date": "2023-05-05", "home": "بيراميدز", "away": "الأهلي", "hg": 0, "ag": 1, "comp": "كأس السوبر المصري", "note": "بعد الوقت الإضافي"},
+        {"date": "2023-07-23", "home": "بيراميدز", "away": "الأهلي", "hg": 3, "ag": 0, "comp": "الدوري المصري"},
+        {"date": "2024-07-12", "home": "الأهلي", "away": "بيراميدز", "hg": 3, "ag": 2, "comp": "الدوري المصري"},
+        {"date": "2024-07-22", "home": "بيراميدز", "away": "الأهلي", "hg": 0, "ag": 1, "comp": "الدوري المصري"},
+        {"date": "2025-01-26", "home": "الأهلي", "away": "بيراميدز", "hg": 2, "ag": 2, "comp": "الدوري المصري"},
+        {"date": "2025-04-12", "home": "بيراميدز", "away": "الأهلي", "hg": 1, "ag": 1, "comp": "الدوري المصري"},
+        {"date": "2025-08-30", "home": "الأهلي", "away": "بيراميدز", "hg": 0, "ag": 2, "comp": "الدوري المصري"},
+        {"date": "2026-04-27", "home": "بيراميدز", "away": "الأهلي", "hg": 3, "ag": 0, "comp": "الدوري المصري"},
+        {"date": "2026-11-23", "home": "الأهلي", "away": "بيراميدز", "hg": 0, "ag": 2, "comp": "الدوري المصري"}
+      ]
+    }
+  }
+}

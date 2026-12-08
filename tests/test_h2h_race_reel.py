@@ -40,7 +40,7 @@ many = {"pair": PAIR, "notes": {}, "all": games * 10}
 c2, _ = RR.plan(many)
 total = c2[-1]["t1"] + RR.HOLD + RR.OUTRO
 ck("15 s or less however many meetings (user rule 2026-11-10)", total <= RR.MAX_SECS, str(total))
-ck("the render refuses a reel over 15 s", "assert secs <= MAX_SECS" in open(os.path.join(ROOT, "h2h_race_reel.py"), encoding="utf-8").read())
+ck("the render refuses a reel over 15 s", "assert secs <= (MAX_SECS_FULL if ctx.get(\"full\") else MAX_SECS)" in open(os.path.join(ROOT, "h2h_race_reel.py"), encoding="utf-8").read())
 
 pool = {"1": {"home": "الأهلي", "away": "الهلال", "home_badge": "saudi/8946", "competition": "Saudi Pro League"},
         "2": {"home": "الأهلي", "away": "بيراميدز", "home_badge": "egypt/8200", "competition": "Egyptian Premier League"}}
@@ -48,5 +48,20 @@ ck("a shared Arabic name takes the crest from the pair's own league (the Saudi A
    HR.badge_of("الأهلي", pool, "Egyptian Premier League") == "egypt/8200")
 ck("no league given: as before", HR.badge_of("الأهلي", pool) == "saudi/8946")
 ck("never an all-time record: «آخر N مواجهة منذ»", "آخر {HR._meetings(ctx['n'])} منذ {since}" in open(os.path.join(ROOT, "h2h_race_reel.py"), encoding="utf-8").read())
+
+import json  # noqa: E402
+rec = RR.full_record("al-ahly-pyramids")
+ck("the full record (2026-12-08): a hand-checked list with its sources", rec and len(rec["games"]) >= 25 and rec.get("sources") and rec.get("checked"))
+fctx = {"pair": PAIR, "notes": {}, "all": [dict(x) for x in rec["games"]] * 2, "full": True}
+fc, fgap = RR.plan(fctx)
+ftotal = fc[-1]["t1"] + RR.HOLD + RR.OUTRO
+ck("the full record may pass 15 s (the owner's word) but stays within its own cap", 15 < ftotal <= RR.MAX_SECS_FULL, str(ftotal))
+from site_lib import h2h as H  # noqa: E402
+hist = json.load(open(os.path.join(ROOT, "data", "h2h_history.json"), encoding="utf-8"))["pairs"].get("الأهلي|بيراميدز", {}).get("games") or []
+fk = {(x["date"], x["home"], x["hg"], x["ag"]) for x in rec["games"]}
+ck("every meeting the feed saved is in the hand list, same score", all((x["date"], x["home"], x["hg"], x["ag"]) in fk for x in hist))
+src = open(os.path.join(ROOT, "h2h_race_reel.py"), encoding="utf-8").read()
+ck("the full reel says how many and since when, never «كل»", "مواجهة رسمية منذ" in src and "كل المواجهات" not in src)
+ck("a game played under the old name says so", "باسم {g['era']}" in src)
 
 sys.exit(1 if bad else 0)

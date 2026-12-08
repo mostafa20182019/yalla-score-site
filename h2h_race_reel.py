@@ -16,9 +16,14 @@ meetings we hold (site_lib/h2h.py), NEVER an all-time record - the reel
 says «آخر N مواجهة» and since when. A result awarded by decision counts as
 a result (its card says so); a shoot-out stays a draw.
 
-15 s or less (user rule 2026-11-10).
+15 s or less (user rule 2026-11-10) - EXCEPT the full record (--full):
+2026-12-08 the owner asked for every meeting of the two, «مش مشكلة الفيديو
+يزيد فى عدد الثوانى». The full list is hand-checked in data/h2h_full.json
+(the feed keeps ~15 games); the reel then says «N مواجهة رسمية منذ <year>»,
+never «كل», and names the club's old name where it played under one.
 
     python h2h_race_reel.py --pair al-ahly-pyramids --out race.mp4 --sheet race.png
+    python h2h_race_reel.py --pair al-ahly-pyramids --full --out race-full.mp4
 """
 import argparse
 import os
@@ -40,6 +45,8 @@ from site_lib import h2h as H                        # noqa: E402
 W, H_, FPS = M.W, M.H, M.FPS
 GOLD = M.GOLD
 MAX_SECS = 15.0
+MAX_SECS_FULL = 30.0   # the full record (the owner, 2026-12-08)
+GAP_FULL = 0.62        # one card every 0.62 s: 25 meetings in ~15 s of race
 
 # the race: when the first card leaves, how far apart they leave, how long
 # one takes to rise into its box
@@ -67,8 +74,9 @@ def plan(ctx):
     gap between two cards so the race fits the 15 s."""
     games = list(reversed(ctx["all"]))
     n = len(games)
-    race = MAX_SECS - 0.2 - LEAD_IN - TRAVEL - HOLD - OUTRO
-    gap = min(0.75, race / max(1, n - 1))
+    cap = MAX_SECS_FULL if ctx.get("full") else MAX_SECS
+    race = cap - 0.2 - LEAD_IN - TRAVEL - HOLD - OUTRO
+    gap = min(GAP_FULL if ctx.get("full") else 0.75, race / max(1, n - 1))
     out = []
     for i, g in enumerate(games):
         t0 = LEAD_IN + i * gap
@@ -116,6 +124,10 @@ def build(ctx):
     cards, gap = plan(ctx)
     end_race = cards[-1]["t1"] + HOLD
     since = H.ar_month_year(cards[0]["g"]["date"])
+    if ctx.get("full"):
+        sub = f"{ctx['n']} مواجهة رسمية منذ {cards[0]['g']['date'][:4]}"
+    else:
+        sub = f"آخر {HR._meetings(ctx['n'])} منذ {since}"
     labels = (f"فوز {a}", "تعادل", f"فوز {b}")
     sides = (a, None, b)
 
@@ -169,14 +181,16 @@ def build(ctx):
         d.text((cx + 34, cy + 16), str(g["hg"]), font=f, fill=(255, 255, 255, a8), anchor="mm")
         d.text((cx - 34, cy + 16), str(g["ag"]), font=f, fill=(255, 255, 255, a8), anchor="mm")
         d.text((cx, cy + 14), "-", font=C.font("ExtraBold", 40), fill=(*GOLD, a8), anchor="mm")
-        note = (ctx["notes"].get(g["date"]) or {}).get("note")
+        note = (ctx["notes"].get(g["date"]) or {}).get("note") or g.get("note")
+        if g.get("era"):
+            note = " · ".join(x for x in (f"باسم {g['era']}", note) if x)
         if note:
             s = C.ar(note)
             d.text((cx, cy + CARD_H / 2 + 20), s, font=C.fit(d, s, "Bold", 24, CARD_W, 14), fill=(*GOLD, a8), anchor="mm")
 
     def race(t):
         im = bg.copy()
-        head(im, f"{a} × {b}", f"آخر {HR._meetings(ctx['n'])} منذ {since}")
+        head(im, f"{a} × {b}", sub)
         lay = M.layer()
         for k in cards:
             if not k["t0"] <= t < k["t1"]:
@@ -191,7 +205,7 @@ def build(ctx):
 
     def outro(t):
         im = bg.copy()
-        head(im, f"{a} × {b}", f"آخر {HR._meetings(ctx['n'])} منذ {since}")
+        head(im, f"{a} × {b}", sub)
         e = M.ease(t, 0.0, M.FADE + 0.1)
         lay = M.layer()
         d = ImageDraw.Draw(lay)
@@ -218,24 +232,48 @@ def build(ctx):
         d.text((W / 2, 1255), s, font=f, fill=DR.INK, anchor="mm")
         gl = C.ar(f"الأهداف: {a} {ctx['goals'][a]} · {b} {ctx['goals'][b]}")
         d.text((W / 2, 1380), gl, font=C.fit(d, gl, "Bold", 38, W - 200, 22), fill=(255, 255, 255, 210), anchor="mm")
+        if ctx.get("era_note"):
+            en = C.ar(ctx["era_note"])
+            d.text((W / 2, 1430), en, font=C.fit(d, en, "Bold", 30, W - 180, 20), fill=(255, 255, 255, 170), anchor="mm")
         M.put(im, lay, e, dy=M.SLIDE * (1 - e))
         return im
 
     return [(race, end_race, False), (outro, OUTRO, False)]
 
 
-def context(pair, pool):
+def full_record(slug):
+    """The hand-checked full list of a pair (data/h2h_full.json), or None."""
+    import json
+    path = os.path.join(HERE, "data", "h2h_full.json")
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8") as f:
+        return (json.load(f).get("pairs") or {}).get(slug)
+
+
+def context(pair, pool, full=False):
     ctx = HR.context(pair, pool)
     if not ctx:
         return None
     ctx["all"] = H.meetings(pair, H.load_history(pair), pool)       # newest first, every one we hold
+    if full:
+        rec = full_record(pair["slug"])
+        if not rec:
+            return None
+        games = sorted(rec["games"], key=lambda g: g["date"], reverse=True)
+        # the feed's newer meetings the hand list does not hold yet join it
+        known = {g["date"] for g in games}
+        games = sorted(games + [g for g in ctx["all"] if g["date"] not in known], key=lambda g: g["date"], reverse=True)
+        t = H.tally(games, pair, {})
+        ctx.update(all=games, n=len(games), wins=t["wins"], draws=t["draws"], goals=t["goals"],
+                   full=True, era_note=rec.get("since_note") or "")
     return ctx
 
 
 def render(ctx, out, sheet=None):
     scenes = build(ctx)
     secs = sum(s[1] for s in scenes)
-    assert secs <= MAX_SECS, secs
+    assert secs <= (MAX_SECS_FULL if ctx.get("full") else MAX_SECS), secs
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     ok = M.encode({"id": f"h2h-race-{ctx['pair']['slug']}"}, None, out, secs, frame_iter=DR.frames(scenes))
     if sheet:
@@ -249,14 +287,15 @@ def main():
     ap.add_argument("--pair", required=True, help="a site_lib.h2h pair slug, e.g. al-ahly-pyramids")
     ap.add_argument("--out", required=True)
     ap.add_argument("--sheet")
+    ap.add_argument("--full", action="store_true", help="every meeting in data/h2h_full.json (may pass 15 s)")
     a = ap.parse_args()
     pair = next((p for p in H.all_pairs() if p["slug"] == a.pair), None)
     if not pair:
         print("no such pair:", a.pair)
         return 1
-    ctx = context(pair, HR.load_pool())
+    ctx = context(pair, HR.load_pool(), full=a.full)
     if not ctx:
-        print("fewer than", HR.MIN_MEETINGS, "meetings on record")
+        print("no full record in data/h2h_full.json" if a.full else f"fewer than {HR.MIN_MEETINGS} meetings on record")
         return 1
     ok, secs = render(ctx, a.out, a.sheet)
     print(f"{a.out}: {secs:.1f} s, {ctx['n']} meetings, ok={ok}")
