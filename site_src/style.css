@@ -1507,6 +1507,19 @@ div.shot-h{margin:0 0 10px}div.shot-h>h2{margin:0}
 .calc-rr{display:grid;grid-template-columns:28px minmax(0,1fr);gap:2px 8px;align-items:center;padding:9px 10px;border-radius:10px;margin-top:6px}
 .calc-res-s{display:block;margin-top:4px;font-size:.82rem;font-weight:600;color:var(--muted,#475569);line-height:1.7}
 a.calc-open{margin-top:8px;font-size:.9rem}
+/* 2026-12-08 - the reader's picks on his other browser (sync_js.html) */
+.sync-slot{display:block;margin-top:10px}
+.sync-open{border:0;background:none;padding:6px 0;font:inherit;font-size:.85rem;font-weight:700;color:var(--green-d);text-decoration:underline;cursor:pointer;min-height:36px}
+.sync-box{border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;margin-top:6px}
+.sync-box[hidden]{display:none}
+.sync-how{margin:0 0 10px;font-size:.85rem;line-height:1.8;font-weight:600;color:var(--muted)}
+.sync-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 0}
+.sync-btn{border:0;border-radius:999px;background:var(--green-b);color:#fff;font:inherit;font-weight:800;padding:8px 18px;min-height:44px;cursor:pointer}
+.sync-btn[disabled]{opacity:.6}
+.sync-code{font-size:1.5rem;letter-spacing:.18em;direction:ltr;font-variant-numeric:tabular-nums}
+.sync-code[hidden]{display:none}
+.sync-in{font:inherit;font-size:1.1rem;font-weight:800;letter-spacing:.14em;direction:ltr;text-align:center;text-transform:uppercase;width:9.5em;min-height:44px;border:1px solid #cbd5e1;border-radius:10px;padding:6px 10px;background:#fff;color:inherit}
+.sync-msg{margin:10px 0 0;font-size:.85rem;font-weight:700;min-height:1.4em}
 .calc-rr{background:#f1f5f9}
 .calc-rr.ok{background:#ecfdf3}
 .calc-rr.no{background:#fef2f2}

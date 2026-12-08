@@ -223,6 +223,8 @@
           :/Android/.test(ua0)?'أنت الآن داخل متصفح التطبيق، والاختيارات تُحفظ في المتصفح الذي اخترت منه. لو اخترت من متصفح هاتفك افتح الصفحة فيه لترى نتيجتك.'
           :'أنت الآن داخل متصفح التطبيق، والاختيارات تُحفظ في المتصفح الذي اخترت منه. لو اخترت من متصفح هاتفك اضغط ⋯ ثم «فتح في المتصفح» لترى نتيجتك.');
         n0.appendChild(sm);
+        /* by hand, for an iPhone or a jump the app refused (sync_js.html fills it) */
+        n0.appendChild(el('span','sync-slot'));
         if(app0&&/Android/.test(ua0)){
           var ob=el('a','push-cta-btn calc-open','افتح في المتصفح');
           ob.href='intent://'+location.host+location.pathname+location.search+'#Intent;scheme=https;end';
@@ -233,7 +235,12 @@
              phone's browser is not an app's, so it never jumps again. */
           var tried=false;
           try{ tried=!!sessionStorage.getItem('elgoonOpenTried'); sessionStorage.setItem('elgoonOpenTried','1'); }catch(e){ tried=true; }
-          if(!tried) setTimeout(function(){ try{ location.href=ob.href; }catch(e){} },600);
+          /* 2026-12-08: the jump carries a one-use ticket (sync_js.html):
+             the phone's browser hands it in and this one is joined to it -
+             his picks are then here too, whichever of the two he opens. No
+             answer in two seconds = the plain jump, as before. */
+          if(!tried) setTimeout(function(){ var go=function(){ try{ location.href=ob.href; }catch(e){} };
+            var S=window.elgoonSync; if(S&&S.ticketed) S.ticketed(ob,go); else go(); },600);
         }
       }
       if(l0){

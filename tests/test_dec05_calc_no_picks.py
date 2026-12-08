@@ -43,9 +43,15 @@ ck("11 on Android: a link that opens this very page in the phone's browser",
    and "if(app0&&/Android/.test(ua0)){" in blk)
 ck("12 on an iPhone: the words for the app's own menu, no dead button", "اضغط ⋯ ثم «فتح في المتصفح»" in blk)
 ck("13 the page tries the jump itself, once a visit, and only where the button is",
-   "sessionStorage.setItem('elgoonOpenTried','1')" in blk and "if(!tried) setTimeout(function(){ try{ location.href=ob.href; }" in blk
+   "sessionStorage.setItem('elgoonOpenTried','1')" in blk and "if(!tried) setTimeout(function(){ var go=function(){ try{ location.href=ob.href; }catch(e){} };" in blk
    and blk.index("if(app0&&/Android/.test(ua0)){") < blk.index("elgoonOpenTried"))
 ck("14 storage that cannot be written means no jump (never a loop)", "}catch(e){ tried=true; }" in blk)
+# 2026-12-08: the jump carries a ticket, and the box for a code is offered
+ck("15 the jump asks for a ticket when the sync script is there, and goes plain when it is not",
+   "var S=window.elgoonSync; if(S&&S.ticketed) S.ticketed(ob,go); else go(); },600);" in blk)
+ck("16 the no-picks case offers the link by hand, in every browser",
+   "n0.appendChild(el('span','sync-slot'));" in blk
+   and blk.index("sync-slot") < blk.index("if(app0&&/Android/.test(ua0)){"))
 css = open(os.path.join(ROOT, "site_src", "style.css"), encoding="utf-8").read()
 ck("8 a hidden image button is really hidden", ".calc-shot[hidden]{display:none}" in css)
 fb = open(os.path.join(ROOT, "story_events.py"), encoding="utf-8").read() + open(os.path.join(ROOT, "fb_post.py"), encoding="utf-8").read()
