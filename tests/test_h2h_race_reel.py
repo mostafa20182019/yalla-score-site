@@ -63,5 +63,6 @@ ck("every meeting the feed saved is in the hand list, same score", all((x["date"
 src = open(os.path.join(ROOT, "h2h_race_reel.py"), encoding="utf-8").read()
 ck("the full reel says how many and since when, never «كل»", "مواجهة رسمية منذ" in src and "كل المواجهات" not in src)
 ck("a game played under the old name says so", "باسم {g['era']}" in src)
+ck("the ending carries no lead sentence and no old-name line (the owner, 2026-12-08)", "متقدم بفارق" not in src and 'ctx.get("era_note")' not in src)
 
 sys.exit(1 if bad else 0)

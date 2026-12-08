@@ -220,21 +220,9 @@ def build(ctx):
             d.text((W * fx, 1020), str(c[i]), font=C.font("ExtraBold", 150), fill=GOLD if on else C.WHITE, anchor="mm")
             s = C.ar(("فوز", "تعادل", "فوز")[i])
             d.text((W * fx, 1120), s, font=C.font("Bold", 36), fill=(255, 255, 255, 200), anchor="mm")
-        if lead is None:
-            msg = "الحصيلة متعادلة"
-        else:
-            diff = abs(c[0] - c[2])
-            msg = f"{sides[lead]} متقدم بفارق {'فوز واحد' if diff == 1 else 'فوزين' if diff == 2 else f'{diff} انتصارات' if diff <= 10 else f'{diff} فوزًا'}"
-        s = C.ar(msg)
-        f = C.fit(d, s, "ExtraBold", 50, W - 260, 28)
-        tw = d.textlength(s, font=f)
-        d.rounded_rectangle((W / 2 - tw / 2 - 46, 1205, W / 2 + tw / 2 + 46, 1305), 50, fill=GOLD)
-        d.text((W / 2, 1255), s, font=f, fill=DR.INK, anchor="mm")
+        # no lead sentence and no old-name line under the numbers (the owner, 2026-12-08)
         gl = C.ar(f"الأهداف: {a} {ctx['goals'][a]} · {b} {ctx['goals'][b]}")
-        d.text((W / 2, 1380), gl, font=C.fit(d, gl, "Bold", 38, W - 200, 22), fill=(255, 255, 255, 210), anchor="mm")
-        if ctx.get("era_note"):
-            en = C.ar(ctx["era_note"])
-            d.text((W / 2, 1430), en, font=C.fit(d, en, "Bold", 30, W - 180, 20), fill=(255, 255, 255, 170), anchor="mm")
+        d.text((W / 2, 1250), gl, font=C.fit(d, gl, "Bold", 42, W - 200, 22), fill=(255, 255, 255, 210), anchor="mm")
         M.put(im, lay, e, dy=M.SLIDE * (1 - e))
         return im
 
