@@ -100,11 +100,11 @@ if "minutes" in packs:
 ck("13 added time belongs to the quarter-hour before it; a minute that is not one gives no band",
    DB._band("45+2") == "31-45" and DB._band("90+6") == "76-90" and DB._band("1") == "1-15" and DB._band("") is None)
 # user, 2026-12-08: the pair's meetings are written only before a match of the pair
-ck("10b h2h waits for a fixture of the pair: 7 days or nearer, today included",
-   DB.H2H_DAYS == 7
-   and DB.near_fixture([{"kickoff": "2026-12-15"}], "2026-12-08") is not None
+ck("10b h2h waits for a fixture of the pair: 3 days or nearer, today included",
+   DB.H2H_DAYS == 3
+   and DB.near_fixture([{"kickoff": "2026-12-11"}], "2026-12-08") is not None
    and DB.near_fixture([{"kickoff": "2026-12-08"}], "2026-12-08") is not None
-   and DB.near_fixture([{"kickoff": "2026-12-16"}], "2026-12-08") is None
+   and DB.near_fixture([{"kickoff": "2026-12-12"}], "2026-12-08") is None
    and DB.near_fixture([{"kickoff": "2026-12-07"}], "2026-12-08") is None
    and DB.near_fixture([], "2026-12-08") is None and DB.near_fixture([{"kickoff": ""}], "2026-12-08") is None)
 _src = open(os.path.join(os.path.dirname(os.path.abspath(DB.__file__)), "data_brief.py"), encoding="utf-8").read()

@@ -65,7 +65,7 @@ MIN_MEETINGS = 4
 # (user, 2026-12-08, on the Ahly-Zamalek and Ahly-Pyramids pieces: «خبر حلو بس
 # مش فى وقته ... تنزل لما يكون فيه ماتش قريب بين الفرق دى»): a fixture of the
 # pair in our data within this many days, today included
-H2H_DAYS = 7
+H2H_DAYS = 3
 BANDS = ((1, 15), (16, 30), (31, 45), (46, 60), (61, 75), (76, 90))
 
 
