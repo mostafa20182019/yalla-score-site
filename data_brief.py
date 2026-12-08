@@ -61,6 +61,11 @@ NEXT_N = 3
 MIN_PLAYED = 5            # a table of two rounds says nothing about a side
 MIN_MINUTES_MATCHES = 6
 MIN_MEETINGS = 4
+# the meetings of two sides are a story only when they are about to meet
+# (user, 2026-12-08, on the Ahly-Zamalek and Ahly-Pyramids pieces: «خبر حلو بس
+# مش فى وقته ... تنزل لما يكون فيه ماتش قريب بين الفرق دى»): a fixture of the
+# pair in our data within this many days, today included
+H2H_DAYS = 7
 BANDS = ((1, 15), (16, 30), (31, 45), (46, 60), (61, 75), (76, 90))
 
 
@@ -219,6 +224,19 @@ def number(league_slug):
     return _finish(brief, f"data:number:{league_slug}:{brief['max_played']}", brief["links"]["standings"])
 
 
+def near_fixture(next_matches, today, days=H2H_DAYS):
+    """The pair's fixture when it is `days` away or nearer, else None."""
+    from datetime import date
+    for m in next_matches or []:
+        try:
+            gap = (date.fromisoformat((m.get("kickoff") or "")[:10]) - date.fromisoformat(today[:10])).days
+        except ValueError:
+            continue
+        if 0 <= gap <= days:
+            return m
+    return None
+
+
 # ---------------------------------------------------------------- (ج) the meetings we hold
 def h2h(pair_slug):
     from site_lib import h2h as H
@@ -234,6 +252,11 @@ def h2h(pair_slug):
     games = H.meetings(pair, history, pool)
     if len(games) < MIN_MEETINGS:
         raise NoPack(f"{pair_slug}: {len(games)} meeting(s) on record, {MIN_MEETINGS} needed")
+    nxt = ([m for m in _upcoming(_club(pair["a_slug"]), n=20) if {m["home"], m["away"]} == {pair["a"], pair["b"]}][:1]
+           if pair.get("a_slug") else [])
+    if not near_fixture(nxt, REF_TODAY):
+        raise NoPack(f"{pair_slug}: no match between the two in the next {H2H_DAYS} days - "
+                     "their meetings are written when they are about to meet")
     t = H.tally(games, pair, notes)
     a, b = pair["a"], pair["b"]
     brief = {
@@ -244,8 +267,7 @@ def h2h(pair_slug):
         "games": [{"date": g["date"], "competition_ar": g["comp"], "home": g["home"], "away": g["away"],
                    "home_goals": g["hg"], "away_goals": g["ag"],
                    "note": (notes.get(g["date"]) or {}).get("note") or ""} for g in games[:10]],
-        "next_matches": [m for m in _upcoming(_club(pair["a_slug"]), n=20)
-                         if {m["home"], m["away"]} == {a, b}][:1] if pair.get("a_slug") else [],
+        "next_matches": nxt,
         "links": {"h2h": f"{SITE_BASE}/h2h/{pair_slug}"},
         "note": ("هذه المباريات المحفوظة عندنا فقط، وليست السجل التاريخي الكامل: اكتب «في آخر N مواجهة» أو "
                  "«منذ <التاريخ>»، ولا تكتب «في تاريخ المواجهات». نتيجة بقرار إداري تُحسب نتيجةً ولا تُحسب أهدافها."),
