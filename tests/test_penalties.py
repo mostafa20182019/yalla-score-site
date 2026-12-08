@@ -73,6 +73,22 @@ ck("2f the game page down: the list's count if somebody won it, nothing if it is
    and 80 not in F._PENS_DONE and 81 not in F._PENS_DONE)
 F._s365, F._PENS_DONE, F.time.sleep = _real, None, _sleep
 
+# ---- 2026-12-07: a row counted by the old rule and gone from the list is read again
+_old = [{"match_id": 5, "home_score": 1, "away_score": 1, "home_pens": 3, "away_pens": 2, "pens_src": "stages"},
+        {"match_id": 6, "home_score": 0, "away_score": 0, "home_pens": 2, "away_pens": 3},
+        {"match_id": 7, "home_score": 2, "away_score": 2, "home_pens": 4, "away_pens": 3, "pens_src": "stages2"}]
+_asked = []
+def _ask(path):
+    _asked.append(path)
+    return {"game": game(1, 1, 4, 3)}
+ck("2g an archived row marked by the old rule takes the stage's own count; the others are not asked",
+   F.reread_old_pens(_old, ask=_ask) == 1 and _old[0]["home_pens"] == 4 and _old[0]["away_pens"] == 3
+   and _old[0]["pens_src"] == "stages2" and (_old[0]["home_score"], _old[0]["away_score"]) == (1, 1)
+   and len(_asked) == 1 and _old[1]["home_pens"] == 2 and _old[2]["home_pens"] == 4)
+_old[0]["pens_src"] = "stages"
+ck("2h a game page that does not answer leaves the row for the next run",
+   F.reread_old_pens(_old, ask=_boom) == 0 and _old[0]["pens_src"] == "stages")
+
 # ---------------------------------------------------------------- football-data
 pso = {"duration": "PENALTY_SHOOTOUT", "fullTime": {"home": 5, "away": 4},
        "regularTime": {"home": 1, "away": 1}, "extraTime": {"home": 0, "away": 0},

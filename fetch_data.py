@@ -96,6 +96,29 @@ ARCHIVE_DAYS = 120
 # bounds the size without eating upcoming days.
 UPCOMING_DAYS = 14
 
+def reread_old_pens(rows, ask=None):
+    """A shoot-out count read by the rule before 2026-12-07 (pens_src
+    "stages" = stage - score: اليونان × الإكوادور 1-1 says 3-2, the feed says
+    4-3) on a row the list no longer brings: its game page is asked once
+    more, the row takes the stage's own count and the new mark. A page that
+    does not answer leaves the row for the next run. Returns how many rows
+    changed."""
+    n = 0
+    for m in rows:
+        if m.get("pens_src") != "stages" or not m.get("match_id"):
+            continue
+        try:
+            got = pens_from_stages((ask or _s365)(f"game/?gameId={m['match_id']}&langId=27&timezoneName=Africa/Cairo").get("game"))
+        except Exception as e:          # noqa: BLE001 - a repair, never a reason to stop a fetch
+            print(f"  ! old shoot-out of game {m['match_id']} not re-read: {e}")
+            continue
+        if got:
+            hs, as_ = regular_score(m.get("home_score"), m.get("away_score"), got["home_pens"], got["away_pens"])
+            m.update(got, pens_src=PENS_SRC, home_score=hs, away_score=as_)
+            n += 1
+    return n
+
+
 def update_matches_archive(matches):
     cutoff = (datetime.now(CAIRO).date()
               - timedelta(days=ARCHIVE_DAYS)).isoformat()
@@ -106,6 +129,7 @@ def update_matches_archive(matches):
     for m in matches:
         if m.get("match_id"):
             merged[m["match_id"]] = m
+    reread_old_pens(merged.values())
     out = sorted(merged.values(),
                  key=lambda x: (x.get("kickoff") or "", x.get("koff_time") or ""))
     write_items("matches_archive.json", out)
