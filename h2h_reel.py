@@ -65,12 +65,18 @@ def load_pool():
     return pool
 
 
-def badge_of(team, pool):
+def badge_of(team, pool, comp=None):
+    """The team's crest. `comp` = the pair's league, tried first: two clubs
+    share an Arabic name (2026-12-08: «الأهلي» came out with the Saudi
+    Al-Ahli's green crest on the Ahly-Pyramids reels)."""
     from site_lib.names import ar_team
-    for m in pool.values():
-        for side in ("home", "away"):
-            if ar_team(m.get(side) or "") == team and m.get(f"{side}_badge"):
-                return m[f"{side}_badge"]
+    for want in ((comp, None) if comp else (None,)):
+        for m in pool.values():
+            if want and m.get("competition") != want:
+                continue
+            for side in ("home", "away"):
+                if ar_team(m.get(side) or "") == team and m.get(f"{side}_badge"):
+                    return m[f"{side}_badge"]
     return None
 
 
@@ -88,7 +94,7 @@ def context(pair, pool, today=None):
     nxt = H.next_meeting(pair, pool, today)
     return {"pair": pair, "a": a, "b": b, "n": len(games), "wins": t["wins"], "draws": t["draws"], "goals": t["goals"],
             "games": games[:LAST_N], "notes": notes, "next": nxt,
-            "badges": {a: badge_of(a, pool), b: badge_of(b, pool)}}
+            "badges": {a: badge_of(a, pool, pair.get("league")), b: badge_of(b, pool, pair.get("league"))}}
 
 
 def _meetings(n):
