@@ -49,10 +49,16 @@ shot, card = rd("site_src", "snippets", "shot_js.html"), rd("site_src", "snippet
 css = rd("site_src", "style.css")
 
 print("10. image sizes")
-ck("one match on a day is drawn as the match image, two or three as a square",
-   "if(rows.length===1) return {" in shot and "draw:drawMatch," in shot
-   and "frame(info,pics,body,rows.length<=3?1080:1350," in shot)
-ck("an image nearly a story tall is set to the story's 9:16", "if(H>1620&&H<1920) H=1920;" in shot)
+ck("one match on a day is drawn as the match image",
+   "if(rows.length===1) return {" in shot and "draw:drawMatch," in shot)
+# user, 2026-12-08: every image is 1080x1350, the size of a Facebook post
+ck("every image is 1080 x 1350: one height, never a square and never a story",
+   "var W=1080," in shot and "var SHOT_H=1350," in shot and "var H=SHOT_H," in shot
+   and "cv.height=H;" in shot and "H=1920" not in shot and "Math.max(minH" not in shot)
+ck("a body taller than the room is drawn smaller inside the frame, not taller",
+   "k=body>room?room/body:1" in shot and "c.scale(k,k);" in shot)
+ck("the table and the charts size their rows to the room",
+   shot.count("RH=Math.min(RH,Math.floor((ROOM_S-TH)/rows.length));") == 2)
 
 print("11. the club's season as an image")
 ck("the club page's button carries the data, the script draws it and counts it",

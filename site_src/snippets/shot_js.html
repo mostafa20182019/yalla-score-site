@@ -18,6 +18,12 @@
   var INK='#0f172a', MUTED='#5b6b82', LIVE='#e11d48', FIN='#64748b', UP='#1676ad';
   var MAXG=4;                       /* scorers drawn per side */
   var HEAD=236, FOOT=150, GAP=34;
+  /* EVERY image is 1080x1350 (user, 2026-12-08: «تكون مضبوطة على بوست الفيس
+     بوك») - the 4:5 a feed shows whole. A long list gets a lower heading and
+     foot (HEAD_S / FOOT_S) and rows sized to the room; what still does not
+     fit is drawn smaller, never taller. */
+  var SHOT_H=1350, HEAD_S=170, FOOT_S=120;
+  var ROOM=SHOT_H-HEAD-FOOT-2*GAP, ROOM_S=SHOT_H-HEAD_S-FOOT_S-2*GAP;
   var MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 
   function txt(n){ return n?(n.textContent||'').replace(/\s+/g,' ').trim():''; }
@@ -96,13 +102,10 @@
      white card `body` px tall centred in what is left, our name at the foot.
      paint(c, top) draws inside the card. */
   function frame(info,pics,body,minH,paint){
-    var H=Math.max(minH, HEAD+GAP+body+GAP+FOOT);
-    /* the sizes a feed and a story show whole (design review 2026-12-03: the
-       heights ran free from 1350 to 2382, and a feed crops what is taller
-       than 4:5 from the middle - the foot with our name and address goes).
-       A square for a short list (minH), 4:5 up to 1350, and a long image is
-       set to the 9:16 of a story once it is nearly that tall anyway. */
-    if(H>1620&&H<1920) H=1920;
+    /* one size (SHOT_H): minH is no longer read. A body taller than the
+       room: the low heading and foot first, then the card drawn smaller. */
+    var H=SHOT_H, HEAD=body>ROOM?HEAD_S:236, FOOT=body>ROOM?FOOT_S:150;
+    var room=H-HEAD-FOOT-2*GAP, k=body>room?room/body:1;
     var c=cv.getContext('2d'); cv.width=W; cv.height=H;
     c.fillStyle='#eef2f6'; c.fillRect(0,0,W,H);
     var g=c.createLinearGradient(0,0,W,0); g.addColorStop(0,'#15658f'); g.addColorStop(1,'#1676ad');
@@ -125,9 +128,11 @@
     c.fillText(fit(c,info.label,'900',62,36,tx-PAD),tx,HEAD/2-26);
     c.fillStyle='rgba(255,255,255,.88)';
     c.fillText(fit(c,info.day,'700',32,24,tx-PAD),tx,HEAD/2+44);
-    var top=HEAD+GAP+Math.max(0,(H-HEAD-FOOT-2*GAP-body)/2);
+    var top=HEAD+GAP+Math.max(0,(room-body*k)/2);
+    c.save(); c.translate(W/2*(1-k),top*(1-k)); c.scale(k,k);
     c.fillStyle='#fff'; rr(c,PAD,top,W-2*PAD,body,26); c.fill();
     paint(c,top);
+    c.restore(); c.textBaseline='middle';
     c.fillStyle='#fff'; c.fillRect(0,H-FOOT,W,FOOT);
     c.fillStyle='#1676ad'; c.fillRect(0,H-FOOT,W,5);
     var fy=H-FOOT/2+2;
@@ -363,7 +368,10 @@
   var TCOLS=['لعب','ف','ت','خ','+/-','نقاط'], TCW=84;
   function tcx(i){ return PAD+18+TCW/2+(TCOLS.length-1-i)*TCW; }   /* لعب on the right, نقاط on the left */
   function drawTable(info,pics){
-    var rows=info.rows, RH=rows.length>12?60:70, TH=58, body=TH+rows.length*RH;
+    var rows=info.rows, RH=rows.length>12?60:70, TH=58;
+    if(TH+rows.length*RH>ROOM) RH=Math.min(RH,Math.floor((ROOM_S-TH)/rows.length));
+    var body=TH+rows.length*RH, Z=Math.min(1,RH/52);    /* Z: the type follows a low row */
+    function fz(w,px){ return w+' '+Math.max(12,Math.round(px*Z))+'px '+FONT; }
     frame(info,pics,body,1080,function(c,top){
       c.save(); rr(c,PAD,top,W-2*PAD,body,26); c.clip();
       c.fillStyle='#f1f5f9'; c.fillRect(PAD,top,W-2*PAD,TH);
@@ -377,20 +385,20 @@
       rows.forEach(function(d,i){
         var y=top+TH+i*RH, cy=y+RH/2, CR=RH*.72;
         if(i%2){ c.fillStyle='#f8fafc'; c.fillRect(PAD,y,W-2*PAD,RH); }
-        c.direction='ltr'; c.textAlign='center'; c.font='800 26px '+FONT; c.fillStyle=MUTED;
+        c.direction='ltr'; c.textAlign='center'; c.font=fz('800',26); c.fillStyle=MUTED;
         c.fillText(d.pos,W-PAD-48,cy);
         if(MV&&d.mv){
-          c.font='800 22px '+FONT; c.fillStyle=d.mv>0?'#16a34a':'#dc2626';
+          c.font=fz('800',22); c.fillStyle=d.mv>0?'#16a34a':'#dc2626';
           c.fillText((d.mv>0?'▲':'▼')+Math.abs(d.mv),W-PAD-88-MV/2+4,cy);
         }
         var im=pics.crest[d.crest];
         if(im) contain(c,im,W-PAD-88-MV-CR,cy-CR/2,CR);
         c.direction='rtl'; c.textAlign='right'; c.fillStyle=INK;
-        c.fillText(fit(c,d.name,'800',30,20,nameW),nameR,cy);
+        c.fillText(fit(c,d.name,'800',Math.max(14,Math.round(30*Z)),Math.max(12,Math.round(20*Z)),nameW),nameR,cy);
         c.direction='ltr'; c.textAlign='center';
         d.n.forEach(function(v,k){
           var last=k===TCOLS.length-1;
-          c.font=(last?'900 32px ':'700 27px ')+FONT; c.fillStyle=last?'#15658f':INK;
+          c.font=last?fz('900',32):fz('700',27); c.fillStyle=last?'#15658f':INK;
           c.fillText(v,tcx(k),cy);
         });
       });
@@ -400,7 +408,9 @@
 
   /* ---- a scorers / assists chart: rank · face · name + club · number ---- */
   function drawChart(info,pics){
-    var rows=info.rows, RH=96, TH=58, body=TH+rows.length*RH;
+    var rows=info.rows, RH=96, TH=58;
+    if(TH+rows.length*RH>ROOM) RH=Math.min(RH,Math.floor((ROOM_S-TH)/rows.length));
+    var body=TH+rows.length*RH, Z=RH/96;
     frame(info,pics,body,1080,function(c,top){
       c.save(); rr(c,PAD,top,W-2*PAD,body,26); c.clip();
       c.fillStyle='#f1f5f9'; c.fillRect(PAD,top,W-2*PAD,TH);
@@ -408,10 +418,10 @@
       c.textAlign='right';  c.fillText('اللاعب',W-PAD-96,top+TH/2);
       c.textAlign='center'; c.fillText(info.unit,PAD+90,top+TH/2);
       rows.forEach(function(d,i){
-        var y=top+TH+i*RH, cy=y+RH/2, F=66, fx=W-PAD-96-F;
+        var y=top+TH+i*RH, cy=y+RH/2, F=Math.round(66*Z), fx=W-PAD-96-F;
         if(i===0){ c.fillStyle='#f3f9fd'; c.fillRect(PAD,y,W-2*PAD,RH); }
         else{ c.fillStyle='#e6ebf1'; c.fillRect(PAD+24,y,W-2*PAD-48,2); }
-        c.direction='ltr'; c.textAlign='center'; c.font='800 28px '+FONT; c.fillStyle=MUTED;
+        c.direction='ltr'; c.textAlign='center'; c.font='800 '+Math.round(28*Math.max(Z,.8))+'px '+FONT; c.fillStyle=MUTED;
         c.fillText(d.pos,W-PAD-50,cy);
         var im=pics.crest[d.face];
         if(im&&d.round){                       /* a player photo: a circle, cropped to fill */
@@ -423,10 +433,10 @@
         else{ c.fillStyle='#e2e8f0'; c.beginPath(); c.arc(fx+F/2,cy,F/2-4,0,6.2832); c.fill(); }
         var nameR=fx-18, nameW=nameR-(PAD+170);
         c.direction='rtl'; c.textAlign='right'; c.fillStyle=INK;
-        c.fillText(fit(c,d.name,'800',34,24,nameW),nameR,d.team?cy-17:cy);
-        if(d.team){ c.fillStyle=MUTED; c.fillText(fit(c,d.team,'700',24,18,nameW),nameR,cy+22); }
+        c.fillText(fit(c,d.name,'800',Math.round(34*Math.max(Z,.8)),20,nameW),nameR,d.team?cy-17*Z:cy);
+        if(d.team){ c.fillStyle=MUTED; c.fillText(fit(c,d.team,'700',Math.round(24*Math.max(Z,.8)),16,nameW),nameR,cy+22*Z); }
         c.direction='ltr'; c.textAlign='center'; c.fillStyle='#15658f';
-        c.fillText(fit(c,d.val,'900',46,26,150),PAD+90,cy);
+        c.fillText(fit(c,d.val,'900',Math.round(46*Math.max(Z,.8)),26,150),PAD+90,cy);
       });
       c.restore();
     });
