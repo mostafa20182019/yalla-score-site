@@ -407,6 +407,25 @@ def posted_since(kind, since_epoch):
                   key=lambda r: -r["posted_at"])
 
 
+def get_posts(kind, ref_ids, chunk=90):
+    """{ref_id: record} for those of `ref_ids` on record - one query per
+    `chunk` ids (D1 caps bound parameters at 100). indexnow.py read its
+    ledger one URL a query: the 1,810 new player pages of 2026-12-09 made
+    that thousands of calls and the 15-minute Publish job ran out."""
+    ids = [str(r) for r in ref_ids]
+    if backend() == "json":
+        b = _fb_bucket(_fb_json(), kind)
+        return {r: b[r] for r in ids if r in b}
+    out = {}
+    for i in range(0, len(ids), chunk):
+        part = ids[i:i + chunk]
+        rows = sql("SELECT * FROM fb_posted WHERE kind = ? AND ref_id IN (" + ",".join("?" * len(part)) + ")",
+                   [kind] + part)
+        for r in rows:
+            out[str(r["ref_id"])] = r
+    return out
+
+
 def get_post(kind, ref_id):
     """The stored record, or None."""
     ref_id = str(ref_id)

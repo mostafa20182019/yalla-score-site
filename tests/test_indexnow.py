@@ -103,7 +103,23 @@ ck("22 a hub with a date-only <lastmod> goes once a day: tomorrow's date is a ne
    IN.select([("https://elgoon.com/", "2026-10-19")], lambda u: _led.get(u), now=_now + 86400)[0] == [("https://elgoon.com/", "2026-10-19")])
 _src = open("indexnow.py", encoding="utf-8").read()
 ck("23 main() consults the store ledger and records each pushed URL with its <lastmod>",
-   'store.get_post(LEDGER_KIND, u)' in _src and 'store.record_post(LEDGER_KIND, u, "1", title=lastmod)' in _src)
+   'store.get_posts(LEDGER_KIND, [u for u, _ in changed])' in _src and 'select(changed, ledger.get)' in _src
+   and 'store.record_post(LEDGER_KIND, u, "1", title=lastmod)' in _src)
+# 2026-12-10: one D1 query a URL x 1,810 new player pages = a 7-minute step and
+# a Publish run cut at 15 minutes - the ledger is read in chunks, the step capped
+import store as _ST
+_calls = []
+_orig_sql, _orig_be = _ST.sql, _ST.backend
+_ST.sql = lambda q, params=None: (_calls.append(len(params or [])), [{"ref_id": p} for p in (params or [])[1:] if p.endswith("7")])[1]
+_ST.backend = lambda: "d1"
+try:
+    _got = _ST.get_posts("indexnow", [f"https://elgoon.com/player/{i}" for i in range(2000)])
+finally:
+    _ST.sql, _ST.backend = _orig_sql, _orig_be
+ck("25 the ledger is read in chunks: 2,000 URLs = 23 queries, each under D1's 100 bound parameters",
+   len(_calls) == 23 and max(_calls) <= 100 and len(_got) == 200 and "https://elgoon.com/player/7" in _got, f"{len(_calls)} queries, max {max(_calls)}, {len(_got)} found")
+ck("26 the IndexNow step has its own time limit, so it cannot eat the 15-minute job",
+   "timeout-minutes: 3" in open(".github/workflows/publish.yml", encoding="utf-8").read().split("Tell IndexNow what changed", 1)[-1].split("run: python indexnow.py", 1)[0])
 _wf = open(".github/workflows/publish.yml", encoding="utf-8").read()
 ck("24 the publish step hands the IndexNow script the D1 secrets", _wf.find("run: python indexnow.py") > _wf.find("CF_D1_ID: ${{ secrets.CF_D1_ID }}\n        run: python indexnow.py") >= 0 or "CF_D1_ID: ${{ secrets.CF_D1_ID }}\n        run: python indexnow.py" in _wf)
 ck("11 the payload names the host, the key and where the key lives",

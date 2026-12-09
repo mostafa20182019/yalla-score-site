@@ -164,7 +164,9 @@ def main():
         return 0
     import store
     try:
-        picked, same, cool = select(changed, lambda u: store.get_post(LEDGER_KIND, u))
+        # the whole ledger for these URLs in a few queries, not one a URL (2026-12-10)
+        ledger = store.get_posts(LEDGER_KIND, [u for u, _ in changed])
+        picked, same, cool = select(changed, ledger.get)
         print(f"IndexNow: {total} URLs changed today; {same} already pushed at this version, "
               f"{cool} pushed within {COOLDOWN_H}h; submitting {len(picked)} (ledger: {store.backend()})")
     except Exception as e:                                   # noqa: BLE001 - a dead store must not stop the push
