@@ -217,7 +217,9 @@ def render(ms, date, comp, out, part=None, parts=1, title=None, theme="light"):
         sub = (when if rel else dm) + ("" if done else " · بتوقيت القاهرة")
         text_c(W // 2, 238, sub, FC.font("Bold", 30), SOFT)
 
-        hero = day_hero(rows)
+        # 2026-12-09 (user): no red frame / board on the RESULTS card - the
+        # morning fixtures card keeps its match of the day
+        hero = None if done else day_hero(rows)
         groups = day_groups(rows, hero)
         n, GAP, HEAD, Y0, YB = max(len(rows), 1), 8, 48, 296, 1262
         CH = min(140, (YB - Y0 - len(groups) * HEAD - GAP * n) // n)

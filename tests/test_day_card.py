@@ -74,8 +74,8 @@ px = im.convert("RGB").getpixel((60, 67))
 ck("11 the red tag of the logo's red in the corner", px[0] > 190 and px[1] < 80 and px[2] < 120, str(px))
 many = [res(i, f"Team {i} FC", f"Side {i} FC", i, 0, f"Competition {i}") for i in range(1, 10)]
 info2 = DC.render(many, "2026-11-22", "all", os.path.join(tmp, "b.jpg"))
-ck("12 nine matches from nine competitions: no group headers, every row still drawn",
-   not info2["grouped"] and info2["rows"] == 9 and info2["hero"] == 9, str(info2))
+ck("12 nine results from nine competitions: no group headers, every row still drawn, no red frame on a results card (2026-12-09)",
+   not info2["grouped"] and info2["rows"] == 9 and info2["hero"] is None, str(info2))
 info3 = DC.render(day, "2026-11-22", "all", os.path.join(tmp, "c.jpg"), theme="light")
 ck("13 the light theme draws the same card on the reels' blue",
    info3 == info and Image.open(os.path.join(tmp, "c.jpg")).convert("RGB").getpixel((540, 20))[2] > 170)
