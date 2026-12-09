@@ -301,11 +301,14 @@ def club_pages(_plog, _preds, articles, forms, m_all, season, st_by_comp, urls,
             from site_lib.stats import _cnt as _cr
             _n_txt = _cr(_ro["n"], "لاعب واحد", "لاعبان", "لاعبين", "لاعبًا")
             roster = {"rows": _ro["rows"], "n_txt": _n_txt}
-            # a page for each player of a curated club's squad (item 62,
-            # 2026-12-03 - site_lib/players.py); the squad table links them
+            # a page for each player of the club's squad (item 62,
+            # 2026-12-03 - site_lib/players.py); the squad table links them.
+            # Every club with a page since 2026-12-09 (user: «عايز ازود عدد
+            # صفحات اللاعيبة») - it was the 13 curated clubs only; the room
+            # in the deploy came from the feed images moving to /im/.
             for _r in roster["rows"]:
                 _r["url"] = ""
-            if not tp.get("page_only"):
+            if True:
                 from site_lib import players as _PLY
                 _purl = _PLY.write_pages(tp, league_ar, season, srow.get("team"), cm, md_idx, m_all, urls)
                 for _r in roster["rows"]:

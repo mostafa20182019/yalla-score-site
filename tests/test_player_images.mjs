@@ -17,7 +17,7 @@ globalThis.caches = { default: {
   match: async (k) => { const r = store.get(k.url); return r ? r.clone() : undefined; },
   put: async (k, r) => { store.set(k.url, r); } } };
 
-const { default: worker, playerImageUrl } = await import(new URL("../worker.js", import.meta.url).href);
+const { default: worker, playerImageUrl, feedImageUrl } = await import(new URL("../worker.js", import.meta.url).href);
 const waits = [];
 const get = async (path, method = "GET") => {
   const res = await worker.fetch(new Request("https://elgoon.com" + path, { method }), {}, { waitUntil: (p) => waits.push(p) });
@@ -66,6 +66,30 @@ await ok("7 the store answering with a page, an error or nothing at all: a quiet
   r = await get("/pi/c/9");
   assert.equal(r.status, 404);
   assert.match(r.headers.get("cache-control"), /max-age=300/);
+});
+
+// /im/... (2026-12-09) - the feed images the build no longer copies into the
+// deploy. The path must rebuild the URL the build mirrored byte for byte:
+// tests/test_worker_images.py checks the same pairs from the Python side.
+const IM = "https://imagecache.365scores.com/image/upload/f_png,";
+const IM_PAIRS = [
+  ["/im/a/64/11/122017", IM + "w_64,h_64,c_limit,q_auto:eco,dpr_2,d_Athletes:default.png/v11/Athletes/122017"],
+  ["/im/a/68/0/100495", IM + "w_68,h_68,c_limit,q_auto:eco,dpr_2,d_Athletes:default.png/Athletes/100495"],
+  ["/im/t/68/5/8201", IM + "w_68,h_68,c_limit,q_auto:eco,dpr_2,d_Competitors:default1.png/v5/Competitors/8201"],
+  ["/im/c/68/4/624", IM + "w_68,h_68,c_limit,q_auto:eco,dpr_2,d_Competitions:default1.png/v4/Competitions/624"],
+];
+await ok("8 an /im/ path rebuilds the feed image URL the build mirrored", () => {
+  for (const [p, u] of IM_PAIRS) assert.equal(feedImageUrl(p), u, p);
+});
+await ok("9 /im/: only the three kinds, the two sizes and numbers", () => {
+  for (const p of ["/im/x/68/1/2", "/im/a/100/1/2", "/im/a/64/1/abc", "/im/a/64/1/2.png", "/im/a/64/2", "/im/a/64/1/2/3", "/im/"])
+    assert.equal(feedImageUrl(p), null, p);
+});
+await ok("10 /im/ is served through the Worker like /pi/", async () => {
+  upstream = () => new Response(new Uint8Array([137, 80, 78, 71]), { headers: { "content-type": "image/png" } });
+  const r = await get("/im/t/68/5/8201");
+  assert.equal(r.status, 200);
+  assert.equal(calls.at(-1), IM_PAIRS[2][1]);
 });
 
 console.log(`\nALL OK (${n})`);

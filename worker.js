@@ -1584,8 +1584,22 @@ export function playerImageUrl(pathname) {
   const v = m[2] === "0" ? "" : `v${m[2]}/`;
   return `${base}w_44,h_44,c_limit,q_auto:eco,dpr_2,d_Athletes:default.png/${v}Athletes/${m[3]}`;
 }
+/* /im/<a|t|c>/<64|68>/<version>/<id> (2026-12-09): the feed images the
+ * build used to copy into /assets/crests - player faces, club and
+ * competition crests - 8,431 files the free plan's 20,000-file deploy had
+ * no room for once every club got player pages. The path rebuilds the
+ * exact URL the build mirrored (site_lib/crests.worker_image). */
+const IM_KIND = { a: ["Athletes", "Athletes:default"], t: ["Competitors", "Competitors:default1"],
+                  c: ["Competitions", "Competitions:default1"] };
+export function feedImageUrl(pathname) {
+  const m = pathname.match(/^\/im\/([atc])\/(64|68)\/(\d{1,6})\/(\d{1,9})$/);
+  if (!m) return null;
+  const [dir, dflt] = IM_KIND[m[1]];
+  const v = m[3] === "0" ? "" : `v${m[3]}/`;
+  return `https://imagecache.365scores.com/image/upload/f_png,w_${m[2]},h_${m[2]},c_limit,q_auto:eco,dpr_2,d_${dflt}.png/${v}${dir}/${m[4]}`;
+}
 async function playerImage(request, url, ctx) {
-  const src = playerImageUrl(url.pathname);
+  const src = url.pathname.startsWith("/im/") ? feedImageUrl(url.pathname) : playerImageUrl(url.pathname);
   const miss = () => new Response("", { status: 404, headers: { "cache-control": "public, max-age=300" } });
   if (!src || request.method !== "GET") return miss();
   const key = new Request("https://elgoon.com" + url.pathname);
@@ -1809,7 +1823,7 @@ export default {
     if (url.pathname === "/data/bundle") {
       return dataBundle(env, ctx);
     }
-    if (url.pathname.startsWith("/pi/")) {
+    if (url.pathname.startsWith("/pi/") || url.pathname.startsWith("/im/")) {
       return playerImage(request, url, ctx);
     }
     const evPath = url.pathname.match(/^\/live\/ev\/(\d{1,12})\.json$/);

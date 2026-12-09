@@ -2,8 +2,9 @@
 """/player/<athlete id> - a page for each player of a curated club's squad
 (2026-12-03, item 62 of the rival-sites review).
 
-A BOUNDED set, on purpose: only the squads of the clubs the site covers in
-full (clubs.CURATED_PAGES), as the feed's squad lists them. Everything on the
+A BOUNDED set, on purpose: only the squads of the clubs that have a club
+page (clubs.TEAM_PAGES - the 13 curated clubs until 2026-12-09, every club
+page since), as the feed's squad lists them. Everything on the
 page is computed from what the site holds:
   * who he is: the squad entry (number, position, age, nationality, photo);
   * his numbers with the club this season: the club's own matches whose
