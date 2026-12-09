@@ -125,8 +125,8 @@ check(_h4 >= 250 and D.shot_name_size(_night, _h4) >= 36,
       f"four rows are {_h4:.0f} px tall and a normal name is drawn at 36 px or more (it was ~30 with six)")
 check(24 <= D.shot_name_size(_long, _h6) <= D.shot_name_size(_night, _h6) <= 46,
       "one name size for a whole shot: the longest name sets it")
-check("hero=m is hero" in _src and "outline=RED + (255,) if hero" in _src and "max(26," in _src,
-      "the hero row carries the red frame (the dash stays between the numbers); the league label is never under 26 px")
+check("hero=False, fixtures=fixtures" in _src and "outline=RED + (255,) if hero" in _src and "max(26," in _src,
+      "no row carries the red frame (2026-12-10; the code stays for a later use); the league label is never under 26 px")
 # the first frame IS the match (designer review 2026-11-20): frame 0 is the
 # cover and the moment the thumb decides - it used to be the wordmark alone
 _f0 = D.build(_night, "2026-11-08", now)[0][0](0.0)

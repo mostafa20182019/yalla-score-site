@@ -306,7 +306,9 @@ def build(ms, date, now=None, fixtures=False):
             for i, m in enumerate(rows):
                 # the results reel's first shot opens the reel: every row whole on frame 0
                 t0 = -1.0 if first else 0.1 + i * 0.15
-                row(im, t, m, ys[i], t0, h, name_size=nsz, hero=m is hero, fixtures=fixtures)
+                # 2026-12-10 (user): no red frame on any row, the morning reel's
+                # either - its opening shot still shows the match of the day
+                row(im, t, m, ys[i], t0, h, name_size=nsz, hero=False, fixtures=fixtures)
             return im
         return draw
 
