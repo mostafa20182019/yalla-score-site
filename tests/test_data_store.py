@@ -96,6 +96,17 @@ write("results_archive.json", arch(52))
 rc = DS.push()
 ck("4b growth is fine", rc == 0 and len(json.loads(DS.unpack(KV["blob"])[1]["results_archive.json"])["results"]) == 52)
 
+# 4c) a WINDOW file (2026-12-09: missing.json 122 -> 90 at midnight blocked
+# every Publish run for 13 hours) is merged by key but never refused for shrinking
+ck("4c missing.json is a window: merged by key, not held to the shrink rule",
+   "missing.json" in DS.ACCUMULATING and "missing.json" in DS.WINDOWS
+   and not DS.shrink_problems({"missing.json": json.dumps([{"match_id": i} for i in range(90)]).encode()},
+                              {"missing.json": json.dumps([{"match_id": i} for i in range(122)]).encode()})
+   and DS.shrink_problems({"match_stats.json": json.dumps([{"match_id": i} for i in range(90)]).encode()},
+                          {"match_stats.json": json.dumps([{"match_id": i} for i in range(122)]).encode()}))
+ck("4d only a file its writer prunes by date is a window - every real archive keeps the guard",
+   DS.WINDOWS == {"missing.json"})
+
 # 5) two overlapping runs: B pulled before A pushed -> archives are MERGED
 shutil.rmtree(DS.DATA); os.makedirs(DS.DATA); DS.pull()
 state_b = json.load(open(DS.STATE, encoding="utf-8"))

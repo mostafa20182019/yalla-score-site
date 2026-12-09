@@ -110,6 +110,12 @@ ACCUMULATING = {
     "highlights.json": lambda e: str(e.get("vid")),
 }
 SHRINK_LIMIT = 0.90        # refuse a push that loses >10% of an archive's entries
+# merged by key like an archive, but a WINDOW, not an archive: the writer
+# drops what fell out of it on purpose, so a smaller file is the normal
+# case, not a loss. missing.json keeps 3 days back and 2 ahead - at midnight
+# a whole day leaves at once (122 -> 90 on 2026-12-09), and the shrink guard
+# refused every Publish run from 00:00 to 13:00 Cairo: no deploy for 13 hours.
+WINDOWS = {"missing.json"}
 
 
 # ------------------------------------------------------------------ bundle
@@ -222,6 +228,8 @@ def merge(name, ours, theirs):
 def shrink_problems(local, remote):
     out = []
     for name in ACCUMULATING:
+        if name in WINDOWS:
+            continue
         if name in local and name in remote:
             doc = json.loads(local[name])
             n_l, n_r = len(_items(doc)), len(_items(json.loads(remote[name])))
