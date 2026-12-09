@@ -3,7 +3,7 @@
 {{ page_head }}
 {{ crumbs_ld }}
 <nav class="crumbs" aria-label="مسار الصفحة"><a href="/">الرئيسية</a> › <a href="/leagues.html">البطولات</a> › ترتيب {{ label }}</nav>
-<h1 class="page-h">ترتيب {{ label }} {{ season }}</h1>
+<h1 class="page-h">ترتيب {{ label }}{% if alt %} ({{ alt }}){% endif %} {{ season }}</h1>
 <p class="hintline">جدول {{ label }} الكامل — يتحدّث تلقائيًا بعد كل مباراة، مع نتائج آخر 5 مباريات لكل فريق.</p>
 {% if calc_href %}
 <p class="calc-cta"><a href="{{ calc_href }}">توقّع نتائج الجولة القادمة وشاهد الترتيب بعد توقعاتك ←</a></p>

@@ -6,7 +6,7 @@ source and comments exactly as they were there. Edit here; build_site
 imports these back under the same names."""
 import datetime
 import os
-from site_lib.competitions import COMP_SLUG, COMP_TV, comp_season
+from site_lib.competitions import COMP_ALT, COMP_SLUG, COMP_TV, comp_season
 from site_lib.config import DIST, PREDICTIONS_ON, REF_TODAY, SHOW_STATS_PAGE, SITE_BASE, SITE_NAME
 from site_lib.matchdata import match_goals
 from site_lib.names import ar_team, comp_label
@@ -54,6 +54,7 @@ def league_pages(_bycomp, _preds, as_by_comp, as_ok, forms, matches, sc_by_comp,
     for comp, slug in COMP_SLUG.items():
         season = comp_season(comp, league_season)   # «2026» for a one-year tournament
         label = comp_label(comp)
+        alt = COMP_ALT.get(comp)      # the official name readers search by
         st = st_by_comp.get(comp)
         if st and st.get("table"):
             _comps_with_table.add(comp)
@@ -81,8 +82,9 @@ def league_pages(_bycomp, _preds, as_by_comp, as_ok, forms, matches, sc_by_comp,
                 # by Facebook or WhatsApp is asked for again after a round)
                 from site_lib import shell as _SH
                 _SH.OG_VER[slug] = og_card.table_version(st["table"])
-            page_head = Markup(head(f"ترتيب {label} اليوم — جدول الترتيب الكامل {season} | {SITE_NAME}",
-                                    standings_desc(label, season, st["table"], st.get("zeroed")),
+            page_head = Markup(head((f"ترتيب {alt} اليوم — جدول ترتيب {label} {season} | {SITE_NAME}" if alt else
+                                     f"ترتيب {label} اليوم — جدول الترتيب الكامل {season} | {SITE_NAME}"),
+                                    standings_desc(label, season, st["table"], st.get("zeroed"), alt=alt),
                                     SITE_BASE + st_url, active="leagues",
                                     image=_SH.league_og(slug) if _og else None))
             crumbs_ld = Markup(breadcrumb_ld([("الرئيسية", SITE_BASE + "/"),
@@ -148,7 +150,7 @@ def league_pages(_bycomp, _preds, as_by_comp, as_ok, forms, matches, sc_by_comp,
             _more += [f'<a href="/h2h/{p["slug"]}.html">{esc(_H2H.link_label(p))} ←</a>'
                       for p in _H2H.pairs_for_league(comp)]
             write(f"standings/{slug}.html", render(
-                "standings.html", page_head=page_head, crumbs_ld=crumbs_ld, label=label,
+                "standings.html", page_head=page_head, crumbs_ld=crumbs_ld, label=label, alt=alt,
                 # a button above the table, not only the last line of the page
                 calc_href=Markup(f"/calc/{slug}.html") if _has_calc else "",
                 season=season, table=Markup(table), has_sc=bool(sc),

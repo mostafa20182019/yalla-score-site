@@ -29,7 +29,10 @@ def _bi(s):
     return ("بـ" if s[:1].isdigit() else "ب") + s
 
 
-def standings_desc(label, season, table, zeroed=False):
+def standings_desc(label, season, table, zeroed=False, alt=None):
+    # alt = the official name (competitions.COMP_ALT), said once here
+    if alt:
+        label = f"{alt} ({label})"
     rows = [r for r in (table or []) if r.get("team")]
     if zeroed or len(rows) < 3:
         return (f"جدول ترتيب {label} لموسم {season} محدثًا تلقائيًا: النقاط والمباريات "

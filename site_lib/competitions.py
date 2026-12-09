@@ -236,6 +236,14 @@ COMP_LABEL = {
     "FIFA U-17 World Cup": "كأس العالم تحت 17 سنة",
 }
 
+# the league's official name, when readers search by it and not by our
+# short label (2026-12-09: «ترتيب دوري نجوم العراق» - the Iraqi table page
+# never said «نجوم» and did not show in Google). The standings page puts it
+# in the title, the heading and the description.
+COMP_ALT = {
+    "Iraq Stars League": "دوري نجوم العراق",
+}
+
 # tournaments played inside ONE calendar year: their pages say «2026», not
 # the league season «2026-2027» (2026-11-11: the U-17 World Cup, November)
 SINGLE_YEAR_COMPS = ("FIFA U-17 World Cup",)
