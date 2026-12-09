@@ -574,6 +574,10 @@ assert fp.own_link_text(_a["fb_post"], _a) == "x\nhttps://elgoon.com/a/1274\n#ا
 for _ph in ("ID", "PLACEHOLDER", "REPLACE_ID", "NEW_ID", "ARTICLE_ID", "PENDING"):
     assert fp.own_link_text(f"https://elgoon.com/a/{_ph}.html", _a) == "https://elgoon.com/a/1274", _ph
 assert fp.own_link_text("https://elgoon.com/a/1274.html و https://elgoon.com/a/900", _a) == "https://elgoon.com/a/1274 و https://elgoon.com/a/900"
+# 2026-12-09: «/a/0.html» opened an old Barcelona result - a zero is a stand-in too
+for _ph in ("0.html", "0", "00.html"):
+    assert fp.own_link_text(f"x https://elgoon.com/a/{_ph}\n#الجون", _a) == "x https://elgoon.com/a/1274\n#الجون", _ph
+assert fp.own_link_text("https://elgoon.com/a/1050 و https://elgoon.com/a/306.html", _a) == "https://elgoon.com/a/1050 و https://elgoon.com/a/306.html", "a real number that starts or ends with 0 stays"
 _r = {"article_id": 1281, "kind": "report", "match_id": "575408"}
 assert fp.own_link_text("https://elgoon.com/a/ID.html", _r) == "https://elgoon.com/m/575408"
 assert "own_link_text" in open("fb_update_posts.py", encoding="utf-8").read()

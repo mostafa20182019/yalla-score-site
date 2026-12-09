@@ -246,8 +246,10 @@ def article_link(art):
 # the writer composes fb_post BEFORE the article has its number and leaves a
 # stand-in in the link: /a/NEWID.html, /a/ID.html, /a/PLACEHOLDER.html ...
 # 59 posts went out with such a link, a 404 (review 2026-11-26). Any /a/<word>
-# that is not a number is the article's own link.
-_STANDIN_LINK = re.compile(re.escape(SITE) + r"/a/(?![0-9])[A-Za-z_]+(?:\.html)?")
+# that is not a number is the article's own link - and so is /a/0 (2026-12-09:
+# four posts carried «/a/0.html», which opens an old Barcelona result; no
+# article is number 0, so a zero is always a stand-in).
+_STANDIN_LINK = re.compile(re.escape(SITE) + r"/a/(?:(?![0-9])[A-Za-z_]+|0+(?![0-9]))(?:\.html)?")
 
 
 def own_link_text(message, art):
