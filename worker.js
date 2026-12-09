@@ -1954,19 +1954,23 @@ export default {
     // The free plan allows five cron strings and all five are taken, so two
     // daily jobs ride on existing firings (2026-10-22, user: more spotlight on
     // the global clubs' results):
-    //   22:16 UTC (00:16 / 01:16 Cairo) -> fb-post.yml daycard=results, the
+    //   22:46 UTC (00:46 / 01:46 Cairo) -> fb-post.yml daycard=results, the
     //   night's results card AND the news-from-the-data posts (story_events.py,
     //   2026-11-08: a cup round done, a league's first half, «في مثل هذا
     //   اليوم») - the workflow runs both; Monday 06:00 UTC -> round-article.yml for a
     //   European league's completed round (competition=auto-europe), beside
     //   the daily article that hour.
     const when = new Date(event.scheduledTime || Date.now());
-    // ... and again at 22:46 (2026-11-20): the 22:16 run of 19 Nov died in
+    // ... and again half an hour later (2026-11-20): the run of 19 Nov died in
     // its first step and nothing asked a second time, so the night had no
     // results card and no reel. Every piece of that run goes out once through
     // the store, so the second firing posts only what the first did not.
-    if (event.cron === "1,16,31,46 * * * *" && when.getUTCHours() === 22
-        && (when.getUTCMinutes() === 16 || when.getUTCMinutes() === 46)) {
+    // 2026-12-09, user: half an hour later than 22:16/22:46 - now 22:46 and
+    // 23:16 UTC (00:46 + 01:16 Cairo; fb_post.daycard_date reads before 04:00
+    // as last night, so both still post the right day).
+    if (event.cron === "1,16,31,46 * * * *"
+        && ((when.getUTCHours() === 22 && when.getUTCMinutes() === 46)
+            || (when.getUTCHours() === 23 && when.getUTCMinutes() === 16))) {
       await dispatchWorkflow(env, "fb-post.yml", { daycard: "results" });
     }
     // 07:01 UTC (09:01 / 10:01 Cairo) -> fb-post.yml daycard=today: the

@@ -1292,8 +1292,8 @@ def whistle_post(token, payload, dry=False):
 # User, 2026-10-22 (more spotlight on the global clubs' results): every night
 # the day's finished matches of the home page's nine leagues go out as ONE
 # results card (day_card.py, `--comp all`), the curated clubs' matches first.
-# Dispatched by the Worker's 15-minute cron at 22:16 UTC (00:16 / 01:16
-# Cairo) with `daycard=results`; the store key "card" / "day:<date>" makes
+# Dispatched by the Worker's 15-minute cron at 22:46 UTC (00:46 / 01:46
+# Cairo, 2026-12-09; retry 23:16 UTC) with `daycard=results`; the store key "card" / "day:<date>" makes
 # a second dispatch a no-op. Fewer than three finished matches = no post.
 DAYCARD_MIN = 3
 
