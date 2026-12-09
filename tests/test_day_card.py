@@ -68,8 +68,8 @@ from PIL import Image        # noqa: E402
 out = os.path.join(tmp, "a.jpg")
 info = DC.render(day, "2026-11-22", "all", out)
 im = Image.open(out)
-ck("10 the fixtures card: 1080x1350, grouped by competition, the hero named", im.size == (1080, 1350)
-   and info["grouped"] and info["groups"] == 2 and info["hero"] == 3 and info["rows"] == 4, str(info))
+ck("10 the fixtures card: 1080x1350, grouped by competition, no red frame (2026-12-10)", im.size == (1080, 1350)
+   and info["grouped"] and info["groups"] == 2 and info["hero"] is None and info["rows"] == 4, str(info))
 px = im.convert("RGB").getpixel((60, 67))
 ck("11 the red tag of the logo's red in the corner", px[0] > 190 and px[1] < 80 and px[2] < 120, str(px))
 many = [res(i, f"Team {i} FC", f"Side {i} FC", i, 0, f"Competition {i}") for i in range(1, 10)]
