@@ -45,6 +45,15 @@ def goal_events_index(goal_events):
     return idx
 
 
+# what a reader sees by a goal (the owner, 2026-12-09: «هدف عكسي» and «ض.ج»);
+# the stored tags stay «عكسية» / «ج» - every counter compares them
+TAG_LABEL = {"عكسية": "هدف عكسي", "ج": "ض.ج"}
+
+
+def tag_label(tag):
+    return TAG_LABEL.get(tag or "", tag or "")
+
+
 def scorers_line(goals, limit=5):
     """«سجّل الأهداف: فلان (12′)، فلان (38′، 73′).» for a result page's
     description (SEO review 2026-12-03: 1,417 result pages ended their snippet
@@ -57,7 +66,7 @@ def scorers_line(goals, limit=5):
         if not p:
             continue
         mn = str(g.get("minute") or "").strip()
-        bit = (mn + "′" if mn else "") + (f" {g['tag']}" if g.get("tag") else "")
+        bit = (mn + "′" if mn else "") + (f" {tag_label(g['tag'])}" if g.get("tag") else "")
         if p not in seen:
             seen[p] = []
             order.append(p)

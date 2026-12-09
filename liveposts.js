@@ -158,7 +158,7 @@ export function scorerLines(g, goals) {
   const by = { h: [], a: [] };
   for (const ev of goals || g.goals || []) {
     if (!ev || !ev.p) continue;
-    const t = ev.t === "ج" ? " (ج)" : ev.t === "عكسية" ? " (عكسي)" : "";
+    const t = ev.t === "ج" ? " (ض.ج)" : ev.t === "عكسية" ? " (هدف عكسي)" : "";
     (by[ev.s] || by.h).push(isMinute(ev.m) ? `${ev.p} ${ev.m}'${t}` : `${ev.p}${t}`);
   }
   const out = [];

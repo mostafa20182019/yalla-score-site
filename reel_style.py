@@ -444,7 +444,7 @@ class Reel:
                 extra[side] += 1
                 continue
             col = self.hc if side == "h" else self.ac
-            tg = {"ج": " (ج)", "عكسي": " (عكسي)"}.get(tag, "")
+            tg = {"ج": " (ض.ج)", "عكسي": " (هدف عكسي)"}.get(tag, "")
             row = scorer_row(f"{who}{tg}", m, ink(col), 440)
             x = W * 3 / 4 if side == "h" else W / 4
             y = 1250 + shown[side] * 84

@@ -201,8 +201,12 @@ async function gameDetail(gid) {
         const add = Math.trunc(Number(ev.addedTime || 0));
         minute = add > 0 ? `${gt}+${add}` : String(gt);
       }
-      const sub = `${nm} ${ev.subTypeName || ""}`;
-      const tag = sub.includes("عكس") ? "عكسية" : (sub.includes("جزاء") ? "ج" : "");
+      // the goal's kind lives INSIDE eventType (2026-12-09): «ركلة جزاء»
+      // (subTypeId 3), «هدف ذاتي» (2) - fetch_data._goal_rows, the same rule
+      const sid = typeof et === "object" && et.id === 1 ? et.subTypeId : null;
+      const sub = `${nm} ${ev.subTypeName || ""} ${(typeof et === "object" && et.subTypeName) || ""}`;
+      const tag = (sid === 2 || sub.includes("عكس") || sub.includes("ذاتي")) ? "عكسية"
+        : ((sid === 3 || sub.includes("جزاء")) ? "ج" : "");
       // the assister (2026-11-06), same rule as fetch_data._goal_rows: the
       // first of extraPlayers, never on an own goal. goalKey ignores it, so
       // adding it re-logs nothing.

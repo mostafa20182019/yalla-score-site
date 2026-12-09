@@ -367,7 +367,7 @@ def post_text(m, ge_idx=None):
         for g in (b.match_goals(ge_idx, m) or []):
             if not g.get("player"):
                 continue
-            t = {"ج": " (ج)", "عكسية": " (عكسي)"}.get(g.get("tag") or "", "")
+            t = {"ج": " (ض.ج)", "عكسية": " (هدف عكسي)"}.get(g.get("tag") or "", "")
             by.setdefault(g.get("side") or "h", by["h"]).append(
                 f"{g['player']} {g['minute']}'{t}" if g.get("minute") else f"{g['player']}{t}")
         if by["h"]: lines.append(f"{home}: " + "، ".join(by["h"]))

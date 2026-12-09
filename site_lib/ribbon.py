@@ -13,7 +13,7 @@ Bounded by what can be wrong:
   * a stoppage-time minute sits AT 45 or 90 (or 105 / 120) - the mark carries
     the real minute in its text;
   * kicks of a shoot-out are not events of the match and are never here."""
-from site_lib.matchdata import _side_of
+from site_lib.matchdata import _side_of, tag_label
 from site_lib.text import esc
 
 NEAR = 7.0      # two goals of one side closer than this (in % of the line) - the second is lifted
@@ -74,7 +74,7 @@ def _row(side, end, cls):
         up = last is not None and p - last[0] < NEAR and not last[1]
         last = (p, up)
         who = f'{g["player"]} ' if g["player"] else ""
-        tag = f' ({g["tag"]})' if g["tag"] else ""
+        tag = f' ({tag_label(g["tag"])})' if g["tag"] else ""
         out.append(f'<span class="rb-e rb-g{" rb-up" if up else ""}" style="inset-inline-start:{p}%" '
                    f'title="{esc(who)}{_txt(g)}{esc(tag)}"><i></i><small dir="ltr">{_txt(g)}</small></span>')
     for c in sorted(side["c"], key=lambda x: (x["b"], x["a"])):

@@ -393,7 +393,7 @@ ck("27b a scorer row logged twice is named ONCE in the full-time post",
 ck("26 the pure messages carry hashtags and no betting word",
    htMessage({ id: 1, c: 552, h: "الأهلي", a: "الزمالك", hs: 0, as: 0, goals: [] }).endsWith("#الجون #الأهلي #الزمالك")
    && !ftMessage({ id: 1, c: 552, h: "الأهلي", a: "الزمالك", hs: 1, as: 0, goals: [{ s: "h", p: "زيزو", m: "12", t: "ج" }] }).includes("مراهنة")
-   && ftMessage({ id: 1, c: 552, h: "الأهلي", a: "الزمالك", hs: 1, as: 0, goals: [{ s: "h", p: "زيزو", m: "12", t: "ج" }] }).includes("الأهلي: زيزو 12' (ج)"));
+   && ftMessage({ id: 1, c: 552, h: "الأهلي", a: "الزمالك", hs: 1, as: 0, goals: [{ s: "h", p: "زيزو", m: "12", t: "ج" }] }).includes("الأهلي: زيزو 12' (ض.ج)"));
 
 /* ----------------------- 10b two refreshes overlap (2026-10-17 Kitara) */
 // «هدف! كيتارا 1 - 2 الأهلي» went out at 82' and again at 83': the one-minute

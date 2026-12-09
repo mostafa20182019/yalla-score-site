@@ -295,7 +295,7 @@ def render_whistle(ev, out=None):
     goals = ev.get("goals") or []
 
     def line_of(g):
-        t = {"ج": " (ج)", "عكسية": " (عكسي)"}.get(g.get("t") or "", "")
+        t = {"ج": " (ض.ج)", "عكسية": " (هدف عكسي)"}.get(g.get("t") or "", "")
         mn = minute_text(g.get("m"))
         return f"{g.get('p') or ''} {mn}'{t}" if mn else f"{g.get('p') or ''}{t}"
     for side_, cx, fill in (("h", W_ * 3 // 4, hf), ("a", W_ // 4, af)):

@@ -1399,11 +1399,17 @@ def _goal_rows(game, fallback_home_id):
                 minute = f"{gt}+{int(add)}" if add and int(add) > 0 else str(gt)
         except (TypeError, ValueError):
             pass
+        # the goal's kind (2026-12-09, the owner: «هدف عكسي» / «ض.ج» by the
+        # goal): 365scores names it INSIDE eventType - subTypeName «ركلة جزاء»
+        # (subTypeId 3) or «هدف ذاتي» (2) - and every tag had come out empty
+        # because only the event's own subTypeName was read
         tag = ""
-        sub = f'{nm} {ev.get("subTypeName") or ""}'
-        if "عكس" in sub:
+        _st = et if isinstance(et, dict) else {}
+        _sid = _st.get("subTypeId") if _st.get("id") == 1 else None
+        sub = f'{nm} {ev.get("subTypeName") or ""} {_st.get("subTypeName") or ""}'
+        if _sid == 2 or "عكس" in sub or "ذاتي" in sub:
             tag = "عكسية"
-        elif "جزاء" in sub:
+        elif _sid == 3 or "جزاء" in sub:
             tag = "ج"
         # the assister (2026-11-06, for the boot on the lineup pitch): 365scores
         # names him in extraPlayers when it knows one; an own goal has none

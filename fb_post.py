@@ -1224,7 +1224,7 @@ def whistle_caption(kind, g, goals):
     for ev in goals or []:
         if not ev.get("p"):
             continue
-        t = {"ج": " (ج)", "عكسية": " (عكسي)"}.get(ev.get("t") or "", "")
+        t = {"ج": " (ض.ج)", "عكسية": " (هدف عكسي)"}.get(ev.get("t") or "", "")
         by.setdefault(ev.get("s"), by["h"]).append(f"{ev['p']} {ev['m']}'{t}" if ev.get("m") else f"{ev['p']}{t}")
     if by["h"]: lines.append(f"{g['h']}: " + "، ".join(by["h"]))
     if by["a"]: lines.append(f"{g['a']}: " + "، ".join(by["a"]))

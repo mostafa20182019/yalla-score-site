@@ -7,7 +7,7 @@ imports these back under the same names."""
 from site_lib.clubs import TEAM_SPELLINGS, TICKER_TEAMS
 from site_lib.crests import comp_icon, local_crest
 from site_lib.dates import fmt_day
-from site_lib.matchdata import _athlete_img, _min_key, _pitch_rows, _pshort, _rt_class, score_pill
+from site_lib.matchdata import _athlete_img, _min_key, _pitch_rows, _pshort, _rt_class, score_pill, tag_label
 from site_lib.names import ar_team, comp_label
 from site_lib.stats import form_dots
 from site_lib.text import _pval, esc
@@ -766,7 +766,7 @@ def match_details_html(e, flipped, h_ar, a_ar):
     evs = []
     for g in (e.get("goals") or []):
         txt = f'<bdi>{esc(g["player"])}</bdi>' + (
-            f' <span class="ev-tag">({esc(g["tag"])})</span>' if g.get("tag") else "")
+            f' <span class="ev-tag">({esc(tag_label(g["tag"]))})</span>' if g.get("tag") else "")
         evs.append((_min_key(g.get("minute")), side(g.get("side")),
                     g.get("minute"), "⚽", txt, True))
     for c in (e.get("cards") or []):
@@ -1050,7 +1050,7 @@ def match_row(m, show_time=False, show_comp=True, goals=None, link=None,
                 mins = "، ".join(
                     '<span class="mg-g">'
                     + (f'<i class="mg-m">{esc(x["minute"])}′</i>' if x.get("minute") else "")
-                    + (f' <small>({esc(x["tag"])})</small>' if x.get("tag") else "") + '</span>'
+                    + (f' <small>({esc(tag_label(x["tag"]))})</small>' if x.get("tag") else "") + '</span>'
                     for x in grp if x.get("minute") or x.get("tag"))
                 g["_line"] = f'<span class="mg" data-g="{len(grp)}">⚽ <bdi>{esc(g.get("player"))}</bdi> {mins}</span>'
             for g in mine:
@@ -1060,7 +1060,7 @@ def match_row(m, show_time=False, show_comp=True, goals=None, link=None,
                     continue
                 mn = (f' <i class="mg-m">{esc(g["minute"])}′</i>'
                       if g.get("minute") else "")
-                tg = f' <small>({esc(g["tag"])})</small>' if g.get("tag") else ""
+                tg = f' <small>({esc(tag_label(g["tag"]))})</small>' if g.get("tag") else ""
                 # the assister on his own line under the scorer (user, 2026-11-06:
                 # «تحت اللاعب اللى مسجل الهدف اللاعب صاحب الاسيست»); LIVE_JS
                 # paintGoals writes the same markup from /live.json's `a`

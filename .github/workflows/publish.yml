@@ -126,6 +126,13 @@ jobs:
         continue-on-error: true
         run: python results_archive.py
 
+      # «ض.ج» / «هدف عكسي» by a goal (2026-12-09): the goals stored before the
+      # tag fix get their tag from goal_tags.json. Fills empty tags only, never
+      # fails the run.
+      - name: Tag the stored penalties and own goals
+        continue-on-error: true
+        run: python goal_tags.py
+
       # «أرقام قبل المباراة» (2026-11-26): the last meetings of the two sides
       # of the coming matches, from the head-to-head feed - a pair is asked
       # once, 40 a run at most. The script never fails the run: without it

@@ -68,14 +68,14 @@
         if(done[k])return; done[k]=1;
         var ms=grp.filter(function(y){return y.m||y.t;}).map(function(y){
           return '<span class="mg-g">'+(y.m?'<i class="mg-m">'+escH(y.m)+'′</i>':'')
-            +(y.t?' <small>('+escH(y.t)+')</small>':'')+'</span>';}).join('، ');
+            +(y.t?' <small>('+escH(y.t==='عكسية'?'هدف عكسي':y.t==='ج'?'ض.ج':y.t)+')</small>':'')+'</span>';}).join('، ');
         var ln='<span class="mg" data-g="'+grp.length+'">⚽ <bdi>'+escH(x.p)+'</bdi> '+ms+'</span>';
         if(x.s==='h')gh+=ln;else ga+=ln;
         return;
       }
       var it='<span class="mg">⚽ <bdi>'+escH(x.p)+'</bdi>'
         +(x.m?' <i class="mg-m">'+escH(x.m)+'′</i>':'')
-        +(x.t?' <small>('+escH(x.t)+')</small>':'')
+        +(x.t?' <small>('+escH(x.t==='عكسية'?'هدف عكسي':x.t==='ج'?'ض.ج':x.t)+')</small>':'')
         +(withA&&x.a?'<span class="mg-as">'+BOOT+'<span class="sr-only">صناعة: </span><bdi>'+escH(x.a)+'</bdi></span>':'')+'</span>';
       if(x.s==='h')gh+=it;else ga+=it;
     });
@@ -178,7 +178,7 @@
     });
     if(hasG)g.goals.forEach(function(x,i){
       var mn=String(x.m||'').replace(/['′]/g,'');
-      row(mKey(mn),0,i,mn,true,x.s,'⚽ <bdi>'+escH(x.p)+'</bdi>'+(x.t?' <span class="ev-tag">('+escH(x.t)+')</span>':''));
+      row(mKey(mn),0,i,mn,true,x.s,'⚽ <bdi>'+escH(x.p)+'</bdi>'+(x.t?' <span class="ev-tag">('+escH(x.t==='عكسية'?'هدف عكسي':x.t==='ج'?'ض.ج':x.t)+')</span>':''));
     });
     if(ev){
       ev.cards.forEach(function(x,i){

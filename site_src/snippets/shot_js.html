@@ -85,7 +85,7 @@
     c.drawImage(im,x+(s-w)/2,y+(s-h)/2,w,h);
   }
   function gLines(list){
-    var out=list.slice(0,MAXG).map(function(g){ return g.p+(g.m?'  ⁦'+g.m+'⁩':'')+   /* isolated: «90+7′» must not turn into «7+90» */(g.t?' ('+g.t+')':''); });
+    var out=list.slice(0,MAXG).map(function(g){ return g.p+(g.m?'  ⁦'+g.m+'⁩':'')+   /* isolated: «90+7′» must not turn into «7+90» */(g.t?' ('+(g.t==='عكسية'?'هدف عكسي':g.t==='ج'?'ض.ج':g.t)+')':''); });
     if(list.length>MAXG) out.push('+'+(list.length-MAXG));
     return out;
   }
