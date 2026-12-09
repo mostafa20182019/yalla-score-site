@@ -154,7 +154,16 @@ check(len(_sc) == 3 and abs(sum(s[1] for s in _sc) - (D.INTRO + D.PAGE + D.OUTRO
 _fr = [draw(dur - 0.05) for draw, dur, _ in _sc]
 check(all(f.size == (R.W, R.H) for f in _fr), "every frame of the morning reel is 1080x1920")
 _twelve = [_f(i, f"Team {i} FC", f"Side {i} FC", f"{10 + i}:00") for i in range(12)]
-check(len(D.build(_twelve, "2026-11-22", _now2, fixtures=True)) == 4, "twelve fixtures: two shots of six")
+_sc12 = D.build(_twelve, "2026-11-22", _now2, fixtures=True)
+check(len(_sc12) == 5 and sum(s[1] for s in _sc12) <= 15, f"twelve fixtures: three shots of four, inside 15 s ({sum(s[1] for s in _sc12):.1f} s)")
+check([len(p) for p in D.shots(_twelve[:7], True)] == [4, 3] and [len(p) for p in D.shots(_twelve[:9], True)] == [3, 3, 3]
+      and [len(p) for p in D.shots(_twelve[:5], True)] == [3, 2] and [len(p) for p in D.shots(_twelve[:3], True)] == [3]
+      and sum(len(p) for p in D.shots(_twelve + _twelve, True)) == 12,
+      "the morning reel: every match, at most four a shot, the shots even (7 = 4+3, 9 = 3+3+3), twelve at most")
+for _k in range(1, 13):
+    _scn = D.build(_twelve[:_k], "2026-11-22", _now2, fixtures=True)
+    if sum(s[1] for s in _scn) > 15:
+        check(False, f"{_k} fixtures: {sum(s[1] for s in _scn):.1f} s - over 15")
 check(D.under_line(dict(_day[2], channel="beIN Sports 1"), True).endswith("· beIN Sports 1")
       and "·" not in D.under_line(dict(_day[2], competition="No Such League"), True)
       and "beIN" not in D.under_line(dict(_day[2], channel="beIN Sports 1"), False),
@@ -167,9 +176,9 @@ _pool = [dict(_f(i, f"Team {i} FC", f"Side {i} FC", f"{10 + i % 9}:00"), kickoff
 _orig = _P.todaycard_matches
 _P.todaycard_matches = lambda matches, date, limit=None: sorted(matches[:limit or 9], key=lambda m: m["koff_time"])
 try:
-    check(len(D.today_matches(_pool, "2026-11-22")) == 8 and len(D.today_matches(_pool[:4], "2026-11-22")) == 4
-          and len(D.today_matches(_pool[:7], "2026-11-22")) == 4 and len(D.today_matches(_pool + _pool[:3], "2026-11-22")) == 8,
-          "nine fixtures show eight (two full shots of four), seven show four, four show four, twelve show eight")
+    check(len(D.today_matches(_pool, "2026-11-22")) == 9 and len(D.today_matches(_pool[:4], "2026-11-22")) == 4
+          and len(D.today_matches(_pool[:7], "2026-11-22")) == 7 and len(D.today_matches(_pool + _pool + _pool, "2026-11-22")) == 12,
+          "every fixture goes in (2026-12-10): nine show nine, seven seven, four four - twelve at most")
 finally:
     _P.todaycard_matches = _orig
 _wf = open(".github/workflows/fb-post.yml", encoding="utf-8").read()

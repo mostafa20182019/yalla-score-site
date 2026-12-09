@@ -62,6 +62,14 @@ PAGE, PAGE_TWO = 7.0, 4.5            # one shot alone / each of two
 # repeated. Without the 2.5 s opening each shot gets longer:
 # 2 x 6 + 3 = 15 s, one shot 8 + 3 = 11 s. The morning reel is unchanged.
 RES_PAGE, RES_PAGE_TWO = 8.0, 6.0
+# The MORNING reel shows EVERY match of the day (user 2026-12-10: a day of
+# seven showed four - full shots only - and «الأهلي» was left out): up to
+# three shots of at most four, the matches spread evenly (7 = 4+3, 9 = 3+3+3).
+# Three shots: a 2 s opening + 3 x 3.3 s + the 3 s outro = 14.9 s. A day of
+# more than twelve shows the twelve that matter most (todaycard_matches).
+TODAY_MAX_SHOTS = 3
+TODAY_MAX = PER_SHOT * TODAY_MAX_SHOTS
+TODAY_INTRO_THREE, TODAY_PAGE_THREE = 2.0, 3.3
 # Designer review 2026-11-19: the big wordmark took the top third of every
 # shot. On the results shots it is HEAD_LOGO_H high, as high as the Reels top
 # safe line allows (the default mark starts at 195), the title sits under it
@@ -87,9 +95,20 @@ def row_geometry(n):
     return h, [top + h * (i + 0.5) for i in range(n)]
 
 
-def shots(ms):
-    """The results split into shots of PER_SHOT - full ones only past the first."""
+def shots(ms, fixtures=False):
+    """The results split into shots of PER_SHOT - full ones only past the first.
+    fixtures (the morning reel): every match, at most PER_SHOT a shot, the
+    shots as even as the count allows."""
     ms = list(ms)
+    if fixtures:
+        k = min(TODAY_MAX_SHOTS, max(1, -(-len(ms) // PER_SHOT)))
+        ms = ms[:TODAY_MAX]
+        base, extra = divmod(len(ms), k)
+        out, i = [], 0
+        for j in range(k):
+            size = base + (1 if j < extra else 0)
+            out.append(ms[i:i + size]); i += size
+        return [p for p in out if p] or [[]]
     n = max(1, min(MAX_SHOTS, len(ms) // PER_SHOT))
     return [ms[i * PER_SHOT:(i + 1) * PER_SHOT] for i in range(n)]
 
@@ -223,7 +242,7 @@ def build(ms, date, now=None, fixtures=False):
     MORNING reel (user 2026-11-20: «ماشي آه نعمل ريل كده»): the same shots
     for the matches still to be played - the day's match first, big, then
     six a shot with the kick-off time and the channel."""
-    pages = shots(ms)
+    pages = shots(ms, fixtures)
     ms = [m for p in pages for m in p]
     bg = R.background()
     ctx = M.context({"home": {"name": ""}, "away": {"name": ""}})
@@ -322,8 +341,9 @@ def build(ms, date, now=None, fixtures=False):
     if not fixtures:
         secs = RES_PAGE if len(pages) == 1 else RES_PAGE_TWO
         return [(page(p, first=i == 0), secs, True) for i, p in enumerate(pages)] + [(outro, OUTRO, False)]
-    secs = PAGE if len(pages) == 1 else PAGE_TWO
-    return [(intro, INTRO, True)] + [(page(p), secs, True) for p in pages] + [(outro, OUTRO, False)]
+    secs = PAGE if len(pages) == 1 else PAGE_TWO if len(pages) == 2 else TODAY_PAGE_THREE
+    lead = TODAY_INTRO_THREE if len(pages) >= 3 else INTRO
+    return [(intro, lead, True)] + [(page(p), secs, True) for p in pages] + [(outro, OUTRO, False)]
 
 
 def push_in(im, t, dur):
@@ -365,9 +385,7 @@ def today_matches(matches, date):
     """The morning reel's matches: what its shots hold (six, or twelve), the
     most important first when the day has more, then by the clock."""
     import fb_post as P
-    n = len(P.todaycard_matches(matches, date, limit=MAX_MATCHES))
-    keep = n if n < PER_SHOT else PER_SHOT * min(MAX_SHOTS, n // PER_SHOT)
-    return P.todaycard_matches(matches, date, limit=keep) if keep else []
+    return P.todaycard_matches(matches, date, limit=TODAY_MAX)     # every match, twelve at most (2026-12-10)
 
 
 def caption_today(ms, date):
