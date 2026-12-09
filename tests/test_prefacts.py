@@ -179,9 +179,13 @@ PF.setup([], {"Premier League": SEASON}, STAND, feed={"A|B": {"a": "A", "b": "B"
     {"id": 2, "date": "2025-10-01", "comp": "الدوري", "hg": 0, "ag": 0, "home": "a", "status": "بعد ركلات الترجيح"}]}},
     matches=[NEXT, LATER])
 html = PF.section_html(NEXT)
-ck("32 the meetings one by one, the score between the names as a pill, the winner marked, the note shown",
-   'class="h2h-list"' in html and html.count('class="h2h-g"') == 2 and '<b class="h2h-sc"><span>1</span><i>-</i><span>2</span></b>' in html
-   and '<b class="h2h-n w">A</b>' in html and "بعد ركلات الترجيح" in html and "365Scores" in html)
+ck("32 the numbers block draws no list of the meetings - «المواجهات» is the page's one list (the owner, 2026-12-09)",
+   'class="h2h-list"' not in html and 'class="h2h-g"' not in html and "365Scores" in html
+   and PF.MEET_ROWS == PF.MEET_N == 10)
+_mb = PF.meet_block_html(NEXT)
+ck("32b the meetings section draws them one by one, the score as a pill, the winner marked, the note shown",
+   'id="mp-meet"' in _mb and _mb.count('class="h2h-g"') == 2 and '<b class="h2h-sc"><span>1</span><i>-</i><span>2</span></b>' in _mb
+   and "بعد ركلات الترجيح" in _mb)
 news = PF.day_news([NEXT, LATER], "2026-11-26")
 ck("33 the day's news: the coming match with its strongest fact; a match days away is not news",
    [x["m"]["match_id"] for x in news] == [501] and news[0]["t"] == f1["lines"][0])

@@ -578,7 +578,10 @@ def for_match(m):
 # MEET_ROWS meetings before this match, each a row with its date and
 # competition, linked to its own page when the site built one. «آخر N
 # مواجهات» - never an all-time record: the feed holds what it holds.
-MEET_ROWS = 5
+# the page's ONE list of the meetings (the owner, 2026-12-09: «مكررين» - the
+# «أرقام قبل المباراة» block drew its own list of 10 above this one of 5):
+# this section keeps them all, each linked to its page
+MEET_ROWS = MEET_N
 
 
 def meet_rows(m):
@@ -683,20 +686,8 @@ def section_html(m):
     out = [f'<section class="minfo pf"{_shot_attrs(m, "أرقام قبل المباراة", False)}>'
            f'<div class="shot-h"><h2>أرقام قبل مباراة {esc(h_ar)} و{esc(a_ar)}</h2>{SHOT_BTN}</div>',
            '<ul class="pf-l">', "".join(f"<li>{esc(s)}</li>" for s in f["lines"]), "</ul>"]
+    # the meetings one by one live in «المواجهات» (meet_block_html) - not here too
     games = f.get("games") or []
-    if len(games) >= 2:
-        out.append(f'<h3 class="pf-h">آخر {esc(_meet(len(games)))} بين الفريقين</h3><ol class="h2h-list">')
-        for g in games:
-            who = _won(g) if g["counted"] else None
-            note = "" if g["status"] in ("انتهت", "") else f'<span class="h2h-note">{esc(g["status"])}</span>'
-            out.append(
-                '<li class="h2h-g">'
-                f'<span class="h2h-d"><time datetime="{esc(g["date"])}">{esc(ar_date(g["date"]))}</time>'
-                + (f' · {esc(g["comp"])}' if g["comp"] else "") + '</span>'
-                f'<span class="h2h-r"><b class="h2h-n{" w" if who == g["home"] else ""}">{esc(ar_team(g["home"]))}</b>'
-                f'{score_pill(g["hg"], g["ag"], "h2h-sc")}'
-                f'<b class="h2h-n{" w" if who == g["away"] else ""}">{esc(ar_team(g["away"]))}</b></span>{note}</li>')
-        out.append("</ol>")
     out.append('<p class="pd-note">الأرقام محسوبة من نتائج الموسم وجدول البطولة الرسمي'
                + ("، والمواجهات السابقة من بيانات 365Scores" if games else "")
                + '. تُحدَّث تلقائيًا حتى صافرة البداية.</p></section>')
