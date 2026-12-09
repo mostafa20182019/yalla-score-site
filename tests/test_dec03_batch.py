@@ -103,6 +103,12 @@ ck("the Worker counts the new names", all(f'"{e}"' in worker.split("const EVENTS
 print("6. the door to the predictions")
 ck("no club, or a league with no predictions page: no door", PK.article_door(None) is None
    and PK.article_door({"league": "No Such League", "name": "x"}) is None)
+import site_lib.pick as _PK
+_PK.pick_page, _pp = (lambda c: "/calc/egypt"), _PK.pick_page
+ck("an article's door reads like the match page's: «توقّع نتائج الجولة وشارك صورتك» (the owner, 2026-12-09)",
+   PK.article_door({"league": "EGY", "name": "x"}) == {"href": "/calc/egypt", "label": "توقّع نتائج الجولة وشارك صورتك"}
+   and "توقّع نتائج الجولة وشارك صورتك ←" in rd("site_src", "templates", "match.html"))
+_PK.pick_page = _pp
 ck("the templates carry the door only when the page was given one",
    "{% if pick_door %}" in rd("site_src", "templates", "match.html") and "{% if pick_door %}" in rd("site_src", "templates", "article.html"))
 ck("a match page gets it only while the match is still to play",

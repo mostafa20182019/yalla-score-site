@@ -140,5 +140,5 @@ def article_door(tp):
     href = pick_page(tp.get("league") or "")
     if not href:
         return None
-    from site_lib.names import comp_label
-    return {"href": href, "label": f"توقّع مباريات {comp_label(tp['league'])} القادمة وشارك صورتك"}
+    # the same words as the match page's door (the owner, 2026-12-09)
+    return {"href": href, "label": "توقّع نتائج الجولة وشارك صورتك"}
