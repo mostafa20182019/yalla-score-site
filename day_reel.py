@@ -55,6 +55,13 @@ MAX_SHOTS = 2
 MAX_MATCHES = PER_SHOT * MAX_SHOTS   # what main() asks fb_post.daycard_matches for
 INTRO, OUTRO = 2.5, 3.0
 PAGE, PAGE_TWO = 7.0, 4.5            # one shot alone / each of two
+# The RESULTS reel since 2026-12-09 (user: «بتبدأ اللقطة الاولى بمباراة واحدة
+# لا انا عايز مباريات كتير وميظهروش فى اللقطة التانية ... مستطيل احمر ...
+# متعملهوش»): no one-match opening shot, no red frame. Shot one IS four
+# results, whole on frame 0 (the cover); shot two the next four, none
+# repeated. Without the 2.5 s opening each shot gets longer:
+# 2 x 6 + 3 = 15 s, one shot 8 + 3 = 11 s. The morning reel is unchanged.
+RES_PAGE, RES_PAGE_TWO = 8.0, 6.0
 # Designer review 2026-11-19: the big wordmark took the top third of every
 # shot. On the results shots it is HEAD_LOGO_H high, as high as the Reels top
 # safe line allows (the default mark starts at 195), the title sits under it
@@ -227,6 +234,8 @@ def build(ms, date, now=None, fixtures=False):
                  and m.get("home") == _h.get("home")), None)
     if fixtures and hero is None and ms:
         hero = ms[0]                    # none of ours today: the first kick-off opens the reel
+    if not fixtures:
+        hero = None                     # 2026-12-09: no red frame on the results reel
 
     def head(im):
         R.logo_at(im, W / 2, HEAD_LOGO_Y, HEAD_LOGO_H)
@@ -285,7 +294,7 @@ def build(ms, date, now=None, fixtures=False):
                       weight="ExtraBold", size=48, t0=-1.0)
         return im
 
-    def page(rows):
+    def page(rows, first=False):
         h, ys = row_geometry(len(rows))
         nsz = shot_name_size(rows, h)
 
@@ -295,7 +304,9 @@ def build(ms, date, now=None, fixtures=False):
             C.draw_center(ImageDraw.Draw(im), W / 2, TITLE_Y, C.ar(title if when in title else f"{title} · {when}"),
                           C.font("ExtraBold", 40), C.WHITE)
             for i, m in enumerate(rows):
-                row(im, t, m, ys[i], 0.1 + i * 0.15, h, name_size=nsz, hero=m is hero, fixtures=fixtures)
+                # the results reel's first shot opens the reel: every row whole on frame 0
+                t0 = -1.0 if first else 0.1 + i * 0.15
+                row(im, t, m, ys[i], t0, h, name_size=nsz, hero=m is hero, fixtures=fixtures)
             return im
         return draw
 
@@ -306,6 +317,9 @@ def build(ms, date, now=None, fixtures=False):
         sc = {"kind": "cta", "secs": OUTRO, "lines": ["تابع صفحة الجون", "المباريات كل صباح والنتائج كل ليلة"]}
         return M.scene(sc, t, ctx)
 
+    if not fixtures:
+        secs = RES_PAGE if len(pages) == 1 else RES_PAGE_TWO
+        return [(page(p, first=i == 0), secs, True) for i, p in enumerate(pages)] + [(outro, OUTRO, False)]
     secs = PAGE if len(pages) == 1 else PAGE_TWO
     return [(intro, INTRO, True)] + [(page(p), secs, True) for p in pages] + [(outro, OUTRO, False)]
 

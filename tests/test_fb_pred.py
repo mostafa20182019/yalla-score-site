@@ -147,7 +147,7 @@ _nt = [{"match_id": 21, "competition": "Africa Cup of Nations Qualification", "h
        {"match_id": 22, "competition": "Africa Cup of Nations Qualification", "home": "ليبيا", "away": "تونس", "kickoff": "2026-11-17", "koff_time": "21:00", "status": "FINISHED", "home_score": 1, "away_score": 1},
        {"match_id": 23, "competition": "FIFA U-17 World Cup", "home": "البرازيل تحت 17", "away": "قطر تحت 17", "kickoff": "2026-11-17", "koff_time": "18:00", "status": "FINISHED", "home_score": 2, "away_score": 0}]
 _gn = [m["match_id"] for m in fp.daycard_matches(_nt, "2026-11-17")]
-ck("29d on a night of qualifiers the Arab national teams lead (an under-17 side counts), whatever the kick-off", _gn == [22, 23, 21], str(_gn))
+ck("29d on a night of qualifiers the Arab national teams lead (an under-17 side counts), whatever the kick-off - and a competition's matches stay together (2026-12-09)", _gn == [22, 21, 23], str(_gn))
 cap = fp.daycard_caption(got, "2026-10-22")
 ck("30 the caption: the title line, one line per result with the league, the matches link, the tags",
    cap.splitlines()[0] == "📊 نتائج أبرز مباريات الخميس 22 أكتوبر" and "2026-10-22" not in cap and "الزمالك 1 - 0 سموحة · الدوري المصري" in cap and "ليفربول 2 - 0 إيفرتون" in cap

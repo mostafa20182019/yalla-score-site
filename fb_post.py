@@ -1327,7 +1327,7 @@ def daycard_matches(matches, date, limit=None):
     ms = [m for m in done if m.get("competition") in LEAGUE_BAR]
     if len(ms) >= DAYCARD_MIN:
         ms.sort(key=lambda m: (0 if _is_ticker_team(m) else 1, LEAGUE_BAR.index(m["competition"]), m.get("koff_time") or ""))
-        return ms[:limit or DC.MAX_ROWS]
+        return by_competition(ms[:limit or DC.MAX_ROWS])
     # ... the curated first, then the Arab national teams (17 November: 18
     # qualifiers, and by kick-off alone the card showed Burundi and Lesotho
     # while Algeria, Tunisia and Morocco stayed out), then the rest
@@ -1335,7 +1335,21 @@ def daycard_matches(matches, date, limit=None):
     _rank = lambda c: COMP_ORDER.index(c) if c in COMP_ORDER else len(COMP_ORDER)
     done.sort(key=lambda m: (0 if _is_ticker_team(m) else 1 if is_arab_nation_match(m) else 2,
                              _rank(m.get("competition")), m.get("koff_time") or ""))
-    return done[:limit or DC.MAX_ROWS]
+    return by_competition(done[:limit or DC.MAX_ROWS])
+
+
+def by_competition(ms):
+    """The picked matches put together by competition (user 2026-12-09:
+    «رتب المباريات بالبطولة وليس بالتوقيت»): the pick above decides WHICH
+    matches go out (the curated clubs first); this decides their ORDER on the
+    card, the reel and the caption - a competition's matches side by side, the
+    competitions in the order they first appear in the pick (so the curated
+    clubs' competition still leads), inside one the pick's own order."""
+    comps = []
+    for m in ms:
+        if m.get("competition") not in comps:
+            comps.append(m.get("competition"))
+    return sorted(ms, key=lambda m: comps.index(m.get("competition")))   # stable: the pick's order inside a group
 
 
 def daycard_caption(ms, date):

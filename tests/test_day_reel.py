@@ -44,20 +44,20 @@ def match(i, hs, as_):
 
 ms = [match(i, 8, 1) for i in range(7)]   # 8 = lots of ink, 1 = little
 scenes = D.build(ms, "2026-11-08", now)
-check(len(scenes) == 3, f"7 matches -> intro + ONE shot of four + outro ({len(scenes)})")
+check(len(scenes) == 2, f"7 matches -> ONE shot of four + outro, no one-match opening (2026-12-09) ({len(scenes)})")
 # four a shot since 2026-11-20 (the designer's review: six rows were too small to read)
 check(D.PER_SHOT == 4 and D.MAX_MATCHES == 8, "four results a shot, eight at most")
 for _n, _want in ((3, [3]), (4, [4]), (6, [4]), (7, [4]), (8, [4, 4]), (12, [4, 4]), (20, [4, 4])):
     _ms = [match(i, 2, 1) for i in range(_n)]
     _sc = D.build(_ms, "2026-11-08", now)
     _got = [len(p) for p in D.shots(_ms)]
-    check(_got == _want and len(_sc) == 2 + len(_want) and sum(s[1] for s in _sc) <= 15,
+    check(_got == _want and len(_sc) == 1 + len(_want) and sum(s[1] for s in _sc) <= 15,
           f"{_n} matches: shots of {_got} - four a shot, full shots only - {sum(s[1] for s in _sc):.1f} s")
 _h6, _ys6 = D.row_geometry(D.PER_SHOT)
 check(_ys6[0] - _h6 / 2 >= D.BAND_TOP - 1 and _ys6[-1] + _h6 / 2 <= R.SAFE_BOTTOM, "a full shot's rows fill the safe band, no more")
 check(scenes[-1][2] is False, "the outro is not pushed in twice")
 secs = sum(s[1] for s in scenes)
-check(12 <= secs <= 15, f"length {secs:.1f} s (15 s or less, user rule 2026-11-10)")
+check(10 <= secs <= 15, f"length {secs:.1f} s (15 s or less, user rule 2026-11-10)")
 
 _h7, _ys7 = D.row_geometry(6)
 last_row_bottom = _ys7[-1] + _h7 / 2
@@ -68,8 +68,24 @@ for draw, dur, _ in scenes:
     im = draw(dur - 0.05)
     check(im.size == (R.W, R.H), f"frame {im.size}")
 
+# 2026-12-09 (user): the results reel opens on MANY results, whole on frame 0;
+# shot two holds other matches; no red frame on any row
+_ms8 = [match(i, 2, 1) for i in range(8)]
+_p = D.shots(_ms8)
+check(len(_p) == 2 and not ({id(m) for m in _p[0]} & {id(m) for m in _p[1]}), "shot two repeats nothing of shot one")
+_sc8 = D.build(_ms8, "2026-11-08", now)
+_f0 = _sc8[0][0](0).convert("RGB"); _fe = _sc8[0][0](_sc8[0][1] - 0.05).convert("RGB")
+from PIL import ImageChops
+_diff = ImageChops.difference(_f0.resize((270, 480)), _fe.resize((270, 480))).getbbox()
+_red = sum(1 for x in range(0, R.W, 4) for y in range(300, R.H - 300, 4)
+           if (lambda p: p[0] > 200 and p[1] < 60 and p[2] < 90)(_fe.getpixel((x, y))))
+check(_red < 40, f"no red frame on a results row ({_red} red pixels)")
+import inspect
+check("first=i == 0" in inspect.getsource(D.build) and "t0 = -1.0 if first" in inspect.getsource(D.build),
+      "the first shot's rows are whole on frame 0 (the cover)")
+
 # home goals on the RIGHT: an 8-1 row has more ink right of centre in the score band
-im = scenes[1][0](scenes[1][1] - 0.05).convert("L")
+im = scenes[0][0](scenes[0][1] - 0.05).convert("L")
 cy = int(_ys7[0])
 def ink(x0, x1):
     return sum(1 for x in range(int(x0), int(x1), 2) for y in range(cy - 50, cy + 25, 2) if im.getpixel((x, y)) > 245)

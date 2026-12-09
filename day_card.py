@@ -223,7 +223,9 @@ def render(ms, date, comp, out, part=None, parts=1, title=None, theme="light"):
         CH = min(140, (YB - Y0 - len(groups) * HEAD - GAP * n) // n)
         grouped = CH >= 76
         if not grouped:                 # too many competitions for nine rows: the name goes back under each score
-            groups = [(None, ([hero] if hero else []) + [m for m in rows if m is not hero])]
+            # rows in their given order (2026-12-09: by competition) - the hero
+            # keeps its red frame where it stands instead of jumping to the top
+            groups = [(None, rows)]
             CH = min(140, (YB - Y0 - GAP * n) // n)
         used = (len(groups) * HEAD if grouped else 0) + n * (CH + GAP)
         y = Y0 + max(0, (YB - Y0 - used) // 2)
