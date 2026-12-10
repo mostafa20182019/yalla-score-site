@@ -110,9 +110,23 @@ if html:
     _vid_ids = {str(e.get("match_id")) for e in H.load()[0].values() if e.get("match_id")}
     _fin_ids = re.findall(r'class="mrow mrow-fin"[^>]*>\s*<a class="mstretch" href="/m/(\d+)"', mx)
     _owed = [x for x in _fin_ids if x in _vid_ids]
-    ok("18b the day list carries a «الأهداف» button on matches that have a video, opening YouTube",
-       mx.count('class="mhl"') == len(btns) and len(btns) >= len(_owed),
-       f"{len(btns)} buttons, {len(_owed)} finished matches with a video, {len(_fin_ids)} finished rows")
+    # 2026-12-10 (user): a video that plays on our page opens the match page
+    # at its player; beIN (and anything YouTube will not let us play) opens YouTube
+    _here = re.findall(r'<a class="mhl" href="(/m/\d+)(?:\.html)?#mp-video"', mx)
+    ok("18b the day list carries a «الأهداف» button on matches that have a video - YouTube or our own player",
+       mx.count('class="mhl"') == len(btns) + len(_here) and len(btns) + len(_here) >= len(_owed),
+       f"{len(btns)} YouTube + {len(_here)} ours, {len(_owed)} finished matches with a video, {len(_fin_ids)} finished rows")
+    _miss = [u for u in _here if 'id="mp-video"' not in open("dist" + u + ".html", encoding="utf-8").read()]
+    ok("18d a button that stays on our site lands on a page that HAS the player", not _miss, str(_miss[:3]))
+    _rows = H.load()[0].values()
+    _bein_ids = {str(e.get("match_id")) for e in _rows if e.get("ch") == "bein"}
+    _other = {str(e.get("match_id")) for e in _rows if e.get("ch") != "bein"}
+    _bad = [u for u in _here if u.split("/")[-1].split(".")[0] in _bein_ids - _other]
+    ok("18e a beIN video never plays here: its button opens YouTube", not _bad, str(_bad[:3]))
+    from site_lib.media import plays_here as _ph
+    ok("18f plays_here: beIN never, even when YouTube says embeddable; the others when YouTube allows",
+       not _ph({"ch": "bein", "embed": True}) and _ph({"ch": "on", "embed": True})
+       and not _ph({"ch": "on", "embed": False}) and not _ph({"ch": "ad"}))
     import glob as _g
     ok("18c the match page's own row carries it too",
        any('class="mhl"' in open(f, encoding="utf-8").read() for f in _g.glob("dist/m/*.html")[:400]))

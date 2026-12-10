@@ -164,6 +164,7 @@ def goals_page(videos, m_all, urls):
     from site_lib.matchdata import score_pill
     from site_lib.names import comp_label
     from site_lib.snippets import GOALS_JS
+    from site_lib.media import plays_here as _plays_here
     cut = (datetime.date.fromisoformat(REF_TODAY) - datetime.timedelta(days=GOALS_DAYS)).isoformat()
     best = {}
     for v in videos or []:
@@ -188,6 +189,9 @@ def goals_page(videos, m_all, urls):
             # 2026-11-03 carry no region - beIN was Europe, ON Sport Egypt)
             "reg": v.get("region") or {"bein": "eu", "on": "eg"}.get(v["ch"], "eu"),
             "yt": f"https://www.youtube.com/watch?v={v['vid']}",
+            # 2026-12-10 (user): a video that plays on our page opens its match
+            # page at the player; beIN and the rest open YouTube
+            "here": bool(_plays_here(v) and (m_all is None or mid in {str(k) for k in m_all})),
             "img": f"https://i.ytimg.com/vi/{v['vid']}/mqdefault.jpg",
             "comp": comp_label(v.get("competition") or ""),
             "home": v.get("home") or "", "away": v.get("away") or "",

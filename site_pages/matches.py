@@ -361,8 +361,11 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
                          og_type="article" if _art else "website")
         # the day too (site review 2026-11-20): an upcoming match showed
         # «22:00» with no day - the date sat two cards lower
+        # on the match page itself «الأهداف» goes down to the player when the
+        # video plays here (2026-12-10), else to YouTube
         hero_row = match_row(m, show_time=True, show_comp=True, goals=_goals,
-                             highlight=_hl, show_assist=True, show_date=True)
+                             highlight=(("#mp-video", _hl[1]) if _hl and len(_hl) > 2 and _hl[2] else _hl),
+                             show_assist=True, show_date=True)
         # the two sides open their team card (2026-12-03): the squad, the
         # stadium, the next and the last match - tables.hero_card_data
         _hero_tc = [_json_tc.dumps(d, ensure_ascii=False, separators=(",", ":")) for d in _hero_card_data(m)]

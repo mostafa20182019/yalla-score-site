@@ -30,11 +30,24 @@ EMBED_LABEL = {"x": "X (تويتر)", "instagram": "إنستغرام", "facebook
 # (beIN SPORTS / ON Sport YouTube uploads, each tied to one of our matches).
 _HL_IDX = None
 _HL_ROW = {}
+# beIN SPORTS never plays on our pages (user 2026-12-10: «ماتشات bein خلينا
+# دايما نروح على اليوتيوب»): 11 of its uploads passed YouTube's oEmbed check
+# (embed True) and were still blocked in the player. Its videos open on
+# YouTube; every other channel's embeddable video plays on the match page.
+NO_EMBED_CHANNELS = {"bein"}
+
+
+def plays_here(v):
+    """May this highlight row play on our page? embed True from YouTube and
+    not a channel that blocks other sites anyway."""
+    return bool(v) and v.get("embed") is True and v.get("ch") not in NO_EMBED_CHANNELS
 
 
 def highlight_links():
-    """{match_id (str): (youtube url, channel name)} - the summary («ملخص»)
-    over a goals-only upload of the same match. Read once per build."""
+    """{match_id (str): (youtube url, channel name, plays here)} - the
+    summary («ملخص») over a goals-only upload of the same match. Read once
+    per build. `plays here` (2026-12-10): the row's «الأهداف» opens our match
+    page at its player instead of YouTube."""
     global _HL_IDX
     if _HL_IDX is None:
         import json
@@ -52,7 +65,7 @@ def highlight_links():
                 continue
             r = 1 if "ملخص" in (v.get("title") or "") else 0
             if mid not in _HL_IDX or r > rank[mid]:
-                _HL_IDX[mid] = (f"https://www.youtube.com/watch?v={vid}", v.get("channel") or "")
+                _HL_IDX[mid] = (f"https://www.youtube.com/watch?v={vid}", v.get("channel") or "", plays_here(v))
                 _HL_ROW[mid] = v
                 rank[mid] = r
     return _HL_IDX
@@ -64,4 +77,4 @@ def highlight_video(match_id):
     is True) - else None, and the page keeps its link to YouTube."""
     highlight_links()
     v = _HL_ROW.get(str(match_id))
-    return v if v and v.get("embed") is True else None
+    return v if plays_here(v) else None

@@ -1091,9 +1091,20 @@ def match_row(m, show_time=False, show_comp=True, goals=None, link=None,
                if link else "")
     hl = ""
     if highlight and st == "FINISHED":
-        hl = (f'<a class="mhl" href="{esc(highlight[0])}" target="_blank" rel="noopener" '
-              f'title="أهداف المباراة على {esc(highlight[1])}" aria-label="أهداف المباراة على يوتيوب">'
-              f'<span class="mhl-i" aria-hidden="true">▶</span><span class="mhl-t">الأهداف</span></a>')
+        # 2026-12-10 (user): a video that plays on our page opens the match
+        # page at its player; beIN (and any video YouTube will not let us
+        # play) opens YouTube in a new tab, as before
+        _href = highlight[0]
+        if len(highlight) > 2 and highlight[2] and link:
+            _href = f"{link}#mp-video"
+        if _href.startswith("http"):
+            hl = (f'<a class="mhl" href="{esc(_href)}" target="_blank" rel="noopener" '
+                  f'title="أهداف المباراة على {esc(highlight[1])}" aria-label="أهداف المباراة على يوتيوب">'
+                  f'<span class="mhl-i" aria-hidden="true">▶</span><span class="mhl-t">الأهداف</span></a>')
+        else:
+            hl = (f'<a class="mhl" href="{esc(_href)}" title="أهداف المباراة بالفيديو" '
+                  f'aria-label="شاهد أهداف المباراة بالفيديو">'
+                  f'<span class="mhl-i" aria-hidden="true">▶</span><span class="mhl-t">الأهداف</span></a>')
     # data-d = the kick-off day (Cairo): LIVE_JS paints a row only from the feed
     # game of the SAME day (2026-11-06: the Capital Cup's Abu Qir 0-2 Ceramica of
     # 11-03 was painted «انتهت 2-0» over their Egypt Cup tie of 11-07)

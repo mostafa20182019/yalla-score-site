@@ -23,7 +23,9 @@
 <div class="gl-grid">
   {% for c in cards %}
   <article class="gl-card" data-ch="{{ c.ch }}" data-reg="{{ c.reg }}">
-    <a class="gl-thumb" href="{{ c.yt }}" target="_blank" rel="noopener" aria-label="شاهد {{ c.title }} على يوتيوب">
+    {# 2026-12-10: a video that plays on our page opens its match page at the player; beIN opens YouTube #}
+    {% if c.here %}<a class="gl-thumb" href="{{ c.match_url }}#mp-video" aria-label="شاهد {{ c.title }}">
+    {% else %}<a class="gl-thumb" href="{{ c.yt }}" target="_blank" rel="noopener" aria-label="شاهد {{ c.title }} على يوتيوب">{% endif %}
       <img src="{{ c.img }}" alt="" loading="lazy" width="320" height="180">
       <span class="gl-play" aria-hidden="true">▶</span>
       <span class="gl-ch gl-ch-{{ c.ch }}">{{ c.channel }}</span>
@@ -31,7 +33,8 @@
     <div class="gl-body">
       <h2 class="gl-h">{{ c.h }}</h2>
       <span class="gl-comp">{{ c.comp }}</span>
-      <a class="gl-line" href="{{ c.yt }}" target="_blank" rel="noopener">
+      {% if c.here %}<a class="gl-line" href="{{ c.match_url }}#mp-video">
+      {% else %}<a class="gl-line" href="{{ c.yt }}" target="_blank" rel="noopener">{% endif %}
         <span class="gl-t">{{ c.home_crest }}<bdi>{{ c.home }}</bdi></span>
         {{ c.score }}
         <span class="gl-t">{{ c.away_crest }}<bdi>{{ c.away }}</bdi></span>
