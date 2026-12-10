@@ -611,6 +611,7 @@ async function liveScoresData() {
       }
     }));
   } catch (e) { /* fail-empty */ }
+  for (const g of games) shootScore(g);   // the direct read too (no store row to ask)
   return { games, ok, src, dt, upcoming };
 }
 
@@ -804,6 +805,24 @@ const goalKey = (g) => `${g.s}|${g.p || ""}|${g.m || ""}`;
 // behind, not a VAR decision. A score still lower after that is real and
 // goes through as before; a read from the detail is never held back.
 export const LIST_LAG_MS = 3 * 60 * 1000;
+// A SHOOT-OUT'S KICKS ARE NOT GOALS (user 2026-12-10: إسبانيا × السنغال تحت
+// 17 ended 0-0 and read 4 - 2, «ترجيح 4 - 2» under it). While the shoot-out
+// is on, the feed adds every kick to the score; after the whistle the list
+// kept that score for a while and forwardOnly held it (a score never goes
+// down). A shoot-out starts LEVEL, so score - kicks is the match when THAT is
+// level and not negative (pensFromStages' rule). Level kicks are ambiguous
+// (2-2 with kicks 1-1 may be 1-1 + kicks or 2-2 without them): then only the
+// stored score decides - it was already cleaned on the refresh before.
+export function shootScore(g, p = null) {
+  if (g.ph == null || g.pa == null) return g;
+  const dh = g.hs - g.ph, da = g.as - g.pa, carries = dh === da && dh >= 0;
+  if (carries && (g.hs !== g.as
+      || (g.ph > 0 && p && Number(p.hs) === dh && Number(p.as_) === da))) {
+    g.hs = dh; g.as = da;
+  }
+  return g;
+}
+
 export function forwardOnly(g, p, now, lag = LIST_LAG_MS) {
   if (!p || g.ds) return g;
   if (!p.live && g.live) {
@@ -869,6 +888,7 @@ async function storeApply(env, fresh, now) {
   for (const g of fresh.games) {
     if (!g.id) continue;
     const p = prev[g.id];
+    shootScore(g, p);   // before forwardOnly: the kicks must not hold the score up
     // env.LIST_LAG_MS: the tests of the cancel machinery itself switch the wait off
     forwardOnly(g, p, now, env.LIST_LAG_MS != null ? Number(env.LIST_LAG_MS) : LIST_LAG_MS);
     // env.END_CONFIRM_MS: the tests of the whistle itself switch the wait off

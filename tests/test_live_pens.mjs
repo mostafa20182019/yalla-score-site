@@ -10,7 +10,7 @@
 // and a finished row keeps the count its page was built with.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { pensFromStages } from "../worker.js";
+import { pensFromStages, shootScore, forwardOnly } from "../worker.js";
 
 const game = (hs, as, sh, sa, extra = {}) => ({
   homeCompetitor: { score: hs }, awayCompetitor: { score: as },
@@ -81,6 +81,36 @@ ok("11 just ended, the page not rebuilt yet: the worker's checked count shows, a
   const first = paint({ hs: 1, as: 1, live: false, ph: 3, pa: 2 }, null);
   assert.ok(first.includes("data-lv-p") && first.includes("3 - 2"));
   assert.ok(paint({ hs: 1, as: 1, live: false, ph: 4, pa: 3 }, first.slice(first.indexOf("<span"))).includes("4 - 3"));
+});
+
+// 2026-12-10 (user: إسبانيا × السنغال تحت 17 ended 0-0 and read «4 - 2»): the
+// feed adds the kicks to a LIVE shoot-out's score; worker.shootScore takes
+// them out before the store's forward-only rule can hold them up.
+const sg = (hs, as, ph, pa, extra = {}) => ({ hs, as, ph, pa, ...extra });
+ok("12 the screenshot: 4-2 with kicks 4-2 is 0-0, and forwardOnly does not hold 4-2 after it", () => {
+  const g = shootScore(sg(4, 2, 4, 2, { live: false }));
+  assert.deepEqual([g.hs, g.as], [0, 0]);
+  forwardOnly(g, { live: 1, hs: 0, as_: 0, changed_at: 1000 }, 2000, 600000);
+  assert.deepEqual([g.hs, g.as], [0, 0]);
+});
+ok("13 a live shoot-out kick by kick: 1-0 / 2-1 over a 0-0 match stay 0-0", () => {
+  assert.deepEqual((({ hs, as }) => [hs, as])(shootScore(sg(1, 0, 1, 0))), [0, 0]);
+  assert.deepEqual((({ hs, as }) => [hs, as])(shootScore(sg(3, 2, 2, 1))), [1, 1]);
+});
+ok("14 level kicks are decided by the stored score: 2-2 with 1-1 is 1-1 after a 1-1 match, 2-2 after a 2-2 one", () => {
+  assert.deepEqual((({ hs, as }) => [hs, as])(shootScore(sg(2, 2, 1, 1), { hs: 1, as_: 1 })), [1, 1]);
+  assert.deepEqual((({ hs, as }) => [hs, as])(shootScore(sg(2, 2, 1, 1), { hs: 2, as_: 2 })), [2, 2]);
+  assert.deepEqual((({ hs, as }) => [hs, as])(shootScore(sg(2, 2, 1, 1))), [2, 2]);
+});
+ok("15 a score the kicks do not explain, or no kicks at all, is left as it is", () => {
+  assert.deepEqual((({ hs, as }) => [hs, as])(shootScore(sg(3, 1, 4, 3))), [3, 1]);
+  assert.deepEqual((({ hs, as }) => [hs, as])(shootScore({ hs: 2, as: 1 })), [2, 1]);
+  assert.deepEqual((({ hs, as }) => [hs, as])(shootScore(sg(2, 1, 0, 0))), [2, 1]);
+});
+ok("16 the store applies it before forwardOnly, and the reader before it returns", () => {
+  const w = readFileSync(new URL("../worker.js", import.meta.url), "utf8");
+  assert.ok(/shootScore\(g, p\);[^\n]*\n(?:\s*\/\/[^\n]*\n)*\s*forwardOnly\(/.test(w));
+  assert.ok(w.includes("for (const g of games) shootScore(g);"));
 });
 
 console.log(`\nALL OK (${n})`);
