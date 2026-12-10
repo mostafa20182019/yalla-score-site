@@ -184,7 +184,9 @@ def match_centre(standings, matches, articles, ge_idx, fixtures=None):
             '<a class="see-all" href="/leagues.html">كل البطولات ←</a></aside>'
             # no heading over the list (user, 2026-10-26: «شيل كلمة المباريات»);
             # the follow icons moved next to the header bell
-            f'<div class="mp-main"><section class="ph-today" aria-label="المباريات">{days_html}</section></div>'
+            # the live card sits INSIDE the middle column (user 2026-12-10: «ارفع جزء
+            # البطولات ده فوق وكمان الاخبار»): the two rails start at the top
+            f'<div class="mp-main"><div id="favLive" class="fav-wrap" hidden></div><section class="ph-today" aria-label="المباريات">{days_html}</section></div>'
             # «أرقام قبل المباريات» (2026-11-26): the site's own news, from the
             # data - above the articles since the rewritten news stopped
             f'<aside class="mp-side mp-extra">{_facts}<h2 class="mp-h">آخر الأخبار</h2>'

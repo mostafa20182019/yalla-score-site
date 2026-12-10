@@ -1138,13 +1138,6 @@ button.dn-label::after{content:"▾";margin-inline-start:6px;font-size:.8em;colo
 .mo-t{flex:1;color:var(--muted)}
 .mo-new .mo-t{color:var(--ink);font-weight:800}
 .mo-new .mo-m{color:#e11d48}
-/* the live bar above the match centre is as wide as its MIDDLE column (user
-   2026-12-10: «تخليه قد الجزء اللى فى المنتصف»): the leagues rail (240px +
-   18px gap) on the start side, the news rail (300px + 18px) on the end side;
-   at <=1080px the news rail is gone (210px rail), at <=760px one column */
-.fav-wrap{margin-inline:258px 318px}
-@media(max-width:1080px){.fav-wrap{margin-inline:228px 0}}
-@media(max-width:760px){.fav-wrap{margin-inline:0}}
 /* mobile-only slim top banner */
 .ad-top{display:none}
 @media(max-width:900px){
@@ -1215,7 +1208,7 @@ button.dn-label::after{content:"▾";margin-inline-start:6px;font-size:.8em;colo
 /* full-width bar: status on the start side, the match centered, minute at the end */
 /* clean white card, live-red inline-start accent — same visual language as
    .mrow-live rows; crests + a bolder score pill carry the hierarchy */
-.fav-wrap{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.fav-wrap{display:flex;flex-direction:column;gap:8px;margin:0 0 10px}  /* first thing in .mp-main (2026-12-10) */
 .fav-live{display:flex;align-items:center;justify-content:space-between;gap:12px;
   text-decoration:none;background:#fff;border:1px solid #e2e8f0;
   border-inline-start:4px solid var(--live);border-radius:14px;

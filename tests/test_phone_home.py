@@ -140,7 +140,12 @@ ck("19 the home template renders the match centre and no longer the day cards or
    "{{ match_centre }}" in home_src and "{{ today_cards }}" not in home_src and "{{ league_bar }}" not in home_src)
 ck("20 the home page is the live card + the match centre, nothing below (desktop too)",
    all(x not in home_src for x in ("{{ news_filter }}", "{% for block in blocks %}", "{{ clubs_strip }}", "home-rest"))
-   and home_src.find('id="favLive"') < home_src.find("{{ match_centre }}") < home_src.find("{{ fav_script }}"))
+   and home_src.find("{{ match_centre }}") < home_src.find("{{ fav_script }}"))
+# 2026-12-10 (user: «ارفع جزء البطولات ده فوق»): the live card opens the MIDDLE
+# column, so the leagues and news rails start at the top of the page
+_ts = open("site_lib/today_strip.py", encoding="utf-8").read()
+ck("20b the live card is the first thing in the middle column, not above the three",
+   'id="favLive"' not in home_src and '<div class="mp-main"><div id="favLive" class="fav-wrap" hidden></div>' in _ts)
 
 print("\nALL PHONE HOME TESTS PASSED" if not fails else f"\n{len(fails)} FAILED")
 sys.exit(1 if fails else 0)

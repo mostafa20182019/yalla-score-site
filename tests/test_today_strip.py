@@ -106,7 +106,8 @@ ck("20 the cap is six", len(TS.pick_today(M + [dict(M[0], match_id=str(i)) for i
 home_tpl = io.open("site_src/templates/home.html", encoding="utf-8").read()
 # 2026-10-26: the home page is the live card + the match centre and nothing else
 ck("21 the home template places the match centre right after the live card, nothing below it",
-   0 < home_tpl.find('id="favLive"') < home_tpl.find("{{ match_centre }}") and "{{ news_filter }}" not in home_tpl)
+   0 < home_tpl.find("{{ match_centre }}") and 'id="favLive"' in io.open("site_lib/today_strip.py", encoding="utf-8").read()
+   and "{{ news_filter }}" not in home_tpl)
 home_py = io.open("site_pages/home.py", encoding="utf-8").read()
 ck("22 home.py builds the match centre from the matches and hands it to the template", "match_centre(standings, matches" in home_py and "match_centre=Markup(_centre)" in home_py)
 ck("23 the stylesheet knows the cards: ONE row of six on a desktop, a swipe row below 1000px", ".tc-row{display:grid;grid-template-columns:repeat(6," in css and "@media(max-width:1000px){.tc-row{display:flex" in css)
