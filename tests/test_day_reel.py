@@ -149,13 +149,13 @@ _now2 = datetime.datetime(2026, 11, 22, 9, 1, tzinfo=ZoneInfo("Africa/Cairo"))
 check(D.today_label("2026-11-22", _now2) == "مباريات اليوم" and D.today_label("2026-11-23", _now2) == "مباريات الغد"
       and D.today_label("2026-11-25", _now2).startswith("مباريات الأربعاء"), "the morning reel: «مباريات اليوم» from the Cairo clock")
 _sc = D.build(_day, "2026-11-22", _now2, fixtures=True)
-check(len(_sc) == 3 and abs(sum(s[1] for s in _sc) - (D.INTRO + D.PAGE + D.OUTRO)) < 1e-9 and sum(s[1] for s in _sc) <= 15,
-      "four fixtures: the day's match, one shot, the outro - inside 15 s")
+check(len(_sc) == 2 and abs(sum(s[1] for s in _sc) - (D.RES_PAGE + D.OUTRO)) < 1e-9 and sum(s[1] for s in _sc) <= 15,
+      "four fixtures: one shot of the four (no one-match opening since 2026-12-10), the outro - inside 15 s")
 _fr = [draw(dur - 0.05) for draw, dur, _ in _sc]
 check(all(f.size == (R.W, R.H) for f in _fr), "every frame of the morning reel is 1080x1920")
 _twelve = [_f(i, f"Team {i} FC", f"Side {i} FC", f"{10 + i}:00") for i in range(12)]
 _sc12 = D.build(_twelve, "2026-11-22", _now2, fixtures=True)
-check(len(_sc12) == 5 and sum(s[1] for s in _sc12) <= 15, f"twelve fixtures: three shots of four, inside 15 s ({sum(s[1] for s in _sc12):.1f} s)")
+check(len(_sc12) == 4 and sum(s[1] for s in _sc12) <= 15, f"twelve fixtures: three shots of four, inside 15 s ({sum(s[1] for s in _sc12):.1f} s)")
 check([len(p) for p in D.shots(_twelve[:7], True)] == [4, 3] and [len(p) for p in D.shots(_twelve[:9], True)] == [3, 3, 3]
       and [len(p) for p in D.shots(_twelve[:5], True)] == [3, 2] and [len(p) for p in D.shots(_twelve[:3], True)] == [3]
       and sum(len(p) for p in D.shots(_twelve + _twelve, True)) == 12,

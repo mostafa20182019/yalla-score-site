@@ -69,7 +69,7 @@ RES_PAGE, RES_PAGE_TWO = 8.0, 6.0
 # more than twelve shows the twelve that matter most (todaycard_matches).
 TODAY_MAX_SHOTS = 3
 TODAY_MAX = PER_SHOT * TODAY_MAX_SHOTS
-TODAY_INTRO_THREE, TODAY_PAGE_THREE = 2.0, 3.3
+TODAY_INTRO_THREE, TODAY_PAGE_THREE = 2.0, 4.0     # no opening shot since 2026-12-10: 3 x 4 + 3 = 15 s
 # Designer review 2026-11-19: the big wordmark took the top third of every
 # shot. On the results shots it is HEAD_LOGO_H high, as high as the Reels top
 # safe line allows (the default mark starts at 195), the title sits under it
@@ -338,12 +338,12 @@ def build(ms, date, now=None, fixtures=False):
         sc = {"kind": "cta", "secs": OUTRO, "lines": ["تابع صفحة الجون", "المباريات كل صباح والنتائج كل ليلة"]}
         return M.scene(sc, t, ctx)
 
-    if not fixtures:
-        secs = RES_PAGE if len(pages) == 1 else RES_PAGE_TWO
-        return [(page(p, first=i == 0), secs, True) for i, p in enumerate(pages)] + [(outro, OUTRO, False)]
-    secs = PAGE if len(pages) == 1 else PAGE_TWO if len(pages) == 2 else TODAY_PAGE_THREE
-    lead = TODAY_INTRO_THREE if len(pages) >= 3 else INTRO
-    return [(intro, lead, True)] + [(page(p), secs, True) for p in pages] + [(outro, OUTRO, False)]
+    # BOTH reels open on their rows (2026-12-10, user: «عايز ريل مباريات اليوم
+    # يكون زى ريل نتائج مباريات اليوم»): no one-match opening shot, the first
+    # shot whole on frame 0, every shot other matches. intro() stays for a
+    # later use. The morning reel can have a third shot: 3 x 4 s + 3 = 15 s.
+    secs = RES_PAGE if len(pages) == 1 else RES_PAGE_TWO if len(pages) == 2 else TODAY_PAGE_THREE
+    return [(page(p, first=i == 0), secs, True) for i, p in enumerate(pages)] + [(outro, OUTRO, False)]
 
 
 def push_in(im, t, dur):
@@ -385,7 +385,9 @@ def today_matches(matches, date):
     """The morning reel's matches: what its shots hold (six, or twelve), the
     most important first when the day has more, then by the clock."""
     import fb_post as P
-    return P.todaycard_matches(matches, date, limit=TODAY_MAX)     # every match, twelve at most (2026-12-10)
+    # every match, twelve at most; a competition's matches side by side, like
+    # the night's results (2026-12-10) - inside one, by kick-off
+    return P.by_competition(P.todaycard_matches(matches, date, limit=TODAY_MAX))
 
 
 def caption_today(ms, date):
