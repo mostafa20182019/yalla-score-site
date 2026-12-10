@@ -66,9 +66,9 @@ n = nav("home")
 tabs = re.findall(r'<a href="([^"]+)" class="navtab[^"]*"><span class="ico"[^>]*>[^<]*</span> ([^<]+)', n)   # aria-hidden on the icon since 2026-11-05
 # + أهداف (/goals): added 2026-11-02, removed the same day when the goals went
 # onto the match rows, then back («عايزك ترجعلى برضه تاب الأهداف») - row buttons stay
-ck("7 the tabs, in order: المباريات (the home) · البطولات · أخبار (/news) · أهداف (/goals) - no التحليلات tab since 2026-10-26",
+ck("7 the tabs, in order: المباريات (the home) · البطولات · أخبار (/news) · الملخصات (/goals, was «أهداف» until 2026-12-10) - no التحليلات tab since 2026-10-26",
    [(h, t.strip()) for h, t in tabs] == [("/", "المباريات"), ("/leagues.html", "البطولات"),
-                                        ("/news.html", "أخبار"), ("/goals.html", "أهداف"),
+                                        ("/news.html", "أخبار"), ("/goals.html", "الملخصات"),
                                         ("/#pick", "فريقي")], str(tabs))   # the fifth tab, 2026-11-20
 ck("7b /insights lights أخبار (the analyses live in the news)", 'nt-news is-active' in nav("insights"))
 ck("8 «/» and /matches light المباريات", all(re.search(r'href="/" class="navtab nt-match is-active"', nav(a)) for a in ("home", "matches")))
