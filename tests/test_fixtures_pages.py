@@ -124,6 +124,25 @@ ck("12 the page says how many rounds and matches it holds, in words",
    # 2026-11-13: what the page HOLDS, with number agreement («3 أدوار», «11 جولة»)
    re.search(r"المتاح حتى الآن: <b>[^<]+</b> و<b>[^<]+</b>", t0) is not None)
 
+# GSC 2026-12-10: «مباريات الدوري السوري القادمة» / «الجولة القادمة» at 8-11
+_cm = [rd(p) for p in pages if 'class="fx-coming"' in rd(p)]
+ck("12b a page with a coming round says so in ONE sentence and asks it as a question",
+   bool(_cm) and all(re.search(r'class="fx-coming">مباريات .+ القادمة هي مباريات ', t) for t in _cm)
+   and all(re.search(r"<summary>ما مباريات .+ القادمة؟</summary>", t) for t in _cm), len(_cm))
+_tpl = open("site_src/templates/fixtures.html", encoding="utf-8").read()
+ck("12c still no next-round rows on top (user 2026-11-15)", "next_rows" not in _tpl)
+
+# 2026-12-10: the Arab leagues' pages link one another, and the home rail them
+from site_lib.competitions import ARAB_LEAGUES, COMP_SLUG as _CS
+_ar = [p for p in pages if any(p.replace("\\", "/").endswith(f"/fixtures/{_CS[c]}.html") for c in ARAB_LEAGUES)]
+ck("12d an Arab league's fixtures page links the other Arab leagues",
+   bool(_ar) and all("مباريات الدوريات العربية:" in rd(p) for p in _ar), len(_ar))
+_eg = [p for p in pages if p.replace("\\", "/").endswith("/fixtures/egypt.html")]
+ck("12e ... and only those", all("مباريات الدوريات العربية:" not in rd(p) for p in _eg))
+_home = open(f"{DIST}/index.html", encoding="utf-8").read()
+ck("12f the home rail lists the Arab leagues' fixtures pages",
+   "مواعيد الدوريات العربية" in _home and 'href="/fixtures/syria' in _home)
+
 # ------------------------------------------------------------ no dead links
 have = set()
 for p in glob.glob(f"{DIST}/**/*.html", recursive=True):

@@ -477,11 +477,24 @@ def fixtures_pages(fx_by_comp, season, st_by_comp, urls, groups_by_comp=None, m_
                                link=match_url(m) if m.get("match_id") in _pool else None)
                      for m in shown]
         faq = []
+        coming_txt = ""
         if _coming:
             _d1, _d2 = _coming[0]["kickoff"], _coming[-1]["kickoff"]
-            faq.append((f"متى مباريات {_rd_label} من {label}؟",
-                        (f"تقام يوم {fmt_day(_d1)}." if _d1 == _d2
-                         else f"تبدأ يوم {fmt_day(_d1)}. تنتهي يوم {fmt_day(_d2)}.")))
+            _when = (f"تقام يوم {fmt_day(_d1)}." if _d1 == _d2
+                     else f"تبدأ يوم {fmt_day(_d1)}. تنتهي يوم {fmt_day(_d2)}.")
+            faq.append((f"متى مباريات {_rd_label} من {label}؟", _when))
+            # GSC 2026-12-10: «مباريات الدوري السوري القادمة» 33, «… الجولة
+            # القادمة» 17, «موعد مباريات …» 25 - all at 8-11. The coming
+            # matches by name and time, as a question; and ONE sentence in
+            # the intro - words, not the round's rows (the user's 11-15 rule:
+            # no next-round block on top of a competition page)
+            coming_txt = f"مباريات {label} القادمة هي مباريات {_rd_label}. {_when}"
+            _list = " ".join(f"{ar_team(m.get('home'))} ضد {ar_team(m.get('away'))} يوم {fmt_day(m['kickoff'])}"
+                             + (f" الساعة {m.get('koff_time')} بتوقيت القاهرة" if m.get("koff_time") else "") + "."
+                             for m in _coming[:6])
+            if len(_coming) > 6:
+                _list += f" و{_cnt(len(_coming) - 6, 'مباراة أخرى', 'مباراتان أخريان', 'مباريات أخرى', 'مباراة أخرى')} في الجولة نفسها."
+            faq.append((f"ما مباريات {label} القادمة؟", _list))
         _done = sorted((m for r in rounds for m in r.get("matches") or []
                         if (m.get("status") or "").upper() == "FINISHED"
                         and m.get("home_score") is not None and m.get("kickoff")),
@@ -571,6 +584,13 @@ def fixtures_pages(fx_by_comp, season, st_by_comp, urls, groups_by_comp=None, m_
                    for p in _H2H.pairs_for_league(comp)]
         if PREDICTIONS_ON and comp in COMP_SLUG and os.path.exists(os.path.join(DIST, "analysis", f"{slug}.html")):
             _links.append(f'<a href="/analysis/{slug}.html">توقعات {esc(label)} ←</a>')
+        # «مباريات الدوريات العربية» (2026-12-10): each Arab league's fixtures
+        # page links the others - Syria and Iraq had 4 inbound links each
+        from site_lib.competitions import ARAB_LEAGUES as _ARAB
+        arab_links = ([Markup(f'<a href="/fixtures/{COMP_SLUG[c]}.html">{esc(comp_label(c))}</a>')
+                       for c in _ARAB if c != comp and c in COMP_SLUG
+                       and ((fx_by_comp.get(c) or {}).get("rounds"))]
+                      if comp in _ARAB else [])
         crumbs_ld = breadcrumb_ld([("الرئيسية", SITE_BASE + "/"),
                                    ("البطولات", SITE_BASE + "/leagues.html"),
                                    (f"جدول {label}", SITE_BASE + f"/fixtures/{slug}.html")])
@@ -586,11 +606,11 @@ def fixtures_pages(fx_by_comp, season, st_by_comp, urls, groups_by_comp=None, m_
                         else _cnt(len(rounds), "جولة واحدة", "جولتان", "جولات", "جولة")),
             matches_txt=_cnt(n_m, "مباراة واحدة", "مباراتان", "مباريات", "مباراة"),
             rounds_panel=Markup(rounds_panel),
-            next_title=next_title, next_rows=[Markup(x) for x in next_rows],
+            next_title=next_title, next_rows=[Markup(x) for x in next_rows], coming_txt=coming_txt,
             faq=Markup(faq_html), popup=Markup(pred_pop(next_rows)),
             groups_panel=Markup(groups_panel), bracket=Markup(bracket),
             staged=any(r.get("label") for r in rounds),
-            links=[Markup(x) for x in _links], crumbs_ld=Markup(crumbs_ld),
+            links=[Markup(x) for x in _links], crumbs_ld=Markup(crumbs_ld), arab_links=arab_links,
             page_foot=Markup(foot()), rounds_js=Markup(ROUNDS_JS)))
         urls.append(f"/fixtures/{slug}.html")
         _LASTMOD[f"/fixtures/{slug}.html"] = REF_TODAY

@@ -1794,6 +1794,7 @@ a.tc-v{color:var(--green-d)}
   background:#f8fafc;color:var(--ink);font-weight:800;font-size:.88rem;text-decoration:none;line-height:1.5}
 .club-next a:hover{border-color:var(--green-d);color:var(--green-d)}
 .fx-all-h{font-size:1.05rem;margin:18px 0 8px;color:var(--ink)}
+.fx-coming{margin:8px 0 0;font-weight:800;color:var(--ink)}   /* the coming round in one sentence (2026-12-10) */
 .pg-k{min-width:34px;text-align:center;border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--green-d)}
 .pg-k.cur{background:var(--green-d);color:#fff;border-color:var(--green-d)}
 .pager{flex-wrap:wrap;gap:8px}

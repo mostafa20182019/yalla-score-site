@@ -183,6 +183,14 @@ def match_centre(standings, matches, articles, ge_idx, fixtures=None):
     # «ترتيب الهدافين» under it (2026-12-10, GSC: /scorers/spain 876
     # impressions at 16.8, /scorers/egypt at 12, «ترتيب صناع الأهداف» at 7-10)
     # - the searched leagues only, each page exists while its table does
+    # «مواعيد الدوريات العربية» (2026-12-10, GSC: Syria / Libya / Iraq
+    # fixtures at 8-11 with few links in): their season pages
+    from site_lib.competitions import ARAB_LEAGUES
+    _ar_c = [c for c in ARAB_LEAGUES if c in with_rounds and c in COMP_SLUG][:6]
+    _arab = ('<h2 class="mp-h mp-h2h">مواعيد الدوريات العربية</h2><div class="lg-list">'
+             + "".join(f'<a class="lg-item lg-h2h" href="/fixtures/{COMP_SLUG[c]}.html">'
+                       f'<span class="lg-name">مباريات {esc(comp_label(c))}</span></a>' for c in _ar_c)
+             + '</div>') if _ar_c else ""
     _scl_c = [c for c in ("Egyptian Premier League", "Primera Division", "UEFA Champions League",
                           "Premier League", "Saudi Pro League") if c in with_table and c in COMP_SLUG]
     _scl = ('<h2 class="mp-h mp-h2h">ترتيب الهدافين</h2><div class="lg-list">'
@@ -200,7 +208,7 @@ def match_centre(standings, matches, articles, ge_idx, fixtures=None):
             # المباريات فهتكون عارضة البطولات المهمة»)
             f'<aside class="mp-side mp-leagues"><h2 class="mp-h">أهم البطولات</h2><div class="lg-list">{leagues}</div>'
             '<a class="see-all" href="/leagues.html">كل البطولات ←</a>'
-            f'{_h2h}{_scl}</aside>'
+            f'{_h2h}{_scl}{_arab}</aside>'
             # no heading over the list (user, 2026-10-26: «شيل كلمة المباريات»);
             # the follow icons moved next to the header bell
             # the live card sits INSIDE the middle column (user 2026-12-10: «ارفع جزء

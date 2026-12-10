@@ -65,6 +65,13 @@ COMP_SLUG = {
     "Sudan Premier League": "sudan-league",                 # 2026-12-03 (/team/sudan is the national team)
 }
 
+# the Arab leagues outside Egypt, in the order the GSC read of 2026-12-10
+# ranks them (Syria / Libya / Iraq fixtures at 8-11, low competition): the
+# home rail and the Arab fixtures pages link one another through this list
+ARAB_LEAGUES = ("Syrian Premier League", "Libyan Premier League", "Iraq Stars League",
+                "Saudi Pro League", "Tunisian Ligue 1", "Moroccan Botola Pro",
+                "Algerian Ligue 1", "Sudan Premier League")
+
 # MENA broadcast rights per competition — feeds the «القنوات الناقلة» block
 # on /m/ pages. ONLY entries verified for the current season belong here
 # (firm site rule: never show possibly-wrong data). A missing league gets an

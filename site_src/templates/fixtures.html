@@ -10,6 +10,11 @@
   {% else %}
   <p>جدول مباريات {{ label }} لموسم {{ season }}. المتاح حتى الآن: <b>{{ rounds_txt }}</b> و<b>{{ matches_txt }}</b>. المباريات المنتهية تظهر بنتيجتها والقادمة بموعدها بتوقيت القاهرة، ويتحدّث الجدول تلقائيًا بعد كل مباراة. استخدم ‹ و› للتنقل بين الجولات.</p>
   {% endif %}
+  {% if coming_txt %}
+  {# one sentence (2026-12-10, GSC «مباريات X القادمة» at 8-11) - not the
+     round's rows: the 11-15 rule below still holds #}
+  <p class="fx-coming">{{ coming_txt }}</p>
+  {% endif %}
 </section>
 {# no «المباريات القادمة» block on top (user 2026-11-15: «عايز لما ادخل على
    البطولات ميجبليش مباريات الجولة القادمة» - groups first, the rounds under
@@ -22,6 +27,9 @@
 {{ faq }}
 {{ popup }}
 <p class="more-link">{% for link in links %}{% if not loop.first %} · {% endif %}{{ link }}{% endfor %}</p>
+{% if arab_links %}
+<p class="more-link">مباريات الدوريات العربية: {% for link in arab_links %}{% if not loop.first %} · {% endif %}{{ link }}{% endfor %}</p>
+{% endif %}
 {{ crumbs_ld }}
 {{ page_foot }}
 {{ rounds_js }}
