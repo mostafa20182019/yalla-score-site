@@ -734,7 +734,9 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
         # (11 such pages sat in the sitemap, one from August): a page that
         # says a played match has not started is not content
         _stale = st == "UPCOMING" and str(m.get("kickoff") or "")[:10] < _day_ago
-        _rich = (bool(_art) or (st == "FINISHED" and bool(post_read)) or _pre_weight >= 4) and not (_stale and not _art)
+        # ... and a page that PLAYS the match's video is content of its own
+        # (2026-12-10, user: the video pages in the sitemaps, so they get indexed)
+        _rich = ((bool(_art) or (st == "FINISHED" and bool(post_read)) or _pre_weight >= 4) and not (_stale and not _art)) or bool(_hv)
         if not _rich:
             _html = noindex(_html)
         write(f"m/{mid}.html", _html)
@@ -750,8 +752,13 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
             # Saudi league match there - the thin pages the cap is for
             if mid in canon_of:
                 pass                      # a twin: its first page speaks for it
-            elif sm_cut <= m["kickoff"] <= sm_end or _art or any(not tp.get("league_page") for tp in _clubs):
+            elif sm_cut <= m["kickoff"] <= sm_end or _art or _hv or any(not tp.get("league_page") for tp in _clubs):
                 urls.append(murl)
                 n_mp_sm += 1
+                if _hv:
+                    from site_lib.media import VIDEO_PAGES
+                    VIDEO_PAGES.append({"loc": murl, "vid": _hv["vid"], "title": _vt,
+                                        "desc": f"{_vt} في {comp} - من قناة {_hv.get('channel') or ''} الرسمية على يوتيوب.",
+                                        "published": _hv.get("published") or ""})
     print(f"  + match pages: {n_mp} ({n_mp_idx} indexable, {n_mp_sm} in the sitemap, {n_og} with their own preview image)")
     return m_all

@@ -27,7 +27,33 @@ from site_lib.sitemap import SITEMAP_PARTS, sitemap_part  # noqa: E402
 def robots_sitemap_ads(articles, urls):
     # ---- robots + sitemap + ads.txt ----
     write("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {SITE_BASE}/sitemap.xml\n"
-                        f"Sitemap: {SITE_BASE}/sitemap-news.xml\n")
+                        f"Sitemap: {SITE_BASE}/sitemap-news.xml\n"
+                        f"Sitemap: {SITE_BASE}/sitemap-videos.xml\n")
+    # VIDEO SITEMAP (2026-12-10, user): every match page that plays its
+    # highlight on our site, with the video's title, thumbnail, player and
+    # upload date - what Google needs to index the VIDEO, not only the page.
+    # Its own file beside the news one (named in robots.txt, outside the
+    # index), so every page still sits in exactly one file of sitemap.xml.
+    from site_lib.media import VIDEO_PAGES
+    vs = ['<?xml version="1.0" encoding="UTF-8"?>',
+          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+          'xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">']
+    _seen = set()
+    for v in VIDEO_PAGES:
+        if v["loc"] in _seen:
+            continue
+        _seen.add(v["loc"])
+        vs.append(f'  <url><loc>{esc(SITE_BASE + v["loc"])}</loc><video:video>'
+                  f'<video:thumbnail_loc>https://i.ytimg.com/vi/{esc(v["vid"])}/hqdefault.jpg</video:thumbnail_loc>'
+                  f'<video:title>{esc(v["title"])}</video:title>'
+                  f'<video:description>{esc(v["desc"])}</video:description>'
+                  f'<video:player_loc>https://www.youtube.com/embed/{esc(v["vid"])}</video:player_loc>'
+                  + (f'<video:publication_date>{esc(v["published"])}</video:publication_date>' if v["published"] else "")
+                  + '<video:family_friendly>yes</video:family_friendly>'
+                  '</video:video></url>')
+    vs.append("</urlset>")
+    write("sitemap-videos.xml", "\n".join(vs))
+    print(f"  + video sitemap: {len(_seen)} pages")
     # Google-News sitemap: only articles from the last 48h belong here (News
     # ignores older entries). An empty urlset is valid on quiet days.
     news_cut = (datetime.date.today() - datetime.timedelta(days=2)).isoformat()

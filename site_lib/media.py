@@ -35,6 +35,11 @@ _HL_ROW = {}
 # (embed True) and were still blocked in the player. Its videos open on
 # YouTube; every other channel's embeddable video plays on the match page.
 NO_EMBED_CHANNELS = {"bein"}
+# the match pages that PLAY a video, for sitemap-videos.xml (user 2026-12-10:
+# «عايز صفحات الفيديوهات تكون موجودة فى ال site maps عشان يحصلها index»):
+# site_pages/matches.py adds one dict per page as it writes it, files.py
+# writes the video sitemap from them
+VIDEO_PAGES = []
 
 
 def plays_here(v):
