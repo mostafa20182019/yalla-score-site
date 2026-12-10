@@ -678,11 +678,11 @@ def match_stats_html(row, h_ar, a_ar):
             'المصدر: 365scores.</p></section>')
 
 
-BOOT_SVG = ('<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#0f172a" d="M2.2 3.2h3.6l1 3.1'
+BOOT_SVG = ('<svg class="boot" viewBox="0 0 16 16" aria-hidden="true"><path fill="#0f172a" d="M2.2 3.2h3.6l1 3.1'
             ' 4.8 1.9c1.4.5 2.2 1.4 2.2 2.6v.7H2.2z"/><path fill="#0f172a" d="M3 12.3h1.6v1.6H3zm4.2'
             ' 0h1.6v1.6H7.2zm4.2 0H13v1.6h-1.6z"/></svg>')
 # the same boot on the scorer lines, in the line's own (light) colour
-BOOT_MG = BOOT_SVG.replace('fill="#0f172a"', 'fill="currentColor"')
+BOOT_MG = BOOT_SVG.replace('fill="#0f172a"', 'fill="currentColor"').replace(' class="boot"', '')
 
 
 def _lead_int(v):
@@ -841,9 +841,7 @@ def match_details_html(e, flipped, h_ar, a_ar):
         # our own boot (the 👟 emoji was a pale grey sneaker on the white disc on
         # Windows and a different shoe on every phone): a dark football boot
         # with three studs, the same on every screen
-        boot = ('<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#0f172a" d="M2.2 3.2h3.6l1 3.1'
-                ' 4.8 1.9c1.4.5 2.2 1.4 2.2 2.6v.7H2.2z"/><path fill="#0f172a" d="M3 12.3h1.6v1.6H3zm4.2'
-                ' 0h1.6v1.6H7.2zm4.2 0H13v1.6h-1.6z"/></svg>')
+        boot = BOOT_SVG     # one boot for the site (class boot: the night theme lightens it)
 
         # the player card (2026-11-06, «لما اضغط على لاعب ... زى 365
         # scores»): every starter the feed gave stats for is a button; the

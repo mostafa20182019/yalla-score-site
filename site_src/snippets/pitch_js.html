@@ -13,7 +13,7 @@
   if(!document.querySelector('.pitch')) return;
   var src=document.getElementById('ppData'), P=[];
   if(src){ try{ P=JSON.parse(src.textContent)||[]; }catch(e){ P=[]; } }
-  var BOOT='<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#0f172a" d="M2.2 3.2h3.6l1 3.1 4.8 1.9c1.4.5 2.2 1.4 2.2 2.6v.7H2.2z"/><path fill="#0f172a" d="M3 12.3h1.6v1.6H3zm4.2 0h1.6v1.6H7.2zm4.2 0H13v1.6h-1.6z"/></svg>';
+  var BOOT='<svg class="boot" viewBox="0 0 16 16" aria-hidden="true"><path fill="#0f172a" d="M2.2 3.2h3.6l1 3.1 4.8 1.9c1.4.5 2.2 1.4 2.2 2.6v.7H2.2z"/><path fill="#0f172a" d="M3 12.3h1.6v1.6H3zm4.2 0h1.6v1.6H7.2zm4.2 0H13v1.6h-1.6z"/></svg>';
   var EV={g:['⚽','هدف'],og:['⚽','هدف عكسي'],a:[BOOT,'صناعة هدف'],y:['<span class="pp-card y"></span>','بطاقة صفراء'],
           r:['<span class="pp-card r"></span>','بطاقة حمراء'],off:['<span class="pc-off">⇄</span>','خرج']};
   var pop=document.createElement('div');
