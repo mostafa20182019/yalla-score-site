@@ -216,6 +216,48 @@ def pair_in_text(text):
     return None
 
 
+# the derbies the home block always carries (GSC 2026-12-10: the most-shown
+# /h2h pages, plus the derby of each curated league); slugs, in this order
+HOME_BIG = ("al-ahly-zamalek", "zamalek-pyramids", "al-ahly-pyramids", "real-madrid-barcelona",
+            "esperance-club-africain", "al-hilal-al-nassr")
+
+
+def home_pairs(matches, today, k=8, days=7, soon_max=4):
+    """The pairs the home page links (2026-12-10, GSC: /h2h held 3,900
+    impressions at position 8.6 and the home page - our strongest page -
+    linked none): up to `soon_max` pairs that meet in the next `days` days
+    (the hand list first, then soonest), then HOME_BIG, up to `k`. Only a
+    pair whose saved history already holds MIN_MEETINGS games - its page is
+    written for sure (the build adds our own finished meetings on top)."""
+    import datetime as _dt
+    end = (_dt.date.fromisoformat(today) + _dt.timedelta(days=days)).isoformat()
+    by_slug = {p["slug"]: p for p in all_pairs()}
+    hand = {p["slug"] for p in PAIRS}
+    out, seen = [], set()
+
+    def ok(p):
+        return p and p["slug"] not in seen and len(meetings(p, load_history(p), {})) >= MIN_MEETINGS
+    soon = []
+    for m in sorted(matches or [], key=lambda m: m.get("kickoff") or ""):
+        d = (m.get("kickoff") or "")[:10]
+        if (m.get("status") or "").upper() in ("FINISHED", "POSTPONED", "CANCELLED") or not (today <= d <= end):
+            continue
+        p = pair_of_match(m.get("home"), m.get("away"))
+        if p and p not in soon:
+            soon.append(p)
+    soon.sort(key=lambda p: p["slug"] not in hand)       # stable: soonest stays first inside each group
+    for p in soon:
+        if len(out) < soon_max and ok(p):
+            seen.add(p["slug"])
+            out.append(p)
+    for slug in HOME_BIG:
+        p = by_slug.get(slug)
+        if ok(p):
+            seen.add(p["slug"])
+            out.append(p)
+    return out[:k]
+
+
 def link_label(pair):
     return f"تاريخ مواجهات {pair['a']} و{pair['b']}"
 

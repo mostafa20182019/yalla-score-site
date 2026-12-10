@@ -244,21 +244,23 @@ def build():
     # the meetings feed, registered before the first page that reads them
     from site_lib import prefacts as _PF
     print(f"  + pre-match facts: {_PF.setup(fixtures, _bycomp, standings, matches=matches, goals={str(k): v.get('goals') for k, v in (_res_arch or {}).items() if isinstance(v, dict) and v.get('goals') is not None})} pairs in the meetings feed")
-    home_page(articles, fixtures, ge_idx, matches, standings)
-    _match_arts, _moved = article_pages(articles, articles_all, matches, urls)
-
     # shared per-league data (matches page, league pages, /stats)
     league = prepare_league_data(_bycomp, assists, fixtures, scorers, standings)
     st_by_comp, sc_by_comp, sc_ok = league["st_by_comp"], league["sc_by_comp"], league["sc_ok"]
     as_by_comp, as_ok, forms = league["as_by_comp"], league["as_ok"], league["forms"]
     fx_by_comp = league["fx_by_comp"]
-    # the standings tables' team card: last result, next match, top scorer,
-    # club page per row (site_lib.tables.set_team_info) - the ids with a match
-    # page are match_pages' own pool (the archive + today's file)
     # a head-to-head page for every pair the feed holds (2026-12-03): the pairs
     # are settled HERE, before any page that links one is written
     from site_lib import h2h as _H2H_ALL
     print(f"  + head-to-head pairs from the feed: {_H2H_ALL.set_auto_pairs(fx_by_comp)}")
+    # the home page after the pairs (2026-12-10): its «تاريخ المواجهات» block
+    # links the pairs' pages, the feed's auto pairs included
+    home_page(articles, fixtures, ge_idx, matches, standings)
+    _match_arts, _moved = article_pages(articles, articles_all, matches, urls)
+
+    # the standings tables' team card: last result, next match, top scorer,
+    # club page per row (site_lib.tables.set_team_info) - the ids with a match
+    # page are match_pages' own pool (the archive + today's file)
     from site_lib.tables import set_team_info
     set_team_info(fx_by_comp, sc_by_comp, sc_ok,
                   [m.get("match_id") for m in (load("matches_archive.json") or []) + (matches or [])

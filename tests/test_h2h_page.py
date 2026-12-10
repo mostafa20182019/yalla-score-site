@@ -158,6 +158,29 @@ ck("27 the next meeting is a row and an FAQ answer", "الزمالك ضد الأ
 ck("28 FAQPage and BreadcrumbList are on the page", '"FAQPage"' in page and '"BreadcrumbList"' in page)
 ck("29 the page never claims an all-time record", "عبر التاريخ" not in page and "على مر التاريخ" not in page)
 ck("30 it links to both club pages", 'href="/team/al-ahly' in page and 'href="/team/zamalek' in page)
+# GSC 2026-12-10: searched as «تاريخ مواجهات X وY», «كم مرة فاز X على Y»
+# (both ways round) and «آخر مباراة X وY»
+ck("30b the title starts with the query and names wins + the last match",
+   "<title>تاريخ مواجهات الأهلي والزمالك: كم مرة فاز كل فريق وآخر مباراة" in page)
+ck("30c the description opens with the last result",
+   'name="description" content="آخر مباراة بين الأهلي والزمالك: ' in page)
+ck("30d one FAQ question per side, each saying the window",
+   "كم مرة فاز الأهلي على الزمالك؟" in page and "كم مرة فاز الزمالك على الأهلي؟" in page
+   and "لعب الفريقان 6 مباريات منذ يوليو 2022." in page)
+ck("30e the last match sits under the lead", 'class="hintline h2h-last"><b>آخر مباراة:</b>' in page)
+_today = "2026-11-13"
+_soon = [{"home": B, "away": A, "kickoff": "2026-11-15T18:00:00", "status": "UPCOMING"}]
+ck("30f the home block lists a pair that meets this week first",
+   [p["slug"] for p in H.home_pairs(_soon, _today)][:1] == ["al-ahly-zamalek"])
+ck("30g a pair meeting after the week, or already finished, is not pulled forward",
+   H.home_pairs([dict(_soon[0], kickoff="2026-12-30")], _today) == H.home_pairs([], _today)
+   and H.home_pairs([dict(_soon[0], status="FINISHED")], _today) == H.home_pairs([], _today))
+_ts = io.open("site_lib/today_strip.py", encoding="utf-8").read()
+ck("30h the home page links them under the leagues", "home_pairs(matches, REF_TODAY)" in _ts
+   and "تاريخ المواجهات" in _ts)
+_bs = io.open("build_site.py", encoding="utf-8").read()
+ck("30i the home page is written after the feed's pairs are settled",
+   _bs.index("set_auto_pairs(fx_by_comp)") < _bs.index("home_page(articles, fixtures"))
 
 out.clear()
 P.h2h_pages([], {}, [])

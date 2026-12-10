@@ -130,9 +130,18 @@ def h2h_pages(articles, m_all, urls, fx_by_comp=None):
                          "when": Markup(_t) if _t else ""})
 
         times = lambda k: _cnt(k, "مرة واحدة", "مرتين", "مرات", "مرة")   # noqa: E731
-        faq = [(f"كم مرة فاز {a} على {b} في آخر {games_n(n)}؟",
-                (f"فاز {a} {times(t['wins'][a])}." if t["wins"][a] else f"لم يفز {a}.") + " "
-                + (f"فاز {b} {times(t['wins'][b])}." if t["wins"][b] else f"لم يفز {b}.") + " " + draws),
+        # GSC 2026-12-10: the page sat at 7-10 for «كم مرة فاز الزمالك على
+        # بيراميدز» AND «كم مرة فاز بيراميدز على الزمالك» - one question per
+        # side, in the searcher's words; the answer says the window (never
+        # an all-time count: the feed starts in 2022)
+        _since = f"لعب الفريقان {games_n(n)} منذ {H.ar_month_year(oldest['date'])}."
+
+        def beat(x, y):
+            w = t["wins"][x]
+            return (f"كم مرة فاز {x} على {y}؟",
+                    f"{_since} " + (f"فاز {x} على {y} {times(w)}." if w else f"لم يفز {x} على {y}.")
+                    + " " + draws)
+        faq = [beat(a, b), beat(b, a),
                (f"ما نتيجة آخر مباراة بين {a} و{b}؟", last_txt),
                (f"متى مباراة {a} و{b} القادمة؟", next_txt)]
         if big:
@@ -143,8 +152,11 @@ def h2h_pages(articles, m_all, urls, fx_by_comp=None):
                                          "acceptedAnswer": {"@type": "Answer", "text": ans}}
                                         for q, ans in faq]})
 
-        title = f"مواجهات {a} و{b}: نتائج آخر {games_n(n)} والمباراة القادمة | {SITE_NAME}"
-        desc = f"{lead} آخر مباراة: {last_txt}"
+        # GSC 2026-12-10: 3,900 impressions at position 8.6, searched as
+        # «تاريخ مواجهات X وY», «كم مرة فاز» and «آخر مباراة X وY» - the title
+        # starts with the query, the description with the last result
+        title = f"تاريخ مواجهات {a} و{b}: كم مرة فاز كل فريق وآخر مباراة | {SITE_NAME}"
+        desc = f"آخر مباراة بين {a} و{b}: {last_txt} {lead}"
         _ua, _ub = crest_of(a, pair["league"]), crest_of(b, pair["league"])
         ca, cb = (local_crest(_ua) if _ua else ""), (local_crest(_ub) if _ub else "")
         # the link preview: the tally on our own card (og_card.py, designer
@@ -166,7 +178,7 @@ def h2h_pages(articles, m_all, urls, fx_by_comp=None):
             "h2h.html", page_head=Markup(page_head), crumbs_ld=Markup(crumbs_ld),
             a=a, b=b, a_slug=Markup(pair["a_slug"] or ""), b_slug=Markup(pair["b_slug"] or ""),
             crest_a=crest_img(ca, a), crest_b=crest_img(cb, b),
-            n_txt=games_n(n), since=H.ar_month_year(oldest["date"]), lead=lead,
+            n_txt=games_n(n), since=H.ar_month_year(oldest["date"]), lead=lead, last_txt=last_txt,
             wins_a=t["wins"][a], wins_b=t["wins"][b], draws=t["draws"],
             goals_txt=goals_txt, facts=facts, rows=rows, comps=comps,
             next_row=Markup(next_row), next_txt=next_txt, news=news,

@@ -175,13 +175,23 @@ def match_centre(standings, matches, articles, ge_idx, fixtures=None):
                        days=near, all_days=all_days)
     from site_lib import prefacts as _PF
     _facts = _PF.news_html(matches, REF_TODAY)
+    # «تاريخ المواجهات» under the leagues (2026-12-10, GSC: the /h2h pages sat
+    # at 8.6 with no link from the home page): this week's pairs, then the
+    # big derbies. Desktop rail only - phones hide it with the rail
+    from site_lib import h2h as _H2H
+    _hp = _H2H.home_pairs(matches, REF_TODAY)
+    _h2h = ('<h2 class="mp-h mp-h2h">تاريخ المواجهات</h2><div class="lg-list">'
+            + "".join(f'<a class="lg-item lg-h2h" href="/h2h/{esc(p["slug"])}.html">'
+                      f'<span class="lg-name">{esc(p["a"])} و{esc(p["b"])}</span></a>' for p in _hp)
+            + '</div>') if _hp else ""
     return ('<div class="mpage home-mc">'
             # the IMPORTANT leagues here; every competition is on /leagues, the
             # «البطولات» tab (user, 2026-10-27: «اعمل تاب للبطولات على جهاز
             # الكمبيوتر يكون فيها كل البطولات، اما البطولات الموجودة فى صفحة
             # المباريات فهتكون عارضة البطولات المهمة»)
             f'<aside class="mp-side mp-leagues"><h2 class="mp-h">أهم البطولات</h2><div class="lg-list">{leagues}</div>'
-            '<a class="see-all" href="/leagues.html">كل البطولات ←</a></aside>'
+            '<a class="see-all" href="/leagues.html">كل البطولات ←</a>'
+            f'{_h2h}</aside>'
             # no heading over the list (user, 2026-10-26: «شيل كلمة المباريات»);
             # the follow icons moved next to the header bell
             # the live card sits INSIDE the middle column (user 2026-12-10: «ارفع جزء
