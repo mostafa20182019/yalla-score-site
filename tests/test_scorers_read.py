@@ -84,6 +84,34 @@ ok("13 the season total and rate come from the pool",
 ok("14 and the FAQ repeats it for a search result",
    "كم هدفًا سُجّل في الدوري المصري هذا الموسم؟" in f)
 
+# GSC 2026-12-10: «هداف الدوري الإسباني كم هدف», «ترتيب صناع الأهداف …»,
+# «ترتيب هدافي X حتى الآن» - the answer line, the FAQ and the headings
+print("== the answer line (2026-12-10) ==")
+from site_lib.stats import scorers_answer as SA                     # noqa: E402
+ok("15 the FAQ asks how many the top scorer has scored",
+   "كم هدفًا سجل هداف الدوري المصري؟" in f and "سجل لاعب أ 5 أهداف حتى الآن" in f)
+ok("15b the assists question is in the searcher's words, with the season",
+   "من أكثر صانع أهداف في الدوري المصري 2026-2027؟" in f)
+a1 = SA("الدوري المصري", SC, AS)
+ok("16 one leader: the name, the club and the number, then the top creator",
+   a1 == "هداف الدوري المصري حتى الآن: <b>لاعب أ</b> (الأهلي) بـ5 أهداف. "
+         "أكثر صانع أهداف: <b>صانع أ</b> (الزمالك) بـ3 تمريرات حاسمة.", a1)
+a2 = SA("الدوري المصري", TIE, [])
+ok("17 two leaders share it in the dual, no creator line without assists",
+   a2 == "يتقاسم صدارة هدافي الدوري المصري حتى الآن <b>لاعب أ</b> و<b>لاعب ب</b> بـ3 أهداف لكل منهما.", a2)
+a3 = SA("الدوري المصري", SC, [dict(AS[0], name=n) for n in "أبجد"])
+ok("18 four creators level: a count, not a list", "يتقاسم 4 لاعبين صدارة صناع الأهداف" in a3, a3)
+ok("19 no chart, no line", SA("الدوري المصري", [], AS) == "")
+_tpl = open("site_src/templates/scorers.html", encoding="utf-8").read()
+ok("20 the H1 and the list headings use the searched words",
+   "ترتيب هدافي {{ label }} {{ season }} وصناع الأهداف</h1>" in _tpl
+   and "<h2>ترتيب هدافي {{ label }} حتى الآن</h2>" in _tpl
+   and "<h2>ترتيب صناع الأهداف في {{ label }}</h2>" in _tpl and "sc-answer" in _tpl)
+
+_ts = open("site_lib/today_strip.py", encoding="utf-8").read()
+ok("21 the home rail links the searched leagues' scorers pages",
+   "ترتيب الهدافين" in _ts and 'href="/scorers/{COMP_SLUG[c]}.html"' in _ts)
+
 print()
 print("FAILED: " + ", ".join(fails) if fails else "ALL SCORERS-READ TESTS PASSED")
 sys.exit(1 if fails else 0)

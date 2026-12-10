@@ -95,6 +95,9 @@ def scorers_read(label, season, sc, asst, table, pool):
         faq.append((f"من هداف {label} الآن؟",
                     f"{sc[0]['name']} ({sc[0].get('team') or ''}) برصيد {_goals(top_v)} "
                     f"في موسم {season}."))
+        # GSC 2026-12-10: «هداف الدوري الإسباني كم هدف» sat at 6.7
+        faq.append((f"كم هدفًا سجل هداف {label}؟",
+                    f"سجل {sc[0]['name'].strip()} {_goals(top_v)} حتى الآن في موسم {season}."))
     else:
         # name EVERY leader while they fit in a sentence: capping at three
         # under a count of four read «بين 4 لاعبين (a، b، c)» and dropped
@@ -138,7 +141,8 @@ def scorers_read(label, season, sc, asst, table, pool):
         a0 = asst[0]
         facts.append(f'وفي صناعة الأهداف يتقدم <b>{esc(a0["name"])}</b> '
                      f'({esc(a0.get("team") or "")}) بـ{_assists(_pval(a0))}.')
-        faq.append((f"من أكثر صانعي الأهداف في {label}؟",
+        # in the searcher's words: «أكثر صانع أهداف في الدوري الإسباني 2026» (8.8)
+        faq.append((f"من أكثر صانع أهداف في {label} {season}؟",
                     f"{a0['name']} ({a0.get('team') or ''}) برصيد {_assists(_pval(a0))}."))
         both = [x["name"] for x in sc
                 if any(_gnorm(y.get("name")) == _gnorm(x.get("name")) for y in asst)]
@@ -175,6 +179,48 @@ def scorers_read(label, season, sc, asst, table, pool):
                                   "acceptedAnswer": {"@type": "Answer", "text": a}}
                                  for q, a in faq]})
     return html, fhtml + fld, len(facts)
+
+
+def scorers_answer(label, sc, asst):
+    """The answer under the H1 of /scorers/<slug> (2026-12-10, GSC: «هداف
+    الدوري الإسباني كم هدف» at 6.7, «ترتيب صناع الأهداف …» at 7-10 - the
+    searcher wants a name and a number before the table). One fact per
+    sentence, from the same chart the page shows; "" with no chart."""
+    def nm(x):
+        return f'<b>{esc((x.get("name") or "").strip())}</b>'
+
+    def names(xs):                         # «أ» / «أ وب» / «أ، ب وج»
+        n = [nm(x) for x in xs]
+        return n[0] if len(n) == 1 else "، ".join(n[:-1]) + " و" + n[-1]
+
+    def each(k):
+        return "لكل منهما" if k == 2 else "لكل منهم"
+    sc = [x for x in (sc or []) if (x.get("name") or "").strip()]
+    if not sc:
+        return ""
+    top_v = _pval(sc[0])
+    leaders = [x for x in sc if _pval(x) == top_v]
+    if len(leaders) == 1:
+        out = (f'هداف {esc(label)} حتى الآن: {nm(sc[0])} '
+               f'({esc((sc[0].get("team") or "").strip())}) بـ{_goals(top_v)}.')
+    elif len(leaders) <= 3:
+        out = (f'يتقاسم صدارة هدافي {esc(label)} حتى الآن {names(leaders)} '
+               f'بـ{_goals(top_v)} {each(len(leaders))}.')
+    else:
+        out = (f'يتقاسم {_players(len(leaders))} صدارة هدافي {esc(label)} حتى الآن '
+               f'بـ{_goals(top_v)} لكل منهم.')
+    asst = [x for x in (asst or []) if (x.get("name") or "").strip()]
+    if asst:
+        a_v = _pval(asst[0])
+        a_top = [x for x in asst if _pval(x) == a_v]
+        if len(a_top) == 1:
+            out += (f' أكثر صانع أهداف: {nm(asst[0])} '
+                    f'({esc((asst[0].get("team") or "").strip())}) بـ{_assists(a_v)}.')
+        elif len(a_top) <= 3:
+            out += f' أكثر صناع الأهداف: {names(a_top)} بـ{_assists(a_v)} {each(len(a_top))}.'
+        else:
+            out += f' يتقاسم {_players(len(a_top))} صدارة صناع الأهداف بـ{_assists(a_v)} لكل منهم.'
+    return out
 
 
 def standings_analysis(comp, label, season, rows, form_map, scorers, up_next, zeroed=False):

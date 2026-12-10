@@ -180,6 +180,15 @@ def match_centre(standings, matches, articles, ge_idx, fixtures=None):
     # big derbies. Desktop rail only - phones hide it with the rail
     from site_lib import h2h as _H2H
     _hp = _H2H.home_pairs(matches, REF_TODAY)
+    # «ترتيب الهدافين» under it (2026-12-10, GSC: /scorers/spain 876
+    # impressions at 16.8, /scorers/egypt at 12, «ترتيب صناع الأهداف» at 7-10)
+    # - the searched leagues only, each page exists while its table does
+    _scl_c = [c for c in ("Egyptian Premier League", "Primera Division", "UEFA Champions League",
+                          "Premier League", "Saudi Pro League") if c in with_table and c in COMP_SLUG]
+    _scl = ('<h2 class="mp-h mp-h2h">ترتيب الهدافين</h2><div class="lg-list">'
+            + "".join(f'<a class="lg-item lg-h2h" href="/scorers/{COMP_SLUG[c]}.html">'
+                      f'<span class="lg-name">هداف {esc(comp_label(c))}</span></a>' for c in _scl_c)   # «هداف X»: the most searched form
+            + '</div>') if _scl_c else ""
     _h2h = ('<h2 class="mp-h mp-h2h">تاريخ المواجهات</h2><div class="lg-list">'
             + "".join(f'<a class="lg-item lg-h2h" href="/h2h/{esc(p["slug"])}.html">'
                       f'<span class="lg-name">{esc(p["a"])} و{esc(p["b"])}</span></a>' for p in _hp)
@@ -191,7 +200,7 @@ def match_centre(standings, matches, articles, ge_idx, fixtures=None):
             # المباريات فهتكون عارضة البطولات المهمة»)
             f'<aside class="mp-side mp-leagues"><h2 class="mp-h">أهم البطولات</h2><div class="lg-list">{leagues}</div>'
             '<a class="see-all" href="/leagues.html">كل البطولات ←</a>'
-            f'{_h2h}</aside>'
+            f'{_h2h}{_scl}</aside>'
             # no heading over the list (user, 2026-10-26: «شيل كلمة المباريات»);
             # the follow icons moved next to the header bell
             # the live card sits INSIDE the middle column (user 2026-12-10: «ارفع جزء

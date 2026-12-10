@@ -14,7 +14,7 @@ from site_lib.predictions import pred_pop
 from site_lib.render import Markup, render
 from site_lib.shell import _LASTMOD, foot, head, noindex, page_head_ad, write
 from site_lib.snippets import LT_GAMES_JS, ROUNDS_JS, ST_TABS_JS
-from site_lib.stats import _cnt, scorers_read, standings_analysis
+from site_lib.stats import _cnt, scorers_answer, scorers_read, standings_analysis
 from site_lib.tables import (clubs_panel, league_rounds_panel, match_row, round_on_show,
                              scorers_list, standings_table)
 from site_lib.text import esc, jsonld
@@ -219,6 +219,7 @@ def league_pages(_bycomp, _preds, as_by_comp, as_ok, forms, matches, sc_by_comp,
                 rest=_rest_rows, rest_ones=(_fs or {}).get("ones") or 0, club_tops=_club_rows,
                 has_sc=bool(sc), scorers=Markup(scorers), has_asst=bool(asst),
                 assists=Markup(assists), reading=Markup(_sr or ""),
+                answer=Markup(scorers_answer(label, sc, asst)),
                 has_table=bool(st and st.get("table")), st_url=Markup(st_url),
                 reading_faq=Markup(_sfaq or ""), page_foot=Markup(foot()))
             # Indexable only once the page says something: the chart plus a
