@@ -1585,6 +1585,19 @@ def scenario_card_on():
     default): the text post, as before."""
     return (os.environ.get("FB_SCENARIO_CARD", "") or "").strip().lower() == "on"
 FACTS_DAILY_MAX = 3
+# «ملخص المباراة» (story_events.KIND_HL, 2026-12-12): a match whose video plays
+# on our page - never a beIN one. Prints until the repo variable
+# FB_HIGHLIGHTS is "on"; at most HL_DAILY_MAX a day, a club of ours first.
+HL_KINDS = ("match-highlight",)
+HL_DAILY_MAX = 6
+
+
+def highlights_on():
+    return (os.environ.get("FB_HIGHLIGHTS", "") or "").strip().lower() == "on"
+
+
+def highlights_full():
+    return sum(len(store.posted_since(k, _day_start())) for k in HL_KINDS) >= HL_DAILY_MAX
 
 
 def facts_on():
@@ -1618,7 +1631,9 @@ def would_post(ev):
         return False
     if (kind in SOCIAL_KINDS and not social_on()) or (kind in FACTS_KINDS and not facts_on()) \
             or (kind in FORM_KINDS and not form_on()) or (kind in ROUND_KINDS and not round_on()) \
-            or (kind in MONTH_KINDS and not month_on()):
+            or (kind in MONTH_KINDS and not month_on()) or (kind in HL_KINDS and not highlights_on()):
+        return False
+    if kind in HL_KINDS and highlights_full():
         return False
     if kind in FORM_KINDS and sum(len(store.posted_since(k, _day_start())) for k in FORM_KINDS) >= FORM_DAILY_MAX:
         return False
@@ -1751,6 +1766,9 @@ def events_post(token, dry=False, today=None):
     armed_month = month_on()
     if not dry and armed and not armed_month and any(ev["kind"] in MONTH_KINDS for ev in evs):
         print("events: FB_MONTH is not on - «مواعيد مباريات الشهر» is printed, not posted")
+    armed_hl = highlights_on()
+    if not dry and armed and not armed_hl and any(ev["kind"] in HL_KINDS for ev in evs):
+        print("events: FB_HIGHLIGHTS is not on - «ملخص المباراة» is printed, not posted")
     rc = 0
     for ev in evs:
         kind, ref, title = ev["kind"], ev["ref"], (ev.get("title") or "")[:80]
@@ -1759,7 +1777,7 @@ def events_post(token, dry=False, today=None):
             print(f"{kind} {ref}: already posted ({rec['post_id']})"); continue
         if (dry or not armed or (kind in FORM_KINDS and not armed_form) or (kind in SOCIAL_KINDS and not armed_social)
                 or (kind in FACTS_KINDS and not armed_facts) or (kind in ROUND_KINDS and not armed_round)
-                or (kind in MONTH_KINDS and not armed_month)):
+                or (kind in MONTH_KINDS and not armed_month) or (kind in HL_KINDS and not armed_hl)):
             how = " (the form card as a photo; the reel behind FB_REELS)" if kind in FORM_KINDS else ""
             print(f"--- {kind} / {ref}{how}\n{event_text(ev)}\n"); continue
         if not token:
@@ -1768,6 +1786,8 @@ def events_post(token, dry=False, today=None):
             print(f"{kind} {ref}: {FORM_DAILY_MAX} form cards are out today - not posted"); continue
         if kind in FACTS_KINDS and facts_full(ev):
             print(f"{kind} {ref}: {FACTS_DAILY_MAX} posts of this kind are out for the day - not posted"); continue
+        if kind in HL_KINDS and highlights_full():
+            print(f"{kind} {ref}: {HL_DAILY_MAX} highlight posts are out today - not posted"); continue
         if not store.claim(kind, ref, title=title):
             print(f"{kind} {ref}: claimed by another run - nothing posted"); continue
         try:

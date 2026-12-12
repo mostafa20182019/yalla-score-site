@@ -441,6 +441,7 @@ jobs:
           # «نتيجة الجولة» (story_social.round_result, 2026-12-03) prints until this one is "on"
           FB_ROUND: ${{ vars.FB_ROUND }}
           FB_MONTH: ${{ vars.FB_MONTH }}
+          FB_HIGHLIGHTS: ${{ vars.FB_HIGHLIGHTS }}
           FB_SCENARIO_CARD: ${{ vars.FB_SCENARIO_CARD }}
           FB_RACE: ${{ vars.FB_RACE }}
           # the same switches the posting run reads: a kind that is off is not

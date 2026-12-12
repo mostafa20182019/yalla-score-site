@@ -124,6 +124,7 @@ def load_data():
         "archive": merge_archive(_load("results_archive.json"), _load("matches_archive.json")),
         "articles": _load("articles.json"),
         "stats": _load("match_stats.json"),
+        "highlights": _load("highlights.json"),
         "details": _details(),
         "moments": load_moments(),
     }
@@ -1129,6 +1130,78 @@ def _after(d, today):
                              streak_ids=streaks)
 
 
+# ---------------------------------------------------------------- «ملخص المباراة»
+# User, 2026-12-12: «عايزك تنزل بوستات على الفيس بتقول ملخص المباريات، بس
+# المباريات اللى بتظهر على موقعنا بس، اللى هيه مش تبع beIN SPORTS» - a match
+# whose video PLAYS on our match page (site_lib.media.plays_here: the rights
+# holder allows embedding and the channel is not beIN, whose videos open on
+# YouTube) gets one post that links the page at its player. One post a match
+# (ref = the match id), the «ملخص» upload over a goals-only one, and only a
+# video found in the last HL_MAX_AGE_H hours - the day the switch goes on must
+# not post a month of old videos. Behind FB_HIGHLIGHTS in fb_post.py.
+KIND_HL = "match-highlight"
+HL_MAX_AGE_H = 30
+HL_MATCH_MAX_AGE_D = 3
+
+
+def _hl_when(v):
+    """When the video reached us (`found`), else when it was uploaded."""
+    for k in ("found", "published"):
+        try:
+            return datetime.datetime.fromisoformat((v.get(k) or "").replace("Z", "+00:00"))
+        except ValueError:
+            continue
+    return None
+
+
+def match_highlights(rows, matches, archive, today=None):
+    from site_lib.media import plays_here
+    from site_lib.names import ar_team_in
+    now = _now(today)
+    pool = {str(m.get("match_id")): m for m in merge_archive(matches, archive)}
+    best = {}
+    for v in rows or []:
+        mid = str(v.get("match_id") or "")
+        if not mid or not v.get("vid") or not plays_here(v):
+            continue
+        rank = 1 if "ملخص" in (v.get("title") or "") else 0
+        if mid not in best or rank > best[mid][0]:
+            best[mid] = (rank, v)
+    clubs = form_clubs()
+    out = []
+    for mid, (rank, v) in best.items():
+        m = pool.get(mid)
+        if not m or not _finished(m):
+            continue                      # no page of ours for it, or no final score: nothing to link
+        when = _hl_when(v)
+        if when is None:
+            continue
+        if when.tzinfo is None:
+            when = when.replace(tzinfo=datetime.timezone.utc)
+        age_h = (now - when).total_seconds() / 3600
+        if not 0 <= age_h <= HL_MAX_AGE_H:
+            continue
+        try:
+            kick = datetime.date.fromisoformat((m.get("kickoff") or v.get("kickoff") or "")[:10])
+        except ValueError:
+            continue
+        if (now.date() - kick).days > HL_MATCH_MAX_AGE_D:
+            continue                      # an old match's video found late is not tonight's news
+        comp = m.get("competition") or ""
+        h, a = ar_team_in(m.get("home"), comp), ar_team_in(m.get("away"), comp)
+        what = "ملخص" if rank else "أهداف"
+        ours = any(club_side(tp, m) for tp in clubs)
+        out.append((0 if ours else 1, -when.timestamp(), event(
+            KIND_HL, mid, f"{what} مباراة {h} و{a}",
+            [f"▶️ {what} مباراة {h} و{a}",
+             f"النتيجة: {h} {m['home_score']} - {m['away_score']} {a}",
+             f"{comp_label(comp)}."],
+            f"{SITE}/m/{mid}#mp-video", f"شاهد {'الملخص' if rank else 'الأهداف'} على الجون",
+            [_club_tag(h), _club_tag(a), comp_tag(comp)], competition=comp, video=v.get("vid"))))
+    out.sort(key=lambda x: x[:2])         # a club of ours first, then the newest video
+    return [ev for _, _, ev in out]
+
+
 # ---------------------------------------------------------------- all of it
 import story_social as SS                                   # noqa: E402
 
@@ -1147,6 +1220,8 @@ DETECTORS = [
     (KIND_FACTS, lambda d, today: match_facts_before(d.get("matches"), d.get("fixtures"), d.get("standings"),
                                                      d.get("archive"), today)),
     (KIND_AFTER, _after),
+    # «ملخص المباراة» (2026-12-12): a video that plays on our match page - behind FB_HIGHLIGHTS in fb_post.py
+    (KIND_HL, lambda d, today: match_highlights(d.get("highlights"), d.get("matches"), d.get("archive"), today)),
     # «ساعة الأهداف» (goal_clock.py, 2026-11-20): the night's match on the goal dial, a CARD
     (SS.KIND_CLOCK, lambda d, today: SS.goal_clock_night(d.get("matches"), d.get("archive"), d.get("details"), today)),
     # «ساعة أهداف الشهر» (club_clock.py, 2026-11-20): one club a day in a month's first days, a CARD

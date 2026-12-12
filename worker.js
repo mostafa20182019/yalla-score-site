@@ -1711,7 +1711,7 @@ const EVENT_CAP = 2000;
 export const VISIT_KINDS = ["fb", "art", "card", "goal", "ht", "sh", "ko", "ft", "xi", "reel", "img", "cal", "app",
   "cup-round-done", "league-half", "on-this-day", "coach-left", "club-form", "club-streak", "match-facts",
   "match-after", "night-number", "round-scenario", "sudan-corner", "goon-question", "round-movers",
-  "abroad-week", "round-result", "goal-clock", "club-month-clock", "club-fixtures-month"];
+  "abroad-week", "round-result", "goal-clock", "club-month-clock", "club-fixtures-month", "match-highlight"];
 export function visitKind(url) {
   const f = url.searchParams.get("f"), s = url.searchParams.get("s");
   if (f) return "f:" + (VISIT_KINDS.includes(f) ? f : "other");
