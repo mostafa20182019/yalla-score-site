@@ -50,4 +50,18 @@ if os.path.exists(dist):
         h = f.read()
     ck("10 the built league table says the reserves", NEW in h and OLD not in h)
 
+# 2026-12-12: Latin-only player names -> Arabic (config.PLAYER_NAMES)
+from site_lib import config as _C
+_o = _C._feed_names([{"competition": "FIFA U-17 World Cup", "scorers": [{"name": "Alan Alcaraz", "team": "x"}],
+                      "goals": [{"player": "Zhao Songyuan", "assist": "Rodrigo Júnior"}]}])
+ck("11 a listed Latin player name is shown in Arabic (name / player / assist)",
+   _o[0]["scorers"][0]["name"] == "آلان ألكاراز" and _o[0]["goals"][0]["player"] == "تشاو سونغ يوان"
+   and _o[0]["goals"][0]["assist"] == "رودريغو جونيور")
+ck("12 every listed name is Arabic", all(not __import__("re").search("[A-Za-z]", v) for v in _C.PLAYER_NAMES.values()))
+_sc = os.path.join("dist", "scorers", "u17-world-cup.html")
+if os.path.exists(_sc):
+    _t = __import__("re").sub(r"<script.*?</script>|<style.*?</style>", "", open(_sc, encoding="utf-8").read(), flags=__import__("re").S)
+    _lat = [k for k in _C.PLAYER_NAMES if k in _t]
+    ck("13 the U-17 World Cup scorers page has no listed name left in Latin " + str(_lat), not _lat)
+
 sys.exit(1 if bad else 0)

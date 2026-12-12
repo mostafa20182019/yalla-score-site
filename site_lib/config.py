@@ -149,6 +149,24 @@ def _src(rel):
 # the first team returns to the league, delete the line.
 FEED_NAMES = {"Sudan Premier League": {"الهلال السوداني": "الهلال (الرديف)"}}
 _NAME_KEYS = ("home", "away", "team")
+# players the feed gives in Latin letters only (youth tournaments have no
+# Arabic names there) - exact feed spelling -> Arabic, any competition.
+# User 2026-12-12: «صلح اسم اللاعب الإنجليزي في صفحة هدافي كأس العالم
+# للناشئين» - the nine names on /scorers/u17-world-cup. Add a name here
+# when it shows on a page; a name not listed stays as the feed gives it.
+PLAYER_NAMES = {
+    "Alan Alcaraz": "آلان ألكاراز",
+    "Facundo Salinas": "فاكوندو ساليناس",
+    "Jacopo Landi": "ياكوبو لاندي",
+    "Juan Cruz Policella": "خوان كروز بوليسيلا",
+    "Lucas Emanuel": "لوكاس إيمانويل",
+    "Maki Kitahara": "ماكي كيتاهارا",
+    "Pablo Barreiro": "بابلو باريرو",
+    "Rodrigo Júnior": "رودريغو جونيور",
+    "Zhao Songyuan": "تشاو سونغ يوان",
+    "Songyuan Zhao": "تشاو سونغ يوان",
+}
+_PLAYER_KEYS = ("name", "player", "assist")
 
 
 def _feed_names(o, comp=None):
@@ -161,6 +179,8 @@ def _feed_names(o, comp=None):
         for k, v in o.items():
             if fix and k in _NAME_KEYS and isinstance(v, str):
                 o[k] = fix.get(v, v)
+            elif k in _PLAYER_KEYS and isinstance(v, str) and v in PLAYER_NAMES:
+                o[k] = PLAYER_NAMES[v]
             elif isinstance(v, (dict, list)):
                 _feed_names(v, comp)
     elif isinstance(o, list):
