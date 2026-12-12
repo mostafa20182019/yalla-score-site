@@ -407,12 +407,33 @@ def fixture_mini(m, link=None):
             f'<span class="fx-away">{cr(m.get("away_badge"))}<bdi>{esc(ar_team(m.get("away")))}</bdi></span>{_close}')
 
 
+def open_round(fx):
+    """The round the ‹ › navigator opens on: the feed's `current`, unless
+    that round has not started while another round is on or starts first -
+    then round_on_show()'s (user 2026-12-12, the Syrian league: `current` 2
+    held ONE match moved to 22 December, so the page opened on «الجولة 2»
+    while round 9 was being played). A finished `current` stays as it is."""
+    rounds = (fx or {}).get("rounds") or []
+    cur = (fx or {}).get("current") or (rounds[0]["round"] if rounds else 1)
+    rd = next((r for r in rounds if r.get("round") == cur), None)
+    rn, other = round_on_show(fx)
+    if rn is None or rn == cur:
+        return cur
+    if rd is None:
+        return rn
+    ms = rd.get("matches") or []
+    if any((m.get("status") or "").upper() in ("FINISHED", "LIVE") for m in ms):
+        return cur
+    first = lambda xs: min(((m.get("kickoff") or "9999") for m in xs), default="9999")   # noqa: E731
+    return rn if first(other) < first(ms) else cur
+
+
 def league_rounds_panel(comp, fx, embedded=False, only_current=False, more_url=None, pages=None):
     """FotMob-style rounds panel: a ‹ round › navigator + every round of the
     season, each round's matches grouped by day. JS shows one round at a time."""
     from collections import OrderedDict
     rounds = fx.get("rounds") or []
-    current = fx.get("current") or (rounds[0]["round"] if rounds else 1)
+    current = open_round(fx)
     parts = [f'<div class="lg-fix rounds-panel" data-comp="{esc(comp)}" '
              f'data-current="{current}"{"" if embedded else " hidden"}>',
              f'<div class="fx-head">{comp_icon(comp)} {esc(comp_label(comp))}</div>',

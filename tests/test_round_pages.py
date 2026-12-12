@@ -102,5 +102,17 @@ ck("27 the round's page holds the match once, on its new date",
    RD.intro(SA, 13, dict(RD.numbered(G))[13]))
 tsrc = io.open("site_lib/tables.py", encoding="utf-8").read()
 ck("28 the league's fixtures page drops the ghost too", "if m.get(\"match_id\") in _ghost:" in tsrc)
+# 2026-12-12 (the Syrian league): the feed's `current` held ONE match moved to
+# 22 December, so the page opened on «الجولة 2» while round 9 was being played
+from site_lib.tables import open_round
+SY = {"current": 2, "rounds": [{"round": 2, "matches": [m(1, 2, "2026-12-22")]},
+                               {"round": 8, "matches": [m(2, 8, "2026-12-05", "FINISHED", 1, 0)]},
+                               {"round": 9, "matches": [m(3, 9, "2026-12-11", "FINISHED", 2, 1), m(4, 9, "2026-12-12")]},
+                               {"round": 10, "matches": [m(5, 10, "2026-12-18")]}]}
+ck("29 a `current` with only a postponed match does not hold the navigator", open_round(SY) == 9, open_round(SY))
+SY2 = dict(SY, current=8)
+ck("30 a `current` that has been played stays", open_round(SY2) == 8, open_round(SY2))
+ck("31 the usual case is unchanged", open_round(FX) == 9, open_round(FX))
+ck("32 the navigator opens on that round", 'data-current="9"' in __import__("site_lib.tables", fromlist=["x"]).league_rounds_panel("Syrian Premier League", SY))
 print("ALL OK" if not fails else f"{fails} FAILED")
 sys.exit(1 if fails else 0)
