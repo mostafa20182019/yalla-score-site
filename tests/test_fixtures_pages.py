@@ -140,8 +140,9 @@ ck("12d an Arab league's fixtures page links the other Arab leagues",
 _eg = [p for p in pages if p.replace("\\", "/").endswith("/fixtures/egypt.html")]
 ck("12e ... and only those", all("مباريات الدوريات العربية:" not in rd(p) for p in _eg))
 _home = open(f"{DIST}/index.html", encoding="utf-8").read()
-ck("12f the home rail lists the Arab leagues' fixtures pages",
-   "مواعيد الدوريات العربية" in _home and 'href="/fixtures/syria' in _home)
+ck("12f the home rail is «أهم البطولات» only (user 2026-12-12)",
+   "مواعيد الدوريات العربية" not in _home and "تاريخ المواجهات" not in _home
+   and "ترتيب الهدافين" not in _home and "mp-h2h" not in _home)
 
 # ------------------------------------------------------------ no dead links
 have = set()

@@ -253,8 +253,7 @@ def build():
     # are settled HERE, before any page that links one is written
     from site_lib import h2h as _H2H_ALL
     print(f"  + head-to-head pairs from the feed: {_H2H_ALL.set_auto_pairs(fx_by_comp)}")
-    # the home page after the pairs (2026-12-10): its «تاريخ المواجهات» block
-    # links the pairs' pages, the feed's auto pairs included
+    # the home page after the pairs are settled (2026-12-10; prove-same: order-neutral)
     home_page(articles, fixtures, ge_idx, matches, standings)
     _match_arts, _moved = article_pages(articles, articles_all, matches, urls)
 

@@ -1595,9 +1595,6 @@ a.calc-open{margin-top:8px;font-size:.9rem}
 .home-mc .mp-extra .mp-h{margin-bottom:12px}
 .home-mc .mp-extra .see-all,.home-mc .mp-leagues .see-all{font-size:.82rem}
 .home-mc .mp-leagues .see-all{display:inline-block;margin-top:10px}
-.home-mc .mp-h2h{margin-top:18px;padding-top:12px;border-top:1px solid #e6ebf1}   /* «تاريخ المواجهات» under the leagues (2026-12-10) */
-/* the rail is sticky: on a short laptop screen it scrolls inside itself instead of hiding its bottom */
-.home-mc .mp-leagues{max-height:calc(100vh - 84px);overflow-y:auto;scrollbar-width:thin}
 
 /* /leagues - «البطولات» (2026-10-26): a card per group, a row per competition */
 .lgx-card{background:#fff;border:1px solid #e6ebf1;border-radius:14px;overflow:hidden;margin:0 auto 14px;

@@ -168,18 +168,8 @@ ck("30d one FAQ question per side, each saying the window",
    "كم مرة فاز الأهلي على الزمالك؟" in page and "كم مرة فاز الزمالك على الأهلي؟" in page
    and "لعب الفريقان 6 مباريات منذ يوليو 2022." in page)
 ck("30e the last match sits under the lead", 'class="hintline h2h-last"><b>آخر مباراة:</b>' in page)
-_today = "2026-11-13"
-_soon = [{"home": B, "away": A, "kickoff": "2026-11-15T18:00:00", "status": "UPCOMING"}]
-ck("30f the home block lists a pair that meets this week first",
-   [p["slug"] for p in H.home_pairs(_soon, _today)][:1] == ["al-ahly-zamalek"])
-ck("30g a pair meeting after the week, or already finished, is not pulled forward",
-   H.home_pairs([dict(_soon[0], kickoff="2026-12-30")], _today) == H.home_pairs([], _today)
-   and H.home_pairs([dict(_soon[0], status="FINISHED")], _today) == H.home_pairs([], _today))
-_ts = io.open("site_lib/today_strip.py", encoding="utf-8").read()
-ck("30h the home page links them under the leagues", "home_pairs(matches, REF_TODAY)" in _ts
-   and "تاريخ المواجهات" in _ts)
 _bs = io.open("build_site.py", encoding="utf-8").read()
-ck("30i the home page is written after the feed's pairs are settled",
+ck("30i the home page is written after the feed's pairs are settled (order-neutral)",
    _bs.index("set_auto_pairs(fx_by_comp)") < _bs.index("home_page(articles, fixtures"))
 
 out.clear()

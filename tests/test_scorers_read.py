@@ -108,9 +108,6 @@ ok("20 the H1 and the list headings use the searched words",
    and "<h2>ترتيب هدافي {{ label }} حتى الآن</h2>" in _tpl
    and "<h2>ترتيب صناع الأهداف في {{ label }}</h2>" in _tpl and "sc-answer" in _tpl)
 
-_ts = open("site_lib/today_strip.py", encoding="utf-8").read()
-ok("21 the home rail links the searched leagues' scorers pages",
-   "ترتيب الهدافين" in _ts and 'href="/scorers/{COMP_SLUG[c]}.html"' in _ts)
 
 print()
 print("FAILED: " + ", ".join(fails) if fails else "ALL SCORERS-READ TESTS PASSED")
