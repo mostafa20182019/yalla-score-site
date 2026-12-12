@@ -103,6 +103,29 @@ posted["n"] = 0
 ck("15 a match already posted is never pending again", FP.would_post(e1) is False)
 os.environ.pop("FB_HIGHLIGHTS", None)
 
+# one a run: two pending videos, one posted, the other waits for the next refresh
+import story_events as _SE                                 # noqa: E402
+_rec, _sent = {}, []
+FP.store.get_post = lambda kind, ref: _rec.get((kind, ref))
+FP.store.posted_since = lambda kind, since: []
+FP.store.claim = lambda kind, ref, title="": True
+FP.store.record_post = lambda kind, ref, pid, title="": _rec.__setitem__((kind, ref), {"post_id": pid})
+FP.store.release = lambda kind, ref: None
+FP.post_event = lambda token, ev: _sent.append(ev["ref"]) or f"p{len(_sent)}"
+FP.event_reel = lambda ev, token: None
+_SE.detect = lambda today=None: evs
+os.environ["FB_EVENTS"] = "on"
+ck("17 the events run prints, posts nothing, while the switch is off", FP.events_post("t") == 0 and _sent == [])
+os.environ["FB_HIGHLIGHTS"] = "on"
+FP.events_post("t")
+ck("18 on: ONE post a run, the club of ours first", _sent == ["1"], _sent)
+FP.events_post("t")
+ck("19 the next run posts the next one, never the same match twice", _sent == ["1", "2"], _sent)
+FP.events_post("t")
+ck("20 and then nothing is left", _sent == ["1", "2"], _sent)
+os.environ.pop("FB_HIGHLIGHTS", None)
+os.environ.pop("FB_EVENTS", None)
+
 for wf in ("fb-post.yml", "publish.yml"):
     y = io.open(os.path.join(".github", "workflows", wf), encoding="utf-8").read()
     ck(f"16 {wf} hands the switch to the run", "FB_HIGHLIGHTS: ${{ vars.FB_HIGHLIGHTS }}" in y)

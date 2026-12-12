@@ -1590,6 +1590,10 @@ FACTS_DAILY_MAX = 3
 # FB_HIGHLIGHTS is "on"; at most HL_DAILY_MAX a day, a club of ours first.
 HL_KINDS = ("match-highlight",)
 HL_DAILY_MAX = 6
+# one a run: the day the switch goes on, or a night of six videos, must not
+# put six link posts on the page in the same minute - the next refresh
+# (a quarter of an hour) posts the next one
+HL_PER_RUN = 1
 
 
 def highlights_on():
@@ -1770,6 +1774,7 @@ def events_post(token, dry=False, today=None):
     if not dry and armed and not armed_hl and any(ev["kind"] in HL_KINDS for ev in evs):
         print("events: FB_HIGHLIGHTS is not on - «ملخص المباراة» is printed, not posted")
     rc = 0
+    hl_out = 0
     for ev in evs:
         kind, ref, title = ev["kind"], ev["ref"], (ev.get("title") or "")[:80]
         rec = store.get_post(kind, ref)
@@ -1788,12 +1793,15 @@ def events_post(token, dry=False, today=None):
             print(f"{kind} {ref}: {FACTS_DAILY_MAX} posts of this kind are out for the day - not posted"); continue
         if kind in HL_KINDS and highlights_full():
             print(f"{kind} {ref}: {HL_DAILY_MAX} highlight posts are out today - not posted"); continue
+        if kind in HL_KINDS and hl_out >= HL_PER_RUN:
+            print(f"{kind} {ref}: waits for the next run ({HL_PER_RUN} a run)"); continue
         if not store.claim(kind, ref, title=title):
             print(f"{kind} {ref}: claimed by another run - nothing posted"); continue
         try:
             pid = post_event(token, ev)
             store.record_post(kind, ref, pid, title=title)
             print(f"posted {kind} {ref}: {pid}")
+            hl_out += kind in HL_KINDS
         except Exception as e:  # noqa: BLE001
             print(f"{kind} {ref}: post FAILED: {e}")
             store.release(kind, ref)
