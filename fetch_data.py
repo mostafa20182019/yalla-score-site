@@ -670,7 +670,14 @@ def fetch_matches():
             "home": ht.get("name"), "away": at.get("name"),
             "home_badge": ht.get("crest"), "away_badge": at.get("crest"),
             "kickoff": dt.strftime("%Y-%m-%d"),
-            "koff_time": dt.strftime("%H:%M"),
+            # football-data stamps a match whose HOUR is not set yet with
+            # midnight UTC and leaves it SCHEDULED (it turns TIMED when the
+            # league confirms the hour). Printed as it came, 600 fixtures of
+            # the Spanish, Italian, French and German leagues read «02:00 /
+            # 03:00 بتوقيت القاهرة» - a time nobody announced (SEO review
+            # 2026-12-12). No hour is shown until there is one.
+            "koff_time": ("" if (m.get("status") or "").upper() == "SCHEDULED"
+                          and (m.get("utcDate") or "")[11:19] == "00:00:00" else dt.strftime("%H:%M")),
             "status": _norm_status(m.get("status")),
             "home_score": fhs, "away_score": fas,
             "round": m.get("matchday"),

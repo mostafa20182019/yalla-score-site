@@ -83,3 +83,21 @@ def highlight_video(match_id):
     highlight_links()
     v = _HL_ROW.get(str(match_id))
     return v if plays_here(v) else None
+
+import os
+
+_PHOTO_SUBJ = {}
+
+
+def photo_subjects():
+    """file name -> what the picture shows, from the photo library's record."""
+    if not _PHOTO_SUBJ:
+        import json
+        try:
+            with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "team_photos.json"), encoding="utf-8") as f:
+                rows = json.load(f).get("photos") or []
+        except (OSError, ValueError):
+            rows = []
+        _PHOTO_SUBJ.update({r["file"]: r["subject"] for r in rows if r.get("file") and r.get("subject")})
+        _PHOTO_SUBJ.setdefault("", "")
+    return _PHOTO_SUBJ

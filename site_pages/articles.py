@@ -16,7 +16,8 @@ from site_lib import prefacts as _PF
 from site_lib.dates import art_date, art_reltime, fmt_day, rel_ar
 from site_lib.names import _egy_article, _eur_article, _team_match, ar_team, comp_label
 from site_lib.render import Markup, render
-from site_lib.shell import _LASTMOD, _og_dims, foot, head, noindex, push_cta, thumb_url, write
+from site_lib.media import photo_subjects
+from site_lib.shell import OG_BANNER, _LASTMOD, _og_dims, foot, head, noindex, push_cta, thumb_url, write
 from site_lib.snippets import FBCOPY_JS
 from site_lib.text import esc, jsonld, strip_src, strip_tags
 from site_lib.urls import article_href, breadcrumb_ld, is_match_piece
@@ -116,9 +117,12 @@ def article_pages(articles, articles_all, matches, urls):
             ld["about"] = [{"@type": "SportsTeam", "name": tp["name"],
                             "url": f'{SITE_BASE}/team/{tp["slug"]}.html'} for tp in _lead]
         if img:
-            _iw, _ih = _og_dims(img)
-            ld["image"] = ([{"@type": "ImageObject", "url": img, "width": _iw, "height": _ih}]
-                           if _iw else [img])
+            # the placeholder drawing (.svg) is no image for a search engine:
+            # the banner, with its size, as the page's og:image already does
+            _ldi = OG_BANNER if img.lower().split("?")[0].endswith(".svg") else img
+            _iw, _ih = _og_dims(_ldi)
+            ld["image"] = ([{"@type": "ImageObject", "url": _ldi, "width": _iw, "height": _ih}]
+                           if _iw else [_ldi])
         # 56 older match articles shipped without a summary and their pages
         # went out with an EMPTY meta description (audit 2026-09-22) - the
         # search snippet then falls to whatever Google scrapes. The body's
@@ -140,8 +144,16 @@ def article_pages(articles, articles_all, matches, urls):
         # alt describes the picture, not the headline: the credit's own words
         # for a photo; «بطاقة <club>» for our designed card
         _credit = (a.get("image_credit") or "").strip()
-        if "تصميم الجون" in _credit:
-            img_alt = f"بطاقة {_lead_tp['name']} — تصميم الجون" if _lead_tp else a["title"]
+        # OUR card: the club is the one ON the card (the photo record's
+        # subject), not the first club of the headline - a Manchester United
+        # card read «بطاقة ليفربول», and old credits still said the old site
+        # name (SEO review 2026-12-12). A two-club card = the headline.
+        _ifile = (img or "").split("?")[0].rsplit("/", 1)[-1]
+        if "تصميم" in _credit:
+            _subj = photo_subjects().get(_ifile)
+            img_alt = (a["title"] if _ifile.startswith("matchup-") or not (_subj or _lead_tp)
+                       else f"{_subj} — تصميم الجون" if _subj
+                       else f"بطاقة {_lead_tp['name']} — تصميم الجون")
         else:
             img_alt = (_credit.replace("الصورة:", "").replace("صورة:", "").split(" — ")[0].strip()
                        or a["title"])

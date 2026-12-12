@@ -187,6 +187,8 @@ def h2h_pages(articles, m_all, urls, fx_by_comp=None):
             next_row=Markup(next_row), next_txt=next_txt, news=news,
             faq=[{"q": q, "a": ans} for q, ans in faq], faq_ld=Markup(faq_ld),
             league_slug=Markup(lslug or ""), league_ar=comp_label(pair["league"]),
+            # a cup has rounds, no table: its /standings link was a 404 (2026-12-12)
+            has_table=bool(lslug) and os.path.exists(os.path.join(DIST, "standings", f"{lslug}.html")),
             page_foot=Markup(foot())))
         urls.append(url)
         written += 1

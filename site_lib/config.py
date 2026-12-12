@@ -51,7 +51,11 @@ WA_CHANNEL_URL = ""
 # to EXTRA_PROFILES, nothing else. Only accounts that exist and carry the
 # site's name and link: a dead or wrong URL here misleads the search engine.
 EXTRA_PROFILES = []
-SAME_AS = [FB_PAGE_URL, TG_CHANNEL_URL] + EXTRA_PROFILES
+# The Telegram channel is OUT of this list while it is paused (the owner,
+# 2026-11-13: tg_post.CHANNEL_PAUSED) - it posts nothing and still carries
+# the old name (SEO review 2026-12-12). When he resumes it, it comes back
+# here. The footer's link to it is a separate thing and is not touched.
+SAME_AS = [FB_PAGE_URL] + EXTRA_PROFILES
 # Web push (2026-09-27): the PUBLIC half of the VAPID key pair (base64url, 87
 # characters, starts with "B"). Public by design - every browser that
 # subscribes is handed it. The PRIVATE half is the GitHub secret

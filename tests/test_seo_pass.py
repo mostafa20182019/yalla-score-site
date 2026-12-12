@@ -172,7 +172,7 @@ ok("4a the home page has one H1 (screen-reader only - the match centre keeps its
    home.count("<h1") == 1 and '<h1 class="sr-only">' in home and "مباريات اليوم" in home)
 mt = io.open("site_src/templates/match.html", encoding="utf-8").read()
 ok("4b a match page's H1 is the query its title answers, not a bare «مباراة X وY»",
-   '<h1 class="page-h">{{ h1 }}</h1>' in mt and 'h1=title.split(" — ")[0]' in mp)
+   '<h1 class="page-h">{{ h1 }}</h1>' in mt and "h1=_h1," in mp and '_h1 = title.split(" — ")[0].removesuffix(_brand)' in mp)
 
 print(f"\n{len(fails)} FAILED: {fails}" if fails else "\nALL SEO-PASS TESTS PASSED")
 sys.exit(1 if fails else 0)

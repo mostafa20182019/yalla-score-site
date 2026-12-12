@@ -39,7 +39,8 @@ ok("2b the old host is still an allowed admin origin (admin pages keep working d
 ok("2c no stray old-host cache key in the Worker", "https://yallascore.site/" not in w)
 ok("3 links to the old host inside articles still count as ours",
    {"elgoon.com", "yallascore.site"} <= AP.OUR_HOSTS)
-ok("4 the old name stays a brand alias in the home schema", "يلا سكور" in BRAND_ALIASES and "الجون" in BRAND_ALIASES)
+# 2026-12-12 (SEO review, the owner's go): five weeks after the move the old name is no alias any more
+ok("4 the home schema carries the one name", "يلا سكور" not in BRAND_ALIASES and "الجون" in BRAND_ALIASES)
 
 rec = {"article_id": "1", "title": "توقع يلا سكور للقمة", "summary": "s",
        "body": '<p>اقرأ على <a href="https://yallascore.site/m/5">يلا سكور</a></p>',

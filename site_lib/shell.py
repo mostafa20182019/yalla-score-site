@@ -177,7 +177,12 @@ def head(title, desc, url, image=None, og_type="website", active="",
     ogw, ogh = _og_dims(img)
     # Tiny images (club crests ~95px on match/team pages) are below Facebook's
     # 200px minimum and look broken in Discover/Twitter cards → use the banner.
-    if ogw and ogw < 400:
+    # A crest or a player picture the Worker serves (/im/, /pi/ - the feed's
+    # images since 2026-12-09) is not a file of ours, so it has no size here
+    # and slipped past that check: 1,276 match pages shared a 68px crest as
+    # their preview (SEO review 2026-12-12).
+    _small = _our_host(img).startswith((SITE_BASE + "/im/", SITE_BASE + "/pi/"))
+    if (ogw and ogw < 400) or _small:
         img = OG_BANNER
         ogw, ogh = _og_dims(img)
     og_type_img = "png" if img.lower().split("?")[0].endswith(".png") else "jpeg"

@@ -119,8 +119,9 @@ if os.path.isdir(os.path.join(dist, "scorers")):
 import site_lib.config as CFG        # noqa: E402
 src = io.open("site_pages/home.py", encoding="utf-8").read() + io.open("site_pages/articles.py", encoding="utf-8").read()
 ck("16 one sameAs list for the home page and every article; a new profile is one line in config",
-   src.count('"sameAs": SAME_AS') == 2 and CFG.SAME_AS[:2] == [CFG.FB_PAGE_URL, CFG.TG_CHANNEL_URL]
-   and CFG.SAME_AS[2:] == CFG.EXTRA_PROFILES and all(u.startswith("https://") for u in CFG.SAME_AS))
+   src.count('"sameAs": SAME_AS') == 2 and CFG.SAME_AS[:1] == [CFG.FB_PAGE_URL]
+   and CFG.TG_CHANNEL_URL not in CFG.SAME_AS      # the paused channel is out (2026-12-12)
+   and CFG.SAME_AS[1:] == CFG.EXTRA_PROFILES and all(u.startswith("https://") for u in CFG.SAME_AS))
 
 # --- 2026-11-20: a link to an article that no longer exists loses its link, keeps its words
 from site_lib.articles import drop_dead_links          # noqa: E402

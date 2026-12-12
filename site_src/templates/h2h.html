@@ -111,7 +111,7 @@
   <a href="/team/{{ b_slug }}.html">{{ b }}</a>
   {% endif %}
   {% if league_slug %}
-  <a href="/standings/{{ league_slug }}.html">ترتيب {{ league_ar }}</a>
+  {% if has_table %}<a href="/standings/{{ league_slug }}.html">ترتيب {{ league_ar }}</a>{% endif %}
   <a href="/fixtures/{{ league_slug }}.html">جدول {{ league_ar }}</a>
   {% endif %}
 </nav>

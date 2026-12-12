@@ -15,9 +15,10 @@ from site_lib.today_strip import match_centre
 from site_lib.urls import match_url
 
 
-# the old name stays an alias through the move (rebrand 2026-11-04): the
-# Facebook page, the Telegram channel and every old link still say it
-BRAND_ALIASES = ["Elgoon", "elgoon", "elgoon.com", "الجون", "يلا سكور", "Yalla Score", "yallascore"]
+# ONE name (SEO review 2026-12-12, the owner's go): the old name was kept as
+# an alias through the move of 2026-11-04; five weeks on it only ties the
+# site to a name older sites own
+BRAND_ALIASES = ["Elgoon", "elgoon", "elgoon.com", "الجون"]
 
 
 HOME_TITLE = f"{SITE_NAME}: نتائج مباريات اليوم ومواعيدها وأخبار الكرة المصرية"

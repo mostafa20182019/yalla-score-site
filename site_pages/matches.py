@@ -327,6 +327,10 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
         _brand = f" | {SITE_NAME}"
         if title.endswith(f" — {comp}{_brand}") and len(title) - len(_brand) > 65:
             title = title[:-len(f" — {comp}{_brand}")] + _brand
+        # the H1 and the last crumb: the title without the competition AND
+        # without the brand («… | الجون» stayed in the H1 of every match whose
+        # long title lost its competition above - SEO review 2026-12-12)
+        _h1 = title.split(" — ")[0].removesuffix(_brand)
         _art = pick_match_article(_match_arts.get(str(mid)) or [], st)
         img = ensure_match_image(m, _art, st) if _art else None
         # a FINISHED match whose only piece is its preview kept the pre-match
@@ -423,7 +427,7 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
         # the story sits above the computed reading, which is what backs it
         # with numbers (_art picked above, with its image settled)
         article_block = (match_article_block(_art, m.get("competition") or "",
-                                             page_title=title.split(" — ")[0], status=st)
+                                             page_title=_h1, status=st)
                          if _art else "")
         # «قراءة قبل المباراة» (layer 1): how the two clubs arrive. No longer
         # SHOWN (user, 2026-10-31 - match.html); still computed because its
@@ -632,7 +636,7 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
         crumbs_ld = breadcrumb_ld([("الرئيسية", SITE_BASE + "/")]
                                   + ([(comp, SITE_BASE + comp_href)] if comp_href else [])
                                   + ([(round_label, SITE_BASE + round_href)] if round_href else [])
-                                  + [(title.split(" — ")[0], SITE_BASE + murl)])
+                                  + [(_h1, SITE_BASE + murl)])
         # «أضف للتقويم» (site_lib/cal.py, 2026-12-03): a coming match with a
         # kick-off time, in the reader's own calendar with this page's link.
         # The one-match file is written for the coming days only.
@@ -652,7 +656,7 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
             "match.html", page_head=Markup(page_head), comp=comp, comp_href=Markup(comp_href),
             round_href=Markup(round_href), round_label=round_label,
             h_ar=h_ar, a_ar=a_ar,
-            h1=title.split(" — ")[0],
+            h1=_h1,
             hero_row=Markup(hero_row), hero_tc=_hero_tc, kickoff_info=kickoff_info,
             shot_label="صورة النتيجة" if st == "FINISHED" else "صورة المباراة",
             pick_door=Markup(_pick_page(m.get("competition") or "", [m])) if st == "UPCOMING" else "", round_txt=Markup(_rd),

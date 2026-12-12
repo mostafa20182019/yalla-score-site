@@ -386,7 +386,9 @@ def fixture_mini(m, link=None):
         # away side (same bug as the record, 2026-09-16)
         mid = score_pill(m.get("home_score"), m.get("away_score"), "fx-sc sc-in")
     else:
-        mid = f'<span class="fx-time">{esc(m.get("koff_time") or "")}</span>'
+        # no hour yet (fetch_data leaves it empty until the league sets one): a dash, never a guessed time
+        mid = (f'<span class="fx-time">{esc(m["koff_time"])}</span>' if m.get("koff_time")
+               else '<span class="fx-time" title="لم تُحدَّد الساعة بعد">—</span>')
     # live in the rounds list (user 2026-11-15: «فيه مباريات فى الجولات بتكون
     # مباشر بس مبتظهرش انها مباشر»): a LIVE row says so when built, and a row
     # kicking off around today carries its names + day so LIVE_FX_JS can paint
