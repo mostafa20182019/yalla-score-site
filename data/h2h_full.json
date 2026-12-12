@@ -1,43 +1,452 @@
 {
-  "_why": "Hand-checked full meeting lists for the head-to-head RACE reel (h2h_race_reel.py --full), 2026-12-08, the owner: «تقدر تعمل مواجهاتهم كلها مع بعض». The 365scores feed keeps only ~15 games, so older meetings come from a public record cross-checked against news reports. Games from 2021-07 on are identical to data/h2h_history.json (the feed). `era` = the name the club played under then. Never claim more than the list holds.",
-  "pairs": {
-    "al-ahly-pyramids": {
-      "since_note": "بيراميدز هو نادي الأسيوطي سبورت بعد تغيير اسمه في 2018",
-      "sources": [
-        "https://www.theyscored.com/head-to-head/al-ahly-vs-pyramids (24 meetings since 2014, all but the 2019 cup game)",
-        "365scores head-to-head feed = data/h2h_history.json (every game from 2021-07-01)",
-        "youm7 / skynewsarabia 2019-08-17: Pyramids 1-0 Al Ahly, Egypt Cup round of 16 (missing from theyscored)",
-        "kooora / goal.com: 2018-19 league 2-1 and 1-0 to Pyramids; 2020-21 league 0-0 and 2-2",
-        "egypttelegraph: 2019-20 second round 0-0"
-      ],
-      "checked": "2026-12-08",
-      "games": [
-        {"date": "2014-10-27", "home": "بيراميدز", "away": "الأهلي", "hg": 0, "ag": 0, "comp": "الدوري المصري", "era": "الأسيوطي"},
-        {"date": "2015-04-14", "home": "الأهلي", "away": "بيراميدز", "hg": 5, "ag": 0, "comp": "الدوري المصري", "era": "الأسيوطي"},
-        {"date": "2017-12-06", "home": "الأهلي", "away": "بيراميدز", "hg": 1, "ag": 0, "comp": "الدوري المصري", "era": "الأسيوطي"},
-        {"date": "2018-02-16", "home": "بيراميدز", "away": "الأهلي", "hg": 0, "ag": 1, "comp": "الدوري المصري", "era": "الأسيوطي"},
-        {"date": "2019-01-04", "home": "بيراميدز", "away": "الأهلي", "hg": 2, "ag": 1, "comp": "الدوري المصري"},
-        {"date": "2019-04-18", "home": "الأهلي", "away": "بيراميدز", "hg": 0, "ag": 1, "comp": "الدوري المصري"},
-        {"date": "2019-08-17", "home": "الأهلي", "away": "بيراميدز", "hg": 0, "ag": 1, "comp": "كأس مصر"},
-        {"date": "2020-02-06", "home": "بيراميدز", "away": "الأهلي", "hg": 1, "ag": 2, "comp": "الدوري المصري"},
-        {"date": "2020-10-11", "home": "الأهلي", "away": "بيراميدز", "hg": 0, "ag": 0, "comp": "الدوري المصري"},
-        {"date": "2021-01-26", "home": "بيراميدز", "away": "الأهلي", "hg": 0, "ag": 0, "comp": "الدوري المصري"},
-        {"date": "2021-07-01", "home": "الأهلي", "away": "بيراميدز", "hg": 2, "ag": 2, "comp": "الدوري المصري"},
-        {"date": "2022-03-08", "home": "الأهلي", "away": "بيراميدز", "hg": 3, "ag": 0, "comp": "الدوري المصري"},
-        {"date": "2022-06-26", "home": "الأهلي", "away": "بيراميدز", "hg": 2, "ag": 1, "comp": "كأس مصر"},
-        {"date": "2022-07-16", "home": "بيراميدز", "away": "الأهلي", "hg": 2, "ag": 0, "comp": "الدوري المصري"},
-        {"date": "2023-01-02", "home": "الأهلي", "away": "بيراميدز", "hg": 3, "ag": 0, "comp": "الدوري المصري"},
-        {"date": "2023-04-10", "home": "الأهلي", "away": "بيراميدز", "hg": 2, "ag": 1, "comp": "كأس مصر", "note": "بعد الوقت الإضافي"},
-        {"date": "2023-05-05", "home": "بيراميدز", "away": "الأهلي", "hg": 0, "ag": 1, "comp": "كأس السوبر المصري", "note": "بعد الوقت الإضافي"},
-        {"date": "2023-07-23", "home": "بيراميدز", "away": "الأهلي", "hg": 3, "ag": 0, "comp": "الدوري المصري"},
-        {"date": "2024-07-12", "home": "الأهلي", "away": "بيراميدز", "hg": 3, "ag": 2, "comp": "الدوري المصري"},
-        {"date": "2024-07-22", "home": "بيراميدز", "away": "الأهلي", "hg": 0, "ag": 1, "comp": "الدوري المصري"},
-        {"date": "2025-01-26", "home": "الأهلي", "away": "بيراميدز", "hg": 2, "ag": 2, "comp": "الدوري المصري"},
-        {"date": "2025-04-12", "home": "بيراميدز", "away": "الأهلي", "hg": 1, "ag": 1, "comp": "الدوري المصري"},
-        {"date": "2025-08-30", "home": "الأهلي", "away": "بيراميدز", "hg": 0, "ag": 2, "comp": "الدوري المصري"},
-        {"date": "2026-04-27", "home": "بيراميدز", "away": "الأهلي", "hg": 3, "ag": 0, "comp": "الدوري المصري"},
-        {"date": "2026-11-23", "home": "الأهلي", "away": "بيراميدز", "hg": 0, "ag": 2, "comp": "الدوري المصري"}
-      ]
+ "_why": "Hand-checked full meeting lists for the head-to-head RACE reel (h2h_race_reel.py --full), 2026-12-08, the owner: «تقدر تعمل مواجهاتهم كلها مع بعض». The 365scores feed keeps only ~15 games, so older meetings come from a public record cross-checked against news reports. Games from 2021-07 on are identical to data/h2h_history.json (the feed). `era` = the name the club played under then. Never claim more than the list holds. 2026-12-12: the head-to-head PAGE reads this file too (site_lib.h2h.page_history), the owner: «صحيح، اربطه». A score here wins over the feed's for the same date.",
+ "pairs": {
+  "al-ahly-pyramids": {
+   "since_note": "بيراميدز هو نادي الأسيوطي سبورت بعد تغيير اسمه في 2018",
+   "sources": [
+    "https://www.theyscored.com/head-to-head/al-ahly-vs-pyramids (24 meetings since 2014, all but the 2019 cup game)",
+    "365scores head-to-head feed = data/h2h_history.json (every game from 2021-07-01)",
+    "youm7 / skynewsarabia 2019-08-17: Pyramids 1-0 Al Ahly, Egypt Cup round of 16 (missing from theyscored)",
+    "kooora / goal.com: 2018-19 league 2-1 and 1-0 to Pyramids; 2020-21 league 0-0 and 2-2",
+    "egypttelegraph: 2019-20 second round 0-0"
+   ],
+   "checked": "2026-12-08",
+   "games": [
+    {
+     "date": "2014-10-27",
+     "home": "بيراميدز",
+     "away": "الأهلي",
+     "hg": 0,
+     "ag": 0,
+     "comp": "الدوري المصري",
+     "era": "الأسيوطي"
+    },
+    {
+     "date": "2015-04-14",
+     "home": "الأهلي",
+     "away": "بيراميدز",
+     "hg": 5,
+     "ag": 0,
+     "comp": "الدوري المصري",
+     "era": "الأسيوطي"
+    },
+    {
+     "date": "2017-12-06",
+     "home": "الأهلي",
+     "away": "بيراميدز",
+     "hg": 1,
+     "ag": 0,
+     "comp": "الدوري المصري",
+     "era": "الأسيوطي"
+    },
+    {
+     "date": "2018-02-16",
+     "home": "بيراميدز",
+     "away": "الأهلي",
+     "hg": 0,
+     "ag": 1,
+     "comp": "الدوري المصري",
+     "era": "الأسيوطي"
+    },
+    {
+     "date": "2019-01-04",
+     "home": "بيراميدز",
+     "away": "الأهلي",
+     "hg": 2,
+     "ag": 1,
+     "comp": "الدوري المصري"
+    },
+    {
+     "date": "2019-04-18",
+     "home": "الأهلي",
+     "away": "بيراميدز",
+     "hg": 0,
+     "ag": 1,
+     "comp": "الدوري المصري"
+    },
+    {
+     "date": "2019-08-17",
+     "home": "الأهلي",
+     "away": "بيراميدز",
+     "hg": 0,
+     "ag": 1,
+     "comp": "كأس مصر"
+    },
+    {
+     "date": "2020-02-06",
+     "home": "بيراميدز",
+     "away": "الأهلي",
+     "hg": 1,
+     "ag": 2,
+     "comp": "الدوري المصري"
+    },
+    {
+     "date": "2020-10-11",
+     "home": "الأهلي",
+     "away": "بيراميدز",
+     "hg": 0,
+     "ag": 0,
+     "comp": "الدوري المصري"
+    },
+    {
+     "date": "2021-01-26",
+     "home": "بيراميدز",
+     "away": "الأهلي",
+     "hg": 0,
+     "ag": 0,
+     "comp": "الدوري المصري"
+    },
+    {
+     "date": "2021-07-01",
+     "home": "الأهلي",
+     "away": "بيراميدز",
+     "hg": 2,
+     "ag": 2,
+     "comp": "الدوري المصري"
+    },
+    {
+     "date": "2022-03-08",
+     "home": "الأهلي",
+     "away": "بيراميدز",
+     "hg": 3,
+     "ag": 0,
+     "comp": "الدوري المصري"
+    },
+    {
+     "date": "2022-06-26",
+     "home": "الأهلي",
+     "away": "بيراميدز",
+     "hg": 2,
+     "ag": 1,
+     "comp": "كأس مصر"
+    },
+    {
+     "date": "2022-07-16",
+     "home": "بيراميدز",
+     "away": "الأهلي",
+     "hg": 2,
+     "ag": 0,
+     "comp": "الدوري المصري"
+    },
+    {
+     "date": "2023-01-02",
+     "home": "الأهلي",
+     "away": "بيراميدز",
+     "hg": 3,
+     "ag": 0,
+     "comp": "الدوري المصري"
+    },
+    {
+     "date": "2023-04-10",
+     "home": "الأهلي",
+     "away": "بيراميدز",
+     "hg": 2,
+     "ag": 1,
+     "comp": "كأس مصر",
+     "note": "بعد الوقت الإضافي"
+    },
+    {
+     "date": "2023-05-05",
+     "home": "بيراميدز",
+     "away": "الأهلي",
+     "hg": 0,
+     "ag": 1,
+     "comp": "كأس السوبر المصري",
+     "note": "بعد الوقت الإضافي"
+    },
+    {
+     "date": "2023-07-23",
+     "home": "بيراميدز",
+     "away": "الأهلي",
+     "hg": 3,
+     "ag": 0,
+     "comp": "الدوري المصري"
+    },
+    {
+     "date": "2024-07-12",
+     "home": "الأهلي",
+     "away": "بيراميدز",
+     "hg": 3,
+     "ag": 2,
+     "comp": "الدوري المصري"
+    },
+    {
+     "date": "2024-07-22",
+     "home": "بيراميدز",
+     "away": "الأهلي",
+     "hg": 0,
+     "ag": 1,
+     "comp": "الدوري المصري"
+    },
+    {
+     "date": "2025-01-26",
+     "home": "الأهلي",
+     "away": "بيراميدز",
+     "hg": 2,
+     "ag": 2,
+     "comp": "الدوري المصري"
+    },
+    {
+     "date": "2025-04-12",
+     "home": "بيراميدز",
+     "away": "الأهلي",
+     "hg": 1,
+     "ag": 1,
+     "comp": "الدوري المصري"
+    },
+    {
+     "date": "2025-08-30",
+     "home": "الأهلي",
+     "away": "بيراميدز",
+     "hg": 0,
+     "ag": 2,
+     "comp": "الدوري المصري"
+    },
+    {
+     "date": "2026-04-27",
+     "home": "بيراميدز",
+     "away": "الأهلي",
+     "hg": 3,
+     "ag": 0,
+     "comp": "الدوري المصري"
+    },
+    {
+     "date": "2026-11-23",
+     "home": "الأهلي",
+     "away": "بيراميدز",
+     "hg": 0,
+     "ag": 2,
+     "comp": "الدوري المصري"
     }
+   ]
+  },
+  "zamalek-pyramids": {
+   "since_note": "بيراميدز هو نادي الأسيوطي سبورت بعد تغيير اسمه في 2018",
+   "sources": [
+    "https://www.theyscored.com/head-to-head/pyramids-vs-zamalek (24 official meetings since 2014 + one friendly, left out)",
+    "365scores head-to-head feed = data/h2h_history.json (every game from 2022-04-06)",
+    "dostor.org/5433501 (2026-02-25): 24 meetings, Zamalek 14, Pyramids 4, 6 draws, 5 settled on penalties - the list gives the same",
+    "vetogate.com/5640062 (2026-04-21): 25 meetings, four as Al Assiouty, 15 / 4 / 6 - the list gives the same",
+    "wikipedia 2019 Egypt Cup Final + kooora: Zamalek 3-0 Pyramids, 2019-09-08 (missing from theyscored)",
+    "youm7 + kooora 2023-11-08: 3-3 after extra time, Zamalek 4-3 on penalties",
+    "okaz + masrawy 2025-11-06: 0-0, Zamalek 5-4 on penalties (the feed saved the shoot-out count as the score)",
+    "masrawy 2014-12-14 (3-1), kooora 2017-12-30 (1-0), goal.com round 33 of 2017-18 (2-1); 2015-05-24 2-0 = theyscored only"
+   ],
+   "checked": "2026-12-12",
+   "games": [
+    {
+     "date": "2014-12-14",
+     "home": "بيراميدز",
+     "away": "الزمالك",
+     "hg": 1,
+     "ag": 3,
+     "comp": "الدوري المصري",
+     "era": "الأسيوطي"
+    },
+    {
+     "date": "2015-05-24",
+     "home": "الزمالك",
+     "away": "بيراميدز",
+     "hg": 2,
+     "ag": 0,
+     "comp": "الدوري المصري",
+     "era": "الأسيوطي"
+    },
+    {
+     "date": "2017-12-30",
+     "home": "بيراميدز",
+     "away": "الزمالك",
+     "hg": 0,
+     "ag": 1,
+     "comp": "الدوري المصري",
+     "era": "الأسيوطي"
+    },
+    {
+     "date": "2018-04-22",
+     "home": "الزمالك",
+     "away": "بيراميدز",
+     "hg": 2,
+     "ag": 1,
+     "comp": "الدوري المصري",
+     "era": "الأسيوطي"
+    },
+    {
+     "date": "2019-01-24",
+     "home": "الزمالك",
+     "away": "بيراميدز",
+     "hg": 3,
+     "ag": 3,
+     "comp": "الدوري المصري"
+    },
+    {
+     "date": "2019-04-23",
+     "home": "بيراميدز",
+     "away": "الزمالك",
+     "hg": 1,
+     "ag": 0,
+     "comp": "الدوري المصري"
+    },
+    {
+     "date": "2019-09-08",
+     "home": "الزمالك",
+     "away": "بيراميدز",
+     "hg": 3,
+     "ag": 0,
+     "comp": "كأس مصر - النهائي"
+    },
+    {
+     "date": "2019-12-12",
+     "home": "الزمالك",
+     "away": "بيراميدز",
+     "hg": 2,
+     "ag": 0,
+     "comp": "الدوري المصري"
+    },
+    {
+     "date": "2020-09-03",
+     "home": "بيراميدز",
+     "away": "الزمالك",
+     "hg": 0,
+     "ag": 2,
+     "comp": "الدوري المصري"
+    },
+    {
+     "date": "2020-12-17",
+     "home": "بيراميدز",
+     "away": "الزمالك",
+     "hg": 1,
+     "ag": 1,
+     "comp": "الدوري المصري"
+    },
+    {
+     "date": "2021-05-02",
+     "home": "الزمالك",
+     "away": "بيراميدز",
+     "hg": 1,
+     "ag": 1,
+     "comp": "الدوري المصري"
+    },
+    {
+     "date": "2022-04-06",
+     "home": "بيراميدز",
+     "away": "الزمالك",
+     "hg": 2,
+     "ag": 3,
+     "comp": "الدوري المصري"
+    },
+    {
+     "date": "2022-08-01",
+     "home": "الزمالك",
+     "away": "بيراميدز",
+     "hg": 3,
+     "ag": 0,
+     "comp": "الدوري المصري"
+    },
+    {
+     "date": "2022-12-11",
+     "home": "الزمالك",
+     "away": "بيراميدز",
+     "hg": 1,
+     "ag": 0,
+     "comp": "الدوري المصري"
+    },
+    {
+     "date": "2023-01-16",
+     "home": "الزمالك",
+     "away": "بيراميدز",
+     "hg": 1,
+     "ag": 1,
+     "comp": "كأس مصر - نصف النهائي"
+    },
+    {
+     "date": "2023-03-03",
+     "home": "بيراميدز",
+     "away": "الزمالك",
+     "hg": 0,
+     "ag": 0,
+     "comp": "الدوري المصري"
+    },
+    {
+     "date": "2023-09-21",
+     "home": "بيراميدز",
+     "away": "الزمالك",
+     "hg": 2,
+     "ag": 2,
+     "comp": "الدوري المصري"
+    },
+    {
+     "date": "2023-11-08",
+     "home": "الزمالك",
+     "away": "بيراميدز",
+     "hg": 3,
+     "ag": 3,
+     "comp": "كأس مصر - نصف النهائي"
+    },
+    {
+     "date": "2024-07-26",
+     "home": "الزمالك",
+     "away": "بيراميدز",
+     "hg": 1,
+     "ag": 1,
+     "comp": "الدوري المصري"
+    },
+    {
+     "date": "2024-10-20",
+     "home": "الزمالك",
+     "away": "بيراميدز",
+     "hg": 1,
+     "ag": 1,
+     "comp": "كأس السوبر المصري - نصف النهائي"
+    },
+    {
+     "date": "2025-01-31",
+     "home": "بيراميدز",
+     "away": "الزمالك",
+     "hg": 3,
+     "ag": 0,
+     "comp": "الدوري المصري"
+    },
+    {
+     "date": "2025-05-13",
+     "home": "الزمالك",
+     "away": "بيراميدز",
+     "hg": 0,
+     "ag": 1,
+     "comp": "الدوري المصري - المرحلة النهائية"
+    },
+    {
+     "date": "2025-06-05",
+     "home": "بيراميدز",
+     "away": "الزمالك",
+     "hg": 1,
+     "ag": 1,
+     "comp": "كأس مصر - النهائي"
+    },
+    {
+     "date": "2025-11-06",
+     "home": "الزمالك",
+     "away": "بيراميدز",
+     "hg": 0,
+     "ag": 0,
+     "comp": "كأس السوبر المصري - نصف النهائي"
+    },
+    {
+     "date": "2026-03-01",
+     "home": "بيراميدز",
+     "away": "الزمالك",
+     "hg": 0,
+     "ag": 1,
+     "comp": "الدوري المصري"
+    },
+    {
+     "date": "2026-04-23",
+     "home": "الزمالك",
+     "away": "بيراميدز",
+     "hg": 1,
+     "ag": 0,
+     "comp": "الدوري المصري - المرحلة النهائية"
+    }
+   ]
   }
+ }
 }

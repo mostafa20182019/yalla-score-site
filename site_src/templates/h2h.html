@@ -6,8 +6,15 @@
 <nav class="crumbs" aria-label="مسار الصفحة"><a href="/">الرئيسية</a> › مواجهات {{ a }} و{{ b }}</nav>
 <header class="club-hero h2h-hero">
   <div>
+    {% if is_full %}
+    <h1 class="page-h">تاريخ مواجهات {{ a }} و{{ b }}: {{ n_txt }} منذ {{ since_year }}</h1>
+    {% else %}
     <h1 class="page-h">تاريخ مواجهات {{ a }} و{{ b }}: نتائج آخر {{ n_txt }}</h1>
+    {% endif %}
     <p class="hintline">{{ lead }}</p>
+    {% if since_note %}
+    <p class="hintline h2h-era">{{ since_note }}</p>
+    {% endif %}
     <p class="hintline h2h-last"><b>آخر مباراة:</b> {{ last_txt }}</p>
   </div>
 </header>
@@ -52,7 +59,11 @@
     </li>
     {% endfor %}
   </ol>
+  {% if is_full %}
+  <p class="hintline h2h-src">البيانات: 365Scores، النتائج الرسمية. المباريات الأقدم من سجل راجعناه على تقارير الصحف. تُضاف كل مباراة جديدة بعد نهايتها.</p>
+  {% else %}
   <p class="hintline h2h-src">البيانات: 365Scores، النتائج الرسمية. تُضاف كل مباراة جديدة بعد نهايتها.</p>
+  {% endif %}
 </section>
 <section class="minfo">
   <h2>المواجهات حسب البطولة</h2>

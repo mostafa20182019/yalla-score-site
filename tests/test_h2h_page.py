@@ -211,6 +211,67 @@ ck("43 Trabzonspor's Conference League match is his match",
    _team_match(tz, {"home": "سيسكا - صوفيا", "away": "طرابزون سبور", "competition": "UEFA Conference League"})
    and not _team_match(tz, {"home": "x", "away": "طرابزون سبور", "competition": "Premier League"}))
 
+# the hand-checked full record under the feed (2026-12-12): searchers ask
+# «عبر التاريخ» / «من 2018» and the feed starts in 2022
+import datetime as _dt                                     # noqa: E402
+import importlib                                           # noqa: E402
+importlib.reload(H)                                        # the real loaders back
+ZP = next(p for p in H.PAIRS if p["slug"] == "zamalek-pyramids")
+Z, PY = "الزمالك", "بيراميدز"
+_feed = [{"id": 7, "date": "2025-11-06", "comp": "كأس السوبر المصري - نصف النهائي", "home": Z, "away": PY,
+          "hg": 5, "ag": 4, "status": "بعد ركلات الترجيح", "win": 1},
+         {"id": 9, "date": "2027-01-01", "comp": "الدوري المصري", "home": PY, "away": Z, "hg": 1, "ag": 0, "status": "انتهت"}]
+_full = {"games": [{"date": "2014-12-14", "home": PY, "away": Z, "hg": 1, "ag": 3, "comp": "الدوري المصري", "era": "الأسيوطي"},
+                   {"date": "2025-11-06", "home": Z, "away": PY, "hg": 0, "ag": 0, "comp": "كأس السوبر المصري - نصف النهائي"}]}
+H.load_history = lambda pair: _feed
+H.load_full = lambda pair: _full
+ph = H.page_history(ZP)
+ck("44 the full record joins the feed: older game, shared game, newer game",
+   [g["date"] for g in ph] == ["2014-12-14", "2025-11-06", "2027-01-01"], [g["date"] for g in ph])
+ck("45 a shared game keeps the feed's id and status and takes the checked score",
+   (ph[1]["id"], ph[1]["hg"], ph[1]["ag"], ph[1]["win"]) == (7, 0, 0, 1), ph[1])
+_g = H.meetings(ZP, ph, {})
+ck("46 the shoot-out game the feed saved 5-4 is shown at its real 0-0", [x for x in _g if x["date"] == "2025-11-06"]
+   and next(x for x in _g if x["date"] == "2025-11-06")["hg"] == 0)
+_n = H.notes_for(ZP, ph)
+ck("47 the old-name game says the name, the shoot-out says its winner",
+   _n["2014-12-14"]["note"] == "باسم الأسيوطي" and _n["2025-11-06"]["winner"] == Z, _n)
+H.load_full = lambda pair: {}
+ck("48 a pair with no full record reads the feed alone", H.page_history(ZP) is _feed)
+
+importlib.reload(H)
+_doc = json.load(io.open(os.path.join("data", "h2h_full.json"), encoding="utf-8"))["pairs"]
+_slugs = {p["slug"]: p for p in H.PAIRS}
+ck("49 every full record is keyed by a page slug", set(_doc) <= set(_slugs), sorted(set(_doc) - set(_slugs)))
+for _slug, _e in _doc.items():
+    _pair = _slugs.get(_slug)
+    if not _pair:
+        continue
+    _all = H.meetings(_pair, H.page_history(_pair), {})
+    _ds = sorted(_dt.date.fromisoformat(x["date"]) for x in _all)
+    ck(f"50 {_slug}: no game twice (two dates within 3 days = the feed and the record disagree on a day)",
+       all((b - a).days > 3 for a, b in zip(_ds, _ds[1:])), [str(d) for d in _ds])
+    ck(f"51 {_slug}: every checked game is on the page", len(_all) >= len(_e["games"]), (len(_all), len(_e["games"])))
+    ck(f"52 {_slug}: sources and the day it was checked are written", bool(_e.get("sources")) and bool(_e.get("checked")))
+_zp = [x for x in H.meetings(ZP, H.page_history(ZP), {}) if x["date"] <= "2026-04-23"]
+_t = H.tally(_zp, ZP, H.notes_for(ZP, H.page_history(ZP)))
+ck("53 Zamalek v Pyramids to April 2026: 26 games, 12 / 11 / 3, goals 38 and 23 (the count two newspapers printed)",
+   (len(_zp), _t["wins"][Z], _t["draws"], _t["wins"][PY], _t["goals"][Z], _t["goals"][PY]) == (26, 12, 11, 3, 38, 23),
+   (len(_zp), _t))
+
+H.PAIRS = [ZP]
+H.AUTO[:] = []
+out.clear()
+P.h2h_pages([], {}, [])
+zpage = out.get("h2h/zamalek-pyramids.html", "")
+ck("54 the full page: the H1 says the count and the first year",
+   "<h1 class=\"page-h\">تاريخ مواجهات الزمالك وبيراميدز: " in zpage and "مباراة منذ 2014</h1>" in zpage)
+ck("55 ... the lead says since December 2014", "منذ ديسمبر 2014 في كل البطولات." in zpage)
+ck("56 ... the old name is explained once and marked on its rows",
+   zpage.count("بيراميدز هو نادي الأسيوطي سبورت بعد تغيير اسمه في 2018.") == 1 and zpage.count("باسم الأسيوطي") >= 4)
+ck("57 ... the source line names the checked record", "المباريات الأقدم من سجل راجعناه على تقارير الصحف." in zpage)
+ck("58 ... and still no all-time claim", "عبر التاريخ" not in zpage and "على مر التاريخ" not in zpage)
+
 print()
 if fails:
     print(f"{len(fails)} FAILED: " + "; ".join(fails))

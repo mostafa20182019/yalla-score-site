@@ -41,7 +41,8 @@ def h2h_pages(articles, m_all, urls, fx_by_comp=None):
     written = 0
     for pair in H.all_pairs():
         a, b, slug = pair["a"], pair["b"], pair["slug"]
-        history = H.load_history(pair)
+        history = H.page_history(pair)
+        full = H.load_full(pair)       # the hand-checked older games, when the pair has them
         notes = H.notes_for(pair, history)
         games = H.meetings(pair, history, m_all)
         if len(games) < 4:
@@ -178,7 +179,9 @@ def h2h_pages(articles, m_all, urls, fx_by_comp=None):
             "h2h.html", page_head=Markup(page_head), crumbs_ld=Markup(crumbs_ld),
             a=a, b=b, a_slug=Markup(pair["a_slug"] or ""), b_slug=Markup(pair["b_slug"] or ""),
             crest_a=crest_img(ca, a), crest_b=crest_img(cb, b),
-            n_txt=games_n(n), since=H.ar_month_year(oldest["date"]), lead=lead, last_txt=last_txt,
+            n_txt=games_n(n), is_full=bool(full.get("games")), since_year=Markup(oldest["date"][:4]),
+            since_note=((full.get("since_note") or "").rstrip(".") + ".") if full.get("since_note") else "",
+            since=H.ar_month_year(oldest["date"]), lead=lead, last_txt=last_txt,
             wins_a=t["wins"][a], wins_b=t["wins"][b], draws=t["draws"],
             goals_txt=goals_txt, facts=facts, rows=rows, comps=comps,
             next_row=Markup(next_row), next_txt=next_txt, news=news,

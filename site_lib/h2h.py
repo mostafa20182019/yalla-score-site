@@ -14,8 +14,12 @@ Where the meetings come from, in this order:
                           awarded by decision (its goals are not counted), a
                           draw settled on penalties
 
+  data/h2h_full.json      a pair's hand-checked OLDER games (page_history,
+                          2026-12-12) - the page only, the owner reads the
+                          list before it goes in
+
 The page says how many meetings it holds and since when. It never claims an
-all-time record: the feed starts in 2022.
+all-time record: the feed starts in 2022, a checked record at its first game.
 
 Slugs are indexed URLs - never rename one. A new pair = one line in PAIRS
 and one run of h2h_history.py.
@@ -241,6 +245,40 @@ def load_history(pair):
     return list((_load("h2h_history.json").get(pair_key(pair["a"], pair["b"])) or {}).get("games") or [])
 
 
+def load_full(pair):
+    """The hand-checked full record of a pair (data/h2h_full.json, keyed by
+    the page slug), or {}."""
+    return _load("h2h_full.json").get(pair["slug"]) or {}
+
+
+def page_history(pair):
+    """The games the PAGE counts (2026-12-12, GSC: searchers ask «عبر التاريخ»,
+    «من 2018», and the feed starts in 2022): the saved feed, with the pair's
+    hand-checked full record under it when there is one.
+
+    A game both hold (same date) keeps the feed's id / status / stage and
+    takes the checked SCORE and sides - the feed once saved a shoot-out's
+    count as the result (2025-11-06). A game only the record holds joins with
+    no id. The feed's newer games stay as they are. Only the page reads this:
+    cards and reels keep load_history (their length is the feed's window)."""
+    history = load_history(pair)
+    full = load_full(pair).get("games") or []
+    if not full:
+        return history
+    by_date = {(g.get("date") or "")[:10]: g for g in history}
+    out, used = [], set()
+    for f in full:
+        d = (f.get("date") or "")[:10]
+        g = dict(by_date.get(d) or {"id": None, "date": d, "comp": f.get("comp") or "", "status": ""})
+        g.update({"home": f["home"], "away": f["away"], "hg": f["hg"], "ag": f["ag"]})
+        if f.get("era"):
+            g["era"] = f["era"]
+        out.append(g)
+        used.add(d)
+    out += [g for g in history if (g.get("date") or "")[:10] not in used]
+    return out
+
+
 def load_notes(pair):
     """{date: {note, played, winner}} for this pair, or {}."""
     return (_load("h2h_notes.json").get(pair_key(pair["a"], pair["b"])) or {}).get("games") or {}
@@ -258,6 +296,9 @@ def notes_for(pair, history):
         elif _PENS in st and g.get("win") in (1, 2):
             w = ar_team(g.get("home") if g["win"] == 1 else g.get("away"))
             out[d] = {"note": f"{w} بالترجيح", "winner": w}
+        elif g.get("era"):
+            # the full record: the name the club played under then
+            out[d] = {"note": f"باسم {g['era']}"}
     out.update(load_notes(pair))
     return out
 
