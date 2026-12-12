@@ -1197,7 +1197,11 @@ def match_highlights(rows, matches, archive, today=None):
              f"النتيجة: {h} {m['home_score']} - {m['away_score']} {a}",
              f"{comp_label(comp)}."],
             f"{SITE}/m/{mid}#mp-video", f"شاهد {'الملخص' if rank else 'الأهداف'} على الجون",
-            [_club_tag(h), _club_tag(a), comp_tag(comp)], competition=comp, video=v.get("vid"))))
+            [_club_tag(h), _club_tag(a), comp_tag(comp)], competition=comp, video=v.get("vid"),
+            # what the post's IMAGE is drawn from (fb_post.highlight_image)
+            card={"home": h, "away": a, "score": [int(m["home_score"]), int(m["away_score"])], "what": what,
+                  "round": m.get("round"), "kickoff": m.get("kickoff"), "koff_time": m.get("koff_time"),
+                  "home_badge": m.get("home_badge"), "away_badge": m.get("away_badge")})))
     out.sort(key=lambda x: x[:2])         # a club of ours first, then the newest video
     return [ev for _, _, ev in out]
 

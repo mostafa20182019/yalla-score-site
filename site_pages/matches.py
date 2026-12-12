@@ -329,6 +329,12 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
             title = title[:-len(f" — {comp}{_brand}")] + _brand
         _art = pick_match_article(_match_arts.get(str(mid)) or [], st)
         img = ensure_match_image(m, _art, st) if _art else None
+        # a FINISHED match whose only piece is its preview kept the pre-match
+        # card as the link image: kick-off time and «×» under a «ملخص المباراة»
+        # post read as a match still to come (2026-12-12, الاتحاد × الأهلي).
+        # The result image below (og_card.match) takes its place.
+        if img and st == "FINISHED" and "/matchup-" in img and img.endswith("-preview.jpg"):
+            img = None
         # THE MATCH'S OWN PREVIEW IMAGE (og_card.match, 2026-12-03): the 95px
         # crest below is too small for a link preview, so every match link
         # without an article showed the site's banner. Drawn for the matches

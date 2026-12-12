@@ -42,6 +42,7 @@ app MUST be published (Live): posts made while the app is in Development mode
 are visible to the app's admins only (see FB_AUTOPOST_RUNBOOK.md).
 """
 import datetime
+import io
 from zoneinfo import ZoneInfo
 import json
 import os
@@ -1600,6 +1601,39 @@ def highlights_on():
     return (os.environ.get("FB_HIGHLIGHTS", "") or "").strip().lower() == "on"
 
 
+def highlight_image(ev):
+    """The post's picture (user, 2026-12-12: «البوست نزل من غير صورة، عايز معاه
+    صورة عشان يجذب المشاهد» - a text post with a link gets no preview from
+    the Graph): OUR result card of the match (matchup_card.render - crests,
+    score, competition) headed «ملخص المباراة», with a play button drawn
+    above it. Never the rights holder's thumbnail. JPEG bytes."""
+    import tempfile
+    import matchup_card as MC
+    from PIL import Image, ImageDraw
+    from site_lib.names import comp_label
+    c, comp = ev["card"], ev.get("competition")
+    fd, path = tempfile.mkstemp(suffix=".jpg")
+    os.close(fd)
+    try:
+        MC.render(c["home"], c["away"], path, comp=comp, comp_label=comp_label(comp),
+                  round_label=(f"الجولة {c['round']}" if c.get("round") else ""),
+                  when=MC.when_ar(c.get("kickoff"), c.get("koff_time")), score=tuple(c["score"]),
+                  top_label=f"{c['what']} المباراة", home_badge=c.get("home_badge"), away_badge=c.get("away_badge"))
+        img = Image.open(path).convert("RGB")
+        d = ImageDraw.Draw(img)
+        cx, cy, r = img.width // 2, 82, 40                  # the play button, above the heading
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(255, 255, 255))
+        d.polygon([(cx - 12, cy - 19), (cx - 12, cy + 19), (cx + 20, cy)], fill=(13, 71, 161))
+        buf = io.BytesIO()
+        img.save(buf, "JPEG", quality=90, optimize=True)
+        return buf.getvalue()
+    finally:
+        try:
+            os.remove(path)
+        except OSError:
+            pass
+
+
 def highlights_full():
     return sum(len(store.posted_since(k, _day_start())) for k in HL_KINDS) >= HL_DAILY_MAX
 
@@ -1672,6 +1706,12 @@ def post_event(token, ev):
             import traceback
             where = traceback.extract_tb(e.__traceback__)[-1]
             print(f"{ev['kind']} {ev['ref']}: card failed ({e} at {os.path.basename(where.filename)}:{where.lineno}) - posting the text")
+    # «ملخص المباراة»: our result card with the play button, the text as its caption
+    if ev.get("kind") in HL_KINDS and ev.get("card"):
+        try:
+            return post_photo(token, highlight_image(ev), ev["text"])
+        except Exception as e:  # noqa: BLE001
+            print(f"{ev['kind']} {ev['ref']}: card failed ({e}) - posting the text")
     # «أرقام قبل / بعد المباراة» as a CARD (facts_card.py, 2026-11-26)
     if ev.get("kind") in FACTS_KINDS and ev.get("card"):
         try:

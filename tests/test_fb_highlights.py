@@ -126,6 +126,20 @@ ck("20 and then nothing is left", _sent == ["1", "2"], _sent)
 os.environ.pop("FB_HIGHLIGHTS", None)
 os.environ.pop("FB_EVENTS", None)
 
+# the post is a PICTURE post: our result card, the text as its caption
+import importlib                                           # noqa: E402
+FP2 = importlib.reload(FP)
+_ph = []
+FP2.post_photo = lambda token, img, caption: _ph.append((img[:3], caption)) or "ph1"
+FP2.post_text = lambda token, message: "txt1"
+pid = FP2.post_event("t", e1)
+ck("21 it goes out as a photo (a JPEG of ours) with the post text as the caption",
+   pid == "ph1" and _ph and _ph[0][0] == b"\xff\xd8\xff" and _ph[0][1] == e1["text"], pid)
+ck("22 the card is drawn from the event alone: clubs, score, what it is",
+   e1["card"]["home"] == "غزل المحلة" and e1["card"]["score"] == [1, 2] and e1["card"]["what"] == "ملخص")
+FP2.highlight_image = lambda ev: (_ for _ in ()).throw(RuntimeError("no font"))
+ck("23 a card that cannot be drawn falls back to the text post", FP2.post_event("t", e1) == "txt1")
+
 for wf in ("fb-post.yml", "publish.yml"):
     y = io.open(os.path.join(".github", "workflows", wf), encoding="utf-8").read()
     ck(f"16 {wf} hands the switch to the run", "FB_HIGHLIGHTS: ${{ vars.FB_HIGHLIGHTS }}" in y)
