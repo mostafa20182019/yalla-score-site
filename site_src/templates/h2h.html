@@ -18,6 +18,11 @@
     <p class="hintline h2h-last"><b>آخر مباراة:</b> {{ last_txt }}</p>
   </div>
 </header>
+{# pass the page on (2026-12-13): the block the match page has - no page of
+   this kind had a share button #}
+<div class="a-act">
+  <a class="share-btn" href="{{ share_href }}" target="_blank" rel="noopener" data-share-title="{{ share_title }}" data-share-url="{{ share_url }}">مشاركة ↗</a>
+</div>
 <section class="minfo">
   <h2>حصيلة {{ a }} و{{ b }} منذ {{ since }}</h2>
   <div class="h2h-tally">
@@ -65,6 +70,20 @@
   <p class="hintline h2h-src">البيانات: 365Scores، النتائج الرسمية. تُضاف كل مباراة جديدة بعد نهايتها.</p>
   {% endif %}
 </section>
+{% if friendlies %}
+<section class="minfo">
+  <h2>مباريات ودية بين {{ a }} و{{ b }}</h2>
+  <p class="hintline">المباريات الودية لا تدخل في الأرقام أعلاه.</p>
+  <ol class="h2h-list">
+    {% for g in friendlies %}
+    <li class="h2h-g">
+      <span class="h2h-d"><time datetime="{{ g.iso }}">{{ g.date }}</time> · مباراة ودية</span>
+      <span class="h2h-r"><b class="h2h-n">{{ g.home }}</b>{{ g.pill }}<b class="h2h-n">{{ g.away }}</b></span>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endif %}
 <section class="minfo">
   <h2>المواجهات حسب البطولة</h2>
   <div class="h2h-tw">
@@ -102,6 +121,24 @@
   {% endfor %}
 </section>
 {{ faq_ld }}
+{# the other head-to-head pages of each club (2026-12-13): no page of this
+   kind linked another one #}
+{% if others_a %}
+<nav class="club-chips" aria-label="مواجهات أخرى لفريق {{ a }}">
+  <span>مواجهات {{ a }} مع:</span>
+  {% for o in others_a %}
+  <a href="{{ o.href }}">{{ o.name }}</a>
+  {% endfor %}
+</nav>
+{% endif %}
+{% if others_b %}
+<nav class="club-chips" aria-label="مواجهات أخرى لفريق {{ b }}">
+  <span>مواجهات {{ b }} مع:</span>
+  {% for o in others_b %}
+  <a href="{{ o.href }}">{{ o.name }}</a>
+  {% endfor %}
+</nav>
+{% endif %}
 <nav class="club-chips" aria-label="صفحات متصلة">
   <span>للمتابعة:</span>
   {% if a_slug %}

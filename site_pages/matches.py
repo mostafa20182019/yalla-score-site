@@ -454,7 +454,7 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
             _pre_weight += len(_PF.for_match(m).get("lines") or [])
         # «آخر المواجهات» as rows (2026-12-03): the pair's last meetings before
         # this match, each linked to its page; the pair's /h2h page under them
-        _h2p = _H2H.pair_of_match(m.get("home"), m.get("away"))
+        _h2p = _H2H.pair_of_match(m.get("home"), m.get("away"), m.get("competition"))
         _meet = _PF.meet_block_html(m, m_all, (f'/h2h/{_h2p["slug"]}.html', _H2H.link_label(_h2p)) if _h2p else None)
         _det = match_details_for(md_idx, m)
         # «قراءة المباراة» - the summary goes ABOVE the evidence

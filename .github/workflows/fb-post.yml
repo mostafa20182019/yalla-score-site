@@ -148,6 +148,8 @@ jobs:
           # «نتيجة الجولة» (story_social.round_result, 2026-12-03) prints until this one is "on"
           FB_ROUND: ${{ vars.FB_ROUND }}
           FB_MONTH: ${{ vars.FB_MONTH }}
+          # the head-to-head post links the pair's /h2h page once this one is "on" (2026-12-13)
+          FB_H2H_PAGE: ${{ vars.FB_H2H_PAGE }}
           # «ملخص المباراة» (story_events.KIND_HL, 2026-12-12) prints until this one is "on"
           FB_HIGHLIGHTS: ${{ vars.FB_HIGHLIGHTS }}
           FB_SCENARIO_CARD: ${{ vars.FB_SCENARIO_CARD }}

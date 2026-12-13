@@ -814,7 +814,15 @@ def h2h_text(m, r, when=""):
             import h2h_card as HC
             lines.append(f"🗓️ آخر فوز لـ{shown[name]}: {HC.ar_date(r['last'][name])}")
     # predictions are off since 2026-10-25: the link promises what the page holds
-    lines += [f"{comp_label(m.get('competition'))} · آخر المواجهات وتفاصيل المباراة: {SITE}/m/{m.get('match_id')}",
+    # the pair's own page when it has one (SEO review 2026-12-12: /h2h is the
+    # page that takes search clicks and no post sent a reader to it). New
+    # wording, so behind the repo variable FB_H2H_PAGE until the owner reads it.
+    _pg = None
+    if (os.environ.get("FB_H2H_PAGE", "") or "").strip().lower() == "on":
+        from site_lib import h2h as _HH
+        _pg = _HH.pair_of_match(m.get("home"), m.get("away"), m.get("competition"))
+    lines += [f"{comp_label(m.get('competition'))} · تاريخ المواجهات كاملًا: {SITE}/h2h/{_pg['slug']}" if _pg else
+              f"{comp_label(m.get('competition'))} · آخر المواجهات وتفاصيل المباراة: {SITE}/m/{m.get('match_id')}",
               " ".join(("#الجون", _tag(shown[h]), _tag(shown[a])))]
     return "\n".join(lines)
 

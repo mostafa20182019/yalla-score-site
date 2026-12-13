@@ -30,7 +30,7 @@ import os
 
 from site_lib.arabic import _AR_MONTHS
 from site_lib.config import DATA
-from site_lib.names import ar_team, comp_label
+from site_lib.names import ar_team, ar_team_in, comp_label
 
 # `game` = any 365scores game id between the two (the feed is asked by game).
 PAIRS = [
@@ -127,6 +127,18 @@ def _feed_games(entry):
             for g in entry.get("games") or [] if g.get("home") in ("a", "b")]
 
 
+def _comp_of_games(entry):
+    """Our key of the LEAGUE most of a feed entry's games were played in, or None."""
+    from site_lib.competitions import COMP_SLUG
+    back = {comp_label(k): k for k in COMP_SLUG}
+    seen = {}
+    for g in entry.get("games") or []:
+        k = back.get((g.get("comp") or "").split(" - ")[0].strip())
+        if k:
+            seen[k] = seen.get(k, 0) + 1
+    return max(seen, key=seen.get) if seen else None
+
+
 def set_auto_pairs(fx_by_comp, feed=None, pages=None):
     """Fill AUTO from the head-to-head feed. Returns how many pairs."""
     from site_lib.clubs import TEAM_PAGES
@@ -152,7 +164,12 @@ def set_auto_pairs(fx_by_comp, feed=None, pages=None):
     for key in sorted(feed):
         e = feed[key]
         ra, rb = e.get("a") or "", e.get("b") or ""
-        comp = comp_of.get(pair_key(ra, rb))
+        # the competition: our fixtures, else what the feed run wrote down, else
+        # the league most of the saved games were played in. Fixtures alone
+        # dropped a page the day its last meeting of the season left them -
+        # /h2h/al-ettifaq-al-hilal-saudi went 404 that way (2026-12-13), and an
+        # indexed address must not disappear.
+        comp = comp_of.get(pair_key(ra, rb)) or e.get("comp") or _comp_of_games(e)
         if not comp:
             continue
         played = [g for g in _feed_games(e) if g.get("hg") is not None and g.get("ag") is not None and g.get("date")]
@@ -162,7 +179,23 @@ def set_auto_pairs(fx_by_comp, feed=None, pages=None):
         if not pa or not pb or pa is pb:
             continue
         a, b = ar_team(ra), ar_team(rb)
-        if answers(a) > 1 or answers(b) > 1 or pair_key(a, b) in have:
+        bare_a, bare_b, country = a, b, None
+        if answers(a) > 1 or answers(b) > 1:
+            # a name two clubs share («الأهلي» is Cairo and Jeddah): the pair
+            # was refused outright until 2026-12-13, which left the most
+            # searched club with two pages. It is let in when the country
+            # is certain: the coming match's competition says it, EVERY
+            # domestic game the feed holds under this key is that
+            # country's (one of the other country = two clubs under one
+            # key, refused), and only those games are counted.
+            country = _country(comp)
+            if not country or any(_marks(g.get("comp")) not in (country, None) for g in played):
+                continue
+            played = [g for g in played if _marks(g.get("comp")) == country]
+            if len(played) < MIN_MEETINGS:
+                continue
+            a, b = ar_team_in(ra, comp), ar_team_in(rb, comp)
+        if pair_key(a, b) in have:
             continue
         (s1, n1), (s2, n2) = sorted(((pa["slug"], a), (pb["slug"], b)))
         slug = f"{s1}-{s2}"
@@ -171,9 +204,59 @@ def set_auto_pairs(fx_by_comp, feed=None, pages=None):
         slugs.add(slug)
         have.add(pair_key(a, b))
         out.append({"slug": slug, "a": n1, "b": n2, "a_slug": s1, "b_slug": s2,
-                    "league": comp, "auto": True, "feed_key": key})
+                    "league": comp, "auto": True, "feed_key": key}
+                   | ({"country": country,
+                       "alias": {k: v for k, v in ((bare_a, a), (bare_b, b)) if k != v}} if country else {}))
     AUTO[:] = out
     return len(out)
+
+
+# ---- a name two clubs share ---------------------------------------------
+# The country of a competition of ours, and of a game in the feed (its
+# Arabic competition name). None = neither: a friendly, a continental cup.
+_MARKS = {"eg": ("المصري", "مصر"), "sa": ("السعود", "الملك", "خادم الحرمين")}
+
+
+def _country(comp):
+    c = comp or ""
+    return "eg" if c.startswith("Egypt") else "sa" if c.startswith("Saudi") else None
+
+
+def _marks(feed_comp):
+    hit = [k for k, words in _MARKS.items() if any(w in (feed_comp or "") for w in words)]
+    return hit[0] if len(hit) == 1 else None
+
+
+def _side(pair, raw):
+    """A side's name as THIS pair writes it («الأهلي السعودي» in a Saudi pair)."""
+    nm = ar_team(raw)
+    return (pair.get("alias") or {}).get(nm, nm)
+
+
+# a friendly is listed, never counted (the owner's rule for the full records,
+# 2026-12-12; «كم مرة فاز» counted two summer friendlies in the Clasico)
+_FRIENDLY = "الودية"
+
+
+def is_friendly(g):
+    return _FRIENDLY in (g.get("comp") or "")
+
+
+def others(pair, side, live=None):
+    """[(the other club, slug)] - the other head-to-head pages of one side of
+    this pair (`side` = 'a' / 'b'), those in `live` when it is given."""
+    slug, name = pair.get(side + "_slug"), pair[side]
+    out = []
+    for p in all_pairs():
+        if p["slug"] == pair["slug"] or (live is not None and p["slug"] not in live):
+            continue
+        if slug:
+            hit = "a" if p.get("a_slug") == slug else "b" if p.get("b_slug") == slug else None
+        else:
+            hit = None if p["league"] != pair["league"] else "a" if p["a"] == name else "b" if p["b"] == name else None
+        if hit:
+            out.append((p["b" if hit == "a" else "a"], p["slug"]))
+    return out
 
 
 # how the feed says a game ended (h2h_history.py keeps its words)
@@ -201,10 +284,11 @@ def pairs_for_league(comp):
     return [p for p in all_pairs() if p["league"] == comp]
 
 
-def pair_of_match(home, away):
-    """The pair these two sides make, or None."""
+def pair_of_match(home, away, comp=None):
+    """The pair these two sides make, or None. `comp` (our competition key)
+    tells a shared name's two clubs apart."""
     for p in all_pairs():
-        if is_pair(p, home, away):
+        if is_pair(p, home, away, comp):
             return p
     return None
 
@@ -241,7 +325,10 @@ def _load(name):
 def load_history(pair):
     """[{id, date, comp, home, away, hg, ag}] saved from the feed, or []."""
     if pair.get("feed_key"):              # an auto pair: its games are in the coming-matches feed
-        return _feed_games(_load("h2h_feed.json").get(pair["feed_key"]) or {})
+        games = _feed_games(_load("h2h_feed.json").get(pair["feed_key"]) or {})
+        if pair.get("country"):          # a shared name: that country's games only
+            games = [g for g in games if _marks(g.get("comp")) == pair["country"]]
+        return games
     return list((_load("h2h_history.json").get(pair_key(pair["a"], pair["b"])) or {}).get("games") or [])
 
 
@@ -294,7 +381,7 @@ def notes_for(pair, history):
         if _AWARDED in st:
             out[d] = {"note": "قرار إداري", "played": False}
         elif _PENS in st and g.get("win") in (1, 2):
-            w = ar_team(g.get("home") if g["win"] == 1 else g.get("away"))
+            w = _side(pair, g.get("home") if g["win"] == 1 else g.get("away"))
             out[d] = {"note": f"{w} بالترجيح", "winner": w}
         elif g.get("era"):
             # the full record: the name the club played under then
@@ -303,11 +390,17 @@ def notes_for(pair, history):
     return out
 
 
-def is_pair(pair, home, away):
-    return {ar_team(home), ar_team(away)} == {pair["a"], pair["b"]}
+def is_pair(pair, home, away, comp=None):
+    """Are these two sides this pair? With `comp` (a match of ours) a shared
+    name is read in that competition - a Saudi «الأهلي» is never the Cairo
+    pair's. Without it (a game of the pair's own saved feed) the pair's own
+    reading of the name stands."""
+    if comp:
+        return {ar_team_in(home, comp), ar_team_in(away, comp)} == {pair["a"], pair["b"]}
+    return {_side(pair, home), _side(pair, away)} == {pair["a"], pair["b"]}
 
 
-def meetings(pair, history, m_all):
+def meetings(pair, history, m_all, friendlies=None):
     """Every played meeting, newest first: the saved feed plus our own
     finished matches the file does not hold (matched by id, then by date).
     Each game: {id, date, comp, home, away, hg, ag, ours} - `ours` is the
@@ -315,7 +408,7 @@ def meetings(pair, history, m_all):
     out, ids, dates = [], set(), set()
     ours = {}
     for m in (m_all or {}).values():
-        if is_pair(pair, m.get("home"), m.get("away")) and m.get("match_id"):
+        if is_pair(pair, m.get("home"), m.get("away"), m.get("competition")) and m.get("match_id"):
             ours[str(m["match_id"])] = m
     for g in history:
         if g.get("hg") is None or g.get("ag") is None or not g.get("date"):
@@ -329,12 +422,17 @@ def meetings(pair, history, m_all):
             # rather than shown wrong
             continue
         gid = str(g.get("id") or "")
-        out.append({"id": gid, "date": g["date"][:10], "comp": g.get("comp") or "",
-                    "home": ar_team(g.get("home")), "away": ar_team(g.get("away")),
-                    "hg": int(g["hg"]), "ag": int(g["ag"]),
-                    "ours": gid if gid in ours else None})
+        row = {"id": gid, "date": g["date"][:10], "comp": g.get("comp") or "",
+               "home": _side(pair, g.get("home")), "away": _side(pair, g.get("away")),
+               "hg": int(g["hg"]), "ag": int(g["ag"]),
+               "ours": gid if gid in ours else None}
         ids.add(gid)
         dates.add(g["date"][:10])
+        if is_friendly(g):                # listed apart, never in the count
+            if friendlies is not None:
+                friendlies.append(row)
+            continue
+        out.append(row)
     for mid, m in ours.items():
         if (m.get("status") or "").upper() != "FINISHED":
             continue
@@ -344,7 +442,8 @@ def meetings(pair, history, m_all):
         if mid in ids or d in dates or not d:
             continue
         out.append({"id": mid, "date": d, "comp": comp_label(m.get("competition")),
-                    "home": ar_team(m.get("home")), "away": ar_team(m.get("away")),
+                    "home": ar_team_in(m.get("home"), m.get("competition")),
+                    "away": ar_team_in(m.get("away"), m.get("competition")),
                     "hg": int(m["home_score"]), "ag": int(m["away_score"]), "ours": mid})
     out.sort(key=lambda g: g["date"], reverse=True)
     return out
@@ -442,7 +541,7 @@ def next_meeting(pair, m_all, today, fx_by_comp=None):
             for m in r.get("matches") or []:
                 pool.setdefault(m.get("match_id"), m)
     up = [m for m in pool.values()
-          if is_pair(pair, m.get("home"), m.get("away"))
+          if is_pair(pair, m.get("home"), m.get("away"), m.get("competition"))
           and (m.get("status") or "").upper() in ("UPCOMING", "LIVE")
           and (m.get("kickoff") or "") >= today]
     return min(up, key=lambda m: m.get("kickoff") or "") if up else None

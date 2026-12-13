@@ -12,7 +12,9 @@ from site_lib.config import DIST, REF_TODAY, SITE_BASE, SITE_NAME
 from site_lib.crests import local_crest
 from site_lib.dates import art_reltime, day_month
 from site_lib.matchdata import score_pill
-from site_lib.names import _team_news, ar_team, comp_label
+from urllib.parse import quote as _quote
+
+from site_lib.names import _team_news, ar_team, ar_team_in, comp_label
 from site_lib.render import Markup, render
 from site_lib.shell import foot, head, thumb_url, write
 from site_lib.stats import _cnt
@@ -34,20 +36,31 @@ def h2h_pages(articles, m_all, urls, fx_by_comp=None):
             if m.get("competition") != league:
                 continue
             for side in ("home", "away"):
-                if ar_team(m.get(side)) == club and m.get(side + "_badge"):
+                if ar_team_in(m.get(side), league) == club and m.get(side + "_badge"):
                     return m[side + "_badge"]          # the feed url; local_crest() at use
         return ""
 
     written = 0
+    # every pair's games first: a page links the OTHER pages of its two clubs,
+    # and only the ones that are written (2026-12-13). A friendly is listed
+    # apart and not counted; a page that stood on four games WITH its
+    # friendlies keeps its address (an indexed URL never disappears).
+    ready = {}
+    for pair in H.all_pairs():
+        history = H.page_history(pair)
+        fr = []
+        games = H.meetings(pair, history, m_all, friendlies=fr)
+        if not games or len(games) + len(fr) < 4:
+            print(f"  ! h2h {pair['slug']}: only {len(games)} meeting(s) on record - no page")
+            continue
+        ready[pair["slug"]] = (history, games, fr)
     for pair in H.all_pairs():
         a, b, slug = pair["a"], pair["b"], pair["slug"]
-        history = H.page_history(pair)
+        if slug not in ready:
+            continue
+        history, games, friendlies = ready[slug]
         full = H.load_full(pair)       # the hand-checked older games, when the pair has them
         notes = H.notes_for(pair, history)
-        games = H.meetings(pair, history, m_all)
-        if len(games) < 4:
-            print(f"  ! h2h {slug}: only {len(games)} meeting(s) on record - no page")
-            continue
         n = len(games)
         t = H.tally(games, pair, notes)
         last, oldest = games[0], games[-1]
@@ -109,7 +122,8 @@ def h2h_pages(articles, m_all, urls, fx_by_comp=None):
         if nxt:
             next_row = match_row(nxt, show_time=True, show_comp=True, show_date=True,
                                  link=match_url(nxt) if nxt.get("match_id") in m_all else None)
-            next_txt = (f"{ar_team(nxt.get('home'))} ضد {ar_team(nxt.get('away'))} "
+            next_txt = (f"{ar_team_in(nxt.get('home'), nxt.get('competition'))} ضد "
+                        f"{ar_team_in(nxt.get('away'), nxt.get('competition'))} "
                         f"يوم {day_month(nxt.get('kickoff'), weekday=True)}"
                         + (f" الساعة {nxt.get('koff_time')} بتوقيت القاهرة" if nxt.get("koff_time") else "")
                         + f" في {comp_label(nxt.get('competition'))}.")
@@ -187,6 +201,14 @@ def h2h_pages(articles, m_all, urls, fx_by_comp=None):
             next_row=Markup(next_row), next_txt=next_txt, news=news,
             faq=[{"q": q, "a": ans} for q, ans in faq], faq_ld=Markup(faq_ld),
             league_slug=Markup(lslug or ""), league_ar=comp_label(pair["league"]),
+            friendlies=[{"date": H.ar_date(g["date"]), "iso": Markup(g["date"]), "home": g["home"], "away": g["away"],
+                         "pill": Markup(score_pill(g["hg"], g["ag"], "h2h-sc"))}
+                        for g in sorted(friendlies, key=lambda g: g["date"], reverse=True)],
+            others_a=[{"name": o, "href": Markup(f"/h2h/{s}.html")} for o, s in H.others(pair, "a", ready)[:12]],
+            others_b=[{"name": o, "href": Markup(f"/h2h/{s}.html")} for o, s in H.others(pair, "b", ready)[:12]],
+            share_title=title.split(" | ")[0],
+            share_href=Markup("https://wa.me/?text=" + _quote(f"{title.split(' | ')[0]} {SITE_BASE}/h2h/{slug}")),
+            share_url=Markup(f"{SITE_BASE}/h2h/{slug}"),
             # a cup has rounds, no table: its /standings link was a 404 (2026-12-12)
             has_table=bool(lslug) and os.path.exists(os.path.join(DIST, "standings", f"{lslug}.html")),
             page_foot=Markup(foot())))
