@@ -52,6 +52,11 @@
   {{ assists }}
 </section>
 {% endif %}
+{% if card %}
+<figure class="og-fig">
+  <img src="{{ card }}" alt="{{ card_alt }}" width="1200" height="630" loading="lazy" decoding="async">
+</figure>
+{% endif %}
 {{ reading }}
 {% if also %}
 <p class="hintline">شاهد أيضًا: {% for link in also %}{% if not loop.first %} · {% endif %}{{ link }}{% endfor %}</p>

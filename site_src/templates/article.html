@@ -12,7 +12,13 @@
   <p class="a-meta"><a class="a-by" href="/editors.html">{{ byline }}</a></p>
   {% if img %}
   <figure class="a-fig">
+    {# a phone gets the 640px copy (media/thumbs, ~35 KB against ~170 KB):
+       the photo is the page's largest paint (site review 2026-12-13, item
+       20). Wider screens, og:image and the RSS keep the 1600px file. #}
+    <picture>
+    {% if img_sm %}<source media="(max-width:640px)" srcset="{{ img_sm }}">{% endif %}
     <img class="a-img" src="{{ img }}" alt="{{ img_alt }}"{% if img_w %} width="{{ img_w }}" height="{{ img_h }}"{% endif %} loading="eager" fetchpriority="high">
+    </picture>
     {% if credit %}
     <figcaption class="a-credit">{{ credit }}</figcaption>
     {% endif %}
@@ -30,7 +36,7 @@
      phone's own share sheet where there is one. #}
   <div class="a-act">
     {% if lead %}
-    <button class="follow-btn" type="button" data-slug="{{ lead.slug }}" data-name="{{ lead.name }}" aria-pressed="false" hidden></button>
+    <button class="follow-btn" type="button" data-slug="{{ lead.slug }}" data-name="{{ lead.name }}" aria-pressed="false" hidden>⭐ تابع {{ lead.name }}</button>
     {% endif %}
     <a class="share-btn" href="{{ share_href }}" target="_blank" rel="noopener" data-share-title="{{ title }}" data-share-url="{{ share_url }}">مشاركة ↗</a>
   </div>

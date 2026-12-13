@@ -114,6 +114,11 @@
   </div>
 </section>
 {% endif %}
+{% if card %}
+<figure class="og-fig">
+  <img src="{{ card }}" alt="{{ card_alt }}" width="1200" height="630" loading="lazy" decoding="async">
+</figure>
+{% endif %}
 <section class="minfo faq">
   <h2>أسئلة شائعة عن مواجهات {{ a }} و{{ b }}</h2>
   {% for f in faq %}

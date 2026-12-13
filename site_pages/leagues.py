@@ -177,10 +177,15 @@ def league_pages(_bycomp, _preds, as_by_comp, as_ok, forms, matches, sc_by_comp,
                         og_card.shared_ranks([r.get("goals") for r in sc[:5]]), sc[:5])],
                     "هدف", season, "تحديث " + " ".join(fmt_day(REF_TODAY).split()[1:]),
                     os.path.join(DIST, "og", "scorers", f"{slug}.jpg"), head="الترتيب · اللاعب")
+            # versioned by the top five's goals, and shown on the page too
+            # (site review 2026-12-13, item 22 - same reasons as /h2h)
+            _sc_card = (f"/og/scorers/{slug}.jpg?v=" + "-".join(str(r.get("goals") or 0) for r in sc[:5])) if _og else ""
+            _sc_alt = (f"بطاقة ترتيب هدافي {label} {season}: "
+                       + "، ".join(f"{r.get('name')} {r.get('goals')}" for r in sc[:3])) if _og else ""
             page_head = Markup(head(f"هداف {label} {season} — ترتيب الهدافين وصناع الأهداف | {SITE_NAME}",
                                     scorers_desc(label, season, sc),
                                     SITE_BASE + sc_url, active="leagues",
-                                    image=f"{SITE_BASE}/og/scorers/{slug}.jpg" if _og else None))
+                                    image=(SITE_BASE + _sc_card) if _og else None))
             scorers = scorers_list(sc, "أهداف", comp) if sc else ""
             assists = scorers_list(asst, "صناعة", comp) if asst else ""
             # a list of ten names is not a page; the reading is what makes it
@@ -211,6 +216,7 @@ def league_pages(_bycomp, _preds, as_by_comp, as_ok, forms, matches, sc_by_comp,
                 _also.append(f'<a href="/fixtures/{slug}.html">جدول مباريات {esc(label)}</a>')
             _html = render(
                 "scorers.html", page_head=page_head, label=label, season=season,
+                card=Markup(_sc_card), card_alt=_sc_alt,
                 # the one hub page that had no BreadcrumbList (SEO review 2026-11-19)
                 crumbs_ld=Markup(breadcrumb_ld([("الرئيسية", SITE_BASE + "/"),
                                                 ("البطولات", SITE_BASE + "/leagues.html"),

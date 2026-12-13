@@ -177,7 +177,11 @@ if os.path.isdir(dist):
     sm = "".join(rd(p) for p in glob.glob(os.path.join(dist, "sitemap*.xml")))
     listed = set(re.findall(r"/player/(\d+)", sm))
     thin = [os.path.basename(p) for p in pages if os.path.basename(p)[:-5] not in listed and 'content="noindex"' not in rd(p)]
-    ck("a page out of the sitemap is not indexed", not thin, str(thin[:3]))
+    # 2026-12-13 (SEO review item 21): the sitemap names FEWER pages than are
+    # indexable (players.in_sitemap). A page left out of it is either not
+    # indexed, or indexable with at least MIN_APPS of his matches.
+    thin = [t for t in thin if rd(dist, "player", t).count('class="pl-w"') < PL.MIN_APPS]
+    ck("an indexable page out of the sitemap still lists MIN_APPS of his matches", not thin, str(thin[:3]))
     fat = [i for i in list(listed)[:60] if 'id="pl-nums"' not in rd(dist, "player", i + ".html") or 'content="noindex"' in rd(dist, "player", i + ".html")]
     thin = [i for i in list(listed)[:60] if rd(dist, "player", i + ".html").count('class="pl-w"') < PL.MIN_APPS]
     ck("a page in the sitemap lists at least MIN_APPS of his matches", listed and not thin, str(thin[:3]))

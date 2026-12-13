@@ -179,8 +179,13 @@ def h2h_pages(articles, m_all, urls, fx_by_comp=None):
         import og_card
         _og = og_card.h2h(a, b, n, H.ar_month_year(oldest["date"]), t["wins"][a], t["draws"],
                           t["wins"][b], _ua, _ub, os.path.join(DIST, "og", "h2h", f"{slug}.jpg"))
+        # the card's address carries the tally: Facebook and WhatsApp keep a
+        # picture by its address, so an unversioned card showed old numbers.
+        # The same card is shown ON the page (site review 2026-12-13, item
+        # 22): a picture only in og:image is not in Google's image search.
+        _card = f"/og/h2h/{slug}.jpg?v={t['wins'][a]}-{t['draws']}-{t['wins'][b]}-{n}" if _og else ""
         page_head = head(title, desc, SITE_BASE + url,
-                         image=f"{SITE_BASE}/og/h2h/{slug}.jpg" if _og else None)
+                         image=(SITE_BASE + _card) if _og else None)
         crumbs_ld = breadcrumb_ld([("الرئيسية", SITE_BASE + "/"),
                                    (f"مواجهات {a} و{b}", SITE_BASE + url)])
 
@@ -192,6 +197,8 @@ def h2h_pages(articles, m_all, urls, fx_by_comp=None):
         write(f"h2h/{slug}.html", render(
             "h2h.html", page_head=Markup(page_head), crumbs_ld=Markup(crumbs_ld),
             a=a, b=b, a_slug=Markup(pair["a_slug"] or ""), b_slug=Markup(pair["b_slug"] or ""),
+            card=Markup(_card), card_alt=(f"بطاقة حصيلة مواجهات {a} و{b} في {games_n(n)}: انتصارات {a} {t['wins'][a]}، "
+                                          f"انتصارات {b} {t['wins'][b]}، التعادلات {t['draws']}"),
             crest_a=crest_img(ca, a), crest_b=crest_img(cb, b),
             n_txt=games_n(n), is_full=bool(full.get("games")), since_year=Markup(oldest["date"][:4]),
             since_note=((full.get("since_note") or "").rstrip(".") + ".") if full.get("since_note") else "",

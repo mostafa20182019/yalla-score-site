@@ -11,7 +11,7 @@
     {{ position }}
     {# «تابع فريقك» (2026-11-19): [hidden] until FOLLOW_JS finds storage it can
        use - a dead button is worse than none. The choice stays in the browser. #}
-    <button id="followBtn" class="follow-btn" type="button" data-slug="{{ slug }}" data-name="{{ name }}" aria-pressed="false" hidden></button>
+    <button id="followBtn" class="follow-btn" type="button" data-slug="{{ slug }}" data-name="{{ name }}" aria-pressed="false" hidden>⭐ تابع {{ name }}</button>
     {# the season as one image (2026-12-03): [hidden] until SHOT_JS runs #}
     {% if season_shot %}<button type="button" class="share-btn shot-m" data-shot="c" data-club="{{ season_shot }}" hidden>موسم {{ name }} في صورة</button>{% endif %}
     <div id="followNote" class="follow-note" hidden>

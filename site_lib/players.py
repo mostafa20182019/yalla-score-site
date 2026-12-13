@@ -32,6 +32,16 @@ from site_lib.squad_stats import MIN_RATED, _our_side
 from site_lib.squads import POSITION, load as _squads, team_id
 
 MIN_APPS = 5
+# The SITEMAP names fewer pages than are indexable (site review 2026-12-13,
+# item 21): 2,048 of its 4,201 addresses were player pages, 1,152 of them
+# «وسجّل دون أهداف». A page stays indexable and linked from the squad; the
+# sitemap names it when the player is of a curated club, has scored, or has
+# played SITEMAP_APPS matches - the same cut the match pages got 09-20.
+SITEMAP_APPS = 10
+
+
+def in_sitemap(tp, r):
+    return bool(not tp.get("page_only") or r.get("goals") or (r.get("apps") or 0) >= SITEMAP_APPS)
 MATES = 12              # players of the same position linked at the foot of the page
 _WRITTEN = {}            # athlete id -> the club slug whose page was written first
 
@@ -234,7 +244,7 @@ def write_pages(tp, league_ar, season, team, club_matches, md_idx, m_all, urls):
         nxt = {"opp": vs(coming[0]), "day": fmt_day(str(coming[0].get("kickoff"))[:10]),
                "time": str(coming[0].get("koff_time") or ""), "comp": comp_label(coming[0].get("competition")),
                "url": link(coming[0])}
-    out, indexed = {}, 0
+    out, indexed, listed = {}, 0, 0
     for p in ps:
         if not claim(p["id"], tp["slug"]):
             continue
@@ -302,13 +312,15 @@ def write_pages(tp, league_ar, season, team, club_matches, md_idx, m_all, urls):
             goals=goals, log=log, rec=rec if rec["n"] >= 3 else None, p_apps=p_apps, p_goals=p_goals,
             squad_n=len(ps), tables=tables, say=say, nxt=nxt, mates=mates, page_foot=Markup(foot()))
         if has_nums and r["apps"] >= MIN_APPS:
-            urls.append(url)
-            _LASTMOD[url] = REF_TODAY
+            if in_sitemap(tp, r):
+                urls.append(url)
+                _LASTMOD[url] = REF_TODAY
+                listed += 1
             indexed += 1
         else:
             html = noindex(html)
         write(f"player/{p['id']}.html", html)
         if name_n[p["name"]] == 1:
             out[p["name"]] = url
-    print(f"  + /player: {tp['name']} - {len(out)} page(s), {indexed} indexed, numbers from {used} match(es)")
+    print(f"  + /player: {tp['name']} - {len(out)} page(s), {indexed} indexed, {listed} in the sitemap, numbers from {used} match(es)")
     return out

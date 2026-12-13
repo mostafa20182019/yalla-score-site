@@ -14,7 +14,7 @@
    article's own block; FOLLOW_JS is on every page #}
 <div class="a-act mp-act">
   {% if lead %}
-  <button class="follow-btn" type="button" data-slug="{{ lead.slug }}" data-name="{{ lead.name }}" aria-pressed="false" hidden></button>
+  <button class="follow-btn" type="button" data-slug="{{ lead.slug }}" data-name="{{ lead.name }}" aria-pressed="false" hidden>⭐ تابع {{ lead.name }}</button>
   {% endif %}
   <a class="share-btn" href="{{ share_href }}" target="_blank" rel="noopener" data-share-title="{{ h1 }}" data-share-url="{{ share_url }}">مشاركة ↗</a>
   {# the match as ONE image (2026-12-03): drawn by SHOT_JS from the row above;

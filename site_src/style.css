@@ -11,6 +11,30 @@
    empty pill, and the daynav needed an inline-style workaround for the same
    reason). One rule closes the whole class of bug. */
 [hidden]{display:none!important}
+/* Controls the script reveals keep their PLACE from the first paint, so
+   nothing under them moves when they appear (site review 2026-12-13, item
+   19: the day bar, the filters, the follow button and the picture button
+   pushed the page down). Only where scripts run: html.js is set in <head>.
+   The day's own heading is hidden there too - the day bar carries it. */
+.js .daynav[hidden],.js .dn-quick[hidden],.js .mfilters[hidden]{display:flex!important;visibility:hidden}
+.js #days .day-h{display:none}
+.js .share-btn.shot-m[hidden]{display:inline-flex!important;visibility:hidden}
+.js .follow-btn[hidden]{display:inline-block!important;visibility:hidden}
+/* the star the script adds to a match row is 30px high and a row without
+   it was 26: the row's first line is 30 from the start */
+.js #days .mlist>.mrow{grid-template-rows:minmax(30px,auto)}
+/* the standings / scorers / assists tabs */
+.js .st-tabs .ltabs[hidden]{display:flex!important;visibility:hidden}
+/* a league heading in the day list: the script adds a fold arrow at its end;
+   its 36px are held from the first paint, or a long league name wrapped to a
+   second line when the arrow arrived and every row under it moved */
+.js #days .comp-h:not(:has(.comp-fold))::after{content:"";flex:none;width:36px;height:36px}
+/* a chart's picture button is moved by the script to the heading above the
+   chart: until then it is not drawn in the chart's own row, and the heading
+   already holds its place */
+.shot-on :is(h1,h2,h3,h4) + .sc-list .sc-hd .comp-shot{display:none}
+.shot-on :is(h1,h2,h3,h4):has(+ .sc-list .sc-hd .comp-shot){display:flex;align-items:center;justify-content:space-between;gap:8px}
+.shot-on :is(h1,h2,h3,h4):has(+ .sc-list .sc-hd .comp-shot)::after{content:"";flex:none;width:74px;height:26px}
 /* overflow-x:HIDDEN on body made body a scroll container, so position:sticky on
    .site-head and .daynav resolved against it and never stuck (site-check
    2026-11-05). `clip` cuts the overflow without creating a scroll container. */
@@ -88,6 +112,10 @@ a{color:inherit}
 .a-meta{color:var(--muted);font-weight:700;font-size:.85rem;border-bottom:1px solid #e2e8f0;padding-bottom:12px}
 .a-tnote{font-weight:600;opacity:.85}
 .a-fig{margin:14px 0}
+/* the page's own card (the tally of a pair, a league's scorers), shown on
+   the page so image search has a picture for it (2026-12-13) */
+.og-fig{margin:16px auto;max-width:640px}
+.og-fig img{display:block;width:100%;height:auto;border-radius:14px}
 /* the article picture is shown WHOLE, never cropped (user, 2026-11-11: «عشان تظهر كلها
    لما ادخل على الخبر» - a full-width box capped at 400px sliced every 16:9 hero on a
    desktop). Its own proportions; on a wide screen at most 540px high, centred. A

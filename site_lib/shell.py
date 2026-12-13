@@ -256,6 +256,7 @@ def head(title, desc, url, image=None, og_type="website", active="",
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(c){{c.add('js');try{{var v=document.createElement('canvas');if(v.getContext&&v.toBlob)c.add('shot-on')}}catch(e){{}}}})(document.documentElement.classList)</script>
 <script>{_DARK.HEAD_JS}</script>
 <script>try{{window.__livePromise=fetch('/live.json?b='+Math.floor(Date.now()/1e4),{{cache:'no-store'}})}}catch(e){{}}</script>
 <title>{esc(title)}</title>

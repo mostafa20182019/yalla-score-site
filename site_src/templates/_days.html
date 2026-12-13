@@ -8,13 +8,25 @@
    lists every day the feed holds, and MATCHES_JS fetches the others from
    /matches/d/<date> on demand (daylist.inline_days / write_day_fragments).
    A caller that passes no all_days gets every day inline, as before. #}
+{# the day MATCHES_JS shows first: today, else the first day after it, else
+   the last one. Until 2026-12-13 every inlined day was painted, then the
+   script hid four of them: the page jumped (CLS 0.88 on a mid phone, site
+   review item 19). The rule below hides them from the first paint - only
+   where scripts run (html.js), so a reader without them keeps every day. #}
+{% set sd = namespace(k="", h="") %}
+{% for k in (all_days if all_days is defined else []) %}{% if not sd.k and k >= today %}{% set sd.k = k %}{% endif %}{% endfor %}
+{% if not sd.k and all_days is defined and all_days %}{% set sd.k = all_days[-1] %}{% endif %}
+{% for d in days %}{% if d.day == sd.k %}{% set sd.h = d.heading %}{% endif %}{% endfor %}
+{% if sd.h %}
+<style>.js #days>.day:not([data-day="{{ sd.k }}"]){display:none}</style>
+{% endif %}
 <div id="daynav" class="daynav" hidden>
   <button type="button" id="prevDay" class="dn-arrow" aria-label="اليوم السابق">‹</button>
   {# the label opens the phone's own date picker (2026-12-03, item 32 of the
      rival-sites review): reaching Saturday took a tap a day. The input is
      bounded to the days the feed holds; MATCHES_JS steps to the nearest day
      that has matches when the chosen one has none. #}
-  <button type="button" id="dayLabel" class="dn-label" aria-label="اختر يومًا" aria-haspopup="dialog"></button>
+  <button type="button" id="dayLabel" class="dn-label" aria-label="اختر يومًا" aria-haspopup="dialog">{{ sd.h }}</button>
   <input type="date" id="dayPick" class="dn-pick" tabindex="-1" aria-hidden="true">
   <button type="button" id="nextDay" class="dn-arrow" aria-label="اليوم التالي">›</button>
 </div>

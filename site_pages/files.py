@@ -116,6 +116,19 @@ def robots_sitemap_ads(articles, urls):
     # clubs. The address in robots.txt and in Search Console stays
     # /sitemap.xml. Every URL is in exactly one file; indexnow.sitemap_text()
     # reads the index and its files back as one text.
+    # THE IMAGE SITEMAP (site review 2026-12-13, item 22): a page that an
+    # article of ours is published on names that article's photo - our own
+    # file under /media, never an SVG placeholder, never the site banner.
+    # The newest article of a page wins (a match's report over its preview).
+    def _pk(u):
+        return u[:-5] if u.endswith(".html") else u
+    page_img = {}
+    for a in articles:
+        _im = str(a.get("image_url") or "")
+        _pu = article_url(a)
+        _pu = _pu[len(SITE_BASE):] if _pu.startswith(SITE_BASE) else _pu
+        if "/media/" in _im and _im.lower().split("?")[0].endswith((".jpg", ".jpeg", ".png", ".webp")):
+            page_img.setdefault(_pk(_pu), _im if _im.startswith("http") else SITE_BASE + _im)
     parts = {k: [] for k, _ in SITEMAP_PARTS}
     for u in urls:
         lm = _LASTMOD.get(u)
@@ -127,11 +140,15 @@ def robots_sitemap_ads(articles, urls):
     for k, _ in SITEMAP_PARTS:
         if not parts[k]:
             continue
+        _has_img = any(_pk(u) in page_img for u, _ in parts[k])
         sm = ['<?xml version="1.0" encoding="UTF-8"?>',
-              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'
+              + (' xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"' if _has_img else "") + '>']
         for u, lm in parts[k]:
             sm.append(f"  <url><loc>{esc(SITE_BASE + u)}</loc>"
-                      + (f"<lastmod>{esc(lm)}</lastmod>" if lm else "") + "</url>")
+                      + (f"<lastmod>{esc(lm)}</lastmod>" if lm else "")
+                      + (f"<image:image><image:loc>{esc(page_img[_pk(u)])}</image:loc></image:image>" if _pk(u) in page_img else "")
+                      + "</url>")
         sm.append("</urlset>")
         write(f"sitemap-{k}.xml", "\n".join(sm))
         newest = max((lm for _, lm in parts[k] if lm), default="")
