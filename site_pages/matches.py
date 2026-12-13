@@ -694,7 +694,9 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
             games_js=Markup(LT_GAMES_JS if 'class="lt-n"' in table else ""),
             # SportsEvent is back (2026-12-03) - only with the match's real ground
             # AND the ground's line on the page (show_info), never for a duplicate
-            crumbs_ld=Markup(crumbs_ld + (_VN.event_ld(m, _ven, h_ar, a_ar, comp, desc, SITE_BASE + murl[:-5])
+            crumbs_ld=Markup(crumbs_ld + (_VN.event_ld(m, _ven, h_ar, a_ar, comp, desc, SITE_BASE + murl[:-5],
+                                                       image=img,
+                                                       comp_url=(SITE_BASE + comp_href[:-5]) if comp_href else None)
                                           if st != "FINISHED" and mid not in canon_of else "")),
             page_foot=Markup(foot()))
         # lastmod must be TRUE or absent (SEO review 2026-11-18: 317 match

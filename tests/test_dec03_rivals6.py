@@ -136,6 +136,14 @@ ck("the markup: SportsEvent with the ground, its country and the Cairo kick-off"
    '"SportsEvent"' in ld and "استاد القاهرة" in ld and '"addressCountry": "EG"' in ld.replace('":"', '": "') and "2026-12-10T20:00:00+02:00" in ld and "<b>" not in ld)
 ck("a ground without its country: a line on the page, NO markup", VN.for_match(m2)["n"] == "استاد الدفاع الجوي" and VN.event_ld(m2, VN.for_match(m2), "a", "b", "c", "d", "u") == "")
 ck("no ground: no markup", VN.event_ld(m1, None, "a", "b", "c", "d", "u") == "")
+_ld2 = VN.event_ld(dict(m1, kickoff="2026-12-10", koff_time="20:00"), VN.for_match(m1), "الأهلي", "الزمالك", "الدوري المصري", "d",
+                   "https://elgoon.com/m/1", image="https://elgoon.com/og/m/x.jpg", comp_url="https://elgoon.com/standings/egypt")
+ck("GSC 2026-12-13: endDate two hours on, both teams as performer, the image, the organizer's url, no made-up offers",
+   '"endDate": "2026-12-10T22:00:00+02:00"' in _ld2.replace('":"', '": "') and '"performer"' in _ld2
+   and "og/m/x.jpg" in _ld2 and "standings/egypt" in _ld2 and '"offers"' not in _ld2)
+ck("a league ground whose country is not the league's: no markup (Rizespor «SI»)",
+   VN.event_ld(dict(m1, competition="Turkish Super Lig"), {"n": "x", "cc": "SI"}, "a", "b", "c", "d", "u") == ""
+   and VN.event_ld(dict(m1, competition="Turkish Super Lig"), {"n": "x", "cc": "TR"}, "a", "b", "c", "d", "u") != "")
 ck("a postponed match says so", "EventPostponed" in VN.event_ld(dict(m1, status="POSTPONED"), VN.for_match(m1), "a", "b", "c", "d", "u"))
 
 dist = "dist"
