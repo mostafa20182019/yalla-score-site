@@ -158,6 +158,21 @@ tpl = io.open(os.path.join("site_src", "templates", "h2h.html"), encoding="utf-8
 ck("23 the page has a share button, the friendlies' own list and the two clubs' other pages",
    'class="share-btn"' in tpl and "{% if friendlies %}" in tpl and "{% if others_a %}" in tpl and "{% if others_b %}" in tpl)
 
+# 13 - the full Al Ahly v Zamalek record (the owner read the draft, 2026-12-13)
+import importlib                                           # noqa: E402
+
+importlib.reload(H)
+az = next(x for x in H.PAIRS if x["slug"] == "al-ahly-zamalek")
+hist = H.page_history(az)
+old = [x for x in H.meetings(az, hist, {}) if x["date"] <= "2026-10-11"]
+tt = H.tally(old, az, H.notes_for(az, hist))
+ck("24 Al Ahly v Zamalek from 1997-98 to October 2026: 81 games, 42 / 25 / 14, four awarded, goals 124 and 71 without them",
+   (len(old), old[-1]["date"], tt["wins"]["الأهلي"], tt["draws"], tt["wins"]["الزمالك"], tt["awarded"], tt["goals"]["الأهلي"], tt["goals"]["الزمالك"])
+   == (81, "1997-12-12", 42, 25, 14, 4, 124, 71), str((len(old), tt)))
+nn = H.notes_for(az, hist)
+ck("25 the six shoot-outs name their winner and stay draws",
+   sorted(d for d, v in nn.items() if v.get("winner")) == ["2003-08-28", "2014-09-14", "2017-02-10", "2020-02-20", "2024-09-27", "2024-10-24"])
+
 print()
 if fails:
     print(f"{len(fails)} FAILED: " + "; ".join(fails))

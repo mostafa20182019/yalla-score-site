@@ -133,6 +133,9 @@ P.DIST = tmp
 P.write = lambda path, html: out.__setitem__(path, html)
 P.REF_TODAY = "2026-11-13"
 H.load_history = lambda pair: HIST
+# the fixture pair has a hand-checked full record since 2026-12-13: these checks
+# read the feed alone (the record has its own checks, 43 onwards)
+H.load_full = lambda pair: {}
 H.load_notes = lambda pair: NOTES
 urls = []
 P.h2h_pages([], M_ALL, urls)
