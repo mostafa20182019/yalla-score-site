@@ -264,6 +264,8 @@ def validate(rec, updating=False, brief=None):
         # the standing rule: no credit, no use. Only our own placeholders are
         # exempt, and they are the last resort anyway.
         bad.append("image_url without image_credit (only our placeholders are exempt)")
+    if not updating:
+        bad += image_repeat_problems(rec)
     for u in rec.get("embeds") or []:
         # an embed must be an https post URL on X / Instagram / Facebook - the
         # club's own announcement, not a guess (the prompts say official only)
@@ -324,6 +326,51 @@ PLACEHOLDER_MARKS = ("ph-pitch", "ph-ball")
 TEAM_PHOTOS_JSON = os.path.join(HERE, "data", "team_photos.json")
 
 
+CARD_REPEAT_N = 10      # the last non-match articles an identity card is checked against
+
+
+def _is_card(e):
+    return str((e or {}).get("subject") or "").startswith("شعار")
+
+
+def _recent_images(articles, n=CARD_REPEAT_N):
+    rows = [a for a in articles or [] if not a.get("match_id") and a.get("kind") not in ("preview", "report")]
+    rows.sort(key=lambda a: int(a.get("article_id") or a.get("id") or 0))
+    return {str(a.get("image_url") or "").rsplit("/", 1)[-1] for a in rows[-n:]}
+
+
+def image_repeat_problems(rec, articles=None, registry_path=TEAM_PHOTOS_JSON):
+    """The club's identity card again (design review 2026-12-12: 34 of the
+    last 60 news pieces carried a crest card, the same one four times in
+    ten for الأهلي, while its folder held eleven photos of the ground and
+    the stands). Refused when: the piece is not a match piece, its image
+    is a «شعار» card of the registry, one of the last CARD_REPEAT_N
+    non-match articles used the same file, and the club's folder has a
+    photo with no person in it that none of them used. A photo of a person
+    is never offered here: who may illustrate a story is the designer's call."""
+    if rec.get("match_id") or rec.get("kind") in ("preview", "report"):
+        return []
+    name = str(rec.get("image_url") or "").rsplit("/", 1)[-1]
+    try:
+        with open(registry_path, encoding="utf-8") as f:
+            photos = json.load(f).get("photos") or []
+    except (OSError, ValueError):
+        return []
+    me = next((e for e in photos if e.get("file") == name), None)
+    if not _is_card(me):
+        return []
+    used = _recent_images(b.load("articles.json") if articles is None else articles)
+    if name not in used:
+        return []
+    free = sorted(e["file"] for e in photos if e.get("slug") == me.get("slug") and e.get("file")
+                  and not e.get("is_person") and not _is_card(e) and e["file"] not in used)
+    if not free:
+        return []
+    return [f"the image {name} is the club's identity card and one of the last {CARD_REPEAT_N} news pieces "
+            f"already used it - take a photo of the club from its folder (data/team_photos.json, credit "
+            f"verbatim): {', '.join(free[:6])}"]
+
+
 def club_image_fallback(rec, clubs, registry_path=TEAM_PHOTOS_JSON):
     """A curated club's story never ships with the placeholder (2026-10-18:
     article 848, Barcelona's Kounde/Garcia announcement, went out on
@@ -346,9 +393,18 @@ def club_image_fallback(rec, clubs, registry_path=TEAM_PHOTOS_JSON):
             photos = json.load(f).get("photos") or []
     except (OSError, ValueError):
         return rec
+    try:
+        used = _recent_images(b.load("articles.json"))
+    except Exception:                                       # noqa: BLE001
+        used = set()
     for slug in clubs:
-        pool = sorted((e for e in photos if e.get("slug") == slug and e.get("file")
-                       and str(e.get("subject") or "").startswith("شعار")), key=lambda e: e["file"])
+        # a photo of the club with no person in it that the last pieces did
+        # not use comes first (2026-12-13); the «شعار» card when there is none
+        pool = sorted((e for e in photos if e.get("slug") == slug and e.get("file") and not e.get("is_person")
+                       and not _is_card(e) and e["file"] not in used), key=lambda e: e["file"])
+        if not pool:
+            pool = sorted((e for e in photos if e.get("slug") == slug and e.get("file") and _is_card(e)),
+                          key=lambda e: e["file"])
         if not pool:
             pool = sorted((e for e in photos if e.get("slug") == slug and e.get("file") and not e.get("is_person")),
                           key=lambda e: e["file"])

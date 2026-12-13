@@ -40,7 +40,7 @@ NEWS = {
 BRIEF_R = {"kind": "report", "match": {"match_id": 1, "home": "برشلونة", "away": "أستون فيلا", "score": "3-0"}}
 REPORT = {
     "kind": "report", "match_id": 1,
-    "title": "نتيجة مباراة برشلونة وأستون فيلا 3-0: ثنائية رافينيا تقود الفوز",
+    "title": "نتيجة مباراة برشلونة وأستون فيلا 3-0: ثنائية رافينيا قادت الفوز",
     "summary": "انتهت مباراة برشلونة وأستون فيلا بنتيجة 3-0 في دوري أبطال أوروبا بثنائية رافينيا وهدف ليفاندوفسكي، ليبقى برشلونة في صدارة الجدول.",
     "body": ("<p>انتهت مباراة برشلونة وأستون فيلا بنتيجة 3-0 مساء الثلاثاء في دوري الأبطال.</p>"
              "<h2>كيف سارت مباراة برشلونة وأستون فيلا</h2><p>سيطرة كاملة.</p>"
@@ -84,7 +84,7 @@ ck("11 a first FAQ not in the searcher's words is refused", has(G.seo_problems(d
 d = copy.deepcopy(REPORT); d["title"] = "تقرير: برشلونة يسحق أستون فيلا في دوري أبطال أوروبا"
 p = G.seo_problems(d, BRIEF_R)
 ck("12 a report title without the result is refused", has(p, "carries the result") and has(p, "colon prefix"))
-d = copy.deepcopy(REPORT); d["title"] = "نتيجة مباراة برشلونة × أستون فيلا 3-0: ثنائية رافينيا تقود الفوز"
+d = copy.deepcopy(REPORT); d["title"] = "نتيجة مباراة برشلونة × أستون فيلا 3-0: ثنائية رافينيا قادت الفوز"
 ck("13 «×» between the clubs is refused", has(G.seo_problems(d, BRIEF_R), "«×»"))
 d = copy.deepcopy(REPORT); d["body"] = d["body"].replace('<a href="/team/barcelona">برشلونة</a>', '<a href="/m/1">المباراة</a>')
 ck("14 a match piece linking its own match page is refused", has(G.seo_problems(d, BRIEF_R), "its own match page"))

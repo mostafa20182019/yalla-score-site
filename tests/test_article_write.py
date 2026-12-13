@@ -246,12 +246,14 @@ ck("35 an article whose media file is not in the checkout yet renders a placehol
 _bd = {"title": "رسميًا.. برشلونة يعلن غياب كوندي وإريك جارسيا عن باريس سان جيرمان", "summary": "s", "body": "<p>x</p>",
        "image_url": "https://elgoon.com/media/ph-pitch.svg", "image_credit": ""}
 _r = AP.club_image_fallback(_bd, ["barcelona"])
-ck("F1 a Barcelona story with the placeholder takes one of the folder's «شعار» images, with its credit",
-   _r["image_url"].startswith("https://elgoon.com/media/barcelona-") and _r["image_credit"], _r.get("image_url"))
+_bf = {e["file"] for e in json.load(open(os.path.join("data", "team_photos.json"), encoding="utf-8"))["photos"]
+       if e.get("slug") == "barcelona" and not e.get("is_person")}
+ck("F1 a Barcelona story with the placeholder takes one of the folder's images with no person in it, with its credit (a photo before the «شعار» card, 2026-12-13)",
+   _r["image_url"].rsplit("/", 1)[-1] in _bf and _r["image_credit"], _r.get("image_url"))
 ck("F2 the pick is stable for the same title", AP.club_image_fallback(_bd, ["barcelona"])["image_url"] == _r["image_url"])
 _r2 = AP.club_image_fallback(dict(_bd, title="برشلونة يضم حارسًا جديدًا"), ["barcelona"])
 ck("F3 another title may take another of the club's images (variety by hash), still from the folder",
-   _r2["image_url"].startswith("https://elgoon.com/media/barcelona-"))
+   _r2["image_url"].rsplit("/", 1)[-1] in _bf)
 ck("F4 a real photo is left alone", AP.club_image_fallback(dict(_bd, image_url="https://elgoon.com/media/raphinha-barcelona-2025.jpg", image_credit="c"), ["barcelona"])["image_url"].endswith("raphinha-barcelona-2025.jpg"))
 ck("F5 a match piece and a story with no curated club are left alone",
    AP.club_image_fallback(dict(_bd, match_id="1"), ["barcelona"])["image_url"].endswith("ph-pitch.svg")

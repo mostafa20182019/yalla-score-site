@@ -90,6 +90,16 @@ def _known_targets():
     return _cache["targets"]
 
 
+# present-tense verbs a result headline reaches for; each has a past form
+PRESENT_VERBS = {
+    "يفوز", "تفوز", "يحسم", "تحسم", "يحسمان", "يقود", "تقود", "يقودان", "يهدي", "تهدي", "يهديان", "تهديان",
+    "يعادل", "يسجل", "تسجل", "يسجلان", "ينقذ", "تنقذ", "يخطف", "تخطف", "يتعادل", "يتعادلان",
+    "يكتسح", "يهزم", "تهزم", "يتغلب", "تتغلب", "يقلب", "تقلب", "يعود", "يحقق", "تحقق", "يمنح", "تمنح",
+    "يكسر", "تكسر", "يسقط", "تسقط", "ينتزع", "يقتنص", "تقتنص", "يتصدر", "يتأهل", "يودع", "يخسر", "تخسر",
+    "يحرم", "تحرم", "يضرب", "يتجاوز", "يعبر", "يطيح", "تطيح", "ينهي", "تنهي", "يواصل", "تواصل",
+}
+
+
 def _strip(s):
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", s or "")).strip()
 
@@ -151,6 +161,12 @@ def seo_problems(rec, brief=None):
         if kind == "preview" and "موعد" not in title:
             out.append("a preview title starts with «موعد مباراة X وY …» (… «والقناة الناقلة» when it fits)")
         if kind == "report":
+            # the match is over: its headline is in the past tense (the owner,
+            # 2026-11-13; 9 of 40 report titles still said «يحسم», «يهديان»)
+            now = [w for w in _words(title) if w in PRESENT_VERBS]
+            if now:
+                out.append(f"a report title is in the PAST tense - «{now[0]}» is the present: "
+                           "«حسم», «قاد», «أهدى», «عادل», «سجل», «أنقذ», «فاز»")
             sc = mb.get("score")
             if "نتيجة مباراة" not in title and not (sc and sc in title):
                 out.append(f"a report title carries the result: «نتيجة مباراة X وY {sc or 'h-a'}: …» "

@@ -583,6 +583,7 @@ def build_brief(d, m, kind):
             "match_id": m["match_id"], "competition": b.comp_label(comp), "competition_raw": comp,
             "round": m.get("round"), "kickoff_cairo": ko.strftime("%Y-%m-%d %H:%M") if ko else None,
             "weekday_ar": b._AR_DAYS[ko.weekday()] if ko else None,
+            **_saudi(ko),
             "home": h_ar, "away": a_ar,
             # verified map as the fallback (2026-10-08), per match since 2026-11-19
             "tv": m.get("channel") or __import__("site_lib.competitions", fromlist=["match_tv"]).match_tv(m) or None,
@@ -690,11 +691,22 @@ def build_brief(d, m, kind):
     return brief
 
 
+def _saudi(ko):
+    """{kickoff_saudi: "HH:MM"} - the same kick-off on the Riyadh clock, for
+    the previews (SEO review 2026-12-12: no preview said it, not even of a
+    Saudi league match). New wording, so only while the repo variable
+    MATCH_SAUDI_TIME is "on"; the prompt writes it only when the brief has it."""
+    if not ko or (os.environ.get("MATCH_SAUDI_TIME", "") or "").strip().lower() != "on":
+        return {}
+    return {"kickoff_saudi": ko.astimezone(ZoneInfo("Asia/Riyadh")).strftime("%H:%M")}
+
+
 def to_markdown(br):
     """Compact Arabic-friendly digest for the prompt (the JSON is attached too)."""
     m = br["match"]
     L = [f"# {m['home']} × {m['away']} — {m['competition']} — {m['weekday_ar']} {m['kickoff_cairo']} (القاهرة)"]
     if m.get("score"): L.append(f"النتيجة النهائية: {m['home']} {m['score']} {m['away']}")
+    if m.get("kickoff_saudi"): L.append(f"بتوقيت السعودية: {m['kickoff_saudi']}")
     if m.get("tv"): L.append(f"القناة: {m['tv']}")
     for side in ("home", "away"):
         t = br[side]; L.append(f"\n## {t['name']}")

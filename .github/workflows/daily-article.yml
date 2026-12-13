@@ -187,6 +187,8 @@ jobs:
           # news (a run by hand) or data (the Worker's one daily slot): the
           # prompt's «MODE=data» section
           MODE: ${{ inputs.mode || 'news' }}
+          # the new data kinds (scorers, upcoming) are offered once this one is "on" (2026-12-13)
+          DATA_KINDS_NEW: ${{ vars.DATA_KINDS_NEW }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}

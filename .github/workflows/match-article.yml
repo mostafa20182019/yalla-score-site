@@ -108,6 +108,9 @@ jobs:
 
       - name: Build the brief
         if: steps.pick.outputs.match_id != ''
+        env:
+          # the kick-off on the Riyadh clock joins a preview's brief once this one is "on" (2026-12-13)
+          MATCH_SAUDI_TIME: ${{ vars.MATCH_SAUDI_TIME }}
         run: |
           mkdir -p /tmp/brief
           python match_brief.py --brief "${{ steps.pick.outputs.match_id }}" \

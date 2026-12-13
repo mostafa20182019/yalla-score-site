@@ -56,7 +56,24 @@ from site_lib.competitions import COMP_SLUG              # noqa: E402
 from site_lib.config import REF_TODAY, SITE_BASE, load   # noqa: E402
 from site_lib.names import _team_match, ar_team, comp_label   # noqa: E402
 
-KINDS = ("standing", "number", "h2h", "minutes")
+# NEW kinds (writer review 2026-12-12: 6 of the last 9 data pieces were the
+# same table for the same three clubs) wait for the owner to read their
+# wording: they exist only while the repo variable DATA_KINDS_NEW is "on".
+NEW_KINDS = ("scorers", "upcoming")
+NEW_ON = (os.environ.get("DATA_KINDS_NEW", "") or "").strip().lower() == "on"
+# `standing` is LAST: --list prints in this order and the writer takes the
+# first open pack, so the table is the piece of the day only when nothing
+# else is open
+KINDS = ("number", "h2h", "minutes") + (NEW_KINDS if NEW_ON else ()) + ("standing",)
+# one standing piece a league in this many days: الأهلي / الزمالك / بيراميدز
+# are three readings of ONE table, and each played match reopened its club
+STANDING_GAP_D = 6
+# no standing piece while the round is being played: a table read between
+# two matches of one round is out of date the same evening
+ROUND_OPEN_D = 2
+UPCOMING_N = 5
+UPCOMING_MIN = 3
+SCORERS_N = 10
 NEXT_N = 3
 MIN_PLAYED = 5            # a table of two rounds says nothing about a side
 MIN_MINUTES_MATCHES = 6
@@ -135,10 +152,57 @@ def _upcoming(tp, comp=None, n=NEXT_N):
     return out[:n]
 
 
+def round_in_play(fixtures, comp, today, days=ROUND_OPEN_D):
+    """(round, matches left) when a round of `comp` has matches played AND
+    matches still to come within `days` (or live now), else None. A match
+    put off for weeks does not hold the table back."""
+    from datetime import date, timedelta
+    lim = (date.fromisoformat(today[:10]) + timedelta(days=days)).isoformat()
+    for f in fixtures or []:
+        if f.get("competition") != comp:
+            continue
+        for rd in f.get("rounds") or []:
+            ms = rd.get("matches") or []
+            st = [(m.get("status") or "").upper() for m in ms]
+            live = sum(s in ("LIVE", "IN_PLAY", "PAUSED", "HALFTIME") for s in st)
+            soon = sum(s == "UPCOMING" and today[:10] <= (m.get("kickoff") or "")[:10] <= lim
+                       for s, m in zip(st, ms))
+            if live or (soon and "FINISHED" in st):
+                return rd.get("round"), live + soon
+    return None
+
+
+def league_written(articles, comp, today, days=STANDING_GAP_D):
+    """The id of a standing piece about a club of `comp` published in the
+    last `days` days, or None."""
+    from datetime import date
+    league = {t["slug"]: t["league"] for t in TEAM_PAGES}
+    for a in articles or []:
+        try:
+            age = (date.fromisoformat(today[:10]) - date.fromisoformat(str(a.get("pub_date") or "")[:10])).days
+        except ValueError:
+            continue
+        if not 0 <= age < days:
+            continue
+        for s in a.get("sources") or []:
+            note = (s.get("note") or "") if isinstance(s, dict) else ""
+            if note.startswith("data:standing:") and league.get(note.split(":")[2]) == comp:
+                return a.get("article_id") or a.get("id") or "?"
+    return None
+
+
 # ---------------------------------------------------------------- (أ) where the side stands
 def standing(slug):
     tp = _club(slug)
     comp = tp["league"]
+    rip = round_in_play(load("fixtures.json"), comp, REF_TODAY)
+    if rip:
+        raise NoPack(f"round {rip[0]} of {comp} is being played ({rip[1]} match(es) to come) - "
+                     "the table is written when the round is over")
+    aid = league_written(load("articles.json"), comp, REF_TODAY)
+    if aid:
+        raise NoPack(f"the {comp} table was written {STANDING_GAP_D} days ago or less (article {aid}) - "
+                     "one standing piece a league, not one a club")
     hit = None
     for c, gname, rows in _tables():
         if c != comp:
@@ -243,7 +307,11 @@ def h2h(pair_slug):
     pair = next((p for p in H.PAIRS if p["slug"] == pair_slug), None)
     if not pair:
         raise NoPack(f"no pair «{pair_slug}» (see --list)")
-    history = H.load_history(pair)
+    # the games the PAGE counts (2026-12-13): the hand-checked full record
+    # when the pair has one. Articles 1354 and 1356 said «15 مواجهة» from the
+    # feed while /h2h said 81 and 25.
+    history = H.page_history(pair)
+    full = H.load_full(pair)
     notes = H.notes_for(pair, history)
     pool = {}
     for m in (load("matches.json") or []) + RA.season_rows(RA.load()):
@@ -261,6 +329,8 @@ def h2h(pair_slug):
     a, b = pair["a"], pair["b"]
     brief = {
         "kind": "data-h2h", "pair": pair_slug, "a": a, "b": b,
+        "full_record": bool(full.get("games")), "since_note": full.get("since_note") or "",
+        "link_text": f"تاريخ مواجهات {a} و{b}",
         "meetings_on_record": len(games), "first_on_record": games[-1]["date"], "last_on_record": games[0]["date"],
         "wins": {a: t["wins"][a], b: t["wins"][b]}, "draws": t["draws"],
         "goals": {a: t["goals"][a], b: t["goals"][b]}, "awarded_results": t["awarded"],
@@ -269,8 +339,14 @@ def h2h(pair_slug):
                    "note": (notes.get(g["date"]) or {}).get("note") or ""} for g in games[:10]],
         "next_matches": nxt,
         "links": {"h2h": f"{SITE_BASE}/h2h/{pair_slug}"},
-        "note": ("هذه المباريات المحفوظة عندنا فقط، وليست السجل التاريخي الكامل: اكتب «في آخر N مواجهة» أو "
-                 "«منذ <التاريخ>»، ولا تكتب «في تاريخ المواجهات». نتيجة بقرار إداري تُحسب نتيجةً ولا تُحسب أهدافها."),
+        "note": (("هذا سجل راجعناه مباراة بمباراة منذ first_on_record: اكتب «N مباراة منذ <السنة>»، ولا تكتب «عبر التاريخ» "
+                  "ولا «في تاريخ المواجهات» - المباريات الأقدم ليست فيه. "
+                  if full.get("games") else
+                  "هذه آخر المباريات التي نحفظها، وليست السجل التاريخي الكامل: اكتب «في آخر N مواجهة» أو "
+                  "«منذ <التاريخ>»، ولا تكتب «في تاريخ المواجهات». ")
+                 + "لا تكتب «محفوظة لدى الجون» في العنوان ولا في الملخص. العدد في العنوان هو meetings_on_record "
+                 "كما هو - هو نفسه الذي تعرضه صفحة المواجهات. اربط الصفحة (links.h2h) في المتن بالنص link_text. "
+                 "نتيجة بقرار إداري تُحسب نتيجةً ولا تُحسب أهدافها. ركلات الترجيح تُحسب تعادلًا."),
     }
     return _finish(brief, f"data:h2h:{pair_slug}:{len(games)}", brief["links"]["h2h"])
 
@@ -343,7 +419,49 @@ def minutes(slug):
     return _finish(brief, f"data:minutes:{slug}:{used}", brief["links"]["club"])
 
 
-BUILD = {"standing": standing, "number": number, "h2h": h2h, "minutes": minutes}
+# ---------------------------------------------------------------- (هـ) the league's scorers
+def scorers(league_slug):
+    comp = _comp_of(league_slug)
+    rows = next((s.get("scorers") for s in load("scorers.json") or [] if s.get("competition") == comp), None) or []
+    rows = [r for r in rows if r.get("name") and int(r.get("goals") or 0) > 0]
+    if len(rows) < 5 or int(rows[0].get("goals") or 0) < 3:
+        raise NoPack(f"{league_slug}: the scorers list is too short or too early")
+    cur = next((f.get("current") for f in load("fixtures.json") or [] if f.get("competition") == comp), None)
+    top = [{"rank": i + 1, "name": r["name"], "team": ar_team(r.get("team") or ""), "goals": int(r["goals"])}
+           for i, r in enumerate(rows[:SCORERS_N])]
+    lead = [r for r in top if r["goals"] == top[0]["goals"]]
+    brief = {
+        "kind": "data-scorers", "competition": comp, "competition_ar": comp_label(comp), "round": cur,
+        "scorers": top, "leaders": lead, "leader_alone": len(lead) == 1,
+        "gap_to_second": (top[0]["goals"] - top[1]["goals"]) if len(lead) == 1 else 0,
+        "links": {"scorers": f"{SITE_BASE}/scorers/{league_slug}", "table": f"{SITE_BASE}/standings/{league_slug}"},
+        "note": ("الأهداف من قائمة الهدافين في بياناتنا اليوم. لا تكتب عدد المباريات التي لعبها اللاعب ولا معدله: "
+                 "ليس في الملخص. لاعبان بالعدد نفسه يتقاسمان المركز - لا تقدّم أحدهما على الآخر."),
+    }
+    return _finish(brief, f"data:scorers:{league_slug}:r{cur}:{top[0]['goals']}", brief["links"]["scorers"])
+
+
+# ---------------------------------------------------------------- (و) the side's coming matches
+def upcoming(slug):
+    tp = _club(slug)
+    rows = _upcoming(tp, n=UPCOMING_N)
+    if len(rows) < UPCOMING_MIN:
+        raise NoPack(f"{tp['name']}: {len(rows)} coming match(es) in our data, {UPCOMING_MIN} needed")
+    for r in rows:
+        if not r.get("time"):
+            r["time"] = None                 # the hour is not set yet: say so, never 00:00
+    brief = {
+        "kind": "data-upcoming", "club": tp["name"], "club_slug": slug,
+        "matches": rows, "matches_listed": len(rows),
+        "links": {"club": f"{SITE_BASE}/team/{slug}"},
+        "note": ("المواعيد بتوقيت القاهرة كما هي في بياناتنا اليوم وقد تتغير. مباراة بلا ساعة (time فارغ) "
+                 "تُكتب «لم تُحدَّد الساعة بعد». اربط كل مباراة بصفحتها (url). لا تكتب القناة: ليست في الملخص."),
+    }
+    return _finish(brief, f"data:upcoming:{slug}:{REF_TODAY[:7]}", brief["links"]["club"])
+
+
+BUILD = {"standing": standing, "number": number, "h2h": h2h, "minutes": minutes,
+         "scorers": scorers, "upcoming": upcoming}
 
 
 def covered_keys(articles):
@@ -355,10 +473,12 @@ def catalogue():
     """[(kind, subject, key or None, why not)] - everything that can be asked for today."""
     from site_lib import h2h as H
     out = []
-    for kind, subjects in (("standing", [t["slug"] for t in TEAM_PAGES]),
-                           ("number", sorted({COMP_SLUG[c] for c, g, _ in _tables() if g is None and c in COMP_SLUG})),
-                           ("h2h", [p["slug"] for p in H.PAIRS]),
-                           ("minutes", [t["slug"] for t in TEAM_PAGES])):
+    leagues = sorted({COMP_SLUG[c] for c, g, _ in _tables() if g is None and c in COMP_SLUG})
+    subjects_of = {"standing": [t["slug"] for t in TEAM_PAGES], "number": leagues,
+                   "h2h": [p["slug"] for p in H.PAIRS], "minutes": [t["slug"] for t in TEAM_PAGES],
+                   "scorers": leagues, "upcoming": [t["slug"] for t in TEAM_PAGES]}
+    for kind in KINDS:
+        subjects = subjects_of[kind]
         for s in subjects:
             try:
                 out.append((kind, s, BUILD[kind](s)["data_source"]["note"], ""))
