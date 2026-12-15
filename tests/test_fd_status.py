@@ -63,4 +63,24 @@ assert _rows[1]["status"] == "LIVE" and (_rows[1]["home_score"], _rows[1]["away_
 assert _rows[2]["status"] == "UPCOMING" and _rows[2]["home_score"] is None, _rows[2]   # not kicked off: untouched
 assert _n == 2, _dbg
 fd.http_get = _real_get
-print("ALL FD STATUS TESTS PASSED (incl. reconcile of a stale UPCOMING row)")
+
+# ---- keep_final (2026-12-15): football-data took Juventus 1-2 Monza back to
+# «scheduled, no score» the morning after. A final we hold stays.
+_seen = {"558496": {"match_id": 558496, "kickoff": "2026-12-14", "status": "FINISHED", "home_score": 1, "away_score": 2},
+         "9": {"match_id": 9, "kickoff": "2026-12-01", "status": "FINISHED", "home_score": 1, "away_score": 1,
+               "home_pens": 4, "away_pens": 3}}
+def _r(mid, day, status="UPCOMING", hs=None, aws=None):
+    return {"match_id": mid, "kickoff": day, "status": status, "home_score": hs, "away_score": aws}
+_a = _r(558496, "2026-12-14")
+assert fd.keep_final(_a, _seen) and (_a["status"], _a["home_score"], _a["away_score"]) == ("FINISHED", 1, 2), _a
+_b2 = _r(9, "2026-12-01")
+assert fd.keep_final(_b2, _seen) and (_b2["home_pens"], _b2["away_pens"]) == (4, 3), _b2        # the shoot-out rides along
+_c = _r(558496, "2026-12-20")                      # a new date = a real change (replay): taken as it comes
+assert not fd.keep_final(_c, _seen) and _c["status"] == "UPCOMING" and _c["home_score"] is None, _c
+_d = _r(558496, "2026-12-14", "FINISHED", 2, 2)    # a corrected final still wins over ours
+assert not fd.keep_final(_d, _seen) and (_d["home_score"], _d["away_score"]) == (2, 2), _d
+_e = _r(777, "2026-12-14")                         # a match we never saw finished: untouched
+assert not fd.keep_final(_e, _seen) and _e["status"] == "UPCOMING", _e
+_f = _r(558496, "2026-12-14", "POSTPONED")         # only «not started» is doubted
+assert not fd.keep_final(_f, _seen) and _f["status"] == "POSTPONED", _f
+print("ALL FD STATUS TESTS PASSED (incl. reconcile of a stale UPCOMING row, and a final that never goes back)")

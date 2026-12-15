@@ -56,7 +56,18 @@ ck("7 every listed page plays the video and is indexable", not nope, nope[:3])
 
 from site_lib.media import highlight_links, plays_here, _HL_ROW   # noqa: E402
 highlight_links()
-want = {f"/m/{mid}" for mid, v in _HL_ROW.items() if plays_here(v) and os.path.exists(f"dist/m/{mid}.html")}
+# a relation, not a guess (2026-12-15): the page itself says whether it plays.
+# The old check took «a highlight row + a page» as «plays», and failed the
+# deploy when football-data called two played matches «لم تبدأ» - a page of a
+# match that is not FINISHED rightly shows no video. A twin page (canonical
+# on its first page) stays out of every sitemap.
+want = set()
+for mid, v in _HL_ROW.items():
+    if plays_here(v) and os.path.exists(f"dist/m/{mid}.html"):
+        _pg = rd(f"m/{mid}.html")
+        if ('id="mp-video"' in _pg and 'name="robots" content="noindex' not in _pg
+                and f'<link rel="canonical" href="https://elgoon.com/m/{mid}"' in _pg):
+            want.add(f"/m/{mid}")
 ck("8 every page that plays a video is listed (none left out)", want <= {u for u, _ in vids},
    sorted(want - {u for u, _ in vids})[:3])
 bein = [u for u, body in vids if _HL_ROW.get(u.split("/")[-1], {}).get("ch") == "bein"]

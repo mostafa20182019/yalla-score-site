@@ -633,6 +633,46 @@ def _fix_status(row, dt, now):
         row["status"] = "FINISHED" if has_score else "UPCOMING"
     return row
 
+def final_rows_seen():
+    """{match_id (str): row} of every match our own files already hold as
+    FINISHED with a score (the day window, the season rounds, the archive)."""
+    seen = {}
+
+    def take(r):
+        if (isinstance(r, dict) and r.get("status") == "FINISHED" and r.get("match_id") is not None
+                and r.get("home_score") is not None and r.get("away_score") is not None):
+            seen[str(r["match_id"])] = r
+    for r in read_items("matches_archive.json"):
+        take(r)
+    for lg in read_items("fixtures.json"):
+        for rd in (lg.get("rounds") or []) if isinstance(lg, dict) else []:
+            for r in rd.get("matches") or []:
+                take(r)
+    for r in read_items("matches.json"):          # last: it carries the reconciled score
+        take(r)
+    return seen
+
+
+def keep_final(row, seen):
+    """A final result never goes back to «لم تبدأ» (2026-12-15): football-data
+    answered Juventus-Monza and Atalanta-Genoa as scheduled with no score the
+    morning after both were played, on and off between refreshes. Their pages
+    lost the score and the video, and the deploy gate stopped ten Publish runs.
+    reconcile_with_live covers only the first 12 hours after kick-off.
+
+    A row that arrives UPCOMING with no score, for a match we already hold as
+    FINISHED with a score ON THE SAME DAY, keeps what we hold. A new date is a
+    real change (a replay, an annulled match) and is taken as it comes."""
+    old = seen.get(str(row.get("match_id")))
+    if (old and row.get("status") == "UPCOMING" and row.get("home_score") is None
+            and row.get("away_score") is None and old.get("kickoff") == row.get("kickoff")):
+        for k in ("status", "home_score", "away_score", "home_pens", "away_pens"):
+            if k in old:
+                row[k] = old[k]
+        return True
+    return False
+
+
 def fetch_matches():
     if not FD_TOKEN:
         print("  ! FD_TOKEN not set - skipping matches (keeping existing matches.json)")
@@ -690,6 +730,7 @@ def fetch_matches():
     out = []
     # full-season fixtures grouped by league -> round (for the FotMob rounds view)
     by_league = {}   # comp_name -> {round -> [rows]}
+    _finals, _kept = final_rows_seen(), []
     for m in raw.values():
         utc = m.get("utcDate")
         if not utc:
@@ -702,6 +743,8 @@ def fetch_matches():
         if (comp.get("code") or "") not in FD_COMPS:
             continue  # keep only our competitions
         row = _fix_status(to_row(m, dt), dt, datetime.now(CAIRO))
+        if keep_final(row, _finals):
+            _kept.append(f"{row.get('home')} v {row.get('away')}")
         # rounds view: every fixture, keyed by matchday (skip if no matchday)
         rd = m.get("matchday")
         if rd is not None:
@@ -711,6 +754,8 @@ def fetch_matches():
         # horizon the day view would carry hundreds of far-future rows)
         if cutoff <= dt.date() <= horizon:
             out.append(row)
+    if _kept:
+        print(f"  ! football-data took {len(_kept)} final result(s) back - kept ours: {', '.join(_kept[:6])}")
     out.sort(key=lambda x: (x["kickoff"], x["koff_time"] or ""))
     # the day window keeps a league the feed dropped this refresh (same rule
     # as the season below; see merge_window_matches)
