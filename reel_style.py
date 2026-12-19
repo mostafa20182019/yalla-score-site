@@ -12,8 +12,9 @@ This module is that sample, made automatic for fb_reel.py --auto:
                  clubs' own colours (never a fade-in: the thumbnail is frame 0)
     2  SCORE     crests slide in, the score ticks goal by goal ON THE BEAT
                  with a flash, each scorer arrives with his goal
-    3  NUMBERS   possession / big chances / shots on target, bars grow, and a
-                 one-line verdict when the numbers say something plain
+    3  NUMBERS   possession / passes / shots / on target / big chances /
+                 corners / cards (STAT_ROWS), bars grow, and a one-line
+                 verdict when the numbers say something plain
     4  TABLE     only when a side of the match sits top or in the direct
                  relegation places of a big league (rows, the zone in red)
     5  QUESTION  two answers to tap in the comments
@@ -41,7 +42,8 @@ W, H, FPS = 1080, 1920, 30
 BPM = 128
 BEAT = 60.0 / BPM
 MAX_BEATS = 34                       # 15.9 s: this reel's cap. 15 s is the rule (2026-11-10); the owner allowed 16 here on 2026-12-05 so the numbers can be read
-READ_BEATS = 6                       # 2.8 s to read «الأرقام بتقول إيه؟» after its last line
+READ_BEATS = 8                       # 3.75 s to read «الأرقام بتقول إيه؟» after its last line (6 until 2026-12-19: more rows now)
+SROW = 0.5                           # beats between one numbers row and the next
 SR = 44100
 
 INK = (14, 22, 48)
@@ -112,7 +114,7 @@ def punch(home, away, hs, as_, st):
         return [f"الكورة مع {L_}..", f"والأهداف {li(W_)}"]
     bw, bl = w.get("big"), l.get("big")
     if bw is not None and bl is not None and bw >= 4 and bl <= 1:
-        return [f"{bw} فرص محققة {li(W_)}..", f"و{L_} ولا فرصة!" if bl == 0 else f"و{L_} فرصة واحدة بس"]
+        return [f"{bw} فرص خطيرة {li(W_)}..", f"و{L_} ولا فرصة!" if bl == 0 else f"و{L_} فرصة واحدة بس"]
     sw, sl = w.get("sot"), l.get("sot")
     if sw is not None and sl is not None and sw >= 6 and sw >= 2 * max(sl, 1):
         return [f"{sw} تسديدات على المرمى {li(W_)}..", f"و{L_} {sl} بس"]
@@ -166,17 +168,36 @@ def table_block(m, standings, ar):
     return None
 
 
+# The numbers scene (the owner, 2026-12-19: «حاسه ضعيف، انا عايز الاستحواذ وعدد
+# التمريرات والتسديدات والتسديدات على المرمى والكروت ولو فيه حاجة تانية كويسة
+# ضيفها»). His five first, in his order; big chances and corners are ours.
+STAT_ROWS = (("poss", "الاستحواذ", "%"), ("passes", "التمريرات", ""), ("shots", "التسديدات", ""),
+             ("sot", "تسديدات على المرمى", ""), ("big", "فرص خطيرة", ""), ("corners", "الركنيات", ""),
+             ("yellow", "كروت صفراء", ""), ("red", "كروت حمراء", ""))
+EXTRA_KEYS = ("corners", "big")              # what goes first when the screen or the clock is short
+PUNCH_ON = False                             # the verdict line under the numbers: taken off the reel (the owner, 2026-12-19: «عايزك تشيل الجزء اللى تحت»)
+MAX_ROWS = 7                                 # what the screen holds above the verdict line
+CARD_COL = {"كروت صفراء": (250, 204, 21), "كروت حمراء": (235, 60, 70)}
+
+
 def stats_rows(st, with_table):
     if not st:
         return []
     h, a = st.get("h") or {}, st.get("a") or {}
     rows = []
-    for key, label, suf in (("poss", "الاستحواذ", "%"), ("big", "فرص محققة", ""), ("sot", "تسديدات على المرمى", "")):
-        if h.get(key) is not None and a.get(key) is not None:
-            rows.append([label, int(h[key]), int(a[key]), suf])
-    if with_table and len(rows) > 2:
-        rows = rows[1:]                      # two rows when the table follows: the reel stays under 15 s
-    return rows
+    for key, label, suf in STAT_ROWS:
+        if h.get(key) is None or a.get(key) is None:
+            continue
+        if key == "red" and not (h[key] or a[key]):
+            continue                         # a red-card row only when somebody was sent off
+        rows.append([key, label, int(h[key]), int(a[key]), suf])
+    drop = list(EXTRA_KEYS)
+    if with_table:                           # the table scene follows: his rows only, the reel stays under the cap
+        rows = [r for r in rows if r[0] not in EXTRA_KEYS]
+    while len(rows) > MAX_ROWS and drop:
+        k = drop.pop(0)
+        rows = [r for r in rows if r[0] != k]
+    return [r[1:] for r in rows]
 
 
 def plan(m, goals, st, standings, focus, ar, colours, badges):
@@ -191,7 +212,7 @@ def plan(m, goals, st, standings, focus, ar, colours, badges):
     q, opts = question(home, away, hs, as_, focus, goals)
     return {"home": home, "away": away, "hs": hs, "as": as_, "goals": goals,
             "hook": hook(home, away, hs, as_, focus, goals),
-            "stats": stats_rows(st, bool(tb)), "punch": punch(home, away, hs, as_, st),
+            "stats": stats_rows(st, bool(tb)), "punch": punch(home, away, hs, as_, st) if PUNCH_ON else None,
             "table": tb, "question": q, "options": list(opts),
             "home_color": list(colours[0]), "away_color": list(colours[1]),
             "home_badge": badges[0], "away_badge": badges[1],
@@ -207,8 +228,8 @@ def timeline(cfg):
     st = cfg["stats"]
     tb = cfg["table"]
     if st:
-        srow = 1 if tb else 2
-        s_punch = s_stats + 1 + srow * len(st)
+        srow = SROW                          # up to seven rows since 2026-12-19: they come quickly, then stay
+        s_punch = s_stats + 1 + math.ceil(srow * len(st))
         s_after = s_punch + (2 if cfg["punch"] else 0)
     else:
         srow, s_punch, s_after = 0, s_stats, s_stats
@@ -469,24 +490,32 @@ class Reel:
         for cr, x in zip(self.small, (W - 180, 180)):
             if cr is not None:
                 img.alpha_composite(cr, (int(x - cr.width / 2), 440))
-        gap = 300 if c["table"] else 260
-        for k, (label, hv, av, suf) in enumerate(c["stats"]):
+        # one compact row per number: the two values at the edges, the label
+        # between them, the two bars under it. The rows share the space above
+        # the verdict line (1400), so seven fit and three do not look lost.
+        rows = c["stats"]
+        gap = min(170, (800 if c["punch"] else 910) // max(len(rows), 1))     # no verdict line: the rows take its room
+        d = ImageDraw.Draw(img)
+        for k, (label, hv, av, suf) in enumerate(rows):
             st = t["stats"] + 1 + t["srow"] * k
             if b < st:
                 continue
-            y = 640 + k * gap
-            g = lin((b - st) * 1.4)
-            paste_c(img, text_img(label, "Bold", 60, (200, 212, 235)), W / 2, y)
-            paste_c(img, text_img(f"{round(hv * g)}{suf}", "ExtraBold", 100, WHITE), W - 120, y + 110)
-            paste_c(img, text_img(f"{round(av * g)}{suf}", "ExtraBold", 100,
-                                  self.ac if bright(self.ac) else WHITE), 120, y + 110)
+            y = 650 + k * gap
+            g = lin((b - st) * 1.6)
+            lab = text_img(label, "Bold", 50, (200, 212, 235))
+            paste_c(img, lab, W / 2, y - 26)
+            if label in CARD_COL:                            # the card itself, right of its label
+                x0 = W / 2 + lab.width / 2 + 16
+                d.rounded_rectangle([x0, y - 50, x0 + 30, y - 6], 6, fill=CARD_COL[label])
+            paste_c(img, text_img(f"{round(hv * g)}{suf}", "ExtraBold", 84, WHITE), W - 130, y)
+            paste_c(img, text_img(f"{round(av * g)}{suf}", "ExtraBold", 84,
+                                  self.ac if bright(self.ac) else WHITE), 130, y)
             mx = max(hv, av, 1)
             full = W / 2 - 250
             hw, aw = full * hv / mx * g, full * av / mx * g
-            d = ImageDraw.Draw(img)
-            d.rounded_rectangle([W / 2 + 8, y + 92, W / 2 + 8 + max(hw, 16), y + 128], 18,
+            d.rounded_rectangle([W / 2 + 8, y + 22, W / 2 + 8 + max(hw, 14), y + 46], 12,
                                 fill=self.hc if bright(self.hc) else (90, 110, 160))
-            d.rounded_rectangle([W / 2 - 8 - max(aw, 16), y + 92, W / 2 - 8, y + 128], 18,
+            d.rounded_rectangle([W / 2 - 8 - max(aw, 14), y + 22, W / 2 - 8, y + 46], 12,
                                 fill=self.ac if bright(self.ac) else (90, 110, 160))
         if c["punch"] and b >= t["punch"]:
             paste_c(img, self.punch[0], W / 2, 1460, ease((b - t["punch"]) * 2.5))
@@ -701,10 +730,15 @@ def match_stats_for(m):
     """{"h": {...}, "a": {...}} from data/match_stats.json, else straight from
     365scores (the row lands there a refresh or two after the whistle); {}
     when neither has it - the reel then skips its numbers scene."""
+    row = None
     try:
         import match_stats as MS                         # noqa: PLC0415
         row = MS.load().get(str(m.get("match_id")))
-        if row and row.get("h") and row.get("a"):
+        if not (row and row.get("h") and row.get("a")):
+            row = None
+        # a row stored before 2026-12-19 has no passes / corners / cards: ask
+        # the feed again for it, and keep the stored row if the feed is silent
+        if row and row["h"].get("passes") is not None:
             return {"h": row["h"], "a": row["a"]}
     except Exception:                                    # noqa: BLE001
         pass
@@ -712,14 +746,14 @@ def match_stats_for(m):
         import fetch_data as fd                          # noqa: PLC0415
         import match_brief as MB                         # noqa: PLC0415
         import match_stats as MS                         # noqa: PLC0415
-        gid = MB.resolve_s365_game(m)
+        gid = (row or {}).get("s365_id") or MB.resolve_s365_game(m)
         if gid:
             st, _ = MS.parse_stats(fd._s365(f"game/stats/?appTypeId=5&langId=27&timezoneName=Africa/Cairo&games={gid}"))
             if st.get("h") and st.get("a"):
                 return st
     except Exception:                                    # noqa: BLE001
         pass
-    return {}
+    return {"h": row["h"], "a": row["a"]} if row else {}
 
 
 def cfg_for(m):

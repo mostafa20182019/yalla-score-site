@@ -12,7 +12,8 @@ League; CAF Champions League has no stats at all (0/12), so it is not asked.
 data/match_stats.json (in the data store, not git) - one row per FINISHED
 match, insert-only:
     {"match_id", "comp", "kickoff", "home", "away", "s365_id", "status": "ok"|"none",
-     "h": {"xg", "xgot", "shots", "sot", "big", "poss"}, "a": {...}, "fetched_utc"}
+     "h": {"xg", "xgot", "shots", "sot", "big", "poss", "passes", "corners", "yellow", "red"},
+     "a": {...}, "fetched_utc"}     (the last four only in rows stored from 2026-12-19 on)
 (status "unmapped": a European match whose 365 game could not be identified.)
 Our match_id IS the 365scores id for the 365-sourced leagues; the European
 leagues come from football-data, so their 365 id is found by date + the two
@@ -49,7 +50,9 @@ COMPS = {
     "Ligue 1": 35, "UEFA Champions League": 572, "UEFA Europa League": 573,
 }
 NATIVE = {"Egyptian Premier League", "Saudi Pro League", "Turkish Super Lig"}   # our id == 365 id
-STAT_IDS = {76: "xg", 79: "xgot", 3: "shots", 4: "sot", 24: "big", 10: "poss"}
+STAT_IDS = {76: "xg", 79: "xgot", 3: "shots", 4: "sot", 24: "big", 10: "poss",
+            # 2026-12-19, for the result reel's numbers scene (ids read off a live game/stats answer)
+            21: "passes", 8: "corners", 1: "yellow", 2: "red"}
 MIN_AGE_H = 3
 NONE_AFTER_H = 48
 BUDGET = 40            # game/stats calls per run (+ one date lookup per European match day)

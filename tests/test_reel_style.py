@@ -53,8 +53,8 @@ ST = {"h": {"poss": 57, "big": 0, "sot": 3}, "a": {"poss": 43, "big": 7, "sot": 
 ck("the loser had the ball: «الكورة مع تشيلسي.. / والأهداف لليدز»",
    RS.punch("تشيلسي", "ليدز", 1, 4, ST) == ["الكورة مع تشيلسي..", "والأهداف لليدز"])
 ST2 = {"h": {"poss": 62, "big": 9, "sot": 11}, "a": {"poss": 38, "big": 0, "sot": 3}}
-ck("big chances 9 v 0: «9 فرص محققة لليفربول.. / ومانشستر يونايتد ولا فرصة!»",
-   RS.punch("ليفربول", "مانشستر يونايتد", 4, 0, ST2) == ["9 فرص محققة لليفربول..", "ومانشستر يونايتد ولا فرصة!"])
+ck("big chances 9 v 0: «9 فرص خطيرة لليفربول.. / ومانشستر يونايتد ولا فرصة!»",
+   RS.punch("ليفربول", "مانشستر يونايتد", 4, 0, ST2) == ["9 فرص خطيرة لليفربول..", "ومانشستر يونايتد ولا فرصة!"])
 ck("«للأهلي» for a name with the article", RS.li("الأهلي") == "للأهلي" and RS.li("ليدز") == "لليدز")
 ck("nothing plain to say -> no verdict; a draw -> none; no stats -> none",
    RS.punch("أ", "ب", 2, 1, {"h": {"poss": 50, "big": 2, "sot": 4}, "a": {"poss": 50, "big": 1, "sot": 3}}) is None
@@ -90,8 +90,21 @@ ck("mid-table, a cup, or a league outside the big five: no table scene",
 print("5. the plan and the clock")
 cfg = RS.plan(m, G4, ST2, STD, None, ar, ((200, 16, 46), (255, 255, 255)), ("u1", "u2"))
 ck("both sides ours (or neither): the winner's story", cfg["hook"][0] == "ليفربول")
-ck("with a table the numbers scene keeps two rows (chances, shots on target)",
-   [r[0] for r in cfg["stats"]] == ["فرص محققة", "تسديدات على المرمى"])
+ck("with a table the numbers scene keeps the owner's rows only (no big chances, no corners)",
+   [r[0] for r in cfg["stats"]] == ["الاستحواذ", "تسديدات على المرمى"])
+FULL = {"h": {"poss": 63, "passes": 610, "shots": 12, "sot": 2, "big": 1, "corners": 3, "yellow": 3, "red": 0},
+        "a": {"poss": 37, "passes": 340, "shots": 9, "sot": 5, "big": 2, "corners": 6, "yellow": 1, "red": 0}}
+ck("the numbers (2026-12-19): possession, passes, shots, on target, chances, corners, yellow - in that order",
+   [r[0] for r in RS.stats_rows(FULL, False)] == ["الاستحواذ", "التمريرات", "التسديدات", "تسديدات على المرمى",
+                                                  "فرص خطيرة", "الركنيات", "كروت صفراء"]
+   and RS.stats_rows(FULL, False)[1] == ["التمريرات", 610, 340, ""])
+RED = {"h": {**FULL["h"], "red": 1}, "a": FULL["a"]}
+ck("a red-card row only when somebody was sent off - and corners give it their place (seven rows at most)",
+   [r[0] for r in RS.stats_rows(RED, False)][-3:] == ["فرص خطيرة", "كروت صفراء", "كروت حمراء"]
+   and len(RS.stats_rows(RED, False)) == RS.MAX_ROWS)
+ck("with a table: his five, plus the red cards when there are any",
+   [r[0] for r in RS.stats_rows(RED, True)] == ["الاستحواذ", "التمريرات", "التسديدات", "تسديدات على المرمى",
+                                                "كروت صفراء", "كروت حمراء"])
 ck("Liverpool 4-0 United fits 16 s (the owner allowed 16 for the reading hold, 2026-12-05)", RS.timeline(cfg)["total"] * RS.BEAT <= 16.0, RS.timeline(cfg))
 G9 = [(str(10 * k), "h" if k % 2 else "a", f"لاعب {k}", "") for k in range(1, 10)]
 m9 = {**m, "home_score": sum(1 for g in G9 if g[1] == "h"), "away_score": sum(1 for g in G9 if g[1] == "a")}
@@ -99,12 +112,19 @@ c9 = RS.plan(m9, G9, ST2, STD, "h", ar, ((200, 16, 46), (255, 255, 255)), ("u1",
 ck("the worst case (nine goals + numbers + verdict + table) still fits the cap",
    RS.timeline(c9)["total"] <= RS.MAX_BEATS and RS.timeline(c9)["step"] == 0.5, RS.timeline(c9))
 # 2026-12-05 (the owner): the numbers stay up after their last line is written
-t4, tn = RS.timeline(cfg), RS.timeline({**cfg, "table": None, "stats": cfg["stats"] + [["الاستحواذ", 60, 40, "%"]]})
-ck("with no table after it the numbers scene holds 2.8 s more for reading",
-   tn["hold"] == RS.READ_BEATS == 6 and tn["q"] - tn["punch"] == 2 + 6 and tn["total"] <= RS.MAX_BEATS, tn)
+t4 = RS.timeline({**cfg, "stats": RS.stats_rows(RED, True)})
+tn = RS.timeline({**cfg, "table": None, "stats": RS.stats_rows(RED, False)})
+ck("seven rows, no table: the scene holds 3.75 s more for reading and the reel is 15 s",
+   tn["hold"] == RS.READ_BEATS == 8 and tn["q"] - tn["punch"] == 8 and tn["total"] * RS.BEAT <= 15.01, tn)
+ck("no verdict line under the numbers (the owner took it off, 2026-12-19) - the rule itself is kept, switched off",
+   cfg["punch"] is None and RS.PUNCH_ON is False and RS.punch("ليفربول", "مانشستر يونايتد", 4, 0, ST2))
 ck("with a table it holds what the 16 s cap leaves (never over it)",
-   0 < t4["hold"] <= RS.READ_BEATS and t4["table"] - t4["punch"] == 2 + t4["hold"] and t4["total"] <= RS.MAX_BEATS, t4)
-ck("the numbers are written at the same speed as before", t4["srow"] == 1 and tn["srow"] == 2 and t4["stats"] == tn["stats"] == 11)
+   0 < t4["hold"] <= RS.READ_BEATS and t4["table"] - t4["punch"] == t4["hold"] and t4["total"] <= RS.MAX_BEATS, t4)
+ck("the rows come half a beat apart, with or without a table", t4["srow"] == tn["srow"] == 0.5 and t4["stats"] == tn["stats"] == 11
+   and tn["punch"] == 11 + 1 + 4)
+c9f = {**c9, "stats": RS.stats_rows(RED, True)}
+ck("the worst case with the full numbers (nine goals, six rows, verdict, table) fits the cap",
+   RS.timeline(c9f)["total"] <= RS.MAX_BEATS and RS.timeline(c9f)["hold"] > 0, RS.timeline(c9f))
 c0 = RS.plan({**m, "home_score": 0, "away_score": 0}, [], {}, [], "h", ar, ((200, 16, 46), (255, 255, 255)), ("", ""))
 ck("no numbers scene, no hold", RS.timeline(c0)["hold"] == 0)
 ck("a 0-0 with no stats and no table: hook, score, question - and still a reel", RS.timeline(c0)["stats"] is None
