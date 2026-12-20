@@ -76,7 +76,12 @@ sm = rd("dist/sitemap-pages.xml")
 listed = set(re.findall(r"/player/(\d+)<", sm))
 files = [f[:-5] for f in os.listdir("dist/player") if f.endswith(".html")]
 indexable = [f for f in files if 'content="noindex' not in rd(f"dist/player/{f}.html")[:3000]]
-ck("22 fewer player pages in the sitemap than are indexable", 0 < len(listed) < len(indexable))
+# 2026-12-20: while players.PLAYERS_INDEXED is off, no player page is indexable or named
+if PL.PLAYERS_INDEXED:
+    ck("22 fewer player pages in the sitemap than are indexable", 0 < len(listed) < len(indexable))
+else:
+    ck("22 player pages are out of the index: none indexable, none in the sitemap, all still written",
+       not listed and not indexable and len(files) > 50)
 ck("23 every player page the sitemap names is indexable", listed <= set(indexable))
 
 # ---- item 22: the card on the page, and the image sitemap

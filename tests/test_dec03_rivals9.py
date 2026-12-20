@@ -184,8 +184,10 @@ if os.path.isdir(dist):
     ck("an indexable page out of the sitemap still lists MIN_APPS of his matches", not thin, str(thin[:3]))
     fat = [i for i in list(listed)[:60] if 'id="pl-nums"' not in rd(dist, "player", i + ".html") or 'content="noindex"' in rd(dist, "player", i + ".html")]
     thin = [i for i in list(listed)[:60] if rd(dist, "player", i + ".html").count('class="pl-w"') < PL.MIN_APPS]
-    ck("a page in the sitemap lists at least MIN_APPS of his matches", listed and not thin, str(thin[:3]))
-    ck("a page in the sitemap has the player's numbers and is indexed", listed and not fat, str(fat[:3]))
+    # 2026-12-20: with players.PLAYERS_INDEXED off the sitemap names no player page at all
+    _on = PL.PLAYERS_INDEXED
+    ck("a page in the sitemap lists at least MIN_APPS of his matches", (bool(listed) == _on) and not thin, str(thin[:3]))
+    ck("a page in the sitemap has the player's numbers and is indexed", (bool(listed) == _on) and not fat, str(fat[:3]))
     ah = rd(dist, "team", "al-ahly.html")
     ck("a curated club's squad table links its players", len(re.findall(r'href="/player/\d+', ah)) >= 11)
     ck("every linked player page exists", all(os.path.exists(os.path.join(dist, "player", i + ".html")) for i in re.findall(r'href="/player/(\d+)', ah)))

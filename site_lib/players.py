@@ -38,6 +38,13 @@ MIN_APPS = 5
 # sitemap names it when the player is of a curated club, has scored, or has
 # played SITEMAP_APPS matches - the same cut the match pages got 09-20.
 SITEMAP_APPS = 10
+# 2026-12-20 (the owner: «take the player pages out of the index»): an
+# AdSense-style read of the live site found 1,632 of the sitemap's 3,796
+# addresses were player pages - sentences filled from a template - against
+# 834 articles. While this is False EVERY player page is noindex and out of
+# the sitemap; the pages are still written and the squad tables still link
+# them. True brings back the rules above (MIN_APPS, in_sitemap) as they were.
+PLAYERS_INDEXED = False
 
 
 def in_sitemap(tp, r):
@@ -311,7 +318,7 @@ def write_pages(tp, league_ar, season, team, club_matches, md_idx, m_all, urls):
             league=league_ar, season=season, has_nums=has_nums, r=r, used_txt=games(used), apps_txt=games(r["apps"]),
             goals=goals, log=log, rec=rec if rec["n"] >= 3 else None, p_apps=p_apps, p_goals=p_goals,
             squad_n=len(ps), tables=tables, say=say, nxt=nxt, mates=mates, page_foot=Markup(foot()))
-        if has_nums and r["apps"] >= MIN_APPS:
+        if PLAYERS_INDEXED and has_nums and r["apps"] >= MIN_APPS:
             if in_sitemap(tp, r):
                 urls.append(url)
                 _LASTMOD[url] = REF_TODAY
