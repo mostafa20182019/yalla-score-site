@@ -154,6 +154,13 @@ def data_problems(rec, brief):
                and urllib.parse.urlsplit(s.get("url") or "").hostname in OUR_HOSTS
                for s in rec.get("sources") or []):
         out.append(f"a data article must carry the facts pack's source: {want}")
+    # a full head-to-head record was put together from outside lists
+    # (2026-12-20): the article names them, all of them, with their links
+    have = {(s.get("url") or "").strip() for s in rec.get("sources") or [] if isinstance(s, dict)}
+    missing = [s["name"] for s in brief.get("outside_sources") or [] if s.get("url") not in have]
+    if missing:
+        out.append("the record's outside sources must be listed in sources (name + url, as the pack gives them): "
+                   + "، ".join(missing))
     bad = RB.unknown_numbers(rec, brief)
     if bad:
         out.append("numbers that are NOT in the facts pack (computed, never written): "

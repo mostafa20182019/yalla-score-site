@@ -1,5 +1,5 @@
 {
- "_why": "Hand-checked full meeting lists for the head-to-head RACE reel (h2h_race_reel.py --full), 2026-12-08, the owner: «تقدر تعمل مواجهاتهم كلها مع بعض». The 365scores feed keeps only ~15 games, so older meetings come from a public record cross-checked against news reports. Games from 2021-07 on are identical to data/h2h_history.json (the feed). `era` = the name the club played under then. Never claim more than the list holds. 2026-12-12: the head-to-head PAGE reads this file too (site_lib.h2h.page_history), the owner: «صحيح، اربطه». A score here wins over the feed's for the same date.",
+ "_why": "Hand-checked full meeting lists for the head-to-head RACE reel (h2h_race_reel.py --full), 2026-12-08, the owner: «تقدر تعمل مواجهاتهم كلها مع بعض». The 365scores feed keeps only ~15 games, so older meetings come from a public record cross-checked against news reports. Games from 2021-07 on are identical to data/h2h_history.json (the feed). `era` = the name the club played under then. Never claim more than the list holds. 2026-12-12: the head-to-head PAGE reads this file too (site_lib.h2h.page_history), the owner: «صحيح، اربطه». A score here wins over the feed's for the same date. 2026-12-20: `public_sources` = the outside lists a READER can open (name + url, each one opened that day); the h2h data article lists them under «المصادر». A pair without it is written from our page alone.",
  "pairs": {
   "al-ahly-pyramids": {
    "since_note": "بيراميدز هو نادي الأسيوطي سبورت بعد تغيير اسمه في 2018",
@@ -445,6 +445,20 @@
      "hg": 1,
      "ag": 0,
      "comp": "الدوري المصري - المرحلة النهائية"
+    }
+   ],
+   "public_sources": [
+    {
+     "name": "الدستور - مواجهات الزمالك وبيراميدز",
+     "url": "https://www.dostor.org/5433501"
+    },
+    {
+     "name": "فيتو - مواجهات الزمالك وبيراميدز",
+     "url": "https://www.vetogate.com/5640062"
+    },
+    {
+     "name": "ويكيبيديا الإنجليزية - نهائي كأس مصر 2019",
+     "url": "https://en.wikipedia.org/wiki/2019_Egypt_Cup_final"
     }
    ]
   },
@@ -1121,6 +1135,28 @@
      "hg": 0,
      "ag": 2,
      "comp": "الدوري المصري"
+    }
+   ],
+   "public_sources": [
+    {
+     "name": "RSSSF - جداول الدوري المصري موسمًا بموسم",
+     "url": "https://www.rsssf.org/tablese/egy2025.html"
+    },
+    {
+     "name": "RSSSF - سجل كأس مصر",
+     "url": "https://www.rsssf.org/tablese/egycuphist.html"
+    },
+    {
+     "name": "RSSSF - سجل كأس السوبر المصري",
+     "url": "https://www.rsssf.org/tablese/egysupcuphist.html"
+    },
+    {
+     "name": "ويكيبيديا الإنجليزية - Cairo derby",
+     "url": "https://en.wikipedia.org/wiki/Cairo_derby"
+    },
+    {
+     "name": "ويكيبيديا الإنجليزية - نهائي دوري أبطال أفريقيا 2020",
+     "url": "https://en.wikipedia.org/wiki/2020_CAF_Champions_League_final"
     }
    ]
   }

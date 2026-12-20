@@ -301,6 +301,69 @@ def near_fixture(next_matches, today, days=H2H_DAYS):
     return None
 
 
+def _game(g, notes):
+    return {"date": g["date"], "competition_ar": g["comp"], "home": g["home"], "away": g["away"],
+            "home_goals": g["hg"], "away_goals": g["ag"], "note": (notes.get(g["date"]) or {}).get("note") or ""}
+
+
+def full_angles(H, pair, games, notes, today):
+    """What a FULL record says beyond its tally (2026-12-20): every figure the
+    long article needs, computed here - the writer adds nothing up."""
+    a, b = pair["a"], pair["b"]
+    g_ = lambda g: _game(g, notes) if g else None          # noqa: E731
+    out = {
+        "by_competition": [{"competition_ar": c, "games": n, "wins": {a: wa, b: wb}, "draws": d}
+                           for c, n, wa, d, wb in H.by_competition(games, pair)],
+        "wins_on_the_pitch": H.played_wins(games, pair, notes),
+        "last_win_on_the_pitch": {c: g_(H.last_played_win(games, c, notes)) for c in (a, b)},
+        "biggest_win": g_(H.biggest_win(games, notes)),
+        "most_goals_game": g_(H.most_goals(games, notes)),
+        "goalless_draws": sum(1 for g in games if g["hg"] == g["ag"] == 0 and H.was_played(g, notes)),
+    }
+    if out["most_goals_game"]:
+        out["most_goals_game"]["goals"] = out["most_goals_game"]["home_goals"] + out["most_goals_game"]["away_goals"]
+    runs = {}
+    for c in (a, b):
+        other = b if c == a else a
+        un = H.longest_run(games, lambda g, o=other: H.winner(g) != o)
+        wn = H.longest_run(games, lambda g, c=c: H.winner(g) == c)
+        before, after = H.run_edges(games, un)
+        runs[c] = {"unbeaten": {"games": len(un), "from": un[0]["date"] if un else "", "to": un[-1]["date"] if un else "",
+                                "wins": sum(1 for g in un if H.winner(g) == c),
+                                "draws": sum(1 for g in un if H.winner(g) is None),
+                                "game_before": g_(before), "game_that_ended_it": g_(after)},
+                   "wins_in_a_row": {"games": len(wn), "from": wn[0]["date"] if wn else "", "to": wn[-1]["date"] if wn else ""}}
+    out["longest_runs"] = runs
+    so = H.shootouts(games, notes)
+    out["shootouts"] = {"count": len(so), "won": {c: sum(1 for _, w in so if w == c) for c in (a, b)},
+                        "games": [dict(_game(g, notes), won_the_kicks=w) for g, w in so]}
+    last = games[:10]
+    t = H.tally(last, pair, notes)
+    out["last_ten"] = {"games": len(last), "wins": dict(t["wins"]), "draws": t["draws"]}
+    lead, n = H.unbeaten_run(games, pair)
+    if lead and n >= 2:
+        row = games[:n]
+        out["current_run"] = {"club": lead, "games_without_defeat": n,
+                              "goals": {c: sum(g["hg"] if g["home"] == c else g["ag"] for g in row
+                                               if H.was_played(g, notes)) for c in (a, b)}}
+    this = H.season_of(today)
+    prev = H.season_of(f"{int(today[:4]) - 1}{today[4:]}")
+    seasons = {}
+    for label, s in (("this_season", this), ("last_season", prev)):
+        gs = [g for g in games if H.season_of(g["date"]) == s]
+        ts = H.tally(gs, pair, notes)
+        seasons[label] = {"season": s, "meetings": len(gs), "wins": dict(ts["wins"]), "draws": ts["draws"],
+                          "games": [_game(g, notes) for g in gs]}
+    out["seasons"] = seasons
+    for comp, grp, rows in _tables():
+        if grp is None:
+            both = [_row(r) for r in rows if ar_team(r.get("team") or "") in (a, b)]
+            if len(both) == 2:
+                out["table_now"] = {"competition_ar": comp_label(comp), "rows": both}
+                break
+    return out
+
+
 # ---------------------------------------------------------------- (ج) the meetings we hold
 def h2h(pair_slug):
     from site_lib import h2h as H
@@ -334,9 +397,7 @@ def h2h(pair_slug):
         "meetings_on_record": len(games), "first_on_record": games[-1]["date"], "last_on_record": games[0]["date"],
         "wins": {a: t["wins"][a], b: t["wins"][b]}, "draws": t["draws"],
         "goals": {a: t["goals"][a], b: t["goals"][b]}, "awarded_results": t["awarded"],
-        "games": [{"date": g["date"], "competition_ar": g["comp"], "home": g["home"], "away": g["away"],
-                   "home_goals": g["hg"], "away_goals": g["ag"],
-                   "note": (notes.get(g["date"]) or {}).get("note") or ""} for g in games[:10]],
+        "games": [_game(g, notes) for g in games[:10]],
         "next_matches": nxt,
         "links": {"h2h": f"{SITE_BASE}/h2h/{pair_slug}"},
         "note": (("هذا سجل راجعناه مباراة بمباراة منذ first_on_record: اكتب «N مباراة منذ <السنة>»، ولا تكتب «عبر التاريخ» "
@@ -348,6 +409,17 @@ def h2h(pair_slug):
                  "كما هو - هو نفسه الذي تعرضه صفحة المواجهات. اربط الصفحة (links.h2h) في المتن بالنص link_text. "
                  "نتيجة بقرار إداري تُحسب نتيجةً ولا تُحسب أهدافها. ركلات الترجيح تُحسب تعادلًا."),
     }
+    if full.get("games"):
+        # the long article (2026-12-20, the owner: «نعتمد على مصادر برة ونجيب
+        # المواجهات كلها بين الفريقين ... أكتر من زاوية فى نفس المقال»)
+        brief["angles"] = full_angles(H, pair, games, notes, REF_TODAY)
+        brief["outside_sources"] = [dict(s) for s in full.get("public_sources") or []]
+        brief["note"] += (" هذا سجل كامل: اكتب مقالًا طويلًا من `angles` - بطولة ببطولة (جدول)، أطول سلسلة بلا خسارة "
+                          "وما قبلها وما أنهاها، أكبر فوز وأكثر المباريات أهدافًا، ركلات الترجيح، آخر 10 (جدول)، "
+                          "الموسم الماضي والحالي، وترتيب الفريقين الآن. كل زاوية فقرة بعنوان، والرقم كما هو في "
+                          "الحزمة. اذكر الانتصارات على أرض الملعب (wins_on_the_pitch) بجانب الحصيلة حين توجد نتائج "
+                          "بقرار إداري. ضع كل `outside_sources` في sources كما هي (الاسم والرابط) مع data_source - "
+                          "السجل جُمع منها، ولا تنسب إليها رقمًا ليس في الحزمة.")
     return _finish(brief, f"data:h2h:{pair_slug}:{len(games)}", brief["links"]["h2h"])
 
 

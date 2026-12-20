@@ -531,6 +531,63 @@ def unbeaten_run(games, pair):
     return lead, n
 
 
+# ---- the angles of a FULL record (2026-12-20, the data article built on
+# data/h2h_full.json; the owner read the Ahly-Zamalek sample and said «ابنِ
+# عليه»). All pure: games newest first, as meetings() returns them.
+def longest_run(games, ok):
+    """The longest row of consecutive games `ok` holds for, oldest first
+    (the OLDER row on a tie), or []."""
+    best, cur = [], []
+    for g in reversed(games):
+        cur = cur + [g] if ok(g) else []
+        if len(cur) > len(best):
+            best = cur
+    return best
+
+
+def run_edges(games, run):
+    """(the game before the run, the game after it) - either may be None."""
+    if not run:
+        return None, None
+    old = list(reversed(games))
+    i, j = old.index(run[0]), old.index(run[-1])
+    return (old[i - 1] if i else None), (old[j + 1] if j + 1 < len(old) else None)
+
+
+def played_wins(games, pair, notes):
+    """{a, b}: the wins on the pitch, a result awarded by decision left out."""
+    out = {pair["a"]: 0, pair["b"]: 0}
+    for g in games:
+        if winner(g) and was_played(g, notes):
+            out[winner(g)] += 1
+    return out
+
+
+def last_played_win(games, club, notes):
+    return next((g for g in games if winner(g) == club and was_played(g, notes)), None)
+
+
+def shootouts(games, notes):
+    """[(game, the side that won the kicks)] newest first."""
+    return [(g, notes[g["date"]]["winner"]) for g in games if (notes.get(g["date"]) or {}).get("winner")]
+
+
+def most_goals(games, notes):
+    """The played game with the most goals (the newest one on a tie)."""
+    best = None
+    for g in games:
+        if was_played(g, notes) and (best is None or g["hg"] + g["ag"] > best["hg"] + best["ag"]):
+            best = g
+    return best
+
+
+def season_of(iso):
+    """«2025-2026» for a date: a season runs July to June."""
+    y, m = int(iso[:4]), int(iso[5:7])
+    y = y if m >= 7 else y - 1
+    return f"{y}-{y + 1}"
+
+
 def next_meeting(pair, m_all, today, fx_by_comp=None):
     """Our next scheduled match between the two, or None: from the matches
     that have a page (m_all) and from the season's fixtures, so a meeting weeks
