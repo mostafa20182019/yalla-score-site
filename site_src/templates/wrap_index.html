@@ -1,0 +1,17 @@
+{# /wrap/<year> - choose a club (2026-12-20). One tile a club that has a page. #}
+{{ page_head }}
+{{ crumbs_ld }}
+<nav class="crumbs" aria-label="مسار الصفحة"><a href="/">الرئيسية</a> › حصاد {{ year }}</nav>
+<h1 class="page-h">حصاد {{ year }}: اختر فريقك</h1>
+<p class="hintline">عام فريقك في كل البطولات: المباريات والانتصارات والأهداف وأكبر فوز وأطول سلسلة، مع صورة جاهزة للمشاركة.</p>
+<ul class="wr-grid">
+  {% for c in tiles %}
+  <li><a href="{{ c.href }}">
+    {% if c.crest %}<img src="{{ c.crest }}" alt="" width="48" height="48" loading="lazy">{% endif %}
+    <b>{{ c.name }}</b>
+    <span>{{ c.p }} مباراة · {{ c.gf }} هدفًا</span>
+    <span>{{ c.line }}</span>
+  </a></li>
+  {% endfor %}
+</ul>
+{{ page_foot }}

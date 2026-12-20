@@ -1,0 +1,68 @@
+{# /wrap/<year>/<slug> - «حصاد <year>» of one club (2026-12-20). Every number
+   is site_lib/yearwrap.py's, from the club's own list of matches of the year.
+   The «صورة» button (data-shot="y") draws these numbers as one image. #}
+{{ page_head }}
+{{ crumbs_ld }}
+<nav class="crumbs" aria-label="مسار الصفحة"><a href="/">الرئيسية</a> › <a href="/wrap/{{ year }}">حصاد {{ year }}</a> › {{ name }}</nav>
+<header class="club-hero wr-hero">
+  {{ crest }}
+  <div>
+    <h1 class="page-h">حصاد {{ name }} في {{ year }}</h1>
+    <p class="hintline">كل مبارياته الرسمية من 1 يناير حتى {{ until }}، في كل البطولات.</p>
+  </div>
+</header>
+<p class="wr-act">
+  <button type="button" class="share-btn shot-m" data-shot="y" data-wrap="{{ shot }}" hidden>حصاد {{ name }} في صورة</button>
+  <a class="share-btn" href="{{ share_href }}" target="_blank" rel="noopener">شارك ↗</a>
+</p>
+<section class="minfo" id="wrap-nums">
+  <h2>{{ name }} في {{ year }} بالأرقام</h2>
+  <ul class="ps-nums">
+    <li><b>{{ t.p }}</b><span>مباراة</span></li>
+    <li><b>{{ t.w }}</b><span>فوز</span></li>
+    <li><b>{{ t.d }}</b><span>تعادل</span></li>
+    <li><b>{{ t.l }}</b><span>خسارة</span></li>
+    <li><b>{{ t.gf }}</b><span>أهداف له</span></li>
+    <li><b>{{ t.ga }}</b><span>أهداف عليه</span></li>
+    <li><b>{{ clean }}</b><span>شباك نظيفة</span></li>
+  </ul>
+  <ul class="h2h-facts">
+    {% for f in facts %}<li>{{ f }}</li>
+    {% endfor %}
+  </ul>
+</section>
+<section class="minfo" id="wrap-comps">
+  <h2>{{ name }} في كل بطولة</h2>
+  <div class="wr-tw"><table class="wr-t">
+    <thead><tr><th>البطولة</th><th>لعب</th><th>فوز</th><th>تعادل</th><th>خسارة</th><th>له</th><th>عليه</th></tr></thead>
+    <tbody>
+      {% for c in comps %}<tr><th>{{ c.name }}</th><td>{{ c.p }}</td><td>{{ c.w }}</td><td>{{ c.d }}</td><td>{{ c.l }}</td><td>{{ c.gf }}</td><td>{{ c.ga }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% if scorers %}
+<section class="minfo" id="wrap-scorers">
+  <h2>هدافو {{ name }} في {{ year }}</h2>
+  <ol class="wr-sc">
+    {% for s in scorers %}<li><bdi>{{ s.n }}</bdi><b>{{ s.g }}</b></li>
+    {% endfor %}
+  </ol>
+  <p class="hintline">أهداف كل البطولات الرسمية. الأهداف العكسية للمنافسين لا تُحسب لأحد.</p>
+</section>
+{% endif %}
+<section class="minfo" id="wrap-games">
+  <h2>مباريات {{ name }} في {{ year }}</h2>
+  <ol class="h2h-list">
+    {% for g in rows %}
+    <li class="h2h-g">
+      <span class="h2h-d"><time datetime="{{ g.iso }}">{{ g.date }}</time> · {{ g.comp }}</span>
+      <span class="h2h-r"><b class="h2h-n{% if g.home_w %} w{% endif %}">{{ g.home }}</b>{{ g.pill }}<b class="h2h-n{% if g.away_w %} w{% endif %}">{{ g.away }}</b></span>
+      {% if g.note %}<span class="h2h-note">{{ g.note }}</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+  <p class="hintline">النتيجة هي نتيجة وقت اللعب. المباراة التي حُسمت بركلات الترجيح تُحسب تعادلًا. المباريات الودية خارج الحساب.</p>
+</section>
+<p class="wr-more"><a href="/team/{{ slug }}">صفحة {{ name }} ←</a> · <a href="/wrap/{{ year }}">حصاد فريق آخر ←</a></p>
+{{ page_foot }}

@@ -37,6 +37,7 @@ def club_pages(_plog, _preds, articles, forms, m_all, season, st_by_comp, urls,
     from site_lib import pastseason as _PSN
     from site_lib import posline as _PL
     from site_lib import yearnums as _YN
+    from site_lib.yearwrap import ready as _wrap_ready    # «حصاد <year>»: the link under the year's block
     from site_lib.names import ar_team_in as _ar_in
     _prev_seasons = _PSN.load_all()
     from site_lib import players as _PLR
@@ -442,7 +443,7 @@ def club_pages(_plog, _preds, articles, forms, m_all, season, st_by_comp, urls,
         write(f"team/{slug}.html", render(
             "club.html", page_head=Markup(page_head), crumbs_ld=Markup(crumbs_ld),
             cal_menu=Markup(cal_menu),
-            name=name, slug=Markup(slug), push_on=bool(VAPID_PUBLIC_KEY), squad=squad, roster=roster, season_shot=season_shot, crest_img=Markup(_img), position=Markup(_pos),
+            name=name, slug=Markup(slug), push_on=bool(VAPID_PUBLIC_KEY), squad=squad, roster=roster, season_shot=season_shot, wrap_year=_wrap_ready().get(slug), crest_img=Markup(_img), position=Markup(_pos),
             up_rows=[Markup(x) for x in up_rows], last_rows=[Markup(x) for x in last_rows],
             news=news_items, has_table=bool(st and st.get("table")),
             table_heading=Markup(table_heading), table=Markup(table),

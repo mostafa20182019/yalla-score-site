@@ -364,6 +364,61 @@
             say:'موسم '+d.n+' في صورة: المركز '+d.pos+' برصيد '+d.pts+' نقطة.'};
   }
 
+  /* ---- «حصاد <year>» (2026-12-20, user: «ابدأ بحصاد 2026 لفريقك»): the
+     club's calendar year in every competition - three big numbers, four
+     small ones, then one panel a highlight the page could compute (top
+     scorer, biggest win, the two runs, best month, finals won). A highlight
+     the page does not have is simply not drawn. */
+  function drawWrap(info,pics){
+    var d=info.wrap, cells=[];
+    function many(n,few,lot){ return n+' '+(n>=3&&n<=10?few:lot); }
+    if(d.sc) cells.push(['هداف العام',d.sc.n,many(d.sc.g,'أهداف','هدفًا')]);
+    /* the score is the club's goals first: drawn left-to-right (the 4th field), or RTL turns «5 - 0» into «0 - 5» */
+    if(d.big) cells.push(['أكبر فوز',d.big.s,'على '+d.big.o,1]);
+    if(d.run) cells.push(['أطول سلسلة انتصارات',String(d.run),d.run<=10?'مباريات متتالية':'مباراة متتالية']);
+    if(d.unb&&(!d.run||d.unb>d.run)) cells.push(['بلا خسارة',String(d.unb),d.unb<=10?'مباريات متتالية':'مباراة متتالية']);
+    if(d.mo) cells.push(['أفضل شهر',d.mo.n,many(d.mo.w,'انتصارات','انتصارًا')+' في '+d.mo.p]);
+    if(d.fin&&d.fin.length) cells.push(['فاز بنهائي',d.fin[0],d.fin.length>1?('و'+d.fin.slice(1).join(' و')):'']);
+    cells=cells.slice(0,6);
+    var nrow=Math.ceil(cells.length/2), CH=196;
+    var body=20+230+24+150+nrow*(24+CH)+20;
+    frame(info,pics,body,1350,function(c,top){
+      var x0=PAD, w=W-2*PAD, y=top;
+      function box(yy,h,xx,ww){ c.fillStyle='#f6f9fc'; rr(c,xx==null?x0+20:xx,yy,ww==null?w-40:ww,h,22); c.fill(); }
+      box(y+20,230);
+      [['مباراة',d.p,INK],['فوز',d.w,'#15658f'],['هدف',d.gf,'#15658f']].forEach(function(t,i){
+        var cx=W-PAD-20-(w-40)/6-i*(w-40)/3;
+        c.direction='ltr'; c.textAlign='center'; c.font='900 120px '+FONT; c.fillStyle=t[2]; c.fillText(String(t[1]),cx,y+112);
+        c.direction='rtl'; c.font='800 30px '+FONT; c.fillStyle=MUTED; c.fillText(t[0],cx,y+204);
+      });
+      y+=250+24; box(y,150);
+      [['تعادل',d.d,FIN],['خسارة',d.l,'#dc2626'],['أهداف عليه',d.ga,INK],['شباك نظيفة',d.cs,'#16a34a']].forEach(function(t,i){
+        var cx=W-PAD-20-(w-40)/8-i*(w-40)/4;
+        c.direction='ltr'; c.textAlign='center'; c.font='900 58px '+FONT; c.fillStyle=t[2]; c.fillText(String(t[1]),cx,y+58);
+        c.direction='rtl'; c.font='800 26px '+FONT; c.fillStyle=MUTED; c.fillText(t[0],cx,y+116);
+      });
+      y+=150;
+      var hw=(w-40-24)/2;
+      cells.forEach(function(t,i){
+        var row=Math.floor(i/2), alone=(i===cells.length-1&&cells.length%2===1);
+        var bw=alone?w-40:hw, bx=alone?x0+20:(i%2===0?x0+20+hw+24:x0+20), by=y+24+row*(24+CH), tx=bx+bw-32;
+        box(by,CH,bx,bw);
+        c.direction='rtl'; c.textAlign='right'; c.font='800 28px '+FONT; c.fillStyle=MUTED; c.fillText(t[0],tx,by+46);
+        c.fillStyle='#15658f'; if(t[3]) c.direction='ltr';
+        c.fillText(fit(c,t[1],'900',54,28,bw-64),tx,by+106); c.direction='rtl';
+        if(t[2]){ c.fillStyle=INK; c.fillText(fit(c,t[2],'800',30,20,bw-64),tx,by+160); }
+      });
+    });
+  }
+  function jobWrap(btn){
+    var d=null; try{ d=JSON.parse(btn.getAttribute('data-wrap')||'null'); }catch(e){}
+    if(!d||!d.n||!d.p) return null;
+    var ci=document.querySelector('.wr-hero .club-crest');
+    return {info:{label:'حصاد '+d.n+' في '+d.y, day:'كل البطولات · حتى '+d.to, wrap:d, live:false},
+            icon:ci?ci.getAttribute('src'):'', urls:[], draw:drawWrap, name:'elgoon-'+d.y+'.png',
+            say:'حصاد '+d.n+' في '+d.y+': '+d.w+' فوز في '+d.p+' مباراة و'+d.gf+' هدفًا.'};
+  }
+
   /* ---- a standings table: # · club · لعب ف ت خ +/- نقاط ---- */
   var TCOLS=['لعب','ف','ت','خ','+/-','نقاط'], TCW=84;
   function tcx(i){ return PAD+18+TCW/2+(TCOLS.length-1-i)*TCW; }   /* لعب on the right, نقاط on the left */
@@ -682,8 +737,8 @@
   }
   function shoot(btn){
     var k=btn.getAttribute('data-shot');
-    var job=k==='x'?jobXI(btn):(k==='t'?jobTable(btn):(k==='s'?jobChart(btn):(k==='f'?jobFacts(btn):(k==='m'?jobMatch():(k==='c'?jobClub(btn):jobMatches(btn))))));
-    if(job) job.ev=k==='x'?'xi_img':(k==='m'?'match_img':(k==='c'?'club_img':'shot_img'));
+    var job=k==='y'?jobWrap(btn):k==='x'?jobXI(btn):(k==='t'?jobTable(btn):(k==='s'?jobChart(btn):(k==='f'?jobFacts(btn):(k==='m'?jobMatch():(k==='c'?jobClub(btn):jobMatches(btn))))));
+    if(job) job.ev=k==='y'?'wrap_img':k==='x'?'xi_img':(k==='m'?'match_img':(k==='c'?'club_img':'shot_img'));
     run(btn,job);
   }
   var EMOJI_FONT='24px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';

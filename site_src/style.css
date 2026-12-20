@@ -2268,6 +2268,25 @@ a.lt-tb{text-decoration:none}
 .bk-s{min-width:16px;text-align:center}
 .bk-p{color:var(--muted);font-weight:700;font-size:.7rem}
 .bk-d{display:block;color:var(--muted);font-weight:700;font-size:.68rem;margin-top:2px}
+/* «حصاد <year>» (/wrap/<year>, 2026-12-20): the club's year - the numbers
+   reuse .ps-nums, the matches reuse the head-to-head list (.h2h-g) */
+.wr-act{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}
+.wr-tw{overflow-x:auto}
+.wr-t{width:100%;border-collapse:collapse;font-size:.92rem}
+.wr-t th,.wr-t td{padding:9px 6px;text-align:center;border-top:1px solid #e2e8f0;font-variant-numeric:tabular-nums}
+.wr-t thead th{border-top:0;color:var(--muted);font-size:.8rem;font-weight:800}
+.wr-t tbody th{text-align:start;font-weight:800}
+.wr-sc{list-style:none;margin:0 0 12px;padding:0}
+.wr-sc li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid #e2e8f0;font-weight:800}
+.wr-sc li:first-child{border-top:0}
+.wr-sc b{color:var(--green-d);font-weight:900;font-variant-numeric:tabular-nums}
+.wr-more{font-weight:800;margin:14px 0}
+.wr-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.wr-grid a{display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px 10px;text-align:center;color:var(--ink);text-decoration:none}
+.wr-grid a:hover{border-color:var(--green-d)}
+.wr-grid b{font-weight:900;font-size:1.05rem}
+.wr-grid span{font-size:.8rem;color:var(--muted);font-weight:700}
+@media(max-width:560px){.wr-t{font-size:.82rem}.wr-t th,.wr-t td{padding:8px 3px}}
 /* the «الجون» cover placeholder (media/ph-*.svg, 16:9) is shown WHOLE on its
    own blue: a wide box with object-fit:cover sliced the logo on desktop
    (user, 2026-11-11: the Inzaghi story's hero at 1780x500). Last in the file:

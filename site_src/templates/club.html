@@ -133,6 +133,7 @@
 {% endif %}
 {{ posline }}
 {{ year_nb }}
+{% if wrap_year %}<p class="wr-more"><a href="/wrap/{{ wrap_year }}/{{ slug }}">حصاد {{ name }} في {{ wrap_year }}: كل البطولات في صورة ←</a></p>{% endif %}
 {% for g in group_tables %}
 <section class="minfo">
   <h2>{{ g.heading }}</h2>
