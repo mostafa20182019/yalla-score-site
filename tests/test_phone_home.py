@@ -108,6 +108,14 @@ import site_lib.cards as _cards       # noqa: E402
 import tg_post as _tgp                # noqa: E402
 _was = _tgp.CHANNEL_PAUSED
 _tgp.CHANNEL_PAUSED = True
+# the footer in groups (user, 2026-12-20: «شكله متلخبط مش منظم وفيه حاجات مكررة»)
+import re as _re_f                                          # noqa: E402
+_ft = shell.foot()
+_hrefs = _re_f.findall(r'<a href="([^"]+)"', _ft[_ft.index('class="foot-links"'):_ft.index('class="credit"')])
+ck("the footer: four named groups, every address written once, the legal pages all there",
+   _ft.count('class="foot-col"') == 4 and len(_hrefs) == len(set(_hrefs)) and _hrefs.count("/") == 1
+   and all(h in _hrefs for h in ("/about.html", "/contact.html", "/privacy.html", "/terms.html", "/editorial.html", "/editors.html"))
+   and " · <a" not in _ft)
 _off = ('class="nf-tg"' not in _cards.follow_pills() and "تيليجرام" not in shell.foot())
 _tgp.CHANNEL_PAUSED = False
 _on = ('class="nf-tg"' in _cards.follow_pills() and "تيليجرام" in shell.foot())

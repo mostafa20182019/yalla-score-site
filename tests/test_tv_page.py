@@ -55,6 +55,6 @@ ck("14 the template prints the channel or «لم تُعلن بعد», each name 
 b = io.open("build_site.py", encoding="utf-8").read()
 ck("15 built once, after the match pages; one link in the footer", b.count("tv_page(m_all, urls)") == 1
    and b.index("m_all = match_pages(") < b.index("tv_page(m_all, urls)")
-   and io.open("site_lib/shell.py", encoding="utf-8").read().count('<a href="/tv.html">القنوات الناقلة</a>') == 1)
+   and __import__("site_lib.shell").shell.foot().count('<a href="/tv.html">القنوات الناقلة</a>') == 1)
 print("ALL OK" if not fails else f"{fails} FAILED")
 sys.exit(1 if fails else 0)

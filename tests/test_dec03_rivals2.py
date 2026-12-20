@@ -55,7 +55,7 @@ ck("a club with no match in the data says so, and shows nothing else", rows[1]["
    and "لا مباريات" in rows[1]["line"])
 ck("the page says the count is not the player's own appearances", "وليس عدد مشاركات اللاعب" in rd("site_src", "templates", "abroad.html"))
 ck("the build writes it and the footer links it", "abroad_page(m_all, urls)" in rd("build_site.py")
-   and '<a href="/abroad.html">المحترفون في الخارج</a>' in rd("site_lib", "shell.py"))
+   and '<a href="/abroad.html">المحترفون في الخارج</a>' in __import__("site_lib.shell").shell.foot())
 
 print("36. line-up changes")
 from site_lib import sides as SD                    # noqa: E402

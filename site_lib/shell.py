@@ -314,32 +314,64 @@ def cf_beacon():
 
 
 def foot():
+    """The footer, in four named groups (user, 2026-12-20: one long dotted line
+    read as a jumble on the phone, and «المباريات» repeated «الرئيسية» - both
+    are /). A link is written ONCE; the header's tabs are not repeated here
+    except the home link."""
     year = "2026"
-    stats_link = ' · <a href="/stats.html">إحصائيات</a>' if SHOW_STATS_PAGE else ""
-    heads_link = ' · <a href="/headlines.html">عناوين الصحف</a>' if SHOW_HEADLINES else ""
-    pred_foot_a = ' · <a href="/analysis.html">التوقعات</a>' if PREDICTIONS_ON else ""
-    pred_foot_b = ' · <a href="/predictions.html">سجل التوقعات</a>' if PREDICTIONS_ON else ""
-    vids_link = ' · <a href="/videos.html">فيديوهات</a>' if SHOW_VIDEOS else ""
-    reels_link = ' · <a href="/reels.html">ريلز</a>' if SHOW_REELS else ""
+
+    def a(href, label, out=False):
+        ext = ' target="_blank" rel="noopener"' if out else ""
+        return f'<li><a href="{href}"{ext}>{label}</a></li>'
+
+    site = [a("/", "الرئيسية"), a("/news.html", "كل الأخبار")]
+    if SHOW_HEADLINES:
+        site.append(a("/headlines.html", "عناوين الصحف"))
+    site += [a("/goals.html", "ملخصات المباريات"), a("/tv.html", "القنوات الناقلة"),
+             a("/abroad.html", "المحترفون في الخارج")]
+    if SHOW_VIDEOS:
+        site.append(a("/videos.html", "فيديوهات"))
+    if SHOW_REELS:
+        site.append(a("/reels.html", "ريلز"))
+
+    comp = [a("/standings/egypt.html", "ترتيب الدوري المصري"), a("/scorers/egypt.html", "هدافو الدوري المصري"),
+            a("/team/al-ahly.html", "أخبار الأهلي"), a("/team/zamalek.html", "أخبار الزمالك")]
+    if SHOW_STATS_PAGE:
+        comp.append(a("/stats.html", "إحصائيات"))
+
+    play = [a("/quiz.html", "اختبار اليوم")]
+    # «حصاد <year>» (2026-12-20): linked while data/year_wrap.json holds a year
+    from site_lib.yearwrap import latest_year as _wy
+    _y = _wy()
+    if _y:
+        play.append(a(f"/wrap/{_y}.html", f"حصاد {_y}"))
+    if PREDICTIONS_ON:
+        play += [a("/analysis.html", "التوقعات"), a("/predictions.html", "سجل التوقعات")]
+    play.append(a(FB_PAGE_URL, "فيسبوك", out=True))
     try:                                   # the footer's Telegram link, as the header's icon
         import tg_post as _tgp
-        tg_foot = "" if getattr(_tgp, "CHANNEL_PAUSED", False) else (
-            f' · <a href="{TG_CHANNEL_URL}" target="_blank" rel="noopener">تيليجرام</a>')
+        if not getattr(_tgp, "CHANNEL_PAUSED", False):
+            play.append(a(TG_CHANNEL_URL, "تيليجرام", out=True))
     except Exception:                                     # noqa: BLE001
-        tg_foot = ""
+        pass
     # the WhatsApp channel (item 59, 2026-12-03): shown the day its address is
     # written in config.WA_CHANNEL_URL - the channel is the owner's to open
     from site_lib.config import WA_CHANNEL_URL as _wa
     if _wa:
-        tg_foot += f' · <a href="{_wa}" target="_blank" rel="noopener">قناة واتساب</a>'
-    # «حصاد <year>» (2026-12-20): linked while data/year_wrap.json holds a year
-    from site_lib.yearwrap import latest_year as _wy
-    _y = _wy()
-    wrap_foot = f' · <a href="/wrap/{_y}.html">حصاد {_y}</a>' if _y else ""
+        play.append(a(_wa, "قناة واتساب", out=True))
+
+    about = [a("/about.html", "من نحن"), a("/editors.html", "فريق التحرير"), a("/editorial.html", "السياسة التحريرية"),
+             a("/contact.html", "اتصل بنا"), a("/terms.html", "شروط الاستخدام"), a("/privacy.html", "سياسة الخصوصية")]
+
+    def col(title, items):
+        return f'<nav class="foot-col" aria-label="{title}"><h2>{title}</h2><ul>{"".join(items)}</ul></nav>'
+
+    cols = (col("الموقع", site) + col("بطولات وأندية", comp)
+            + col("تفاعل وتابعنا", play) + col("عن الجون", about))
     return f"""</main>
 <footer class="site-foot"><div class="wrap">
-  <p>{esc(SITE_NAME)} — {esc(SITE_TAGLINE)}</p>
-  <p class="foot-links"><a href="/">الرئيسية</a> · <a href="/news.html">كل الأخبار</a>{heads_link} · <a href="/">المباريات</a> · <a href="/tv.html">القنوات الناقلة</a> · <a href="/abroad.html">المحترفون في الخارج</a> · <a href="/quiz.html">اختبار اليوم</a>{wrap_foot} ·<a href="/goals.html">ملخصات المباريات</a>{pred_foot_a}{pred_foot_b} · <a href="/standings/egypt.html">ترتيب الدوري المصري</a> · <a href="/scorers/egypt.html">هدافو الدوري المصري</a> · <a href="/team/al-ahly.html">أخبار الأهلي</a> · <a href="/team/zamalek.html">أخبار الزمالك</a>{stats_link}{vids_link}{reels_link} · <a href="/about.html">من نحن</a> · <a href="/contact.html">اتصل بنا</a> · <a href="/editorial.html">السياسة التحريرية</a> · <a href="/terms.html">شروط الاستخدام</a> · <a href="/privacy.html">سياسة الخصوصية</a> · <a href="/editors.html">فريق التحرير</a> · <a href="{FB_PAGE_URL}" target="_blank" rel="noopener">فيسبوك</a>{tg_foot}</p>
+  <p class="foot-brand">{esc(SITE_NAME)} — {esc(SITE_TAGLINE)}</p>
+  <div class="foot-links">{cols}</div>
   <p class="credit">صور عبر Wikimedia Commons / Unsplash — رخص حرة / المجال العام · صور لاعبي منتخب مصر 2026: Bryan Berlin، CC BY-SA 4.0</p>
   <p class="credit">© {year} {esc(SITE_NAME)}</p>
 </div></footer>
