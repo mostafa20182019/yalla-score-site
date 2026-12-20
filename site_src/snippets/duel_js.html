@@ -1,0 +1,345 @@
+<script>
+/* «تحدّى صاحبك» (user, 2026-12-20): /challenge. site_lib/duel.py says what the
+   challenge is. The link's fragment carries the picks -
+   #d=<day>&a=<name>&p=<match><h|d|a>.<match><h|d|a>...[&b=<name>&q=<picks>] -
+   and a fragment never reaches a server. Each reader's own answer is kept in
+   this browser only. Only known matches and h/d/a are read from a link, and
+   every name is written with textContent - nothing is ever parsed as HTML. */
+(function(){
+  var root=document.getElementById('duel'); if(!root||!window.fetch) return;
+  var body=root.querySelector('.du-body'), BASE=root.getAttribute('data-url')||(location.origin+'/challenge');
+  var DAYS=(root.getAttribute('data-days')||'').split(',').filter(Boolean), MIN=parseInt(root.getAttribute('data-min'),10)||2;
+  var MAXP=12, LS=null, store={}, myName='', timer=null;
+  try{ LS=window.localStorage; store=JSON.parse(LS.getItem('elgoonDuel')||'{}')||{}; myName=LS.getItem('elgoonDuelName')||''; }catch(e){ LS=null; store={}; }
+  if(!store.mine||typeof store.mine!=='object') store.mine={};
+  if(!store.inn||typeof store.inn!=='object') store.inn={};
+  function keep(){
+    if(!LS) return;
+    try{
+      ['mine','inn'].forEach(function(k){
+        var ks=Object.keys(store[k]).sort(); if(ks.length>12) ks.slice(0,ks.length-12).forEach(function(x){ delete store[k][x]; });
+      });
+      LS.setItem('elgoonDuel',JSON.stringify(store)); LS.setItem('elgoonDuelName',myName);
+    }catch(e){}
+  }
+  function hit(n){
+    try{
+      if(navigator.sendBeacon) navigator.sendBeacon('/e/'+n);
+      else fetch('/e/'+n,{method:'POST',keepalive:true}).catch(function(){});
+    }catch(e){}
+  }
+  function mk(tag,cls,t){ var e=document.createElement(tag); if(cls) e.className=cls; if(t!=null) e.textContent=t; return e; }
+  function clean(s){ return String(s==null?'':s).replace(/[\u0000-\u001f<>&"'#=]/g,'').replace(/\s+/g,' ').trim().slice(0,16); }
+  function parse(s){
+    var o={}, n=0;
+    String(s||'').split('.').forEach(function(x){
+      var m=/^(\d{1,12})([hda])$/.exec(x);
+      if(m&&n<MAXP&&!o[m[1]]){ o[m[1]]=m[2]; n++; }
+    });
+    return o;
+  }
+  function pack(o){ return Object.keys(o).sort().map(function(k){ return k+o[k]; }).join('.'); }
+  function count(o){ return Object.keys(o).length; }
+  function readHash(){
+    var h=(location.hash||'').replace(/^#/,''), q={};
+    if(!h) return null;
+    h.split('&').forEach(function(kv){
+      var i=kv.indexOf('='); if(i<1) return;
+      try{ q[kv.slice(0,i)]=decodeURIComponent(kv.slice(i+1)); }catch(e){}
+    });
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(q.d||'')) return null;
+    var a=parse(q.p); if(!count(a)) return null;
+    var ch={d:q.d, a:{n:clean(q.a), p:a}, b:null}, b=parse(q.q);
+    Object.keys(b).forEach(function(k){ if(!a[k]) delete b[k]; });      /* the challenge = the matches A called */
+    if(q.q!=null&&count(b)) ch.b={n:clean(q.b), p:b};
+    return ch;
+  }
+  function link(d,a,b){
+    var u=BASE+'#d='+d+'&a='+encodeURIComponent(a.n)+'&p='+pack(a.p);
+    if(b) u+='&b='+encodeURIComponent(b.n)+'&q='+pack(b.p);
+    return u;
+  }
+  function load(day){
+    return fetch('/challenge/'+day+'.json?t='+Math.floor(Date.now()/120000)).then(function(r){ if(!r.ok) throw 0; return r.json(); })
+      .then(function(d){
+        if(!d||!d.m||!d.m.length) throw 0;
+        d.m=d.m.filter(function(m){ return m&&/^\d{1,12}$/.test(String(m.id))&&m.h&&m.a; });
+        d.by={}; d.m.forEach(function(m){ m.id=String(m.id); d.by[m.id]=m; });
+        return d;
+      });
+  }
+  function isOpen(m){ return m.s==='u'&&!!m.k&&m.k*1000>Date.now(); }
+  function res(m){ return m.hs>m.as?'h':(m.as>m.hs?'a':'d'); }
+  function say(m,v){ return v==='h'?'فوز '+m.h:(v==='a'?'فوز '+m.a:(v==='d'?'تعادل':'لم يتوقع')); }
+  function games(n){ return n===1?'مباراة واحدة':(n===2?'مباراتين':(n<=10?n+' مباريات':n+' مباراة')); }
+  function nameA(a){ return a.n||'صاحب التحدى'; }
+  function nameB(b){ return b.n||'صاحبه'; }
+  function clear(){ if(timer){ clearTimeout(timer); timer=null; } body.textContent=''; }
+  function again(fn){ timer=setTimeout(function(){ if(document.hidden){ again(fn); return; } fn(); },120000); }
+
+  /* a score between two names: two elements in an RTL flex box, the home
+     number on the home side (the site's score_pill rule) */
+  function pill(m){
+    var b=mk('b','h2h-sc du-sc');
+    if(m.s==='f'){ b.appendChild(mk('span','',String(m.hs))); b.appendChild(mk('i','','-')); b.appendChild(mk('span','',String(m.as))); }
+    else { b.className='du-ko'; b.textContent=m.s==='l'?'تُلعب الآن':(m.s==='p'?'مؤجلة':(m.t||'—')); }
+    return b;
+  }
+  function crest(u){
+    if(!u||u.charAt(0)!=='/'||u.charAt(1)==='/') return null;
+    var i=document.createElement('img'); i.src=u; i.alt=''; i.width=22; i.height=22; i.loading='lazy'; return i;
+  }
+  function teams(m){
+    var t=mk('div','du-t'), h=mk('span','du-h'), a=mk('span','du-a'), c;
+    c=crest(m.hc); if(c) h.appendChild(c); h.appendChild(mk('bdi','',m.h));
+    a.appendChild(mk('bdi','',m.a)); c=crest(m.ac); if(c) a.appendChild(c);
+    t.appendChild(h); t.appendChild(pill(m)); t.appendChild(a);
+    return t;
+  }
+  function nameBox(label){
+    var w=mk('label','du-name'), i=document.createElement('input');
+    w.appendChild(mk('span','',label));
+    i.type='text'; i.maxLength=16; i.value=myName; i.placeholder='اسمك'; i.autocomplete='nickname';
+    i.addEventListener('input',function(){ myName=clean(i.value); });
+    w.appendChild(i); return w;
+  }
+  function shareBox(text,url,ev){
+    var box=mk('div','du-share'), wa=mk('a','share-btn du-wa','ابعت على واتساب ↗'), cp=mk('button','share-btn','انسخ الرابط');
+    wa.href='https://wa.me/?text='+encodeURIComponent(text+' '+url); wa.target='_blank'; wa.rel='noopener';
+    wa.addEventListener('click',function(){ hit(ev); });
+    cp.type='button';
+    cp.addEventListener('click',function(){
+      function ok(){ cp.textContent='اتنسخ الرابط ✓'; hit(ev); }
+      if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(ok,function(){ window.prompt('انسخ الرابط:',url); });
+      else window.prompt('انسخ الرابط:',url);
+    });
+    box.appendChild(wa); box.appendChild(cp);
+    if(navigator.share){
+      var sh=mk('button','share-btn','شارك'); sh.type='button';
+      sh.addEventListener('click',function(){ try{ navigator.share({text:text,url:url}).then(function(){ hit(ev); },function(){}); }catch(e){} });
+      box.appendChild(sh);
+    }
+    return box;
+  }
+  /* the pick list: `ms` matches, `picks` changed in place, `onChange` after a tap */
+  function pickList(ms,picks,onChange){
+    var ls=mk('div','du-ls');
+    ms.forEach(function(m){
+      var row=mk('div','pick-m'), bs=mk('div','pick-bs');
+      row.appendChild(mk('p','pick-w',(m.c?m.c+' · ':'')+(m.t||'')));
+      bs.setAttribute('role','group'); bs.setAttribute('aria-label',m.h+' و'+m.a);
+      [['h',m.h,m.hc,'فوز '+m.h],['d','تعادل','','تعادل'],['a',m.a,m.ac,'فوز '+m.a]].forEach(function(o){
+        var b=mk('button','pick-b'+(picks[m.id]===o[0]?' on':'')), c=crest(o[2]);
+        b.type='button'; b.setAttribute('aria-label',o[3]); b.setAttribute('aria-pressed',picks[m.id]===o[0]?'true':'false');
+        if(c) b.appendChild(c);
+        b.appendChild(mk('span','',o[1]));
+        b.addEventListener('click',function(){
+          if(!isOpen(m)) return;                       /* it kicked off while the page was open */
+          if(picks[m.id]===o[0]) delete picks[m.id]; else picks[m.id]=o[0];
+          [].forEach.call(bs.children,function(x,i){
+            var on=picks[m.id]==='hda'.charAt(i); x.classList.toggle('on',on); x.setAttribute('aria-pressed',on?'true':'false');
+          });
+          onChange();
+        });
+        bs.appendChild(b);
+      });
+      row.appendChild(bs); ls.appendChild(row);
+    });
+    return ls;
+  }
+
+  /* ---- 1) make a challenge ---- */
+  function make(doc,preset){
+    clear();
+    var ms=doc.m.filter(function(m){ return m.top&&isOpen(m); }), picks={};
+    Object.keys(preset||{}).forEach(function(k){ if(doc.by[k]) picks[k]=preset[k]; });
+    if(ms.length<MIN){
+      var next=DAYS[DAYS.indexOf(doc.d)+1];
+      if(next&&!count(picks)){ load(next).then(function(d){ make(d); },none); return; }
+      return none();
+    }
+    body.appendChild(mk('h2','du-h2','مباريات '+(doc.label||'اليوم')));
+    body.appendChild(mk('p','du-s','اضغط على الفريق الذي تتوقع فوزه، أو «تعادل». اختر '+games(MIN)+' على الأقل.'));
+    var ft=mk('div','du-ft'), n=mk('span','du-n'), go=mk('button','pick-go du-go','اعمل رابط التحدى'); go.type='button';
+    function upd(){
+      var c=count(picks);
+      n.textContent=c?('اخترت '+c+' من '+ms.length):'اضغط على فريق لتبدأ';
+      go.disabled=c<MIN||c>MAXP;
+    }
+    body.appendChild(pickList(ms,picks,upd));
+    body.appendChild(nameBox('اسمك، ليعرفك صاحبك (اختيارى)'));
+    ft.appendChild(n); ft.appendChild(go); body.appendChild(ft); upd();
+    go.addEventListener('click',function(){
+      if(count(picks)<MIN) return;
+      store.mine[doc.d]={n:clean(myName), p:pack(picks)}; keep(); hit('duel_make');
+      try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
+      mine(doc); root.scrollIntoView();
+    });
+  }
+  function none(){
+    clear();
+    body.appendChild(mk('p','du-s','لا مباريات كافية للتحدى الآن. عُد قبل مباريات الغد.'));
+    var a=mk('a','share-btn','مباريات اليوم ←'); a.href='/'; body.appendChild(a);
+  }
+
+  /* ---- 2) my own challenge, waiting for the friend ---- */
+  function mine(doc){
+    clear();
+    var me=store.mine[doc.d], a={n:clean(me.n), p:parse(me.p)}, url=link(doc.d,a);
+    body.appendChild(mk('h2','du-h2','رابط التحدى جاهز'));
+    body.appendChild(mk('p','du-s','ابعت الرابط لصاحبك. صاحبك يتوقع نفس المباريات ثم يبعت لك رابط الرد، وفيه توقعاتكما معًا.'));
+    body.appendChild(shareBox('توقّعت '+games(count(a.p))+' على «الجون». توقّع أنت وشوف مين يكسب:',url,'duel_share'));
+    body.appendChild(rows(doc,a,null));
+    var ft=mk('div','du-ft');
+    if(Object.keys(a.p).some(function(k){ return doc.by[k]&&isOpen(doc.by[k]); })||doc.m.some(function(m){ return m.top&&isOpen(m); })){
+      var ed=mk('button','share-btn','عدّل توقعاتى'); ed.type='button';
+      ed.addEventListener('click',function(){
+        /* a match that has kicked off keeps its pick: only open ones are offered again */
+        var keepP={}, open={};
+        Object.keys(a.p).forEach(function(k){ var m=doc.by[k]; if(m&&isOpen(m)) open[k]=a.p[k]; else keepP[k]=a.p[k]; });
+        makeEdit(doc,open,keepP);
+      });
+      ft.appendChild(ed);
+    }
+    body.appendChild(ft);
+    if(pending(doc,a)) again(function(){ load(doc.d).then(mine,function(){}); });
+  }
+  function makeEdit(doc,open,kept){
+    clear();
+    var ms=doc.m.filter(function(m){ return (m.top||open[m.id])&&isOpen(m); }), picks=open;
+    body.appendChild(mk('h2','du-h2','عدّل توقعاتك'));
+    body.appendChild(mk('p','du-s','الرابط يتغير مع التعديل: ابعت الرابط الجديد لصاحبك. المباراة التى بدأت لا تتغير.'));
+    var ft=mk('div','du-ft'), n=mk('span','du-n'), go=mk('button','pick-go du-go','احفظ واعمل الرابط'); go.type='button';
+    function tot(){ return count(picks)+count(kept); }
+    function upd(){ n.textContent='اخترت '+tot(); go.disabled=tot()<MIN||tot()>MAXP; }
+    body.appendChild(pickList(ms,picks,upd));
+    ft.appendChild(n); ft.appendChild(go); body.appendChild(ft); upd();
+    go.addEventListener('click',function(){
+      var all={}; Object.keys(kept).forEach(function(k){ all[k]=kept[k]; }); Object.keys(picks).forEach(function(k){ all[k]=picks[k]; });
+      store.mine[doc.d]={n:clean(myName)||store.mine[doc.d].n, p:pack(all)}; keep();
+      mine(doc); root.scrollIntoView();
+    });
+  }
+
+  /* ---- 3) the friend answers ---- */
+  function join(doc,ch){
+    clear();
+    var ids=doc.m.map(function(m){ return m.id; }).filter(function(k){ return ch.a.p[k]; }), key=ch.d+'|'+ch.a.n+'|'+pack(ch.a.p);
+    var had=store.inn[key];
+    if(had){ return both(doc,ch.a,{n:clean(had.n), p:parse(had.p)},true); }
+    var ms=ids.map(function(k){ return doc.by[k]; }).filter(isOpen), picks={};
+    if(!ms.length){
+      body.appendChild(mk('h2','du-h2','التحدى بدأ'));
+      body.appendChild(mk('p','du-s','مباريات هذا التحدى بدأت قبل أن تتوقع. هذه توقعات '+nameA(ch.a)+'.'));
+      body.appendChild(rows(doc,ch.a,null));
+      var nw=mk('a','share-btn','اعمل تحديًا جديدًا ←'); nw.href='/challenge'; nw.addEventListener('click',fresh);
+      body.appendChild(nw);
+      if(pending(doc,ch.a)) again(function(){ load(doc.d).then(function(d){ join(d,ch); },function(){}); });
+      return;
+    }
+    body.appendChild(mk('h2','du-h2',nameA(ch.a)+' يتحدّاك'));
+    body.appendChild(mk('p','du-s','توقّع '+games(ids.length)+' من '+(doc.label||'مباريات اليوم')+'. توقّع أنت أولًا، وبعدها تظهر توقعاته.'
+      +(ms.length<ids.length?' بعض المباريات بدأ ولا يمكن توقعه الآن.':'')));
+    var ft=mk('div','du-ft'), n=mk('span','du-n'), go=mk('button','pick-go du-go','قارن توقعاتك'); go.type='button';
+    function upd(){ var c=count(picks); n.textContent=c?('اخترت '+c+' من '+ms.length):'اضغط على فريق لتبدأ'; go.disabled=!c; }
+    body.appendChild(pickList(ms,picks,upd));
+    body.appendChild(nameBox('اسمك (اختيارى)'));
+    ft.appendChild(n); ft.appendChild(go); body.appendChild(ft); upd();
+    go.addEventListener('click',function(){
+      if(!count(picks)) return;
+      store.inn[key]={n:clean(myName), p:pack(picks)}; keep(); hit('duel_join');
+      both(doc,ch.a,{n:clean(myName), p:picks},true); root.scrollIntoView();
+    });
+  }
+
+  /* ---- 4) the two side by side ---- */
+  function pending(doc,a){ return Object.keys(a.p).some(function(k){ var m=doc.by[k]; return m&&m.s!=='f'&&m.s!=='p'; }); }
+  function tally(doc,a,b){
+    var t={a:0,b:0,done:0,total:0};
+    Object.keys(a.p).forEach(function(k){
+      var m=doc.by[k]; if(!m||m.s==='p') return;
+      t.total++; if(m.s!=='f') return;
+      t.done++; var r=res(m);
+      if(a.p[k]===r) t.a++;
+      if(b&&b.p[k]===r) t.b++;
+    });
+    return t;
+  }
+  function chip(who,m,v){
+    var c=mk('span','du-c'), ok=m.s==='f'&&v&&v===res(m), no=m.s==='f'&&!ok;
+    if(m.s==='f') c.className+=ok?' ok':' no';
+    c.appendChild(mk('b','',who+': ')); c.appendChild(mk('span','',say(m,v)));
+    if(m.s==='f') c.appendChild(mk('i','',ok?' ✓':' ✗'));
+    c.setAttribute('aria-label',who+': '+say(m,v)+(ok?'، صح':(no?'، خطأ':'')));
+    return c;
+  }
+  function rows(doc,a,b){
+    var ls=mk('div','du-ls');
+    doc.m.forEach(function(m){
+      if(!a.p[m.id]) return;
+      var row=mk('div','du-m'), pk=mk('div','du-pk');
+      row.appendChild(mk('p','pick-w',m.c||''));
+      row.appendChild(teams(m));
+      pk.appendChild(chip(b?nameA(a):'توقعك',m,a.p[m.id]));
+      if(b) pk.appendChild(chip(nameB(b),m,b.p[m.id]));
+      row.appendChild(pk); ls.appendChild(row);
+    });
+    return ls;
+  }
+  function both(doc,a,b,reply){
+    clear();
+    var t=tally(doc,a,b), bd=mk('div','du-bd'), v, url=link(doc.d,a,b);
+    [[nameA(a),t.a],[nameB(b),t.b]].forEach(function(x,i){
+      var bx=mk('div','du-bx'+(t.done&&t.done===t.total&&((i===0&&t.a>t.b)||(i===1&&t.b>t.a))?' win':''));
+      bx.appendChild(mk('b','du-who',x[0])); bx.appendChild(mk('span','du-p',String(x[1]))); bx.appendChild(mk('span','du-pl','توقع صحيح'));
+      bd.appendChild(bx);
+    });
+    body.appendChild(bd);
+    if(!t.total) v='مباريات هذا التحدى لم تعد فى جدول اليوم.';
+    else if(!t.done) v='النتيجة تظهر بعد صافرة كل مباراة.';
+    else if(t.done<t.total) v='المباريات المنتهية: '+t.done+' من '+t.total+'. الباقى بعد الصافرة.';
+    else if(t.a===t.b) v='انتهى التحدى بالتعادل: '+t.a+' لكل واحد.';
+    else v='فاز '+(t.a>t.b?nameA(a):nameB(b))+' بالتحدى: '+Math.max(t.a,t.b)+' مقابل '+Math.min(t.a,t.b)+'.';
+    body.appendChild(mk('p','du-v',v));
+    if(reply){
+      body.appendChild(mk('p','du-s','ابعت رابط الرد لـ'+nameA(a)+' ليرى توقعاتك والنتيجة.'));
+      body.appendChild(shareBox('رديت على تحدّيك على «الجون». شوف مين يكسب:',url,'duel_share'));
+    } else if(t.total&&t.done===t.total){
+      body.appendChild(shareBox(v,url,'duel_share'));
+    }
+    body.appendChild(rows(doc,a,b));
+    var nw=mk('a','share-btn','اعمل تحديًا جديدًا ←'); nw.href='/challenge'; nw.addEventListener('click',fresh);
+    var ft=mk('div','du-ft'); ft.appendChild(nw); body.appendChild(ft);
+    if(t.total&&t.done===t.total&&!root.getAttribute('data-done')){ root.setAttribute('data-done','1'); hit('duel_done'); }
+    if(t.done<t.total) again(function(){ load(doc.d).then(function(d){ both(d,a,b,reply); },function(){}); });
+  }
+  /* «تحدٍّ جديد» from a page that already is /challenge: the fragment goes, the page starts over */
+  function fresh(e){ e.preventDefault(); try{ history.replaceState(null,'',location.pathname+location.search); }catch(x){ location.hash=''; } start(true); }
+
+  function start(isNew){
+    clear(); body.appendChild(mk('p','du-wait','جارٍ تحميل المباريات…'));
+    var ch=isNew?null:readHash();
+    if(ch){
+      load(ch.d).then(function(doc){
+        var me=store.mine[ch.d];
+        if(ch.b) return both(doc,ch.a,ch.b,false);
+        if(me&&me.p===pack(ch.a.p)) return mine(doc);        /* the maker opened his own link */
+        join(doc,ch);
+      },function(){
+        clear(); body.appendChild(mk('p','du-s','هذا التحدى قديم: مبارياته لم تعد عندنا.'));
+        var a=mk('a','share-btn','اعمل تحديًا جديدًا ←'); a.href='/challenge'; a.addEventListener('click',fresh); body.appendChild(a);
+      });
+      return;
+    }
+    var day=DAYS[0]; if(!day) return none();
+    load(day).then(function(doc){
+      if(!isNew&&store.mine[day]&&count(parse(store.mine[day].p))) return mine(doc);
+      make(doc);
+    },function(){
+      if(DAYS[1]) load(DAYS[1]).then(function(d){ make(d); },none); else none();
+    });
+  }
+  window.addEventListener('hashchange',function(){ start(false); });
+  start(false);
+})();
+</script>

@@ -116,6 +116,7 @@ from site_pages.h2h import h2h_pages  # noqa: E402
 from site_pages.tv import tv_channel_pages, tv_page  # noqa: E402
 from site_pages.abroad import abroad_page  # noqa: E402
 from site_pages.quiz import quiz_page  # noqa: E402
+from site_pages.duel import duel_page  # noqa: E402
 from site_pages.wrap import wrap_pages  # noqa: E402
 from site_pages.pastseason import past_season_pages  # noqa: E402
 from site_pages.days import day_pages  # noqa: E402
@@ -332,6 +333,7 @@ def build():
     abroad_page(m_all, urls)       # «المحترفون المصريون في الخارج» (2026-12-03)
     day_pages(matches, ge_idx, st_by_comp, fx_by_comp, urls)   # /day/<date> (2026-12-03)
     quiz_page(st_by_comp, sc_by_comp, sc_ok, matches, m_all)   # «اختبار اليوم» (2026-12-03)
+    duel_page(matches)                                         # «تحدّى صاحبك» (2026-12-20)
     search_index()                 # /search.json: after every page it points at
 
     # files that are not pages - robots/sitemap last among the writers of

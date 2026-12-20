@@ -1,0 +1,24 @@
+{# /challenge - «تحدّى صاحبك» (user, 2026-12-20). The shell only: the day's
+   matches come from /challenge/<day>.json and the picks from the link's
+   fragment and this browser (snippets/duel_js.html). Nothing is sent to a
+   server. Without the script the page says what it is and links the day's
+   matches. #}
+{{ page_head }}
+<nav class="crumbs" aria-label="مسار الصفحة"><a href="/">الرئيسية</a> › تحدّى صاحبك</nav>
+<h1 class="page-h">تحدّى صاحبك</h1>
+<section class="minfo du" id="duel" data-days="{{ days }}" data-min="{{ min_open }}" data-url="{{ share_url }}">
+  <p class="hintline du-lead">توقّع مباريات اليوم وابعت الرابط لصاحبك. صاحبك يتوقع على نفس الرابط، وبعد صافرة كل مباراة تعرفان من توقّع أكثر.</p>
+  <div class="du-body"><p class="du-wait">جارٍ تحميل مباريات اليوم…</p></div>
+  <noscript><p>التحدى يعمل داخل المتصفح. <a href="/">مباريات اليوم ←</a></p></noscript>
+</section>
+<section class="minfo du-how">
+  <h2>كيف يُحسب التحدى؟</h2>
+  <ul>
+    <li>نقطة لكل مباراة توقّعت نتيجتها صح: فوز صاحب الأرض، تعادل، أو فوز الضيف.</li>
+    <li>الحساب بنتيجة وقت اللعب. المباراة التي تُحسم بركلات الترجيح تُحسب تعادلًا.</li>
+    <li>التوقع يُغلق مع صافرة بداية المباراة. المباراة المؤجلة لا تُحسب لأحد.</li>
+    <li>التوقعات محفوظة داخل الرابط وعلى متصفحك فقط، ولا تُرسل إلى الموقع.</li>
+  </ul>
+</section>
+{{ duel_js }}
+{{ page_foot }}

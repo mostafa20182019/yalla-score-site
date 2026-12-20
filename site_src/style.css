@@ -2274,6 +2274,38 @@ a.lt-tb{text-decoration:none}
 .bk-s{min-width:16px;text-align:center}
 .bk-p{color:var(--muted);font-weight:700;font-size:.7rem}
 .bk-d{display:block;color:var(--muted);font-weight:700;font-size:.68rem;margin-top:2px}
+/* «تحدّى صاحبك» (/challenge, 2026-12-20): the pick rows are the sheet's own (.pick-m / .pick-b) */
+.du-h2{margin:6px 0 4px;font-size:1.12rem}
+.du-s{margin:0 0 12px;color:var(--muted);font-weight:700;line-height:1.8}
+.du-wait{color:var(--muted);font-weight:700}
+.du-ls{margin:0 0 12px}
+.du-name{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 12px;font-weight:700;font-size:.9rem}
+.du-name input{flex:1;min-width:140px;max-width:260px;font:inherit;font-weight:800;min-height:44px;padding:0 12px;border:1.5px solid #cfd9e3;border-radius:12px;background:#fff;color:#0f172a}
+.du-ft{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
+.du-n{font-weight:700;color:var(--muted);font-size:.9rem}
+.du-go{font:inherit;font-weight:900;min-height:48px;padding:0 22px;border:0;border-radius:999px;background:var(--green-d);color:#fff;cursor:pointer}
+.du-go:disabled{opacity:.45;cursor:default}
+.du-share{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.du-share .du-wa{background:#15803d;border-color:#15803d;color:#fff}
+.du-m{padding:12px 0;border-top:1px solid #eef2f6}
+.du-t{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;font-weight:800}
+.du-h,.du-a{display:flex;align-items:center;gap:6px;min-width:0}
+.du-h{justify-content:flex-end}.du-a{justify-content:flex-start}
+.du-t img{width:22px;height:22px;object-fit:contain;flex:none}
+.du-ko{font-weight:800;font-size:.82rem;color:var(--muted);background:#eef2f6;border-radius:8px;padding:3px 10px;white-space:nowrap}
+.du-pk{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:8px}
+.du-c{font-size:.84rem;font-weight:700;border:1.5px solid #cfd9e3;border-radius:999px;padding:4px 12px;background:#fff;color:#0f172a}
+.du-c i{font-style:normal;font-weight:900}
+.du-c.ok{border-color:#15803d;background:#dcfce7;color:#14532d}
+.du-c.no{border-color:#b91c1c;background:#fee2e2;color:#7f1d1d}
+.du-bd{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 10px}
+.du-bx{display:flex;flex-direction:column;align-items:center;gap:2px;border:1.5px solid #cfd9e3;border-radius:14px;padding:12px 8px;background:#f8fafc;text-align:center;min-width:0}
+.du-bx.win{border-color:#15803d;background:#dcfce7}
+.du-who{font-weight:900;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.du-p{font-weight:900;font-size:2rem;line-height:1.2;color:var(--green-d);font-variant-numeric:tabular-nums}
+.du-pl{font-size:.78rem;font-weight:700;color:var(--muted)}
+.du-v{margin:0 0 12px;font-weight:900;font-size:1.05rem;text-align:center}
+.du-how ul{margin:0;padding-inline-start:20px;line-height:2}
 /* «حصاد <year>» (/wrap/<year>, 2026-12-20): the club's year - the numbers
    reuse .ps-nums, the matches reuse the head-to-head list (.h2h-g) */
 .wr-act{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}

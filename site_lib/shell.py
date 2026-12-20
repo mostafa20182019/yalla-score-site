@@ -339,7 +339,7 @@ def foot():
     if SHOW_STATS_PAGE:
         comp.append(a("/stats.html", "إحصائيات"))
 
-    play = [a("/quiz.html", "اختبار اليوم")]
+    play = [a("/challenge.html", "تحدّى صاحبك"), a("/quiz.html","اختبار اليوم")]
     # «حصاد <year>» (2026-12-20): linked while data/year_wrap.json holds a year
     from site_lib.yearwrap import latest_year as _wy
     _y = _wy()
