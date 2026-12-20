@@ -4,10 +4,10 @@ videos.
 Moved verbatim out of build_site.py (2026-09-26, tools/move_names.py):
 source and comments exactly as they were there. Edit here; build_site
 imports these back under the same names."""
-from site_lib.config import CONTACT_EMAIL, EDITOR_EMAIL, EDITOR_NAME, EDITOR_ROLE, FB_PAGE_URL, PREDICTIONS_ON, REF_TODAY, SHOW_REELS, SHOW_VIDEOS, SITE_BASE, SITE_NAME, TG_CHANNEL_URL, VAPID_PUBLIC_KEY, _src
+from site_lib.config import SHOW_HEADLINES, CONTACT_EMAIL, EDITOR_EMAIL, EDITOR_NAME, EDITOR_ROLE, FB_PAGE_URL, PREDICTIONS_ON, REF_TODAY, SHOW_REELS, SHOW_VIDEOS, SITE_BASE, SITE_NAME, TG_CHANNEL_URL, VAPID_PUBLIC_KEY, _src
 from site_lib.media import VIDEO_CATS
 from site_lib.render import Markup, render
-from site_lib.shell import foot, head, noindex, write
+from site_lib.shell import foot, head, noindex, tg_live, write
 from site_lib.snippets import REELS_FEED_JS, VIDEO_JS
 from site_lib.text import esc, jsonld
 from site_lib.widgets import reel_slide, video_facade
@@ -51,7 +51,7 @@ def privacy_page(urls):
 def about_page(urls):
     """/about and /editors (AdSense / E-E-A-T identity pages). Text:
     site_src/templates/about.html + editors.html (templated 2026-09-25)."""
-    common = dict(site_name=SITE_NAME)
+    common = dict(site_name=SITE_NAME, show_headlines=SHOW_HEADLINES)
     write("about.html", render(
         "about.html",
         page_head=Markup(head("من نحن — " + SITE_NAME,
@@ -76,7 +76,7 @@ def about_page(urls):
     write("editors.html", render(
         "editors.html", page_head=page_head, page_ld=page_ld, page_foot=Markup(foot()),
         editor_name=EDITOR_NAME, editor_role=EDITOR_ROLE, editor_email=EDITOR_EMAIL,
-        fb_page_url=FB_PAGE_URL, tg_channel_url=TG_CHANNEL_URL, **common))
+        fb_page_url=FB_PAGE_URL, tg_channel_url=tg_live(), **common))
     urls.append("/editors.html")
 
 
@@ -87,7 +87,7 @@ def contact_page(urls):
         page_head=Markup(head("اتصل بنا — " + SITE_NAME,
                               "تواصل مع فريق الجون للاستفسارات والتصحيحات والإعلانات.",
                               SITE_BASE + "/contact.html")),
-        contact_email=CONTACT_EMAIL, fb_url=FB_PAGE_URL, tg_url=TG_CHANNEL_URL,
+        contact_email=CONTACT_EMAIL, fb_url=FB_PAGE_URL, tg_url=tg_live(),
         page_foot=Markup(foot())))
     urls.append("/contact.html")
 
@@ -111,7 +111,7 @@ def editorial_page(urls):
         page_head=Markup(head("السياسة التحريرية — " + SITE_NAME,
                               "منهج الجون التحريري: التحقق من مصادر متعددة، صياغة أصلية، صور مرخصة، وتصحيح علني للأخطاء.",
                               SITE_BASE + "/editorial.html")),
-        editor_name=EDITOR_NAME, pred_on=PREDICTIONS_ON, page_foot=Markup(foot())))
+        editor_name=EDITOR_NAME, pred_on=PREDICTIONS_ON, show_headlines=SHOW_HEADLINES, page_foot=Markup(foot())))
     urls.append("/editorial.html")
 
 

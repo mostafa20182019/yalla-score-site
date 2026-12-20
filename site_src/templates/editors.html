@@ -11,7 +11,7 @@
       <div class="ed-name">{{ editor_name }}</div>
       <div class="ed-role">{{ editor_role }} ومؤسس {{ site_name }}</div>
       <p>مطوّر برمجيات مصري ومتابع للكرة المصرية والأوروبية. يضع السياسة التحريرية للموقع، ويراجع ما يُنشر، ويردّ على طلبات التصحيح. تُنشر المقالات بتوقيع <b>«فريق التحرير»</b>، وهو المسؤول عن محتواها.</p>
-      <p class="ed-contact">البريد: <a href="mailto:{{ editor_email }}">{{ editor_email }}</a> · <a href="{{ fb_page_url }}" target="_blank" rel="noopener">صفحة الموقع على فيسبوك</a> · <a href="{{ tg_channel_url }}" target="_blank" rel="noopener">قناة الموقع على تيليجرام</a></p>
+      <p class="ed-contact">البريد: <a href="mailto:{{ editor_email }}">{{ editor_email }}</a> · <a href="{{ fb_page_url }}" target="_blank" rel="noopener">صفحة الموقع على فيسبوك</a>{% if tg_channel_url %} · <a href="{{ tg_channel_url }}" target="_blank" rel="noopener">قناة الموقع على تيليجرام</a>{% endif %}</p>
     </div>
     <h2>كيف نعمل</h2>
     <ul>

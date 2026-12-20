@@ -541,3 +541,15 @@ def app_js():
 
 def app_js_tag():
     return f'<script defer src="/assets/app.js?v={APP_JS_VER}"></script>'
+
+
+def tg_live():
+    """The Telegram channel's address while it posts; "" while it is paused
+    (tg_post.CHANNEL_PAUSED) - a policy page does not send a reader to «لحظة
+    بلحظة» on a channel that says nothing (2026-12-20; the footer and the
+    share row already do the same)."""
+    try:
+        import tg_post as _tgp                               # noqa: PLC0415
+        return "" if getattr(_tgp, "CHANNEL_PAUSED", False) else TG_CHANNEL_URL
+    except Exception:                                        # noqa: BLE001
+        return TG_CHANNEL_URL

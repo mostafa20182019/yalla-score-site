@@ -425,7 +425,7 @@ def match_article_block(a, comp, page_title=None, status=None):
     out.append('<div class="a-sources"><h3>المصادر</h3><ul>'
                + "".join((f'<li><a href="{esc(x["url"])}" target="_blank" rel="noopener nofollow">{esc(x["name"])}</a>'
                           if x.get("url") else f'<li>{esc(x["name"])}')
-                         + (f' — {esc(x["note"])}' if x.get("note") else "") + '</li>' for x in src)
+                         + (f' — {esc(shown_note(x["note"]))}' if shown_note(x.get("note")) else "") + '</li>' for x in src)
                + '</ul></div>')
     out.append(embeds_block(a.get("embeds")))
     out.append('</section>')
@@ -557,3 +557,12 @@ if(p==='x'){box.innerHTML='<blockquote class="twitter-tweet" dir="rtl"><a href="
 else if(p==='instagram'){box.innerHTML='<blockquote class="instagram-media" data-instgrm-permalink="'+u+'" data-instgrm-version="14" style="margin:0 auto;max-width:540px;width:100%"></blockquote>';need('https://www.instagram.com/embed.js','ig',function(){if(window.instgrm)instgrm.Embeds.process()})}
 else if(p==='facebook'){if(!document.getElementById('fb-root')){var r=document.createElement('div');r.id='fb-root';document.body.appendChild(r)}box.innerHTML='<div class="fb-post" data-href="'+u+'" data-width="500" data-show-text="true"></div>';need('https://connect.facebook.net/ar_AR/sdk.js#xfbml=1&version=v20.0','fb',function(){if(window.FB&&FB.XFBML)FB.XFBML.parse(box)})}
 b.remove();});})();</script>"""
+
+
+def shown_note(note):
+    """A source's note as the READER sees it. A data piece keeps its dedup key
+    in the note («data:number:england:15», «round:france:14» - data_brief and
+    round_brief read it back); that key is ours, not the reader's, and it was
+    printed under «المصادر» on every data article (seen 2026-12-20)."""
+    note = str(note or "").strip()
+    return "" if note.startswith(("data:", "round:")) else note
