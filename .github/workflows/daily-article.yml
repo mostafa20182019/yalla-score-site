@@ -8,6 +8,9 @@ on:
   # rewritten news is switched off (worker.js REWRITTEN_NEWS_ON), and this
   # fallback would have kept writing it. The notes below are the history of
   # the schedule that was here; a run by hand still works.
+  # 2026-12-20: the news is ON again (worker.js REWRITTEN_NEWS_ON = true). The
+  # Worker cron dispatches this file - five slots mode=news, 11:00 UTC
+  # mode=data. The GitHub fallback schedule stays removed.
   #
   # schedule (removed):
     # 6 runs/day: Cairo 9, 11, 14, 17, 20, 22 (UTC+3). Cut from 10 on
