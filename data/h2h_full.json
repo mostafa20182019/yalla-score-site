@@ -8,9 +8,12 @@
     "365scores head-to-head feed = data/h2h_history.json (every game from 2021-07-01)",
     "youm7 / skynewsarabia 2019-08-17: Pyramids 1-0 Al Ahly, Egypt Cup round of 16 (missing from theyscored)",
     "kooora / goal.com: 2018-19 league 2-1 and 1-0 to Pyramids; 2020-21 league 0-0 and 2-2",
-    "egypttelegraph: 2019-20 second round 0-0"
+    "egypttelegraph: 2019-20 second round 0-0",
+    "masrawy 2026-11-22 / elbalad 2026-11-23 / dostor 2026-04-27: 25 meetings before 2026-11-23 (11 Ahly, 6 draws, 8 Pyramids, goals 30-25; 5 of them as Al Assiouty) - the record had 24",
+    "en.wikipedia 2017-18 Egypt Cup + youm7 2018-04-30: Al Ahly 0-1 Al Assiouty, cup quarter-final, Al Salam Stadium (the game theyscored and the first check missed)",
+    "en.wikipedia Al Ahly season pages 2014-15 to 2026-27: every other game agrees (two dates there are a day early: 2015-04-13, 2018-02-15; press of the day gives 04-14 and 02-16)"
    ],
-   "checked": "2026-12-08",
+   "checked": "2026-12-20",
    "games": [
     {
      "date": "2014-10-27",
@@ -46,6 +49,15 @@
      "hg": 0,
      "ag": 1,
      "comp": "الدوري المصري",
+     "era": "الأسيوطي"
+    },
+    {
+     "date": "2018-04-30",
+     "home": "الأهلي",
+     "away": "بيراميدز",
+     "hg": 0,
+     "ag": 1,
+     "comp": "كأس مصر",
      "era": "الأسيوطي"
     },
     {
@@ -217,6 +229,24 @@
      "hg": 0,
      "ag": 2,
      "comp": "الدوري المصري"
+    }
+   ],
+   "public_sources": [
+    {
+     "name": "مصراوي - تاريخ مواجهات الأهلي وبيراميدز",
+     "url": "https://www.masrawy.com/sports/sports_news/details/2026/11/22/3082921"
+    },
+    {
+     "name": "صدى البلد - حكاية 25 مواجهة بين الأهلي وبيراميدز",
+     "url": "https://elbalad.news/7191313"
+    },
+    {
+     "name": "الدستور - تاريخ مواجهات الأهلي وبيراميدز",
+     "url": "https://www.dostor.org/5526696"
+    },
+    {
+     "name": "ويكيبيديا الإنجليزية - كأس مصر 2017-2018",
+     "url": "https://en.wikipedia.org/wiki/2017%E2%80%9318_Egypt_Cup"
     }
    ]
   },

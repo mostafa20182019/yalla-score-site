@@ -100,8 +100,9 @@ ck("12 every figure of the angles is in the numbers guard",
                          "body": "<p>" + json.dumps(an, ensure_ascii=False) + "</p>"}, b),
    str(AP.data_problems({"title": "", "summary": "", "faq": [], "sources": [b["data_source"]] + b["outside_sources"],
                          "body": "<p>" + json.dumps(an, ensure_ascii=False) + "</p>"}, b))[:300])
-ck("13 a pair with a record but no readable outside list is written from our page alone",
-   plain["full_record"] and "angles" in plain and plain["outside_sources"] == [])
+ck("13 Ahly-Pyramids: 26 games with the 2018 cup quarter-final, and its own outside list (2026-12-20)",
+   plain["full_record"] and "angles" in plain and plain["meetings_on_record"] >= 26
+   and len(plain["outside_sources"]) >= 3)
 
 # ---- 3) the gate
 rec = {"title": f"{A} و{Z}", "summary": "", "body": "<p>نص</p>", "faq": [],
@@ -112,7 +113,7 @@ short = dict(rec, sources=[b["data_source"]] + b["outside_sources"][1:])
 ck("15 ... and refuses one that leaves an outside source out, naming it",
    any(b["outside_sources"][0]["name"] in p for p in AP.data_problems(short, b)))
 ck("16 a pack without outside sources asks for none (every other data kind is untouched)",
-   AP.data_problems(dict(rec, sources=[plain["data_source"]]), plain) == [])
+   AP.data_problems(dict(rec, sources=[plain["data_source"]]), dict(plain, outside_sources=[])) == [])
 full = json.load(io.open("data/h2h_full.json", encoding="utf-8"))["pairs"]
 ck("17 public sources are name + https url, no duplicate inside a pair",
    all(set(s) == {"name", "url"} and s["url"].startswith("https://") for v in full.values() for s in v.get("public_sources") or [])
