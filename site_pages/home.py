@@ -49,7 +49,7 @@ def home_page(articles, fixtures, ge_idx, matches, standings):
              "alternateName": BRAND_ALIASES,
              "logo": {"@type": "ImageObject", "url": SITE_BASE + "/assets/logo.png"},
              "sameAs": SAME_AS,
-             "email": "yallascore.eg@gmail.com"},
+             "email": "elgoon.eg@gmail.com"},
             {"@type": "WebSite", "@id": SITE_BASE + "/#website",
              "name": SITE_NAME, "alternateName": BRAND_ALIASES, "url": SITE_BASE + "/",
              "inLanguage": "ar", "description": strip_tags(SITE_DESC),

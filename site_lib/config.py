@@ -34,7 +34,7 @@ ADSENSE_CLIENT = "ca-pub-3080285229612776"
 ADSENSE_SLOT = ""
 ADSENSE_SLOT_TOP = ""   # mobile top-banner unit id (leave empty for placeholder)
 # Optional contact email shown on the Privacy Policy page (leave "" to omit).
-CONTACT_EMAIL = "yallascore.eg@gmail.com"
+CONTACT_EMAIL = "elgoon.eg@gmail.com"
 # Facebook page «الجون» — numeric id URL always resolves; swap for the
 # vanity URL (facebook.com/<username>) once the page has one.
 FB_PAGE_URL = "https://www.facebook.com/104238901487012"
