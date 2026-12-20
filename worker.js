@@ -1580,13 +1580,8 @@ async function adminApi(request, env, url) {
 // The match-article slots, on the Cairo clock. Exported for the test.
 // 10:00 and 15:00 added 2026-10-07 (previews now cover the featured clubs).
 const MATCH_SLOTS = ["10:00", "13:00", "15:00", "17:00", "20:00", "23:30"];
-// 2026-12-20 (the owner: «bring back sourced news alongside the data
-// pieces»): on again. An AdSense-style read of the site found the seven
-// newest articles were all data pieces citing only our own tables. Five of
-// the six slots write a news story from the outlets again (two independent
-// sources, the article_put gate); the sixth stays the data article's.
-const REWRITTEN_NEWS_ON = true;
-// the one slot of the six that is the data article's, and nothing else
+const REWRITTEN_NEWS_ON = false;
+// the one slot of the six that still runs: a data article and nothing else
 export const DATA_ARTICLE_HOUR_UTC = 11;
 const MATCH_CRONS = new Set(["0 7,8,9,10,12,13,14,16,17 * * *", "30 19,20 * * *"]);
 /* /pi/a/<image version>/<athlete id> and /pi/c/<country id> (2026-12-03): a
@@ -2014,7 +2009,7 @@ export default {
       // site's own line is what its data says - results, fixtures, tables,
       // head-to-heads, runs - so these six slots dispatch nothing. One word
       // brings them back; the workflow itself still runs by hand.
-      {
+      if (!REWRITTEN_NEWS_ON) {
         // ... and with them went the DATA article (data_brief.py), which only
         // ever ran inside those slots when no outlet story qualified: none
         // since 26 November, 37 «موعد» / «نتيجة» pieces in a row. It is ours
@@ -2025,10 +2020,6 @@ export default {
           await dispatchWorkflow(env, "daily-article.yml", { mode: "data" });
           return;
         }
-      }
-      // the data slot above is the data article's whether the news is on or
-      // off (2026-12-20); the other five are the news's while it is on
-      if (!REWRITTEN_NEWS_ON) {
         console.log("daily-article slot: rewritten news is switched off");
         return;
       }

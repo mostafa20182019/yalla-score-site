@@ -65,8 +65,8 @@ ck("the Worker's home sides are the five the feed names (منتخب السودا
 
 print("2. the data article")
 wf, prompt = rd(".github", "workflows", "daily-article.yml"), rd(".github", "prompts", "daily-article.md")
-ck("one of the six slots asks for a data article; the other five are the news's again (2026-12-20)",
-   "const REWRITTEN_NEWS_ON = true;" in worker and "export const DATA_ARTICLE_HOUR_UTC = 11;" in worker
+ck("one of the six slots asks for a data article, the others stay silent, the outlet news stays off",
+   "const REWRITTEN_NEWS_ON = false;" in worker and "export const DATA_ARTICLE_HOUR_UTC = 11;" in worker
    and 'dispatchWorkflow(env, "daily-article.yml", { mode: "data" })' in worker)
 ck("the workflow takes the mode, reads no outlet in data mode and tells the prompt",
    "      mode:" in wf and "if: inputs.mode != 'data'" in wf and "MODE: ${{ inputs.mode || 'news' }}" in wf)
