@@ -161,6 +161,111 @@ def match_details_index(entries):
     return idx
 
 
+# ---- a player's name in Arabic (2026-12-21) --------------------------------
+# The feed has no Arabic spelling for some players and sends the Latin one:
+# «⚽ Moussa Kanté 34′» on an Arabic match page (1,822 such names in the
+# details on 21 December). Two sources only, and neither is a guess:
+#   1. the feed's OWN Arabic spelling of the same player in another match or
+#      in his squad list - matched by the athlete id, never by the look of
+#      the name;
+#   2. player_names.json at the repo root - spellings a person wrote.
+# A Latin name that two different players carry, or that the feed spells two
+# ways in Arabic, is left as it is. Nothing is transliterated by rule: a
+# wrong Arabic name is worse than a right Latin one.
+_LATIN_ONLY = __import__("re").compile(r"^[^\u0600-\u06FF]*[A-Za-z\u00C0-\u024F][^\u0600-\u06FF]*$")
+_HAS_AR = __import__("re").compile(r"[\u0600-\u06FF]")
+
+
+def _lineup_people(e):
+    for sd in (e.get("lineups") or {}).values():
+        if isinstance(sd, dict):
+            for v in sd.values():
+                if isinstance(v, list):
+                    for p in v:
+                        if isinstance(p, dict) and isinstance(p.get("name"), str):
+                            yield p
+
+
+def hand_names(path=None):
+    """player_names.json -> {latin: arabic}; {} when the file is not there."""
+    import json
+    import os
+    path = path or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "player_names.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            doc = json.load(f)
+    except (OSError, ValueError):
+        return {}
+    return {k.strip(): v.strip() for k, v in (doc.get("names") or {}).items()
+            if isinstance(v, str) and _HAS_AR.search(v) and k.strip()}
+
+
+def arabic_names(entries, squad_rows=(), hand=None):
+    """{latin name: arabic name} for the Latin names in `entries`.
+    `squad_rows` = (athlete id, name) pairs from the squad lists."""
+    ar_of, ids_of = {}, {}                 # athlete id -> {arabic}, latin -> {athlete id}
+    for e in entries or []:
+        for p in _lineup_people(e):
+            aid, n = p.get("aid"), p["name"].strip()
+            if not aid:
+                continue
+            if _HAS_AR.search(n):
+                ar_of.setdefault(aid, set()).add(n)
+            elif _LATIN_ONLY.match(n):
+                ids_of.setdefault(n, set()).add(aid)
+    for aid, n in squad_rows or ():
+        if aid and isinstance(n, str) and _HAS_AR.search(n):
+            ar_of.setdefault(aid, set()).add(n.strip())
+    out = {}
+    for latin, ids in ids_of.items():
+        if len(ids) != 1:
+            continue                       # two players write their name this way
+        spell = ar_of.get(next(iter(ids))) or set()
+        if len(spell) == 1:
+            out[latin] = next(iter(spell))
+    out.update(hand or {})
+    return out
+
+
+def apply_names(entries, names):
+    """Write the Arabic name wherever an entry carries the Latin one (goals,
+    cards, substitutions, line-ups). In place; returns how many were changed."""
+    if not names:
+        return 0
+    n = 0
+    for e in entries or []:
+        for grp, keys in (("goals", ("player", "assist")), ("cards", ("player",)), ("subs", ("in", "out"))):
+            for g in e.get(grp) or []:
+                for k in keys:
+                    v = g.get(k)
+                    if isinstance(v, str) and v.strip() in names:
+                        g[k] = names[v.strip()]
+                        n += 1
+        for p in _lineup_people(e):
+            if p["name"].strip() in names:
+                p["name"] = names[p["name"].strip()]
+                n += 1
+    return n
+
+
+def _squad_rows():
+    """(athlete id, name) of every player in data/squads.json; () on any trouble."""
+    import json
+    import os
+    from site_lib.config import DATA
+    try:
+        with open(os.path.join(DATA, "squads.json"), encoding="utf-8") as f:
+            teams = (json.load(f).get("teams") or {}).values()
+        return [(p[4], p[1]) for t in teams for p in (t.get("players") or []) if isinstance(p, list) and len(p) > 4]
+    except (OSError, ValueError, AttributeError, TypeError):
+        return ()
+
+
+def _named(entries):
+    apply_names(entries, arabic_names(entries, _squad_rows(), hand_names()))
+    return entries
+
+
 def merge_details(store_items, archive_items):
     """The 45-day store first; an archive entry (archive_db.py --export, the
     season's arch_details) fills a (home|away, date) the store no longer
@@ -168,7 +273,7 @@ def merge_details(store_items, archive_items):
     story and no reading, and its page stayed NOINDEX - 46 Egyptian league
     results on 2026-11-04. Either orientation of the pair counts as held."""
     if not archive_items:
-        return store_items
+        return _named(store_items)
     seen = set()
     for e in store_items:
         h, a = _gnorm(e.get("home")), _gnorm(e.get("away"))
@@ -183,7 +288,7 @@ def merge_details(store_items, archive_items):
         seen.add(k)
         seen.add((f"{a}|{h}", e.get("date")))
         out.append(e)
-    return out
+    return _named(out)
 
 
 def prematch_for(idx, m):

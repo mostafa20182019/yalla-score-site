@@ -65,6 +65,31 @@ COMP_SLUG = {
     "Sudan Premier League": "sudan-league",                 # 2026-12-03 (/team/sudan is the national team)
 }
 
+# The competition's OWN site, shown under «المصادر» of a data article as a
+# reference the reader can check our numbers against (AdSense-style read,
+# 2026-12-21: 24 of the 30 newest articles named «بيانات الجون» alone). It is
+# a reference, not where the numbers were read from - the note says so. Only
+# an address we are sure of belongs here; a competition without one gets no
+# line (never a guessed link).
+OFFICIAL_SITE = {
+    "Egyptian Premier League": ("الاتحاد المصري لكرة القدم", "https://www.efa.com.eg/"),
+    "Egypt Cup": ("الاتحاد المصري لكرة القدم", "https://www.efa.com.eg/"),
+    "Premier League": ("الموقع الرسمي للدوري الإنجليزي", "https://www.premierleague.com/en/tables/premier-league"),
+    "Primera Division": ("الموقع الرسمي للدوري الإسباني", "https://www.laliga.com/en-GB/laliga-easports/standing"),
+    "Serie A": ("الموقع الرسمي للدوري الإيطالي", "https://en.legaseriea.it/serie-a/standings"),
+    "Bundesliga": ("الموقع الرسمي للدوري الألماني", "https://www.bundesliga.com/en/bundesliga/table"),
+    "Ligue 1": ("الموقع الرسمي للدوري الفرنسي", "https://ligue1.com/en"),
+    "Turkish Super Lig": ("الاتحاد التركي لكرة القدم", "https://www.tff.org/"),
+    "Saudi Pro League": ("الموقع الرسمي لدوري روشن السعودي", "https://www.spl.com.sa/en"),
+    "UEFA Champions League": ("موقع الاتحاد الأوروبي (يويفا)", "https://www.uefa.com/uefachampionsleague/standings/"),
+    "UEFA Europa League": ("موقع الاتحاد الأوروبي (يويفا)", "https://www.uefa.com/uefaeuropaleague/standings/"),
+    "UEFA Conference League": ("موقع الاتحاد الأوروبي (يويفا)", "https://www.uefa.com/uefaconferenceleague/standings/"),
+    "CAF Champions League": ("موقع الاتحاد الأفريقي (كاف)", "https://www.cafonline.com/caf-champions-league/"),
+    "CAF Confederation Cup": ("موقع الاتحاد الأفريقي (كاف)", "https://www.cafonline.com/"),
+    "Africa Cup of Nations Qualification": ("موقع الاتحاد الأفريقي (كاف)", "https://www.cafonline.com/"),
+}
+OFFICIAL_NOTE = "مرجع رسمي للمسابقة يمكن مراجعة الأرقام عليه"
+
 # the Arab leagues outside Egypt, in the order the GSC read of 2026-12-10
 # ranks them (Syria / Libya / Iraq fixtures at 8-11, low competition): the
 # home rail and the Arab fixtures pages link one another through this list

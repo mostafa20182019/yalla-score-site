@@ -6,7 +6,7 @@ source and comments exactly as they were there. Edit here; build_site
 imports these back under the same names."""
 import hashlib
 import os
-from site_lib.articles import _MOVED_LINKS, article_clubs, author_ld, article_moved_stub, article_url, byline, embeds_block, fix_moved_links, insight_kind, match_data_sources, related_articles, shown_note
+from site_lib.articles import _MOVED_LINKS, article_clubs, author_ld, article_moved_stub, article_url, byline, embeds_block, fix_moved_links, insight_kind, match_data_sources, official_reference, related_articles, shown_note
 from site_lib.config import ARTICLE_MIN_WORDS, BYLINE_RELTIME, DIST, FB_PAGE_URL, PLACEHOLDER_IMGS, SHOW_HEADLINES, SITE_BASE, SITE_NAME, TG_CHANNEL_URL, load
 from site_lib.clubs import TEAM_PAGES
 from site_lib.competitions import COMP_SLUG
@@ -201,6 +201,9 @@ def article_pages(articles, articles_all, matches, urls):
         _src = [s for s in (a.get("sources") or []) if isinstance(s, dict) and s.get("name")]
         if not _src and a.get("kind") in ("preview", "report"):
             _src = match_data_sources(a, _mcomp.get(str(a.get("match_id")), ""))
+        _ref = official_reference(_src)
+        if _ref:
+            _src = _src + [_ref]
         sources = [{"url": s.get("url"), "name": s["name"], "note": shown_note(s.get("note"))} for s in _src]
         _faq = [f for f in (a.get("faq") or []) if isinstance(f, dict) and f.get("q") and f.get("a")]
         faq_ld = ""

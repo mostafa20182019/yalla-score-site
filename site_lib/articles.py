@@ -559,6 +559,42 @@ else if(p==='facebook'){if(!document.getElementById('fb-root')){var r=document.c
 b.remove();});})();</script>"""
 
 
+def official_reference(sources):
+    """The competition's own site for a DATA article, or None.
+
+    A data piece names one source, ours (its key is in the note:
+    «data:<kind>:<subject>:<n>» from data_brief, «round:<league>:<n>» from
+    round_brief). The reader gets the competition's official page beside it,
+    to check the numbers against. Added when the page is RENDERED - the way
+    match_data_sources fills a void - so the whole archive has it and nothing
+    stored is rewritten. Nothing is added when the article already links that
+    host, when the subject is a pair (two clubs can sit in two competitions)
+    or when we hold no address for the competition."""
+    from urllib.parse import urlsplit
+    from site_lib.clubs import TEAM_PAGES
+    from site_lib.competitions import COMP_SLUG, OFFICIAL_NOTE, OFFICIAL_SITE
+    comp = None
+    for s in sources or []:
+        parts = str((s.get("note") if isinstance(s, dict) else "") or "").split(":")
+        if parts[0] == "round" and len(parts) >= 2:
+            slug = parts[1]
+        elif parts[0] == "data" and len(parts) >= 3 and parts[1] != "h2h":
+            slug = parts[2]
+        else:
+            continue
+        comp = (next((c for c, sl in COMP_SLUG.items() if sl == slug), None)
+                or next((t.get("league") for t in TEAM_PAGES if t["slug"] == slug), None))
+        if comp:
+            break
+    if comp not in OFFICIAL_SITE:
+        return None
+    name, url = OFFICIAL_SITE[comp]
+    host = urlsplit(url).hostname
+    if any(isinstance(s, dict) and urlsplit(s.get("url") or "").hostname == host for s in sources):
+        return None
+    return {"name": name, "url": url, "note": OFFICIAL_NOTE}
+
+
 def shown_note(note):
     """A source's note as the READER sees it. A data piece keeps its dedup key
     in the note («data:number:england:15», «round:france:14» - data_brief and
