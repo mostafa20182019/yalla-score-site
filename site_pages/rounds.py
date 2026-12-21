@@ -33,6 +33,7 @@ def round_pages(fx_by_comp, st_by_comp, forms, m_all, urls, md_idx=None):
         os.makedirs(os.path.join(DIST, "fixtures", slug), exist_ok=True)
         label = comp_label(comp)
         win = RD.window(fx)
+        in_sm = []
         nums = [n for n, _ in rounds]
         table = (st_by_comp.get(comp) or {}).get("table") if st_by_comp else None
         for n, raw in rounds:
@@ -81,12 +82,14 @@ def round_pages(fx_by_comp, st_by_comp, forms, m_all, urls, md_idx=None):
                 table_h=table_h, table=Markup(table_html), faq=Markup(faq_html),
                 team=Markup(_RT.html(ms, md_idx, comp, n, label) if st == "done" else ""),
                 links=[Markup(x) for x in links], page_foot=Markup(foot()))
-            if not RD.indexable(fx, n, ms):
+            idx = RD.indexable(fx, n, ms)
+            if not idx:
                 html = noindex(html)        # a round weeks away: built and linked, not advertised
             write(f"fixtures/{slug}/round-{n}.html", html)
-            if n in win:
+            if n in win and idx:            # never a noindexed page in the sitemap
                 urls.append(url)
                 _LASTMOD[url] = REF_TODAY
+                in_sm.append(n)
             n_pages += 1
-        print(f"  + round pages, {label}: {len(rounds)} ({len(win)} in the sitemap: {win})")
+        print(f"  + round pages, {label}: {len(rounds)} ({len(in_sm)} in the sitemap: {in_sm})")
     return n_pages

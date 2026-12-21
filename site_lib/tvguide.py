@@ -117,7 +117,7 @@ FAMILIES = (
     ("alkass", "قنوات الكأس", "Alkass", r"الكأس"),
 )
 CHANNEL_DAYS = 7         # today and the six days after it
-CHANNEL_INDEX_MIN = 3    # fewer matches: the page is written, not indexed
+CHANNEL_INDEX_MIN = 5    # fewer matches: the page is written, not indexed (3 until 2026-12-21: a 4-match page was 123 words)
 
 
 def families(channel):

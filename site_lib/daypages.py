@@ -12,7 +12,26 @@ The pool is the feed's days plus the archive's:
 A day's page never goes away once the archive holds it, so a link to it keeps
 working after the day leaves the feed."""
 
-MIN_INDEX = 3            # fewer matches: the page is written, not indexed
+# fewer matches: the page is written, not indexed. 3 until 2026-12-21: the
+# AdSense-style read of that day found the days of three to five matches at
+# 90-150 words, the thinnest pages the sitemap named
+MIN_INDEX = 6
+# a day to come is indexed only this near: further out the page is a list of
+# kick-off times that will still change (the sitemap named 1-4 January on 21
+# December, at 79-124 words)
+AHEAD_INDEX_D = 7
+
+
+def indexed(day, today, n):
+    """True when the day's page is worth a place in the index: enough matches,
+    and not further ahead than AHEAD_INDEX_D days."""
+    from datetime import date
+    if n < MIN_INDEX:
+        return False
+    try:
+        return (date.fromisoformat(day[:10]) - date.fromisoformat(today[:10])).days <= AHEAD_INDEX_D
+    except ValueError:
+        return False
 
 
 def pool(matches, archive, today, finished):

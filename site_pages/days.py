@@ -46,7 +46,7 @@ def day_pages(matches, ge_idx, st_by_comp, fx_by_comp, urls, today=None):
                       crumbs_ld=Markup(breadcrumb_ld([("الرئيسية", SITE_BASE + "/"), (h1, SITE_BASE + url)])),
                       h1=h1, d=d, nav=nav, past=day < today, summary=f"{DP.n_matches(n)} في {DP.n_comps(len(labels))}",
                       page_foot=Markup(foot()))
-        if n >= DP.MIN_INDEX:
+        if DP.indexed(day, today, n):
             urls.append(url)
             _LASTMOD[url] = day if day < today else today
             n_idx += 1

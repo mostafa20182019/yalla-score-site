@@ -39,7 +39,11 @@ ck("5 a postponed match does not hold a round open", RD.state(post) == "done" an
 # come - round 10 (8 December), not round 9 whose last match was moved to the 10th
 ck("6 the window: the round on show, the one before, the one after", RD.window(FX) == [9, 10, 11], str(RD.window(FX)))
 ck("7 a played round is indexable for good; a round to come only inside the window",
-   RD.indexable(FX, 8, R8) and RD.indexable(FX, 10, R10) and not RD.indexable(FX, 12, R12))
+   RD.indexable(FX, 8, R8) and RD.indexable(FX, 10, R10, "2026-12-07") and not RD.indexable(FX, 12, R12, "2026-12-07"))
+# 2026-12-21: inside the window is not enough - over a break the round on show is weeks away
+ck("7b a round to come is indexable only within COMING_INDEX_D days of its first match",
+   RD.COMING_INDEX_D == 10 and RD.indexable(FX, 10, R10, "2026-11-28") and not RD.indexable(FX, 10, R10, "2026-11-27")
+   and RD.indexable(FX, 8, R8, "2026-01-01"))
 ck("8 «the table after round n» only while no later round has begun", not RD.is_latest(FX, 8) and RD.is_latest(FX, 9))
 t_c, t_o = RD.title(EGY, 10, R10, True), RD.title(EGY, 9, R9, True)
 t_d, t_old = RD.title(EGY, 9, [R9[0]], True), RD.title(EGY, 8, R8, False)
@@ -63,7 +67,7 @@ ck("19 nothing judged: no «أفضل», «مفاجأة», «تاريخ» in any 
 src = io.open("site_pages/rounds.py", encoding="utf-8").read()
 ck("20 the page: rows freshened from the day's pool and linked, the table only for the latest round, far rounds noindex",
    "pool.get(m.get(\"match_id\"), m)" in src and "if table and latest and st != \"coming\":" in src
-   and "if not RD.indexable(fx, n, ms):" in src and "if n in win:" in src)
+   and "idx = RD.indexable(fx, n, ms)" in src and "html = noindex(html)" in src and "if n in win and idx:" in src)
 b = io.open("build_site.py", encoding="utf-8").read()
 ck("21 built once, after the match pages and before the sitemap", b.count("round_pages(fx_by_comp, st_by_comp, forms, m_all, urls, md_idx=md_idx)") == 1
    and b.index("m_all = match_pages(") < b.index("round_pages(fx_by_comp"))

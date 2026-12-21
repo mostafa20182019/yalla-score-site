@@ -64,6 +64,14 @@ ck("a day to come: «مواعيد مباريات» and Cairo time",
    DP.texts("2026-12-04", "الجمعة", "2026-12-03", 2, ["x"])[0] == "مواعيد مباريات الجمعة"
    and "بتوقيت القاهرة" in DP.texts("2026-12-04", "الجمعة", "2026-12-03", 2, ["x"])[2])
 ck("counts in Arabic", [DP.n_matches(n) for n in (1, 2, 3, 11)] == ["مباراة واحدة", "مباراتان", "3 مباريات", "11 مباراة"])
+# 2026-12-21: the thinnest pages the sitemap named were days of 3-5 matches and days two weeks ahead
+ck("a day's page is indexed with MIN_INDEX matches, and no further ahead than AHEAD_INDEX_D days",
+   (DP.MIN_INDEX, DP.AHEAD_INDEX_D) == (6, 7)
+   and DP.indexed("2026-12-02", "2026-12-21", 6) and not DP.indexed("2026-12-02", "2026-12-21", 5)
+   and DP.indexed("2026-12-28", "2026-12-21", 12) and not DP.indexed("2026-12-29", "2026-12-21", 30)
+   and not DP.indexed("", "2026-12-21", 30))
+ck("...and the page writer asks that one function", "if DP.indexed(day, today, n):" in rd(root, "site_pages", "days.py")
+   if "rd" in globals() and "root" in globals() else "if DP.indexed(day, today, n):" in open("site_pages/days.py", encoding="utf-8").read())
 
 print("43. the search index - the pure part")
 from site_lib import search as S                    # noqa: E402

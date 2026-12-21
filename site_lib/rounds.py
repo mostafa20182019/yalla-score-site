@@ -83,10 +83,29 @@ def window(fx):
     return [k for k in (cur - 1, cur, cur + 1) if k in ns] if cur is not None else []
 
 
-def indexable(fx, n, ms):
+# a round to come is content only this near its first match. The window alone
+# was not enough: over a winter break the round «on show» is weeks away
+# (21 December 2026: rounds 15 and 16 of the Bundesliga, 8 January on, sat in
+# the sitemap at 190 words each)
+COMING_INDEX_D = 10
+
+
+def indexable(fx, n, ms, today=None):
     """A played round is content for good; a round to come is content only
-    inside the window (a date weeks away is a thin page)."""
-    return state(ms) != "coming" or n in window(fx)
+    inside the window AND within COMING_INDEX_D days of its first match (a
+    date weeks away is a thin page)."""
+    if state(ms) != "coming":
+        return True
+    if n not in window(fx):
+        return False
+    from datetime import date, timedelta
+    from site_lib.config import REF_TODAY
+    first = min((str(m.get("kickoff") or "")[:10] for m in ms if m.get("kickoff")), default="")
+    try:
+        lim = (date.fromisoformat((today or REF_TODAY)[:10]) + timedelta(days=COMING_INDEX_D)).isoformat()
+    except ValueError:
+        return False
+    return bool(first) and first <= lim
 
 
 def title(comp, n, ms, latest):

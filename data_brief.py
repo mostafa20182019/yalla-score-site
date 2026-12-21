@@ -71,6 +71,13 @@ STANDING_GAP_D = 6
 # no standing piece while the round is being played: a table read between
 # two matches of one round is out of date the same evening
 ROUND_OPEN_D = 2
+# the same subject of the same kind rests this many days. The key reopens with
+# every match played, so without it «متى يسجل الأهلي» came back 11 days after
+# itself (5 and 16 December 2026) with the next quarter-hour in the title: to
+# a reader of the archive that is one article twice. `standing` has its league
+# gap above and `h2h` waits for the fixture, so neither is in the list.
+SUBJECT_GAP_D = 14
+GAP_KINDS = ("number", "minutes", "scorers", "upcoming")
 UPCOMING_N = 5
 UPCOMING_MIN = 3
 SCORERS_N = 10
@@ -536,6 +543,35 @@ BUILD = {"standing": standing, "number": number, "h2h": h2h, "minutes": minutes,
          "scorers": scorers, "upcoming": upcoming}
 
 
+def subject_written(articles, kind, subject, today, days=SUBJECT_GAP_D):
+    """(article id, its age in days) of the newest `kind` piece about
+    `subject` published in the last `days` days, or None."""
+    from datetime import date
+    best = None
+    for a in articles or []:
+        try:
+            age = (date.fromisoformat(today[:10]) - date.fromisoformat(str(a.get("pub_date") or "")[:10])).days
+        except ValueError:
+            continue
+        if not 0 <= age < days:
+            continue
+        for s in a.get("sources") or []:
+            parts = ((s.get("note") or "") if isinstance(s, dict) else "").split(":")
+            if parts[:3] == ["data", kind, subject] and (best is None or age < best[1]):
+                best = (a.get("article_id") or a.get("id") or "?", age)
+    return best
+
+
+def build(kind, subject):
+    """The pack, or NoPack - BUILD's function behind the subject's rest."""
+    if kind in GAP_KINDS:
+        hit = subject_written(load("articles.json"), kind, subject, REF_TODAY)
+        if hit:
+            raise NoPack(f"«{kind} {subject}» was written {hit[1]} day(s) ago (article {hit[0]}) - "
+                         f"the same subject rests {SUBJECT_GAP_D} days")
+    return BUILD[kind](subject)
+
+
 def covered_keys(articles):
     return {s["note"] for a in articles or [] for s in a.get("sources") or []
             if isinstance(s, dict) and (s.get("note") or "").startswith("data:")}
@@ -553,7 +589,7 @@ def catalogue():
         subjects = subjects_of[kind]
         for s in subjects:
             try:
-                out.append((kind, s, BUILD[kind](s)["data_source"]["note"], ""))
+                out.append((kind, s, build(kind, s)["data_source"]["note"], ""))
             except NoPack as e:
                 out.append((kind, s, None, str(e)))
     return out
@@ -575,7 +611,7 @@ def main():
     if not args.kind or not args.subject:
         ap.error("a kind and a subject, or --list")
     try:
-        brief = BUILD[args.kind](args.subject)
+        brief = build(args.kind, args.subject)
     except NoPack as e:
         print(f"no pack: {e}")
         return 1
