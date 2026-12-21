@@ -1187,5 +1187,127 @@
     "2026-12-13"
    ]
   }
+ },
+ {
+  "date": "2026-12-21",
+  "followers": 1914,
+  "fans": 1914,
+  "fb_insights": {
+   "error": "page_total_media_view_unique: no data returned"
+  },
+  "ab_reach": {
+   "error": "post_total_media_view_unique: no data for 611 of 615 posts",
+   "posts": 615,
+   "refused": 4,
+   "empty": 611
+  },
+  "telegram": 3,
+  "push_subs": 6,
+  "articles_7d": 41,
+  "posts_7d": {
+   "article": 30,
+   "article_photo": 16,
+   "article_link": 14,
+   "pred": 0,
+   "h2h": 1,
+   "goal": 35,
+   "xi": 7,
+   "card": 14,
+   "reel": 31
+  },
+  "site": {
+   "visits_7d": 1470,
+   "pageviews_7d": 1640,
+   "visits_prev7": 1060,
+   "pageviews_prev7": 1440,
+   "by_day": {
+    "2026-12-07": [
+     60,
+     110
+    ],
+    "2026-12-08": [
+     140,
+     200
+    ],
+    "2026-12-09": [
+     160,
+     220
+    ],
+    "2026-12-10": [
+     130,
+     260
+    ],
+    "2026-12-11": [
+     80,
+     120
+    ],
+    "2026-12-12": [
+     220,
+     220
+    ],
+    "2026-12-13": [
+     270,
+     310
+    ],
+    "2026-12-14": [
+     180,
+     250
+    ],
+    "2026-12-15": [
+     250,
+     270
+    ],
+    "2026-12-16": [
+     220,
+     230
+    ],
+    "2026-12-17": [
+     130,
+     140
+    ],
+    "2026-12-18": [
+     110,
+     120
+    ],
+    "2026-12-19": [
+     270,
+     290
+    ],
+    "2026-12-20": [
+     310,
+     340
+    ]
+   },
+   "top_referrers_14d": [
+    [
+     "m.facebook.com",
+     890
+    ],
+    [
+     "www.facebook.com",
+     700
+    ],
+    [
+     "(direct)",
+     640
+    ],
+    [
+     "www.google.com",
+     170
+    ],
+    [
+     "l.facebook.com",
+     30
+    ],
+    [
+     "yandex.com",
+     30
+    ]
+   ],
+   "window": [
+    "2026-12-14",
+    "2026-12-20"
+   ]
+  }
  }
 ]
