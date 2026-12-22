@@ -85,7 +85,7 @@ ck("an article's link to a match with no page is unwrapped - the words stay, oth
    n == 2 and out == 'x <a href="/m/1">أ</a> y ب <b>ج</b> z <a href="/team/egypt">د</a> هـ', out)
 ck("the build runs it after the pages are written", "_DL.fix_articles(DIST)" in rd("build_site.py"))
 ck("a friend's shared picks are shown, not saved over the visitor's own",
-   "if(n){ picks=got; }" in calc and "if(n){ picks=got; save(); }" not in calc)
+   "if(n){ picks=got; shared=true; }" in calc and "if(n){ picks=got; save(); }" not in calc)
 css = rd("site_src", "style.css")
 ck("the phone's search field shows its whole placeholder", ".mf-search input{font-size:.8rem}" in css)
 

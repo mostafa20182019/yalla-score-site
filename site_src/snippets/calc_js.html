@@ -37,6 +37,29 @@
   });
   function save(){ try{ localStorage.setItem(KEY,JSON.stringify(picks)); localStorage.setItem(KEY+':past',JSON.stringify(past)); }catch(e){} }
   save();
+  /* THE LOST PICKS (2026-12-22, the owner: picked round 16 in Chrome, came
+     back in Chrome, nothing): save() writes what THIS page holds in memory.
+     A page opened before he picked - another tab, or the one Chrome brings
+     back whole on «back» - still held the older picks, and its first tap
+     wrote them over the newer ones. So before any tap changes a pick the
+     page reads the saved ones again: what the browser holds is the truth,
+     never this page's memory. A friend's shared picks (#p=) are the one
+     case that is in memory on purpose - then only `past` is read again. */
+  var shared=false;
+  function sync(){
+    var q, p;
+    try{ p=JSON.parse(localStorage.getItem(KEY+':past')||'{}')||{}; }catch(e){ p={}; }
+    Object.keys(p).forEach(function(k){ if(p[k]&&'hda'.indexOf(p[k][0])>=0&&!past[k]) past[k]=p[k]; });
+    if(shared) return;
+    try{ q=JSON.parse(localStorage.getItem(KEY)||'{}')||{}; }catch(e){ return; }
+    picks={};
+    Object.keys(q).forEach(function(k){
+      if(typeof q[k]!=='string'||q[k].length!==1||'hda'.indexOf(q[k])<0) return;
+      if(live[k]) picks[k]=q[k]; else if(!past[k]) past[k]=[q[k],Date.now()];
+    });
+  }
+  /* and a page Chrome brings back whole is drawn again from what is saved */
+  try{ window.addEventListener('pageshow',function(e){ if(e.persisted) location.reload(); }); }catch(e){}
   /* «شارك توقعك» (site review 2026-11-19): the picks ride in the link's
      fragment - #p=<match>.<h|d|a>,... - so a friend opens the same table.
      A fragment never reaches a server; only known matches and h/d/a are read. */
@@ -55,7 +78,7 @@
        review 2026-12-03: opening a shared link wiped what he had chosen).
        They are kept only once he changes something himself - save() runs on
        his first tap, as for any pick. */
-    if(n){ picks=got; }
+    if(n){ picks=got; shared=true; }
   })();
   function el(tag,cls,txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
   function crest(t){ var s=el('span','calc-cr'); if(t.c){ var i=document.createElement('img'); i.src=t.c; i.alt=''; i.width=24; i.height=24; i.loading='lazy'; s.appendChild(i); } return s; }
@@ -154,8 +177,9 @@
       var b=el('button','calc-hb'+(v===o[0]?' on':''),(v===o[0]?'✓ ':'')+o[1]); b.type='button';
       b.setAttribute('aria-pressed',v===o[0]?'true':'false');
       b.addEventListener('click',function(){
+        sync();
         if(picks[FM[0]]===o[0]) delete picks[FM[0]]; else picks[FM[0]]=o[0];
-        save(); drawRound(); drawHero(drawTable()); effect(null); count();
+        shared=false; save(); drawRound(); drawHero(drawTable()); effect(null); count();
       });
       elHB.appendChild(b);
     });
@@ -205,8 +229,14 @@
          browser holds no picks of his (2026-12-05, the owner: «مبلاقيش
          توقعاتي»: picks live in the browser they were made in, Facebook opens
          its own): say so, show the round's real scores and where to pick now */
-      var dn=D.done||[];
-      if(!/[?&]f=round-result(&|$)/.test(location.search)||!dn.length) return;
+      /* 2026-12-22 (the owner, on his phone, through البطولات > الدوري
+         الإنجليزي > the calculator's link: «ملقتش توقعات الجولة 16»): the
+         same box for ANY reader with no saved picks, not only the post's -
+         the round that just ended had left the page without a word. Off the
+         post the scores wait behind a button, so the calculator is not
+         pushed a screen down for a reader who never picked. */
+      var dn=D.done||[], fromPost=/[?&]f=round-result(&|$)/.test(location.search);
+      if(!dn.length) return;
       var rl=Math.max.apply(null,dn.map(function(x){ return x[1]; }));
       var t0=document.getElementById('calcResT'), n0=document.getElementById('calcResN'), l0=document.getElementById('calcResL'), s0=document.getElementById('calcShotR');
       if(t0) t0.textContent='نتائج الجولة '+rl;
@@ -233,7 +263,7 @@
              phone's browser is not an app's, so it never jumps again. */
           var tried=false;
           try{ tried=!!sessionStorage.getItem('elgoonOpenTried'); sessionStorage.setItem('elgoonOpenTried','1'); }catch(e){ tried=true; }
-          if(!tried) setTimeout(function(){ try{ location.href=ob.href; }catch(e){} },600);
+          if(!tried&&fromPost) setTimeout(function(){ try{ location.href=ob.href; }catch(e){} },600);
         }
       }
       if(l0){
@@ -246,6 +276,21 @@
           mt.appendChild(sc); mt.appendChild(el('bdi','',x[3]));
           row.appendChild(mt); l0.appendChild(row);
         });
+        if(!fromPost){
+          l0.hidden=true;
+          var sh=el('button','calc-res-more','عرض نتائج الجولة '+rl); sh.type='button';
+          sh.addEventListener('click',function(){ l0.hidden=false; sh.hidden=true; });
+          l0.parentNode.insertBefore(sh,l0);
+        }
+      }
+      /* #diag: what this browser holds, in words a phone can show - the one
+         way to tell «the picks are gone» from «they are here under another
+         match number» without a console (2026-12-22) */
+      if(n0&&location.hash==='#diag'){
+        var pk=Object.keys(past), raw='';
+        try{ raw=String(localStorage.getItem(KEY+':past')||'').length+'/'+String(localStorage.getItem(KEY)||'').length; }catch(e){ raw='x'; }
+        n0.appendChild(el('span','calc-res-s','فحص: اختيارات مفتوحة '+Object.keys(picks).length+' · منتهية محفوظة '+pk.length
+          +' · مطابقة للنتائج 0 · '+raw+(pk.length?' · '+pk.slice(0,4).join(','):'')));
       }
       resBox.hidden=false;
       return;
@@ -299,8 +344,9 @@
           /* it kicked off while the page was open: the pick stays as it was
              and the page is drawn again without the match */
           if(started(m)){ location.reload(); return; }
+          sync();
           if(picks[m[0]]===o[0]) delete picks[m[0]]; else picks[m[0]]=o[0];
-          save(); drawRound(); effect(m,drawTable()); count(); drawHero();
+          shared=false; save(); drawRound(); effect(m,drawTable()); count(); drawHero();
         });
         bs.appendChild(b);
       });
@@ -325,7 +371,7 @@
   }
   if(prev) prev.addEventListener('click',function(){ if(ri>0){ ri--; drawRound(); } });
   if(next) next.addEventListener('click',function(){ if(ri<D.rounds.length-1){ ri++; drawRound(); } });
-  if(elReset) elReset.addEventListener('click',function(){ picks={}; save(); drawRound(); drawTable(); effect(null); count(); drawHero(); });
+  if(elReset) elReset.addEventListener('click',function(){ sync(); picks={}; shared=false; save(); drawRound(); drawTable(); effect(null); count(); drawHero(); });
   if(elFxGo) elFxGo.addEventListener('click',function(){
     var t=root.querySelector('.calc-t'); if(t&&t.scrollIntoView) t.scrollIntoView({block:'start'});
   });
