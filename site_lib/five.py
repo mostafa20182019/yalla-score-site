@@ -15,6 +15,7 @@ with another match:
   * under MIN_LINES lines there is no block.
 The markup is the pre-match facts' (.pf / .pf-l), so the «شارك كصورة» button
 and shot_js's facts image work on it unchanged."""
+from site_lib.method import how
 from site_lib.matchdata import _side_of
 from site_lib.text import esc
 
@@ -111,4 +112,4 @@ def five_html(m, row, e, flipped, h_ar, a_ar, shot_attrs="", shot_btn=""):
     return (f'<section class="minfo pf five" id="mp-five"{shot_attrs}>'
             f'<div class="shot-h"><h2>{n} أرقام من مباراة {esc(h_ar)} و{esc(a_ar)}</h2>{shot_btn}</div><ul class="pf-l">'
             + "".join(f"<li>{esc(x)}</li>" for x in ls)
-            + '</ul><p class="pd-note">من إحصائيات المباراة وأحداثها. المصدر: 365scores.</p></section>')
+            + '</ul><p class="pd-note">المصدر: 365scores · ' + how("five") + '</p></section>')

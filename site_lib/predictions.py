@@ -4,6 +4,7 @@ block, the per-match block, power/timing tables, the record filter.
 Moved verbatim out of build_site.py (2026-09-26, tools/move_names.py):
 source and comments exactly as they were there. Edit here; build_site
 imports these back under the same names."""
+from site_lib.method import how
 import analysis as AN
 import datetime
 import json
@@ -271,7 +272,7 @@ def xg_table_html(label, c):
     if under:
         notes += f'<p class="pd-line"><b>يسجّل أقل من فرصه:</b> {names(under, lambda t: t["gf"] - t["xgf"])}</p>'
     return (f'<section class="minfo" id="xg"><h2>الأهداف المتوقعة (xG) في {esc(label)}</h2>'
-            f'<p class="hintline">الأهداف المتوقعة تقيس جودة الفرص لا نتيجتها: كم هدفًا كان يُنتظر من التسديدات نفسها. '
+            f'<p class="hintline">{how("xg")} '
             f'محسوبة من {c["n"]} مباراة منتهية هذا الموسم (بيانات 365scores)، والترتيب بفارق xG في المباراة. '
             f'«أهداف − xG» موجب = النادي سجّل أكثر من فرصه، و«xG − عليه» موجب = استقبل أقل مما سمح به.</p>'
             '<div class="tbl-wrap"><table class="ptable xgt"><thead><tr>'

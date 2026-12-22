@@ -360,7 +360,7 @@ def foot():
     if _wa:
         play.append(a(_wa, "قناة واتساب", out=True))
 
-    about = [a("/about.html", "من نحن"), a("/editors.html", "فريق التحرير"), a("/editorial.html", "السياسة التحريرية"),
+    about = [a("/about.html", "من نحن"), a("/editors.html", "فريق التحرير"), a("/editorial.html", "السياسة التحريرية"), a("/method.html", "كيف نحسب"),
              a("/contact.html", "اتصل بنا"), a("/terms.html", "شروط الاستخدام"), a("/privacy.html", "سياسة الخصوصية")]
 
     def col(title, items):

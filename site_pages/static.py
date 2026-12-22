@@ -115,6 +115,19 @@ def editorial_page(urls):
     urls.append("/editorial.html")
 
 
+def method_page(urls):
+    """/method - «كيف نحسب»: the explanations the match pages used to repeat
+    under every section (2026-12-22). Text: site_src/templates/method.html;
+    the links to it come from site_lib/method.py."""
+    write("method.html", render(
+        "method.html",
+        page_head=Markup(head("كيف نحسب أرقام المباريات؟ — " + SITE_NAME,
+                              "من أين تأتي أرقام صفحات المباريات على الجون وكيف تُحسب: الأهداف المتوقعة، التشكيل المعتاد، خط الدقائق، وأرقام قبل المباراة وبعدها.",
+                              SITE_BASE + "/method.html")),
+        site_name=SITE_NAME, page_foot=Markup(foot())))
+    urls.append("/method.html")
+
+
 def reels_page(reels, urls):
     """/reels - vertical shorts. Template: site_src/templates/reels.html."""
     page_head = Markup(head(f"ريلز كرة القدم — {SITE_NAME}",

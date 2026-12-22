@@ -13,6 +13,7 @@ Bounded by what can be wrong:
   * a stoppage-time minute sits AT 45 or 90 (or 105 / 120) - the mark carries
     the real minute in its text;
   * kicks of a shoot-out are not events of the match and are never here."""
+from site_lib.method import how
 from site_lib.matchdata import _side_of, tag_label
 from site_lib.text import esc
 
@@ -103,4 +104,4 @@ def ribbon_html(m, e, flipped, h_ar, a_ar):
             + _row(ev["a"], end, "rb-a")
             + f'<div class="rb-name"><bdi>{esc(a_ar)}</bdi></div></div>'
             '<p class="hintline rb-key"><span class="rb-k rb-kg"></span> هدف <span class="rb-k rb-ky"></span> بطاقة صفراء '
-            '<span class="rb-k rb-kr"></span> بطاقة حمراء. دقائق الوقت بدل الضائع توضع عند نهاية الشوط.</p></section>')
+            '<span class="rb-k rb-kr"></span> بطاقة حمراء · ' + how("ribbon") + '</p></section>')

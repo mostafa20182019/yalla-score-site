@@ -4,6 +4,7 @@ panel, match rows and the match-details block.
 Moved verbatim out of build_site.py (2026-09-26, tools/move_names.py):
 source and comments exactly as they were there. Edit here; build_site
 imports these back under the same names."""
+from site_lib.method import how
 from site_lib.clubs import TEAM_SPELLINGS, TICKER_TEAMS
 from site_lib.crests import comp_icon, local_crest
 from site_lib.dates import fmt_day
@@ -697,8 +698,7 @@ def match_stats_html(row, h_ar, a_ar):
     return (f'<section class="minfo mstats"><h2>أرقام مباراة {esc(h_ar)} و{esc(a_ar)}</h2>'
             f'<div class="sbars"><div class="sb-teams"><bdi>{esc(h_ar)}</bdi><bdi>{esc(a_ar)}</bdi></div>'
             + "".join(bars) + '</div>'
-            '<p class="hintline">الأهداف المتوقعة (xG) تقيس جودة الفرص: كم هدفًا كان يُنتظر من التسديدات نفسها. '
-            'المصدر: 365scores.</p></section>')
+            '<p class="hintline">المصدر: 365scores · ' + how("xg") + '</p></section>')
 
 
 BOOT_SVG = ('<svg class="boot" viewBox="0 0 16 16" aria-hidden="true"><path fill="#0f172a" d="M2.2 3.2h3.6l1 3.1'

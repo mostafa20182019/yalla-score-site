@@ -23,6 +23,7 @@ Both are bounded by what can be wrong:
     from half a season would be a wrong list. A competition without a table
     (a cup, a group stage) shows nothing.
 """
+from site_lib.method import how
 from site_lib.matchdata import _side_of, match_details_for
 from site_lib.names import ar_team_in
 from site_lib.text import esc
@@ -132,7 +133,7 @@ def xi_diff_html(idx, m, e, flipped, day_txt=lambda d: d):
                      f'<li><span class="xd-out">خرج</span> {"، ".join(esc(x) for x in r["left"])}</li>'
                      '</ul>')
     return ('<section class="minfo xi-diff" id="mp-xidiff"><h2>تغييرات التشكيل الأساسي</h2>' + "".join(parts)
-            + '<p class="hintline">مقارنة بين التشكيلين الأساسيين فقط، من بيانات المباراتين.</p></section>')
+            + '<p class="hintline">' + how("xi") + '</p></section>')
 
 
 def _goals(n):

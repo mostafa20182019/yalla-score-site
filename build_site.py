@@ -101,7 +101,7 @@ from site_lib.snippets import (  # noqa: E402,F401
 # with real names and explicit inputs/outputs since slice 9.
 from site_pages.prep import prepare_model, prepare_league_data  # noqa: E402
 from site_pages.static import (  # noqa: E402
-    not_found_page, privacy_page, about_page, contact_page, terms_page, editorial_page,
+    not_found_page, privacy_page, about_page, contact_page, terms_page, editorial_page, method_page,
     reels_page, videos_page, goals_page)
 from site_pages.articles import (  # noqa: E402
     article_pages, news_archive_pages, fb_helper_page, headlines_page)
@@ -319,6 +319,7 @@ def build():
     contact_page(urls)
     terms_page(urls)
     editorial_page(urls)           # السياسة التحريرية - E-E-A-T signal
+    method_page(urls)              # كيف نحسب - the notes the match pages used to repeat
     news_archive_pages(articles, urls, matches)
     print(f"  + insights (التحليلات): {insights_page(articles, urls, m_all, fixtures)} pieces")
     fb_helper_page(articles)       # INTERNAL: not in the sitemap, linked from nowhere

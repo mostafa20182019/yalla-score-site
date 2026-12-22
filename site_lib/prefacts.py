@@ -26,6 +26,7 @@ first, past tense - the house wording rules):
 Nothing here says «لأول مرة» or «في تاريخ» - the data does not go back far
 enough to know.
 """
+from site_lib.method import how
 import datetime
 import json
 import os
@@ -671,7 +672,7 @@ def after_section_html(m):
     return (f'<section class="minfo pf"{_shot_attrs(m, "أرقام بعد المباراة", True)}>'
             f'<div class="shot-h"><h2>أرقام بعد مباراة {esc(h_ar)} و{esc(a_ar)}</h2>{SHOT_BTN}</div><ul class="pf-l">'
             + "".join(f"<li>{esc(x)}</li>" for x in f["lines"])
-            + '</ul><p class="pd-note">الأرقام محسوبة من نتائج الموسم وجدول البطولة الرسمي والمواجهات السابقة.</p></section>')
+            + '</ul><p class="pd-note">' + how("post") + '</p></section>')
 
 
 def section_html(m):
@@ -688,9 +689,9 @@ def section_html(m):
            '<ul class="pf-l">', "".join(f"<li>{esc(s)}</li>" for s in f["lines"]), "</ul>"]
     # the meetings one by one live in «المواجهات» (meet_block_html) - not here too
     games = f.get("games") or []
-    out.append('<p class="pd-note">الأرقام محسوبة من نتائج الموسم وجدول البطولة الرسمي'
-               + ("، والمواجهات السابقة من بيانات 365Scores" if games else "")
-               + '. تُحدَّث تلقائيًا حتى صافرة البداية.</p></section>')
+    out.append('<p class="pd-note">'
+               + ("المواجهات السابقة من بيانات 365Scores · " if games else "")
+               + how("pre") + '</p></section>')
     return "".join(out)
 
 

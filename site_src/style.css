@@ -588,6 +588,7 @@ html.lt-lock{overflow:hidden}
 .why-list b{color:var(--green-d)}
 .pd-facts{color:var(--muted);font-size:.88rem;line-height:1.8}
 .pd-note{color:var(--muted);font-size:.8rem;line-height:1.7;margin:10px 0 0}
+a.how{color:var(--green-d);font-weight:700;white-space:nowrap}   /* the link to /method under a match section (2026-12-22) */
 .hit{font-weight:900;border-radius:6px;padding:1px 8px}.hit.ok{background:#dcfce7;color:#166534}.hit.no{background:#fee2e2;color:#991b1b}
 .tbl-wrap{overflow-x:auto}
 .ptable{width:100%;border-collapse:collapse;font-size:.88rem}
