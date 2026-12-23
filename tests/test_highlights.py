@@ -206,5 +206,49 @@ ok("31 a national-team card is region «nt» (المنتخبات), a league card
    and H.entry(_bein, "x", "t", "", {"match_id": 1, "competition": "Premier League",
                                     "ar_home": "a", "ar_away": "b"})["region"] == "eu")
 
+# an OLD upload of the same pairing (2026-12-23, user: «ده فيديو قديم»): the
+# 2023 «ملخص أهداف مباراة المقاولون العرب وغزل المحلة» played on the
+# 2026-12-22 match page, because a search page gives no date
+OLD = [{"match_id": 801, "competition": "Egyptian Premier League", "kickoff": "2026-12-22",
+        "status": "FINISHED", "home": "غزل المحلة", "away": "المقاولون العرب",
+        "ar_home": "غزل المحلة", "ar_away": "المقاولون العرب", "home_score": 1, "away_score": 1, "round": 12}]
+_on = next(c for c in H.CHANNELS if c["key"] == "on")
+_n2 = datetime(2026, 12, 23, 12, tzinfo=timezone.utc)
+_T = "ملخص أهداف مباراة المقاولون العرب وغزل المحلة فى الدوري المصري"
+
+
+def dm(date):
+    m, pub = H.dated_match(_on, "v1", _T, None, OLD, _n2, ask=lambda v: date)
+    return (m and m["match_id"]), pub
+
+
+ok("32 an undated video is tied only after its real upload date is read",
+   dm("2023-02-10T19:31:20+00:00")[0] is None
+   and dm("2026-12-22T20:19:53+00:00") == (801, "2026-12-22T20:19:53+00:00"))
+H.AGE.clear()
+ok("33 no date to be learnt = refused, never stored on the title alone", dm(None) == (None, None))
+H.AGE["v1"] = "قبل 3 سنوات"
+_old_age = dm(None)[0]
+H.AGE["v1"] = "قبل 19 ساعة"
+ok("34 with the watch page unread, the search page's own age decides",
+   _old_age is None and dm(None)[0] == 801)
+ok("35 ages read: hours, the dual, years, English; a future «خلال» is no age",
+   abs(H.age_days("قبل 19 ساعة") - 19 / 24) < 1e-9 and H.age_days("قبل يومين") == 2
+   and H.age_days("قبل 3 سنوات") == 1095 and H.age_days("قبل سنة واحدة") == 365
+   and H.age_days("قبل 11 شهرًا") == 330 and H.age_days("2 days ago") == 2
+   and H.age_days("خلال 7 أشهر") is None and H.age_days("") is None)
+_st = {"a": {"vid": "a", "kickoff": "2026-12-22", "published": ""},
+       "b": {"vid": "b", "kickoff": "2026-12-22", "published": ""},
+       "c": {"vid": "c", "kickoff": "2026-12-22", "published": ""},
+       "d": {"vid": "d", "kickoff": "2026-12-22", "published": "2026-12-22T21:00:00+00:00"}}
+H.AGE.clear()
+_res = H.check_dates(_st, _n2, ask=lambda v: {"a": "2023-02-10T19:31:20+00:00",
+                                             "b": "2026-12-23T08:00:00+00:00"}.get(v))
+ok("36 the store is cleaned the same way: old upload dropped, a real one dated, an unread one waits",
+   _res == (1, 1) and set(_st) == {"b", "c", "d"} and _st["b"]["published"].startswith("2026-12-23")
+   and _st["c"]["published"] == "")
+ok("37 run() takes every search result through the date check",
+   open("highlights.py", encoding="utf-8").read().count("dated_match(ch, vid, title, published, pool, now)") == 2)
+
 print("\nALL HIGHLIGHTS TESTS PASSED" if not fails else f"\n{len(fails)} FAILED")
 sys.exit(1 if fails else 0)

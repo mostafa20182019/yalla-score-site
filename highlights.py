@@ -273,6 +273,99 @@ def rss(ch):
     return out
 
 
+# WHEN WAS IT UPLOADED? (2026-12-23, user: «ده فيديو قديم ... بتكون لمباريات
+# قديمة») A search page gives no date, and an undated title was accepted for
+# any match of the last 21 days: «ملخص أهداف مباراة المقاولون العرب وغزل
+# المحلة فى الدوري المصري» (uploaded 2023, no score, no round, no season) sat
+# on the 2026-12-22 match page - 14 of the 61 undated videos held that day were
+# old uploads of the same pairing. So an undated video is never stored on its
+# title alone: its real upload date is read (the watch page, exact; failing
+# that the search page's own «قبل 3 سنوات»), and with no date at all it is
+# refused - the RSS, which is dated, still brings the new uploads.
+AGE = {}                   # vid -> the search page's «قبل 19 ساعة», this run
+_AGE_UNITS = (("ثاني", 0), ("دقيق", 0), ("دقائق", 0), ("ساع", 1 / 24), ("يوم", 1), ("ايام", 1),
+              ("اسبوع", 7), ("اسابيع", 7), ("شهر", 30), ("اشهر", 30), ("شهور", 30),
+              ("سن", 365), ("عام", 365), ("اعوام", 365))
+_AGE_EN = {"second": 0, "minute": 0, "hour": 1 / 24, "day": 1, "week": 7, "month": 30, "year": 365}
+
+
+def age_days(text):
+    """«قبل 19 ساعة» / «قبل يومين» / «قبل 3 سنوات» / «2 days ago» -> days as a
+    number, None when it is not an age in the past («خلال 7 أشهر», empty)."""
+    t = norm(text or "").lower()
+    m = re.search(r"(\d+)\s+(second|minute|hour|day|week|month|year)s?\s+ago", t)
+    if m:
+        return int(m.group(1)) * _AGE_EN[m.group(2)]
+    if "قبل" not in t:
+        return None
+    for w in t.split():
+        for stem, days in _AGE_UNITS:
+            if w.startswith(stem):
+                n = re.search(r"\d+", t)
+                return (int(n.group()) if n else 2 if w.endswith("ين") else 1) * days
+    return None
+
+
+def published_at(vid, timeout=20):
+    """The upload date YouTube's watch page states, ISO in UTC, or None."""
+    try:
+        m = re.search(r'"publishDate":"([^"]+)"', _get(f"https://www.youtube.com/watch?v={vid}", timeout))
+        return datetime.fromisoformat(m.group(1)).astimezone(timezone.utc).isoformat(timespec="seconds")
+    except Exception:                                      # noqa: BLE001
+        return None
+
+
+def real_date(vid, now, ask=None):
+    """An undated video's upload date: exact from the watch page, else the
+    search page's age turned into a date, else None."""
+    got = (ask or published_at)(vid)
+    if got:
+        return got
+    days = age_days(AGE.get(vid))
+    return None if days is None else (now - timedelta(days=days)).isoformat(timespec="seconds")
+
+
+def dated_match(ch, vid, title, published, pool, now, ask=None):
+    """(match, published) - match_for, but an undated video must first show
+    its real upload date and match again inside the usual MATCH_DAYS."""
+    m = match_for(title, published, ch["scope"], pool, now)
+    if not m or published:
+        return m, published
+    real = real_date(vid, now, ask)
+    if not real:
+        return None, None
+    return match_for(title, real, ch["scope"], pool, now), real
+
+
+DATE_CHECKS = 80           # per run: the undated videos already held
+
+
+def check_dates(store, now, limit=DATE_CHECKS, ask=None):
+    """The undated videos already in the store: learn each one's upload date,
+    keep it (now dated) when it was uploaded in the MATCH_DAYS from its match's
+    day on, drop it when it was not. By the dates alone - an old match may have
+    left the pool. Returns (dated, dropped)."""
+    todo = sorted((e for e in store.values() if not e.get("published")),
+                  key=lambda e: e.get("kickoff") or "", reverse=True)[:limit]
+    kept = dropped = 0
+    for e in todo:
+        real = real_date(e["vid"], now, ask)
+        if not real:
+            continue
+        try:
+            gap = (datetime.fromisoformat(real).date()
+                   - datetime.fromisoformat((e.get("kickoff") or "")[:10]).date()).days
+        except ValueError:
+            continue
+        if 0 <= gap <= MATCH_DAYS:
+            e["published"] = real
+            kept += 1
+        else:
+            del store[e["vid"]]
+            dropped += 1
+    return kept, dropped
+
+
 def search(ch, query=None):
     """[(video_id, title, None)] from the channel's search page (no exact date:
     the page only says «قبل يومين»). query: the channel's own highlight words
@@ -290,6 +383,7 @@ def search(ch, query=None):
             if v and v.get("videoId"):
                 t = "".join(r.get("text", "") for r in (v.get("title") or {}).get("runs", []))
                 out.append((v["videoId"], t, None))
+                AGE[v["videoId"]] = (v.get("publishedTimeText") or {}).get("simpleText") or ""
             for y in x.values():
                 walk(y)
         elif isinstance(x, list):
@@ -459,7 +553,7 @@ def run(now=None):
         for vid, title, published in vids:
             if vid in store or not qualifies(ch, title):
                 continue
-            m = match_for(title, published, ch["scope"], pool, now)
+            m, published = dated_match(ch, vid, title, published, pool, now)
             if m:
                 store[vid] = entry(ch, vid, title, published, m)
                 added += 1
@@ -498,7 +592,7 @@ def run(now=None):
         for vid, title, published in vids:
             if vid in store or not qualifies(ch, title):
                 continue
-            mm = match_for(title, published, ch["scope"], pool, now)
+            mm, published = dated_match(ch, vid, title, published, pool, now)
             if mm:
                 store[vid] = entry(ch, vid, title, published, mm)
                 added += 1
@@ -513,6 +607,12 @@ def run(now=None):
     if due:
         meta["searched_at"] = now.isoformat(timespec="seconds")
     meta["updated"] = now.isoformat(timespec="seconds")
+    try:                                   # old uploads tied to a new match: out
+        n_d, n_x = check_dates(store, now)
+        if n_d or n_x:
+            notes.append(f"undated: {n_d} dated, {n_x} dropped")
+    except Exception as e:                 # noqa: BLE001
+        notes.append(f"dates FAIL {str(e)[:50]}")
     try:                                   # which videos may play on our own page
         n_e = check_embeds(store)
         if n_e:
