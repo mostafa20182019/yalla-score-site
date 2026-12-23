@@ -328,6 +328,8 @@ def real_date(vid, now, ask=None):
 def dated_match(ch, vid, title, published, pool, now, ask=None):
     """(match, published) - match_for, but an undated video must first show
     its real upload date and match again inside the usual MATCH_DAYS."""
+    if vid in KNOWN_OLD:
+        return None, None
     m = match_for(title, published, ch["scope"], pool, now)
     if not m or published:
         return m, published
@@ -340,29 +342,62 @@ def dated_match(ch, vid, title, published, pool, now, ask=None):
 DATE_CHECKS = 80           # per run: the undated videos already held
 
 
-def check_dates(store, now, limit=DATE_CHECKS, ask=None):
-    """The undated videos already in the store: learn each one's upload date,
-    keep it (now dated) when it was uploaded in the MATCH_DAYS from its match's
-    day on, drop it when it was not. By the dates alone - an old match may have
-    left the pool. Returns (dated, dropped)."""
-    todo = sorted((e for e in store.values() if not e.get("published")),
-                  key=lambda e: e.get("kickoff") or "", reverse=True)[:limit]
+# The 14 old uploads found on 2026-12-23, by id: the publish runner could not
+# read their watch pages (2 of 61 answered), so they are named - never stored,
+# and dropped where held.
+KNOWN_OLD = {"akDr7dXS-Bg", "8BMoUsIx4ic", "pkR7QDwyqAM", "5JHhZuQPGiM", "MJXRfPj1X8k", "ZKetQVbeyzA",
+             "Ru_yDMQOKJ0", "Bl1eX3CNgCM", "NXyrCGeO0A4", "7mBUmvULoUg", "g54R_NKV7T4", "0PF8O8eCqpo",
+             "UgZjTkH2eYU", "NRMeD_F1WLo"}
+
+
+def check_dates(store, now, limit=DATE_CHECKS, ask=None, find=None):
+    """The undated videos already in the store. KNOWN_OLD: dropped. The rest:
+    the watch page's exact date keeps a video (now dated) when it was uploaded
+    in the MATCH_DAYS from its match's day on, and drops it when it was not.
+    Where the watch page does not answer (the publish runner, mostly), the
+    channel's search page is asked for the video by its title and its «قبل 3
+    سنوات» decides: an age is a lower bound, so a video OLDER than its match is
+    dropped and any other is marked `date_ok` and not asked about again. By the
+    dates alone - an old match may have left the pool. Returns (kept, dropped)."""
+    chans = {c["key"]: c for c in CHANNELS}
     kept = dropped = 0
+    for vid in [v for v in store if v in KNOWN_OLD]:
+        del store[vid]
+        dropped += 1
+    todo = sorted((e for e in store.values() if not e.get("published") and not e.get("date_ok")),
+                  key=lambda e: e.get("kickoff") or "", reverse=True)[:limit]
     for e in todo:
-        real = real_date(e["vid"], now, ask)
-        if not real:
-            continue
         try:
-            gap = (datetime.fromisoformat(real).date()
-                   - datetime.fromisoformat((e.get("kickoff") or "")[:10]).date()).days
+            day = datetime.fromisoformat((e.get("kickoff") or "")[:10]).date()
         except ValueError:
             continue
-        if 0 <= gap <= MATCH_DAYS:
-            e["published"] = real
-            kept += 1
-        else:
+        real = (ask or published_at)(e["vid"])
+        if real:
+            if 0 <= (datetime.fromisoformat(real).date() - day).days <= MATCH_DAYS:
+                e["published"] = real
+                kept += 1
+            else:
+                del store[e["vid"]]
+                dropped += 1
+            continue
+        ch = chans.get(e.get("ch"))
+        if not ch:
+            continue
+        try:
+            if e["vid"] not in AGE:
+                time.sleep(1)
+                (find or search)(ch, e["title"])
+        except Exception:                                  # noqa: BLE001
+            continue
+        days = age_days(AGE.get(e["vid"]))
+        if days is None:
+            continue
+        if days > (now.date() - day).days + 1:
             del store[e["vid"]]
             dropped += 1
+        else:
+            e["date_ok"] = "age"
+            kept += 1
     return kept, dropped
 
 

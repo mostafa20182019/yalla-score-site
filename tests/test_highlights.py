@@ -247,6 +247,27 @@ _res = H.check_dates(_st, _n2, ask=lambda v: {"a": "2023-02-10T19:31:20+00:00",
 ok("36 the store is cleaned the same way: old upload dropped, a real one dated, an unread one waits",
    _res == (1, 1) and set(_st) == {"b", "c", "d"} and _st["b"]["published"].startswith("2026-12-23")
    and _st["c"]["published"] == "")
+# the publish runner could not read the watch pages (2026-12-23: 2 of 61)
+def _find(ages):
+    def f(ch, q):
+        H.AGE.update(ages)
+        return []
+    return f
+
+
+_st = {"old": {"vid": "old", "ch": "on", "title": "t1", "kickoff": "2026-12-22", "published": ""},
+       "new": {"vid": "new", "ch": "on", "title": "t2", "kickoff": "2026-12-22", "published": ""},
+       "nov": {"vid": "nov", "ch": "on", "title": "t3", "kickoff": "2026-11-05", "published": ""},
+       "akDr7dXS-Bg": {"vid": "akDr7dXS-Bg", "ch": "on", "title": "t4", "kickoff": "2026-12-22", "published": ""}}
+H.AGE.clear()
+_res = H.check_dates(_st, _n2, ask=lambda v: None, find=_find(
+    {"old": "قبل 3 سنوات", "new": "قبل 19 ساعة", "nov": "قبل شهر واحد"}))
+ok("36b watch page silent: the search page's age drops a video older than its match, keeps the rest; "
+   "the named old uploads go without asking",
+   _res == (2, 2) and set(_st) == {"new", "nov"} and _st["new"].get("date_ok") == "age"
+   and H.check_dates(_st, _n2, ask=lambda v: 1 / 0) == (0, 0))
+ok("36c a named old upload is never stored again",
+   H.dated_match(_on, "akDr7dXS-Bg", _T, "2026-12-22T20:00:00+00:00", OLD, _n2) == (None, None))
 ok("37 run() takes every search result through the date check",
    open("highlights.py", encoding="utf-8").read().count("dated_match(ch, vid, title, published, pool, now)") == 2)
 
