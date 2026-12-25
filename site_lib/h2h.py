@@ -396,6 +396,14 @@ def is_pair(pair, home, away, comp=None):
     pair's. Without it (a game of the pair's own saved feed) the pair's own
     reading of the name stands."""
     if comp:
+        # another country's league is never this pair's (2026-12-25: the Saudi
+        # «الهلال والنصر» page gave «آخر مباراة ... في الدوري الليبي» - two
+        # Libyan clubs of the same names). Continental and unlisted
+        # competitions are not judged here.
+        from site_lib.venue import LEAGUE_CC
+        _pc, _mc = LEAGUE_CC.get(pair.get("league")), LEAGUE_CC.get(comp)
+        if _pc and _mc and not (_pc & _mc):
+            return False
         return {ar_team_in(home, comp), ar_team_in(away, comp)} == {pair["a"], pair["b"]}
     return {_side(pair, home), _side(pair, away)} == {pair["a"], pair["b"]}
 

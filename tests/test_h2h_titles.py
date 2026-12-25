@@ -46,6 +46,13 @@ check(d0 == "آخر مباراة بين الزمالك وبيراميدز: ال�
 d1 = H.seo_desc(Z, P, 26, 12, 3, 11, "الزمالك 1 - 0 بيراميدز.", "x", "مباراة بيراميدز والزمالك يوم الأحد 27 ديسمبر.")
 check(d1.startswith("مباراة بيراميدز والزمالك يوم الأحد 27 ديسمبر. آخر مباراة: الزمالك 1 - 0 بيراميدز.")
       and d1.endswith("في 26 مباراة فاز الزمالك 12 وبيراميدز 3 وتعادلا 11."), "a coming match: it leads, then the last result and the tally")
+# a namesake pair in another country's league never joins (the Saudi page showed a Libyan match)
+_sa = {"slug": "al-hilal-al-nassr", "a": "الهلال", "b": "النصر", "league": "Saudi Pro League"}
+check(not H.is_pair(_sa, "النصر", "الهلال", "Libyan Premier League"), "the Libyan «النصر والهلال» is not the Saudi pair")
+check(H.is_pair(_sa, "النصر", "الهلال", "Saudi Pro League"), "the Saudi league's match is")
+check(H.is_pair(_sa, "النصر", "الهلال", "AFC Champions League Elite") == ({H.ar_team_in("النصر", "AFC Champions League Elite"), H.ar_team_in("الهلال", "AFC Champions League Elite")} == {"الهلال", "النصر"}),
+      "a continental competition is judged by the names alone, as before")
+
 src = open("site_pages/h2h.py", encoding="utf-8").read()
 check("H.seo_title(" in src and "H.seo_desc(" in src and "0 <= _d <= H.SOON_DAYS" in src, "the page uses both")
 
