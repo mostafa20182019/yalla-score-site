@@ -4,6 +4,7 @@ never claims). Pure functions: the page builder hands them the pools."""
 from site_lib.clubs import TEAM_PAGES
 from site_lib.dates import day_month
 from site_lib.names import _team_match, comp_label
+from site_lib.text import _lam
 
 
 def _goals(n):
@@ -52,10 +53,10 @@ def player_rows(players, pool, upcoming, pages, side_names):
                    else f"خسر {team} {gf}-{ga} أمام {opp}")
             row["last"] = {"txt": how, "date": day_month(str(m.get("kickoff"))[:10]),
                            "url": f"/m/{m['match_id']}.html" if str(m.get("match_id")) in has else ""}
-            row["line"] = (f"سجل {_goals(goals)} في {_matches(len(res))} لـ{team} يتابعها الموقع هذا الموسم." if goals
-                           else f"لم يسجل في {_matches(len(res))} لـ{team} يتابعها الموقع هذا الموسم.")
+            row["line"] = (f"سجل {_goals(goals)} في {_matches(len(res))} {_lam(team)} يتابعها الموقع هذا الموسم." if goals
+                           else f"لم يسجل في {_matches(len(res))} {_lam(team)} يتابعها الموقع هذا الموسم.")
         else:
-            row["line"] = f"لا مباريات لـ{team} في بيانات الموقع حتى الآن."
+            row["line"] = f"لا مباريات {_lam(team)} في بيانات الموقع حتى الآن."
         if nxt:
             m, opp = nxt[0]
             row["next"] = {"txt": f"أمام {opp}", "date": day_month(str(m.get("kickoff"))[:10], weekday=True),

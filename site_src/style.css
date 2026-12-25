@@ -1564,6 +1564,9 @@ a.calc-open{margin-top:8px;font-size:.9rem}
 .calc-rp{font-size:.78rem;font-weight:700}
 /* two buttons on a phone: the camera keeps its icon and drops its word */
 @media(max-width:480px){.shot-on .comp-h:has(.comp-pick) .comp-shot span{display:none}.shot-on .comp-h:has(.comp-pick) .comp-shot{padding:0 9px}}
+/* a narrow phone: the league's name keeps one line beside its buttons
+   (2026-12-25: every header of the home page wrapped at 360-375px) */
+@media(max-width:400px){.shot-on .comp-h{gap:6px;padding-inline:10px}.shot-on .comp-pick{padding:0 8px;font-size:.72rem}.shot-on .comp-h .comp-fold{width:28px}}
 .pick-box{position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.72);display:flex;align-items:flex-end;justify-content:center}
 .pick-box[hidden]{display:none}
 .pick-in{background:#fff;width:min(520px,100%);max-height:92vh;max-height:92dvh;display:flex;flex-direction:column;border-radius:18px 18px 0 0}
@@ -1738,6 +1741,9 @@ a.calc-open{margin-top:8px;font-size:.9rem}
 .lt-tb{appearance:none;background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;
   display:flex;align-items:center;gap:8px;min-width:0;text-align:start;min-height:28px}
 .lt-tb bdi{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* a narrow phone (360px): a long name wraps instead of pushing «نقاط» off the
+   table's edge (2026-12-25, the Egyptian league: منتخب السويس, بتروجت) */
+@media(max-width:400px){.lt .lt-tb bdi{white-space:normal}}
 .lt-tb:hover bdi{color:var(--green-d);text-decoration:underline;text-underline-offset:3px}
 .lt-tb:focus-visible{outline:2px solid var(--green-d);outline-offset:2px;border-radius:4px}
 .lt-tb img{width:22px;height:22px;object-fit:contain;flex:0 0 auto}

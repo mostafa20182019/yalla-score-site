@@ -44,7 +44,7 @@ ck("6 a plain group name passes through; none -> «المجموعة n»",
    F._group_name("المجموعة ب", 2) == "المجموعة ب" and F._group_name(None, 3) == "المجموعة 3")
 # + the CAF Champions League and Confederation Cup group stages since 2026-11-19
 # + the Sudanese league's four groups since 2026-12-03
-ck("7 only the five group stages are split", F.GROUP_TABLES == {588, 7016, 624, 627, 5481})
+ck("7 only these group stages are split (the Libyan league, 559, since 2026-12-25)", F.GROUP_TABLES == {588, 7016, 624, 627, 5481, 559})
 
 comp = "Africa Cup of Nations Qualification"
 html = group_tables_panel(comp, g, TEAM_PAGES)

@@ -1019,7 +1019,7 @@ EGY_ENABLED = True
 # no page answering it. Probed the same day: stage 2 of both carries four
 # named groups (rows with groupNum; the preliminary rounds' teams have none
 # and are dropped by s365_group_tables). Group stage from 27 Nov 2026.
-GROUP_TABLES = {588, 7016, 624, 627, 5481}   # + the Sudanese league's four groups (2026-12-03)
+GROUP_TABLES = {588, 7016, 624, 627, 5481, 559}   # + the Sudanese league's four groups (2026-12-03), the Libyan league's two (2026-12-25: /standings/libya was a 404)
 
 
 def _group_name(name, num):

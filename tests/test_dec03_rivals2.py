@@ -50,7 +50,7 @@ ck("a goal is his only for his own club's side - the namesake on the other side 
 ck("the last match is the newest, worded by its result, linked only when it has a page",
    r["last"]["txt"] == "تعادل نيس 0-0 مع باريس" and r["last"]["url"] == "/m/2.html")
 ck("the next match is the nearest", r["next"]["txt"] == "أمام موناكو" and r["next"]["time"] == "21:00" and r["next"]["url"] == "/m/3.html")
-ck("the line counts the CLUB's matches and says so", "في مباراتين لـنيس يتابعها الموقع" in r["line"] and "هدفًا واحدًا" in r["line"])
+ck("the line counts the CLUB's matches and says so", "في مباراتين لنيس يتابعها الموقع" in r["line"] and "هدفًا واحدًا" in r["line"])
 ck("a club with no match in the data says so, and shows nothing else", rows[1]["played"] == 0 and rows[1]["last"] is None
    and "لا مباريات" in rows[1]["line"])
 ck("the page says the count is not the player's own appearances", "وليس عدد مشاركات اللاعب" in rd("site_src", "templates", "abroad.html"))

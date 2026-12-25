@@ -17,7 +17,7 @@ from site_lib.follow import my_block_html, my_json
 from site_lib.shell import _clean_urls, foot, head, thumb_url, write, write_text
 from site_lib.stats import more_matches_txt
 from site_lib.tables import match_row, standings_table
-from site_lib.text import esc, jsonld
+from site_lib.text import _lam, esc, jsonld
 from site_lib.urls import article_href, breadcrumb_ld, match_url
 
 
@@ -334,7 +334,7 @@ def club_pages(_plog, _preds, articles, forms, m_all, season, st_by_comp, urls,
             faq.append((f"من أكثر لاعبي {name} مشاركة هذا الموسم؟",
                         f"{_t0['name']}: شارك في " + _cq(_t0["apps"], "مباراة واحدة", "مباراتين", "مباريات", "مباراة")
                         + " من " + _cq(_sq["n"], "مباراة واحدة", "مباراتين", "مباريات", "مباراة")
-                        + f" لدينا تشكيلها لـ{name} هذا الموسم."))
+                        + f" لدينا تشكيلها {_lam(name)} هذا الموسم."))
         # the league's hub pages, only the ones the build writes
         _ls = COMP_SLUG.get(tp["league"])
         hub_links = []

@@ -7,7 +7,7 @@ imports these back under the same names."""
 from site_lib.method import how
 from site_lib.clubs import TEAM_SPELLINGS, TICKER_TEAMS
 from site_lib.crests import comp_icon, local_crest
-from site_lib.dates import fmt_day
+from site_lib.dates import day_month, fmt_day
 from site_lib.matchdata import _athlete_img, _min_key, _pitch_rows, _pshort, _rt_class, score_pill, tag_label
 from site_lib.names import ar_team, comp_label
 from site_lib.stats import form_dots
@@ -1030,6 +1030,10 @@ def match_row(m, show_time=False, show_comp=True, goals=None, link=None,
                     f'<b>{m["home_pens"]} - {m["away_pens"]}</b></span>')
     else:
         when = (m.get("koff_time") if show_time and m.get("koff_time") else m.get("kickoff"))
+        # no kick-off time yet: the day in words, never the raw «2027-01-17»
+        # (2026-12-25, seen on /team/barcelona and /h2h/real-madrid-barcelona)
+        if when and len(str(when)) == 10 and str(when)[4] == "-":
+            when = day_month(str(when))
         mid = f'<span class="ko">{esc(when)}</span>'
     def crest(u):
         return f'<img src="{esc(local_crest(u))}" alt="" width="34" height="34" loading="lazy">' if u else '<span class="ph">⚽</span>'

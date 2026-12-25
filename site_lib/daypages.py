@@ -8,7 +8,9 @@ The pool is the feed's days plus the archive's:
   * an older day comes from the archive, and only its FINISHED matches - an
     archived row that never got its final score is not printed as a fixture
     of a day that has passed;
-  * today has no page: today is the home page.
+  * today has a page too (2026-12-25: /day/<today> was a 404 on the very day
+    people search «مباريات اليوم <date>» - the page had ranked as «a day to
+    come», then vanished for a day). The home page stays the live one.
 A day's page never goes away once the archive holds it, so a link to it keeps
 working after the day leaves the feed."""
 
@@ -34,13 +36,13 @@ def indexed(day, today, n):
         return False
 
 
-def pool(matches, archive, today, finished):
-    """{day: [match]} for every day but `today`."""
+def pool(matches, archive, today, finished, with_today=False):
+    """{day: [match]} for every day but `today` (with_today: today as the feed has it)."""
     feed_days = {str(m.get("kickoff") or "")[:10] for m in matches or []}
     out, seen = {}, set()
     for m in matches or []:
         d = str(m.get("kickoff") or "")[:10]
-        if d and d != today:
+        if d and (with_today or d != today):
             out.setdefault(d, []).append(m)
             seen.add(m.get("match_id"))
     for m in archive or []:
@@ -64,6 +66,12 @@ def n_comps(n):
 def texts(day, day_txt, today, n, labels):
     """(h1, title, description) of a day's page."""
     past = day < today
+    if day == today:
+        lead = "، ".join(labels[:4])
+        h1 = f"مباريات اليوم {day_txt}"
+        return (h1, f"{h1}: المواعيد والنتائج",
+                f"{n_matches(n)} في {n_comps(len(labels))} اليوم {day_txt}" + (f": {lead}" if lead else "")
+                + ". المواعيد بتوقيت القاهرة والنتائج بعد نهاية كل مباراة.")
     h1 = f"{'نتائج' if past else 'مواعيد'} مباريات {day_txt}"
     lead = "، ".join(labels[:4])
     desc = (f"{n_matches(n)} في {n_comps(len(labels))} يوم {day_txt}"

@@ -211,6 +211,13 @@ def meetings(home, away, feed, fin_all=None, before=None):
         h = side.get(g.get("home"))
         if h not in (home, away):
             continue
+        if "ركلات" in (g.get("status") or "") and int(g["hg"]) != int(g["ag"]):
+            # a shoot-out follows a LEVEL score: an uneven one is the kicks'
+            # own count saved as the result (الزمالك 5-4 بيراميدز, 2025-11-06 -
+            # the match page counted it as a Zamalek win while /h2h said 0-0).
+            # The real score is unknown here: the game is left out, the same
+            # rule as site_lib/h2h.meetings
+            continue
         out.append({"date": g.get("date") or "", "comp": g.get("comp") or "", "id": g.get("id"),
                     "home": h, "away": away if h == home else home,
                     "hg": int(g["hg"]), "ag": int(g["ag"]), "status": g.get("status") or "",

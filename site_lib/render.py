@@ -62,6 +62,16 @@ _env = Environment(
 )
 
 
+def _lam_filter(name):
+    """«للأهلي», never «لـالأهلي» (2026-12-25: 631 player pages and 24 club
+    pages wrote the template's own «لـ» before «ال»)."""
+    from site_lib.text import _lam
+    return _lam(str(name or ""))
+
+
+_env.filters["lam"] = _lam_filter
+
+
 def render(template, /, **ctx):
     """Render site_src/templates/<template> with ctx. The template name is
     positional-only so a page may pass a variable of ANY name - the club page

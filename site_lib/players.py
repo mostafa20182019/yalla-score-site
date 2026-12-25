@@ -28,6 +28,7 @@ not indexed and not in the sitemap. MIN_APPS was 3 until 2026-12-07: Google
 crawled the 3-appearance pages and left them out, so an indexed page now
 carries at least five rows of his own matches."""
 from site_lib.matchdata import _side_of, match_details_for
+from site_lib.text import _lam
 from site_lib.squad_stats import MIN_RATED, _our_side
 from site_lib.squads import POSITION, load as _squads, team_id
 
@@ -284,7 +285,7 @@ def write_pages(tp, league_ar, season, team, club_matches, md_idx, m_all, urls):
         say = []
         if has_nums:
             subs_n = r["apps"] - r["starts"]
-            say.append(f"شارك {p['name']} في {games(r['apps'])} من أصل {used} لـ{tp['name']} لدينا تشكيلها هذا الموسم.")
+            say.append(f"شارك {p['name']} في {games(r['apps'])} من أصل {used} {_lam(tp['name'])} لدينا تشكيلها هذا الموسم.")
             if r["starts"] and subs_n:
                 say.append(f"بدأ {games(r['starts'])} أساسيًا، ودخل بديلًا في {games(subs_n)}.")
             elif r["starts"]:

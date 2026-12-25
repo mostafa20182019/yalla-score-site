@@ -34,6 +34,9 @@ from site_lib.text import esc, jsonld
 from site_lib.urls import article_href, breadcrumb_ld, pick_match_article
 
 
+# an upcoming match we hold no channel for (the description and the info table)
+NO_TV = "لا توجد قناة ناقلة معلنة لدينا حتى الآن"
+
 def matches_page(_plog, _preds, articles, fixtures, forms, fx_by_comp, ge_idx, league_stats_parts,
                  matches, st_by_comp, standings):
     """/matches - the per-day navigator. Markup: site_src/templates/matches.html
@@ -315,7 +318,7 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
             # upcoming pages named it there, though the page shows it)
             _ch = m.get("channel") or match_tv(m)
             desc = (f"موعد مباراة {h_ar} و{a_ar} في {comp}: {when}."
-                    + (f" القناة الناقلة: {_ch}." if _ch else "")
+                    + (f" القناة الناقلة: {_ch}." if _ch else f" {NO_TV}.")
                     + " النتيجة المباشرة ومسجلو الأهداف هنا.")
         # the match's own article (layer 3, 2026-09-16) is picked here, before
         # the head: its picture (the matchup card, drawn now if the writer's
@@ -531,6 +534,12 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
             # title's promise; the verified per-competition map keeps it when
             # the feed names no channel (every European league, in practice)
             info.append(("القنوات الناقلة", match_tv(m)))
+        elif st not in ("FINISHED", "POSTPONED", "LIVE"):
+            # the title says «والقنوات الناقلة»: a page that holds no channel
+            # says so in words instead of saying nothing (2026-12-25 - the
+            # second division: «القناة الناقلة لمباراة المنصورة اليوم» at
+            # position 2.9 with no click, the answer was nowhere on the page)
+            info.append(("القنوات الناقلة", NO_TV))
         # the match's own ground, as the feed's page of the game names it
         # (site_lib/venue.py, 2026-12-03)
         from site_lib import venue as _VN

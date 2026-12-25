@@ -88,7 +88,7 @@ ck("the hub filters by exact membership (home OR away)",
 ck("the «all predictions» link shows whenever something was held back",
    "if len(shown) < len(rows) and c in COMP_SLUG" in src)
 tpl = io.open("site_src/templates/analysis.html", encoding="utf-8").read()
-ck("a week without focus matches says so instead of an empty list", "لا مباريات هذا الأسبوع لـ{{ w.focus }}" in tpl)
+ck("a week without focus matches says so instead of an empty list", "لا مباريات هذا الأسبوع {{ w.focus | lam }}" in tpl)
 
 print(f"\n{len(fails)} failed" if fails else "\nall passed")
 sys.exit(1 if fails else 0)

@@ -54,7 +54,12 @@ arch = [{"match_id": 1, "kickoff": "2026-12-02", "home_score": 1},           # t
         {"match_id": 11, "kickoff": "2026-11-20"},                           # never got its score
         {"match_id": 12, "kickoff": "2026-12-03", "home_score": 0}]
 p = DP.pool(feed, arch, "2026-12-03", fin)
-ck("today has no page", "2026-12-03" not in p)
+ck("today is left out of the plain pool", "2026-12-03" not in p)
+ck("with_today: today as the feed has it (2026-12-25, the page was a 404 on its own day)",
+   [m["match_id"] for m in DP.pool(feed, arch, "2026-12-03", fin, with_today=True)["2026-12-03"]] == [2])
+_t3 = DP.texts("2026-12-03", "الخميس 3 ديسمبر 2026", "2026-12-03", 7, ["الدوري المصري"])
+ck("today: «مباريات اليوم <date>», title with «المواعيد والنتائج»",
+   _t3[0] == "مباريات اليوم الخميس 3 ديسمبر 2026" and _t3[1].endswith(": المواعيد والنتائج") and "7 مباريات" in _t3[2])
 ck("a feed day is shown as the feed has it", [m["match_id"] for m in p["2026-12-02"]] == [1])
 ck("an old day comes from the archive, finished matches only", [m["match_id"] for m in p["2026-11-20"]] == [10])
 ck("a day to come is the feed's", [m["match_id"] for m in p["2026-12-04"]] == [3])
@@ -112,7 +117,11 @@ else:
     from site_lib.config import REF_TODAY as today  # noqa: E402
     import indexnow                                 # noqa: E402
     days = sorted(os.path.basename(f)[:-5] for f in glob.glob(os.path.join(dist, "day", "*.html")))
-    ck(f"{len(days)} day pages, none for today", len(days) > 20 and today not in days)
+    ck(f"{len(days)} day pages", len(days) > 20)
+    if today in days:
+        ck("today has its page: «مباريات اليوم», its own canonical",
+           '<h1 class="page-h">مباريات اليوم' in rd(dist, "day", today + ".html")
+           and f'rel="canonical" href="https://elgoon.com/day/{today}"' in rd(dist, "day", today + ".html"))
     sm = indexnow.sitemap_text(os.path.join(dist, "sitemap.xml"))
     in_sm = [d for d in days if f"/day/{d}<" in sm]
     ck(f"{len(in_sm)} of them in the sitemap", len(in_sm) > 15)

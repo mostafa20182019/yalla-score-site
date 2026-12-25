@@ -14,7 +14,7 @@ from site_lib.crests import local_crest
 from site_lib.matchdata import score_pill
 from site_lib.names import ar_team
 from site_lib.stats import AN_games, _goals, form_dots
-from site_lib.text import _pct, _signed_pct, esc
+from site_lib.text import _lam, _pct, _signed_pct, esc
 from site_lib.ticker import _tk_date
 from site_lib.urls import match_url
 from site_lib.widgets import prob_bar, prob_legend
@@ -145,11 +145,11 @@ def why_block(m, p, ex, cal):
     li.append(f'<li><b>{esc(a)}:</b> {side(a, ex["d_att_a"], ex["d_def_h"], h)}.</li>')
     if abs(ex["elo_edge"]) >= 0.01:
         li.append(f'<li><b>فارق القوة:</b> تقييم {esc(h)} {round(ex["elo_h"])} مقابل '
-                  f'{round(ex["elo_a"])} لـ{esc(a)}، ويضيف النموذج {round(ex["elo_hfa"])} '
+                  f'{round(ex["elo_a"])} {esc(_lam(a))}، ويضيف النموذج {round(ex["elo_hfa"])} '
                   f'نقطة لعامل الأرض — الأثر {_signed_pct(ex["elo_edge"])} على أرقام '
                   f'{esc(h)} ومثلها في الاتجاه المعاكس على أرقام {esc(a)}.</li>')
-    li.append(f'<li><b>الناتج:</b> {ex["lh"]:.1f} هدف متوقع لـ{esc(h)} و{ex["la"]:.1f} '
-              f'لـ{esc(a)}، ومن توزيع بواسون على هذين الرقمين تخرج النسب '
+    li.append(f'<li><b>الناتج:</b> {ex["lh"]:.1f} هدف متوقع {esc(_lam(h))} و{ex["la"]:.1f} '
+              f'{esc(_lam(a))}، ومن توزيع بواسون على هذين الرقمين تخرج النسب '
               f'{_pct(p["ph"])} و{_pct(p["pd"])} و{_pct(p["pa"])}.</li>')
     top = max(p["ph"], p["pd"], p["pa"])
     b = AN.stated_bucket(cal, top)
@@ -188,7 +188,7 @@ def pred_block(m, p, logged, comp_stats, params=None, cal=None):
                 f'<div class="pd-heads"><span>{esc(h)} <b>{_pct(p["ph"])}</b></span>'
                 f'<span>تعادل <b>{_pct(p["pd"])}</b></span><span>{esc(a)} <b>{_pct(p["pa"])}</b></span></div>'
                 + prob_bar(p) +
-                f'<p class="pd-line">الأهداف المتوقعة: <b>{p["lh"]:.1f}</b> لـ{esc(h)} و<b>{p["la"]:.1f}</b> لـ{esc(a)} · '
+                f'<p class="pd-line">الأهداف المتوقعة: <b>{p["lh"]:.1f}</b> {esc(_lam(h))} و<b>{p["la"]:.1f}</b> {esc(_lam(a))} · '
                 f'أكثر من 2.5 هدف: <b>{_pct(p["over25"])}</b> · يسجل الفريقان: <b>{_pct(p["btts"])}</b></p>'
                 f'<p class="pd-line">النتائج الأكثر احتمالًا: {top}</p>'
                 + (f'<p class="pd-facts">{" — ".join(facts)}</p>' if facts else "")

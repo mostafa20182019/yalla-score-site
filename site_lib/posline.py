@@ -16,7 +16,7 @@ Bounded by what can be wrong:
     the results give today is the place the table gives (or the club shares
     it). One number off and there is no line;
   * under MIN_GAMES matches a line says nothing."""
-from site_lib.text import esc
+from site_lib.text import _lam, esc
 
 MIN_GAMES = 5
 
@@ -130,5 +130,5 @@ def line_html(st, name, league_ar, srow, now=None):
             f'<li><b>{best}</b><span>أفضل مركز{again}</span></li>'
             f'<li><b>{worst}</b><span>أدنى مركز</span></li></ul>'
             f'<p class="hintline">الخط من اليمين: المباراة الأولى، إلى اليسار: آخر مباراة. المركز محسوب من نتائج {esc(league_ar)} '
-            f'حتى نهاية يوم كل مباراة لـ{esc(name)}، وقد يتغير بعدها بنتائج غيره. المتساوون في النقاط يُرتَّبون هنا بفارق الأهداف ثم الأهداف المسجلة، '
+            f'حتى نهاية يوم كل مباراة {esc(_lam(name))}، وقد يتغير بعدها بنتائج غيره. المتساوون في النقاط يُرتَّبون هنا بفارق الأهداف ثم الأهداف المسجلة، '
             f'ومن تساووا فيها كلها يشتركون في المركز الأعلى.</p></section>')
