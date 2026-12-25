@@ -21,9 +21,10 @@ service drops connections now and then: every line is retried, and a reel
 whose voice could not be made is NOT published (a voiced reel with no voice
 is the silent morning reel, which already exists).
 
-Run BY HAND (fb-post.yml, input daycard = `voice`); the silent morning reel
-(day_reel.py --today, the 11:00 slot) is untouched. Store claim: kind
-"reel" / "todayvoice:<date>" - once a day.
+THE morning reel since 2026-12-26 (user: «هنوقف ريل الصباح الساكت ... هنعتمد
+على الريل الصوتى من بكرة»): reel_slots.py runs it in the 11:00 slot in place
+of the silent day_reel.py --today; by hand too (fb-post.yml, daycard =
+`voice`). Store claim: kind "reel" / "todayvoice:<date>" - once a day.
 
     python today_voice_reel.py --date 2026-12-26 --out r.mp4 --sheet r.png
     python today_voice_reel.py --publish

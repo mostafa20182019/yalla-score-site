@@ -46,7 +46,11 @@ ck("17:00 the race, 20:00 the movers - each once its earlier slots are done",
 ck("a slot whose hour has not come waits, even alone", RS.due(at(16, 0), ONLY("race", "movers"), False) is None)
 _wf = open(".github/workflows/fb-post.yml", encoding="utf-8").read()
 ck("the morning run no longer posts the reel itself; the slot's run does, and only that reel",
-   "day_reel.py --today --publish" not in _wf and '"day_reel.py"), "--today", "--publish"' in open("reel_slots.py", encoding="utf-8").read())
+   "day_reel.py --today --publish" not in _wf and '"today_voice_reel.py"), "--publish"' in open("reel_slots.py", encoding="utf-8").read())
+ck("the morning slot is the VOICED reel; the silent one is not run by any slot (user 2026-12-25)",
+   '"day_reel.py"), "--today"' not in open("reel_slots.py", encoding="utf-8").read()
+   and 'f"todayvoice:{date}"' in open("reel_slots.py", encoding="utf-8").read()
+   and 'f"today:{date}"' in open("reel_slots.py", encoding="utf-8").read())
 ck("a slot with nothing to post is skipped", RS.due(at(20, 0), ONLY("movers"), False) == "movers"
    and RS.due(at(20, 0), ONLY(), False) is None)
 
@@ -55,7 +59,7 @@ ck("never within three hours of another reel of the family", RS.due(at(19, 5), A
 ck("a missed day catches up one slot a run, the earliest first", RS.due(at(21, 0), ALL, False) == "today"
    and RS.due(at(21, 0), ONLY("scorers", "race", "movers"), False) == "scorers")
 ck("the family a slot keeps its distance from: the morning reel, the results reel, h2h and the slots",
-   set(RS.FAMILY) == {"scorers:", "race:", "movers:", "today:", "day:", "h2h:"})
+   set(RS.FAMILY) == {"scorers:", "race:", "movers:", "today:", "todayvoice:", "day:", "h2h:"})
 src = open("reel_slots.py", encoding="utf-8").read()
 ck("a store that cannot be read means WAIT, never two reels on a guess",
    "return True            # unknown = wait" in src)

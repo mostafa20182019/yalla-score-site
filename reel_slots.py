@@ -11,7 +11,11 @@ within minutes at 00:16 Cairo - 29 posts landed in hour 0 since 1 November -
 and a reel posted on top of another buries the first. The results card and
 reel stay at night. The rest wait for the next day:
 
-    11:00  today's fixtures as a reel       (day_reel.py --today; since
+    11:00  today's fixtures as a VOICED reel (today_voice_reel.py since
+                                             2026-12-26, user: «هنوقف ريل
+                                             الصباح الساكت ... هنعتمد على
+                                             الريل الصوتى من بكرة»; it was
+                                             day_reel.py --today; since
                                              2026-11-26 - until then it went
                                              out at 09:03, one minute after the
                                              morning card with the same first
@@ -41,7 +45,7 @@ if hasattr(sys.stdout, "reconfigure"):
 
 SLOTS = (("today", 11), ("scorers", 14), ("race", 17), ("movers", 20))
 GAP_H = 3
-FAMILY = ("scorers:", "race:", "movers:", "today:", "day:", "h2h:")   # the reels a slot keeps its distance from
+FAMILY = ("scorers:", "race:", "movers:", "today:", "todayvoice:", "day:", "h2h:")   # the reels a slot keeps its distance from
 
 
 def cairo_now():
@@ -72,16 +76,18 @@ def has_work(name, day):
 def today_reel_waits():
     """The morning reel of today's fixtures is still to post: no record of it
     in the store (a claim counts - another run holds it) and the day has
-    enough matches for one (day_reel's own rule)."""
-    import day_reel as DR
+    enough matches for one. It is the VOICED reel since 2026-12-26; a day
+    that already has the silent one (`today:<date>`, the days before the
+    switch) has had its morning reel."""
+    import today_voice_reel as TV
     import fb_post as P
     import fb_reel as R
     import match_brief as MB
     import store
     date = P.todaycard_date()
-    if store.get_post(R.KIND, f"today:{date}"):
+    if store.get_post(R.KIND, f"todayvoice:{date}") or store.get_post(R.KIND, f"today:{date}"):
         return False
-    return len(DR.today_matches(MB.load_all()["matches"], date)) >= P.TODAY_MIN
+    return len(TV.matches_of(MB.load_all()["matches"], date)) >= P.TODAY_MIN
 
 
 # ---------------------------------------------------------------- before a kick-off
@@ -205,7 +211,7 @@ def run(now=None):
         import os
         import subprocess
         here = os.path.dirname(os.path.abspath(__file__))
-        return subprocess.call([sys.executable, os.path.join(here, "day_reel.py"), "--today", "--publish"], cwd=here)
+        return subprocess.call([sys.executable, os.path.join(here, "today_voice_reel.py"), "--publish"], cwd=here)
     if name == "scorers":
         import scorers_reel as SR
         return SR.auto()
