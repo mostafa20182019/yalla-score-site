@@ -167,7 +167,7 @@ ck("30 it links to both club pages", 'href="/team/al-ahly' in page and 'href="/t
 # tests/test_h2h_titles.py); «تاريخ» only on a full record
 import re as _re
 ck("30b the title starts with the query and carries the wins in numbers",
-   bool(_re.search(r"<title>(تاريخ مواجهات الأهلي والزمالك: |مواجهات الأهلي والزمالك في آخر \d+ مبارا\S+: )[^<]*\d", page)))
+   bool(_re.search(r"<title>(تاريخ مواجهات الأهلي والزمالك: |مواجهات الأهلي والزمالك في آخر \d+ مبار\S+: )[^<]*\d", page)))
 ck("30c the description opens with the last result",
    'name="description" content="آخر مباراة بين الأهلي والزمالك: ' in page)
 ck("30d one FAQ question per side, each saying the window",
