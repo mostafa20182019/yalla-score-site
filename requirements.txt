@@ -10,3 +10,5 @@ pywebpush>=2,<3
 PyYAML>=6
 # reel_style.py: each result reel's own music, synthesised per match (2026-11-22)
 numpy
+# today_voice_reel.py: the spoken lines of the voiced «مباريات اليوم» reel (2026-12-25)
+edge-tts

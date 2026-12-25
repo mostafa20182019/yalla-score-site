@@ -1,0 +1,68 @@
+name: Voice reel probe
+
+# Renders the voiced «مباريات اليوم» reel on the runner WITHOUT posting it
+# (2026-12-25): the speech service drops connections from some networks, and
+# the reel is only worth a manual run if the runner can reach it. The result
+# is one notice / error annotation on the run. Runs when the reel's code
+# changes, or by hand. It is given no secret at all: it cannot post.
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - "today_voice_reel.py"
+      - ".github/workflows/voice-probe.yml"
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "YYYY-MM-DD (empty = today in Cairo)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: voice-probe
+  cancel-in-progress: true
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install deps
+        run: |
+          pip install -r requirements.txt
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; }
+
+      - name: Pull the working data
+        run: python data_store.py pull || echo "::warning::data pull failed - the probe uses the repo's data"
+
+      - name: Render the voiced reel (no posting)
+        env:
+          PROBE_DATE: ${{ inputs.date }}
+        run: |
+          if [ -n "$PROBE_DATE" ]; then
+            python today_voice_reel.py --date "$PROBE_DATE" --out /tmp/voice.mp4 | tee /tmp/voice.txt; rc=${PIPESTATUS[0]}
+          else
+            python today_voice_reel.py --out /tmp/voice.mp4 | tee /tmp/voice.txt; rc=${PIPESTATUS[0]}
+          fi
+          line=$(grep -E "UPLOADABLE|NOT made|no reel|not published" /tmp/voice.txt | head -1 | sed 's#^/tmp/##')
+          if [ "$rc" = 0 ]; then echo "::notice::voice probe: ${line:-ok}"; else echo "::error::voice probe: ${line:-failed}"; fi
+          exit "$rc"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: voice-reel
+          path: /tmp/voice.mp4
+          if-no-files-found: ignore
+          retention-days: 3
