@@ -19,6 +19,7 @@
   if(!D.rounds.length) return;
   var KEY='elgoonCalc:'+(root.getAttribute('data-slug')||''), picks={}, ri=0;
   try{ picks=JSON.parse(localStorage.getItem(KEY)||'{}')||{}; }catch(e){ picks={}; }
+  var RAW=[Object.keys(picks).length,0];   /* what the browser held when the page opened */
   /* a pick for a match that left the list (it kicked off) is no longer a
      pick to change: it moves to `past` - {match: [pick, when it moved]} - and
      waits for the final score (D.done, «نتيجة توقعاتك»). It is forgotten
@@ -27,6 +28,7 @@
   var past={}, done={}, NOW=Date.now();
   (D.done||[]).forEach(function(x){ done[x[0]]=x; });
   try{ past=JSON.parse(localStorage.getItem(KEY+':past')||'{}')||{}; }catch(e){ past={}; }
+  RAW[1]=Object.keys(past).length;
   Object.keys(picks).forEach(function(k){
     if('hda'.indexOf(picks[k])<0||picks[k].length!==1){ delete picks[k]; return; }
     if(!live[k]){ past[k]=[picks[k],NOW]; delete picks[k]; }
@@ -37,6 +39,20 @@
   });
   function save(){ try{ localStorage.setItem(KEY,JSON.stringify(picks)); localStorage.setItem(KEY+':past',JSON.stringify(past)); }catch(e){} }
   save();
+  /* the page's own diary (2026-12-25, the owner again: «أول ما آخر مباراة
+     تخلص: لا توجد اختيارات», from inside the site, and the script run on the
+     real round keeps every pick): each opening writes one line - the minute,
+     what the browser held before and after, and whether this is the installed
+     app - and #diag prints the last ones. A diary that is itself gone says
+     the browser's storage was emptied; one that shows the count fall says
+     when. It never leaves this browser. */
+  var LOG=[];
+  try{
+    LOG=JSON.parse(localStorage.getItem(KEY+':log')||'[]')||[];
+    var sa=0; try{ sa=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)?1:0; }catch(e){}
+    var ln=[Math.round(NOW/6e4),RAW[0],RAW[1],Object.keys(picks).length,Object.keys(past).length,sa], lz=LOG[LOG.length-1];
+    if(!lz||lz.slice(1).join()!==ln.slice(1).join()){ LOG.push(ln); LOG=LOG.slice(-12); localStorage.setItem(KEY+':log',JSON.stringify(LOG)); }
+  }catch(e){ LOG=[]; }
   /* THE LOST PICKS (2026-12-22, the owner: picked round 16 in Chrome, came
      back in Chrome, nothing): save() writes what THIS page holds in memory.
      A page opened before he picked - another tab, or the one Chrome brings
@@ -291,6 +307,9 @@
         try{ raw=String(localStorage.getItem(KEY+':past')||'').length+'/'+String(localStorage.getItem(KEY)||'').length; }catch(e){ raw='x'; }
         n0.appendChild(el('span','calc-res-s','فحص: اختيارات مفتوحة '+Object.keys(picks).length+' · منتهية محفوظة '+pk.length
           +' · مطابقة للنتائج 0 · '+raw+(pk.length?' · '+pk.slice(0,4).join(','):'')));
+        var all=0; try{ all=localStorage.length; }catch(e){ all=-1; }
+        n0.appendChild(el('span','calc-res-s','مفاتيح المتصفح '+all+' · '+location.host+' · السجل: '+(LOG.length?LOG.map(function(x){
+          var d=new Date(x[0]*6e4); return d.getDate()+'/'+(d.getMonth()+1)+' '+d.getHours()+':'+('0'+d.getMinutes()).slice(-2)+' ['+x.slice(1).join(' ')+']'; }).join(' · '):'فارغ')));
       }
       resBox.hidden=false;
       return;
