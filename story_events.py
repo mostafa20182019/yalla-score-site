@@ -1154,7 +1154,62 @@ def _hl_when(v):
     return None
 
 
-def match_highlights(rows, matches, archive, today=None):
+def hl_scorer_on():
+    """«الهداف أولًا» (2026-12-26, item 20 of the 12-25 review): the highlight
+    post opens with who scored. Off until the repo variable FB_HL_SCORER is
+    "on" - the owner reads samples first."""
+    import os
+    return (os.environ.get("FB_HL_SCORER", "") or "").strip().lower() == "on"
+
+
+def hl_lead(m, goals, h, a):
+    """The first line of a highlight post: the scorer the match is remembered
+    for, or None (the old wording stays). goals = goal_clock.goals_of(), so
+    the list adds up to the score. In order:
+      three goals or more by one player, two goals by ONE player, the goal
+      that won a one-goal match (the winner's goal number loser+1), the
+      opening goal of a wider win, the goal that levelled a draw. An own goal
+      is never a scorer's line, and a name the feed gives in Latin letters is
+      never printed (the old wording stays)."""
+    import re
+    from site_lib.text import _lam
+    if not goals or any(not g.get("player") or re.search(r"[A-Za-z]", g["player"]) for g in goals):
+        return None
+    hs, as_ = int(m["home_score"]), int(m["away_score"])
+    team = {"h": h, "a": a}
+    count = {}
+    for g in goals:
+        if not g["own"]:
+            count[(g["player"], g["side"])] = count.get((g["player"], g["side"]), 0) + 1
+    top = max(count.values(), default=0)
+    best = [k for k, v in count.items() if v == top]
+    if top >= 3 and len(best) == 1:
+        who, side = best[0]
+        n = "ثلاثة أهداف (هاتريك)" if top == 3 else f"{top} أهداف"
+        return f"⚽ سجل {who} {n} {_lam(team[side])}."
+    if top == 2 and len(best) == 1:
+        who, side = best[0]
+        return f"⚽ سجل {who} هدفين {_lam(team[side])}."
+    if hs != as_:
+        win = "h" if hs > as_ else "a"
+        if abs(hs - as_) >= 2:
+            # a 3-0 has no «هدف الفوز»: the goal that opened it
+            g = goals[0]
+            if g["own"] or g["side"] != win:
+                return None
+            return f"⚽ افتتح {g['player']} التسجيل {_lam(team[win])} في الدقيقة {g['minute']}."
+        mine = [g for g in goals if g["side"] == win]
+        g = mine[min(hs, as_)]                     # the goal the loser never answered
+        if g["own"]:
+            return None
+        return f"⚽ سجل {g['player']} هدف الفوز {_lam(team[win])} في الدقيقة {g['minute']}."
+    g = goals[-1]
+    if g["own"]:
+        return None
+    return f"⚽ أدرك {g['player']} التعادل {_lam(team[g['side']])} في الدقيقة {g['minute']}."
+
+
+def match_highlights(rows, matches, archive, today=None, details=None):
     from site_lib.media import plays_here
     from site_lib.names import ar_team_in
     now = _now(today)
@@ -1169,6 +1224,11 @@ def match_highlights(rows, matches, archive, today=None):
             best[mid] = (rank, v)
     clubs = form_clubs()
     out = []
+    scorer_first = hl_scorer_on()
+    md_idx = None
+    if scorer_first and details:
+        from site_lib.matchdata import match_details_index
+        md_idx = match_details_index(details)
     for mid, (rank, v) in best.items():
         m = pool.get(mid)
         if not m or not _finished(m):
@@ -1191,11 +1251,18 @@ def match_highlights(rows, matches, archive, today=None):
         h, a = ar_team_in(m.get("home"), comp), ar_team_in(m.get("away"), comp)
         what = "ملخص" if rank else "أهداف"
         ours = any(club_side(tp, m) for tp in clubs)
+        lead = None
+        if scorer_first and md_idx is not None:
+            import goal_clock as _GC
+            lead = hl_lead(m, _GC.goals_of(m, md_idx), h, a)
+        lines = ([lead, f"▶️ {what} المباراة: {h} {m['home_score']} - {m['away_score']} {a}", f"{comp_label(comp)}."]
+                 if lead else
+                 [f"▶️ {what} مباراة {h} و{a}",
+                  f"النتيجة: {h} {m['home_score']} - {m['away_score']} {a}",
+                  f"{comp_label(comp)}."])
         out.append((0 if ours else 1, -when.timestamp(), event(
             KIND_HL, mid, f"{what} مباراة {h} و{a}",
-            [f"▶️ {what} مباراة {h} و{a}",
-             f"النتيجة: {h} {m['home_score']} - {m['away_score']} {a}",
-             f"{comp_label(comp)}."],
+            lines,
             f"{SITE}/m/{mid}#mp-video", f"شاهد {'الملخص' if rank else 'الأهداف'} على الجون",
             [_club_tag(h), _club_tag(a), comp_tag(comp)], competition=comp, video=v.get("vid"),
             # what the post's IMAGE is drawn from (fb_post.highlight_image)
@@ -1225,7 +1292,8 @@ DETECTORS = [
                                                      d.get("archive"), today)),
     (KIND_AFTER, _after),
     # «ملخص المباراة» (2026-12-12): a video that plays on our match page - behind FB_HIGHLIGHTS in fb_post.py
-    (KIND_HL, lambda d, today: match_highlights(d.get("highlights"), d.get("matches"), d.get("archive"), today)),
+    (KIND_HL, lambda d, today: match_highlights(d.get("highlights"), d.get("matches"), d.get("archive"), today,
+                                                   details=d.get("details"))),
     # «ساعة الأهداف» (goal_clock.py, 2026-11-20): the night's match on the goal dial, a CARD
     (SS.KIND_CLOCK, lambda d, today: SS.goal_clock_night(d.get("matches"), d.get("archive"), d.get("details"), today)),
     # «ساعة أهداف الشهر» (club_clock.py, 2026-11-20): one club a day in a month's first days, a CARD

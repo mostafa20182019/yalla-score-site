@@ -442,6 +442,7 @@ jobs:
           FB_ROUND: ${{ vars.FB_ROUND }}
           FB_MONTH: ${{ vars.FB_MONTH }}
           FB_HIGHLIGHTS: ${{ vars.FB_HIGHLIGHTS }}
+          FB_HL_SCORER: ${{ vars.FB_HL_SCORER }}
           FB_SCENARIO_CARD: ${{ vars.FB_SCENARIO_CARD }}
           FB_RACE: ${{ vars.FB_RACE }}
           # the same switches the posting run reads: a kind that is off is not
