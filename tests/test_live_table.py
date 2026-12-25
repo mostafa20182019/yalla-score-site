@@ -72,6 +72,10 @@ ck("14b the label goes when the last live match ends (the numbers may still wait
    "if(!anyLive){ if(lb) lb.parentNode.removeChild(lb); }" in js and "anyLive=true; }" in js)
 ck("14c an ended match of an earlier day is never «just ended» (it was counted twice: «لعب 7» of 6)",
    "if(!g.live&&g.d&&g.d<cut) return;" in js and "Date.now()-36*3600e3" in js)
+ck("14d a row that does not add up is never recalculated (2026-12-25: a win counted twice, 25 points for 22)",
+   "if(r.v[0]!==r.v[1]+r.v[2]+r.v[3]||r.v[7]>3*r.v[1]+r.v[2]) return false;" in js)
+ck("14e a team gets one added match at most (a reply that lists the match twice)",
+   "if(add[H.name]||add[A.name]) return;" in js)
 sh = io.open("site_lib/shell.py", encoding="utf-8").read()
 ck("15 it ships once, in app.js", "(REL_JS, LIVE_JS, SWIPE_JS, TEAM_CARD_JS, LIVE_TABLE_JS, LIVE_SCORERS_JS, LIVE_LEAGUE_JS" in sh)
 lj = io.open("site_src/snippets/live_js.html", encoding="utf-8").read()

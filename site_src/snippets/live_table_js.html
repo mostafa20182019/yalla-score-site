@@ -21,6 +21,14 @@
      carry no count, and the source's table already counts a match in play -
      Finland 3-0 San Marino at 25' stood in the official row as «لعب 6» - so
      adding the live match counted it twice for the whole match).
+     A ROW THAT DOES NOT ADD UP IS NEVER RECALCULATED, AND A TEAM GETS ONE
+     MATCH AT MOST (2026-12-25, the owner: الاتحاد السكندري 2-0 زد, the row
+     read 25 points for a while, then 22 - the win counted twice): the
+     source can move a row's points before its «لعب», and then «لعب equals
+     our count» says «not counted yet» about a match the points already
+     hold. So a row is touched only while لعب = ف + ت + خ and its points are
+     not more than 3 x ف + ت (fewer = a deduction, which is fine); and once a
+     team has one match added, a second line of the reply for it is left out.
      «مباشر» is on the table only while a match IS live; a table that only
      waits for the official numbers after the whistle carries no label.
      Tie order: points, difference, goals for, then the official
@@ -72,8 +80,10 @@
          group table lost the highlight - the source's table already counted
          the match in play, so the guard below left it out entirely) */
       if(g.live){ playing[H.name]=1; playing[A.name]=1; anyLive=true; }
+      if(add[H.name]||add[A.name]) return;
       var ok=[H,A].every(function(r){
         if(r.pc===null) return false;
+        if(r.v[0]!==r.v[1]+r.v[2]+r.v[3]||r.v[7]>3*r.v[1]+r.v[2]) return false;
         if(g.live) return r.v[0]===r.pc;
         /* just ended: does the official table count it already? */
         var inPool=!!(r.tc.ls&&same(r.tc.ls,g)&&r.tc.ls.s===(g.hs+' - '+g.as));
