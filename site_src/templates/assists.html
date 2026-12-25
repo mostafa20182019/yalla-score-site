@@ -1,0 +1,30 @@
+{# /assists/<slug> - a league's assists chart on a page of its own (2026-12-25).
+   Lines are joined with NO separator by site_lib.render: break between tags,
+   never inside a sentence. #}
+{{ page_head }}
+{{ crumbs_ld }}
+<nav class="crumbs" aria-label="مسار الصفحة"><a href="/">الرئيسية</a> › <a href="/leagues.html">البطولات</a> › صناع الأهداف في {{ label }}</nav>
+<h1 class="page-h">ترتيب صناع الأهداف في {{ label }} {{ season }}</h1>
+{% if answer %}
+<p class="hintline sc-answer">{{ answer }}</p>
+{% endif %}
+<section class="minfo">
+  <h2>أكثر صناع الأهداف في {{ label }} حتى الآن</h2>
+  {{ assists }}
+  <p class="hintline">التمريرة الحاسمة كما تسجلها بيانات المباريات. الترتيب يتغير مع كل جولة.</p>
+</section>
+<p class="hintline">
+  {% for a in also %}
+  {{ a }}{% if not loop.last %} · {% endif %}
+  {% endfor %}
+</p>
+{% if qa %}
+<section class="minfo faq">
+  <h2>أسئلة شائعة عن صناع الأهداف في {{ label }}</h2>
+  {% for q, a in qa %}
+  <details><summary>{{ q }}</summary><p>{{ a }}</p></details>
+  {% endfor %}
+</section>
+{{ faq_ld }}
+{% endif %}
+{{ page_foot }}

@@ -214,6 +214,7 @@ def league_pages(_bycomp, _preds, as_by_comp, as_ok, forms, matches, sc_by_comp,
                 _also.append(f'<a href="{st_url}">جدول ترتيب {esc(label)} كاملًا</a>')
             if ((fx_by_comp or {}).get(comp) or {}).get("rounds"):
                 _also.append(f'<a href="/fixtures/{slug}.html">جدول مباريات {esc(label)}</a>')
+            _sc_also = _also + ([f'<a href="/assists/{slug}.html">ترتيب صناع الأهداف في {esc(label)}</a>'] if asst else [])
             _html = render(
                 "scorers.html", page_head=page_head, label=label, season=season,
                 card=Markup(_sc_card), card_alt=_sc_alt,
@@ -221,7 +222,7 @@ def league_pages(_bycomp, _preds, as_by_comp, as_ok, forms, matches, sc_by_comp,
                 crumbs_ld=Markup(breadcrumb_ld([("الرئيسية", SITE_BASE + "/"),
                                                 ("البطولات", SITE_BASE + "/leagues.html"),
                                                 (f"هدافو {label}", SITE_BASE + sc_url)])),
-                also=[Markup(x) for x in _also],
+                also=[Markup(x) for x in _sc_also],
                 rest=_rest_rows, rest_ones=(_fs or {}).get("ones") or 0, club_tops=_club_rows,
                 has_sc=bool(sc), scorers=Markup(scorers), has_asst=bool(asst),
                 assists=Markup(assists), reading=Markup(_sr or ""),
@@ -239,6 +240,29 @@ def league_pages(_bycomp, _preds, as_by_comp, as_ok, forms, matches, sc_by_comp,
             write(f"scorers/{slug}.html", _html)
             if _rich_sc:
                 urls.append(sc_url)
+            # the assists chart on a page of its own (2026-12-25, site_lib.stats.assists_texts)
+            if asst:
+                from site_lib.stats import ASSISTS_MIN, assists_texts
+                _at, _ad, _aa, _aqa = assists_texts(label, season, asst)
+                _a_url = f"/assists/{slug}.html"
+                _a_also = [f'<a href="{sc_url}">ترتيب هدافي {esc(label)}</a>'] + _also
+                os.makedirs(os.path.join(DIST, "assists"), exist_ok=True)
+                _ah = render(
+                    "assists.html", page_head=Markup(head(f"{_at} | {SITE_NAME}", _ad, SITE_BASE + _a_url, active="leagues")),
+                    crumbs_ld=Markup(breadcrumb_ld([("الرئيسية", SITE_BASE + "/"), ("البطولات", SITE_BASE + "/leagues.html"),
+                                                    (f"صناع الأهداف في {label}", SITE_BASE + _a_url)])),
+                    label=label, season=season, answer=_aa, assists=Markup(assists),
+                    also=[Markup(x) for x in _a_also], qa=_aqa,
+                    faq_ld=Markup(jsonld({"@context": "https://schema.org", "@type": "FAQPage",
+                                          "mainEntity": [{"@type": "Question", "name": q,
+                                                          "acceptedAnswer": {"@type": "Answer", "text": a}}
+                                                         for q, a in _aqa]}) if _aqa else ""),
+                    page_foot=Markup(foot()))
+                if len(asst) >= ASSISTS_MIN:
+                    urls.append(_a_url)
+                else:
+                    _ah = noindex(_ah)
+                write(f"assists/{slug}.html", _ah)
             n_lp += 1
     print(f"  + league pages: {n_lp}")
     return _comps_with_table, league_season

@@ -18,4 +18,23 @@
 <div class="dp-day">
   {% include "_day.html" %}
 </div>
+{% if tv %}
+<section class="minfo">
+  <h2>القنوات الناقلة لمباريات {{ day_txt }}</h2>
+  <ul class="dp-tv">
+    {% for label, ch in tv %}
+    <li><b>{{ label }}:</b> {{ ch }}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% if qa %}
+<section class="minfo faq">
+  <h2>أسئلة شائعة عن مباريات {{ day_txt }}</h2>
+  {% for q, a in qa %}
+  <details><summary>{{ q }}</summary><p>{{ a }}</p></details>
+  {% endfor %}
+</section>
+{{ faq_ld }}
+{% endif %}
 {{ page_foot }}

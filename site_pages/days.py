@@ -3,7 +3,10 @@
 from site_lib import daypages as DP
 from site_lib.config import REF_TODAY, SITE_BASE, SITE_NAME, load
 from site_lib.dates import fmt_day
+from site_lib.competitions import match_tv
 from site_lib.daylist import comp_hrefs, day_sections
+from site_lib.names import ar_team, comp_label
+from site_lib.text import jsonld
 from site_lib.render import Markup, render
 from site_lib.shell import _LASTMOD, foot, head, noindex, write
 from site_lib.urls import breadcrumb_ld
@@ -29,7 +32,16 @@ def day_pages(matches, ge_idx, st_by_comp, fx_by_comp, urls, today=None):
             c["pick"] = False
         n = sum(len(c["rows"]) for c in d["comps"])
         labels = [c["label"] for c in d["comps"] if c.get("label")]
-        h1, title, desc = DP.texts(day, fmt_day(day), today, n, labels)
+        # the channels and the questions of a day that has not passed (2026-12-25)
+        tv, qa = [], []
+        if day >= today:
+            _ms = sorted(by_day[day], key=lambda m: (m.get("koff_time") or "99", str(m.get("match_id"))))
+            tv = DP.tv_rows(_ms, comp_label, match_tv)
+            _f = next((m for m in _ms if m.get("koff_time")), None)
+            first = (ar_team(_f["home"]), ar_team(_f["away"]), comp_label(_f.get("competition") or ""),
+                     _f["koff_time"]) if _f else None
+            qa = DP.faq(fmt_day(day), n, labels, first, tv, is_today=day == today)
+        h1, title, desc = DP.texts(day, fmt_day(day), today, n, labels, tv=bool(tv))
         url = f"/day/{day}.html"
         # the neighbours: the day before and the day after that HAVE a page
         prev_d = order[i - 1] if i else None
@@ -42,6 +54,11 @@ def day_pages(matches, ge_idx, st_by_comp, fx_by_comp, urls, today=None):
         html = render("day.html",
                       page_head=Markup(head(f"{title} | {SITE_NAME}", desc, SITE_BASE + url, active="matches")),
                       crumbs_ld=Markup(breadcrumb_ld([("الرئيسية", SITE_BASE + "/"), (h1, SITE_BASE + url)])),
+                      tv=tv, qa=qa, day_txt=fmt_day(day),
+                      faq_ld=Markup(jsonld({"@context": "https://schema.org", "@type": "FAQPage",
+                                            "mainEntity": [{"@type": "Question", "name": q,
+                                                            "acceptedAnswer": {"@type": "Answer", "text": a}}
+                                                           for q, a in qa]}) if qa else ""),
                       h1=h1, d=d, nav=nav, past=day < today, summary=f"{DP.n_matches(n)} في {DP.n_comps(len(labels))}",
                       page_foot=Markup(foot()))
         if DP.indexed(day, today, n):

@@ -100,9 +100,12 @@ UP = [{"match_id": 7, "competition": "Premier League", "home": "Zed FC", "away":
       {"match_id": 10, "competition": "Premier League", "home": "Done", "away": "Over", "kickoff": "2026-11-27", "status": "FINISHED"}]
 T = datetime.date(2026, 11, 26)
 ck("15 asked: a coming match of the next days in a followed competition - once",
-   [m["match_id"] for m in HF.wanted(UP, {}, T)] == [7]
-   and HF.wanted(UP, {"Alpha|Zed FC": {"fetched": "2026-11-20"}}, T) == []
-   and [m["match_id"] for m in HF.wanted(UP, {"Alpha|Zed FC": {"fetched": "2026-10-01"}}, T)] == [7])
+   # 2026-12-25: the Iraqi league is asked too (h2h_feed.ASKED_ANYWAY), and a
+   # pair saved before the clubs' ids were kept is asked once more
+   [m["match_id"] for m in HF.wanted(UP, {}, T)] == [7, 8]
+   and [m["match_id"] for m in HF.wanted(UP, {"Alpha|Zed FC": {"fetched": "2026-11-20", "ids": {"a": 1, "b": 2}}}, T)] == [8]
+   and [m["match_id"] for m in HF.wanted(UP, {"Alpha|Zed FC": {"fetched": "2026-11-20"}}, T)] == [7, 8]
+   and [m["match_id"] for m in HF.wanted(UP, {"Alpha|Zed FC": {"fetched": "2026-10-01", "ids": {"a": 1, "b": 2}}}, T)] == [7, 8])
 
 
 def fake(path):

@@ -162,6 +162,13 @@ def h2h_pages(articles, m_all, urls, fx_by_comp=None):
         if big:
             faq.append((f"ما أكبر فوز بين {a} و{b} في آخر {games_n(n)}؟",
                         f"{H.score_line(big)} في {H.comp_base(big['comp'])} يوم {H.ar_date(big['date'])}."))
+        # «متى آخر مرة فاز النصر على الهلال» (Search Console 2026-12-25): the
+        # fact sat under «أبرز الأرقام», the only «متى» question was the next match
+        for x, y in ((a, b), (b, a)):
+            _lw = H.last_win(games, x)
+            if _lw:
+                faq.append((f"متى آخر مرة فاز {x} على {y}؟",
+                            f"فاز {x} على {y} آخر مرة يوم {H.ar_date(_lw['date'])}: {H.score_line(_lw)} في {H.comp_base(_lw['comp'])}."))
         faq_ld = jsonld({"@context": "https://schema.org", "@type": "FAQPage",
                          "mainEntity": [{"@type": "Question", "name": q,
                                          "acceptedAnswer": {"@type": "Answer", "text": ans}}

@@ -63,13 +63,45 @@ def n_comps(n):
     return ("بطولة واحدة" if n == 1 else "بطولتين" if n == 2 else f"{n} بطولات" if n <= 10 else f"{n} بطولة")
 
 
-def texts(day, day_txt, today, n, labels):
-    """(h1, title, description) of a day's page."""
+def tv_rows(matches, label_of, tv_of):
+    """[(competition label, channels)] of a day's matches, in the order the
+    matches come, only where a channel is known (the feed's own for a match,
+    else the competition's verified one). 2026-12-25: a day page named no
+    channel anywhere, and «القنوات الناقلة» is half of what the day is searched for."""
+    out = {}
+    for m in matches:
+        ch = str(m.get("channel") or "").strip() or tv_of(m)
+        if not ch:
+            continue
+        got = out.setdefault(label_of(m.get("competition") or ""), [])
+        if ch not in got:
+            got.append(ch)
+    return [(k, "، ".join(v)) for k, v in out.items() if k]
+
+
+def faq(day_txt, n, labels, first, tv, is_today=False):
+    """[(question, answer)] of a day that has not passed - computed, nothing
+    written by hand. `first` = (home, away, competition label, time) or None."""
+    when = f"اليوم {day_txt}" if is_today else f"يوم {day_txt}"
+    qa = [(f"كم مباراة تقام {when}؟",
+           f"تقام {n_matches(n)} في {n_comps(len(labels))} {when}.")]
+    if first and first[3]:
+        qa.append((f"ما أول مباراة {when}؟",
+                   f"أول مباراة {first[0]} و{first[1]}" + (f" في {first[2]}" if first[2] else "")
+                   + f" الساعة {first[3]} بتوقيت القاهرة."))
+    if tv:
+        qa.append((f"ما القنوات الناقلة لمباريات {when}؟", " ".join(f"{k}: {v}." for k, v in tv)))
+    return qa
+
+
+def texts(day, day_txt, today, n, labels, tv=False):
+    """(h1, title, description) of a day's page. `tv`: the page names channels,
+    so the title may promise them."""
     past = day < today
     if day == today:
         lead = "، ".join(labels[:4])
         h1 = f"مباريات اليوم {day_txt}"
-        return (h1, f"{h1}: المواعيد والنتائج",
+        return (h1, f"{h1}: المواعيد والقنوات الناقلة" if tv else f"{h1}: المواعيد والنتائج",
                 f"{n_matches(n)} في {n_comps(len(labels))} اليوم {day_txt}" + (f": {lead}" if lead else "")
                 + ". المواعيد بتوقيت القاهرة والنتائج بعد نهاية كل مباراة.")
     h1 = f"{'نتائج' if past else 'مواعيد'} مباريات {day_txt}"
@@ -77,4 +109,4 @@ def texts(day, day_txt, today, n, labels):
     desc = (f"{n_matches(n)} في {n_comps(len(labels))} يوم {day_txt}"
             + (f": {lead}" if lead else "")
             + (". نتائج المباريات ومسجلو الأهداف." if past else ". المواعيد بتوقيت القاهرة."))
-    return h1, h1, desc
+    return h1, (f"{h1} والقنوات الناقلة" if tv and not past else h1), desc

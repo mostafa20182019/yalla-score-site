@@ -21,7 +21,12 @@ from site_lib.tables import relisted, round_on_show
 # 2026-12-03 (the rival-sites review, item 33): the big European leagues and
 # the Turkish one too - yallakora and kooora give every round its own URL.
 ROUND_COMPS = ("Egyptian Premier League", "Saudi Pro League", "Turkish Super Lig", "Premier League",
-               "Primera Division", "Serie A", "Bundesliga", "Ligue 1")
+               "Primera Division", "Serie A", "Bundesliga", "Ligue 1",
+               # 2026-12-25 (Search Console): round pages have the best click
+               # rate on the site (8%), and «مباريات الدوري السوري الجولة
+               # القادمة» sat at 8.6 with no page of its own to land on
+               "Syrian Premier League", "Iraq Stars League", "Libyan Premier League",
+               "Tunisian Ligue 1", "Moroccan Botola Pro", "Algerian Ligue 1")
 TITLE_MAX = 62           # seo_title's own limit
 
 

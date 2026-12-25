@@ -502,3 +502,35 @@ def _per_game(row):
     if not g:
         return None
     return (int(row.get("gf") or 0) / g, int(row.get("ga") or 0) / g)
+
+
+# /assists/<slug> (2026-12-25): «ترتيب صناع الأهداف في الدوري X» is asked on its
+# own (13 queries at positions 7-10) and was the fourth heading of the scorers
+# page. All computed from the same chart the scorers page shows.
+ASSISTS_MIN = 5          # fewer rows: the page is written, not indexed
+
+
+def assists_texts(label, season, asst):
+    """(title, description, answer line, [(question, answer)]) of a league's
+    assists page; asst = the feed's chart, best first."""
+    asst = [x for x in (asst or []) if (x.get("name") or "").strip()]
+    title = f"ترتيب صناع الأهداف في {label} {season}"
+    if not asst:
+        return title, f"ترتيب صناع الأهداف في {label} {season}.", "", []
+    who = lambda x: f"{x['name'].strip()} ({(x.get('team') or '').strip()})" if (x.get("team") or "").strip() else x["name"].strip()  # noqa: E731
+    a_v = _pval(asst[0])
+    top = [x for x in asst if _pval(x) == a_v]
+    if len(top) == 1:
+        answer = f"يتصدر {who(asst[0])} ترتيب صناع الأهداف في {label} حتى الآن برصيد {_assists(a_v)}."
+    elif len(top) <= 3:
+        answer = (f"يتقاسم صدارة صناع الأهداف في {label} حتى الآن " + " و".join(who(x) for x in top)
+                  + f" برصيد {_assists(a_v)} لكل منهم.")
+    else:
+        answer = f"يتقاسم {_players(len(top))} صدارة صناع الأهداف في {label} حتى الآن برصيد {_assists(a_v)} لكل منهم."
+    qa = [(f"من أكثر صانع أهداف في {label} {season}؟", answer)]
+    rest = [x for x in asst if _pval(x) != a_v][:3]
+    if rest:
+        qa.append((f"من يأتي بعد المتصدر في ترتيب صناع الأهداف في {label}؟",
+                   "، ".join(f"{who(x)} برصيد {_assists(_pval(x))}" for x in rest) + "."))
+    desc = answer + (" ثم " + "، ".join(f"{x['name'].strip()} ({_pval(x)})" for x in rest) + "." if rest else "")
+    return title, desc, answer, qa

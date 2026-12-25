@@ -39,7 +39,9 @@ WHY = ("Played meetings of the two sides of coming matches, from the 365scores h
        "feed (h2h_feed.py). Keyed by the two raw names sorted and joined by '|'; `home` = "
        "which of a/b was at home that day. Only grows.")
 
-AHEAD_D = 4            # matches kicking off within this many days
+# 4 until 2026-12-25: a page born four days before kick-off has no time to be
+# found and ranked (29 of 304 coming matches linked a head-to-head page)
+AHEAD_D = 14           # matches kicking off within this many days
 # THE BIG PAIRS are asked a month ahead (SEO review 2026-12-12): four days is
 # not time enough for a search engine to find and rank a new page, and the
 # derbies people search all year had none. Arabic names as ar_team() writes
@@ -64,7 +66,13 @@ MAX_NEW = 40           # pairs asked in one run
 FD_COMPS = {"Premier League": 7, "Primera Division": 11, "Serie A": 17, "Bundesliga": 25,
             "Ligue 1": 35, "UEFA Champions League": 572}
 # no table to stand on, or nobody asks: not fetched (site_lib/prefacts.NEWS_SKIP)
-from site_lib.prefacts import NEWS_SKIP as SKIP_COMPS   # noqa: E402 - one list, the page's own
+from site_lib.prefacts import NEWS_SKIP as _NEWS_SKIP   # noqa: E402 - the page's own list
+# ... less the three Arab leagues search asks about (2026-12-25: Iraq 0 of 25
+# coming matches with a head-to-head page, Syria 0 of 15, Libya 0 of 28). The
+# feed names each club by id, so a pair is these two clubs whatever they share
+# a name with. The second divisions and the Sudanese league stay out.
+ASKED_ANYWAY = {"Iraq Stars League", "Syrian Premier League", "Libyan Premier League"}
+SKIP_COMPS = set(_NEWS_SKIP) - ASKED_ANYWAY
 
 
 def pair_key(a, b):
@@ -98,6 +106,30 @@ def parse_feed(j):
                     "hg": int(sc[0]), "ag": int(sc[1]), "home_id": xh,
                     "status": x.get("statusText") or ""})
     return hid, aid, out
+
+
+def clubs_of(j):
+    """{'home': {id, url}, 'away': {id, url}} of a games/h2h answer: the feed's
+    own id of each club and its Latin name (nameForURL) - what makes a pair
+    THESE two clubs and gives a page its address when a club has no /team page."""
+    g = (j or {}).get("game") or {}
+    return {k: {"id": (g.get(k + "Competitor") or {}).get("id"),
+                "url": ((g.get(k + "Competitor") or {}).get("nameForURL") or "").strip().lower()}
+            for k in ("home", "away")}
+
+
+def near_fixtures(fixtures, today, ahead=AHEAD_D):
+    """The season's coming matches inside `ahead` days (fixtures.json): the
+    day window of matches.json can end before the fourteenth day."""
+    lim = (today + datetime.timedelta(days=ahead)).isoformat()
+    out = []
+    for lg in fixtures or []:
+        for r in (lg or {}).get("rounds") or []:
+            for m in r.get("matches") or []:
+                d = str(m.get("kickoff") or "")[:10]
+                if m.get("status") == "UPCOMING" and today.isoformat() <= d <= lim and m.get("match_id"):
+                    out.append(dict(m, competition=m.get("competition") or (lg or {}).get("competition")))
+    return out
 
 
 def to_sides(games, hid, a_is_home):
@@ -157,7 +189,10 @@ def wanted(matches, pairs, today, ahead=AHEAD_D, refresh=REFRESH_D, far=()):
         if key in seen:
             continue
         cur = pairs.get(key)
-        if cur and (cur.get("fetched") or "") >= old:
+        # a pair asked before the clubs' ids were kept (2026-12-25) is asked once more
+        if cur and (cur.get("fetched") or "") >= old and cur.get("ids"):
+            continue
+        if cur and cur.get("clash") == today.isoformat():
             continue
         if m.get("_far") and cur and cur.get("tried") == today.isoformat():
             continue
@@ -194,9 +229,12 @@ def feed_ids(matches, fetch):
     return out
 
 
-def run(matches, pairs, today, fetch, max_new=MAX_NEW, log=print, far=()):
+def run(matches, pairs, today, fetch, max_new=MAX_NEW, log=print, far=(), slug_of=None):
     """Ask the feed for the pairs that need it. Returns (pairs, changed)."""
-    want = wanted(matches, pairs, today, far=far)[:max_new]
+    # max_new counts the ASKS: a match the feed's fixture list does not hold
+    # yet (fourteen days out) costs no call and must not take a place
+    want = wanted(matches, pairs, today, far=far)
+    asked = 0
     ids = feed_ids([m for m in want if m.get("competition") in FD_COMPS], fetch) if want else {}
     changed = False
     for m in want:
@@ -209,17 +247,41 @@ def run(matches, pairs, today, fetch, max_new=MAX_NEW, log=print, far=()):
                 pairs[key] = dict(pairs.get(key) or {"a": names[0], "b": names[1], "games": []}, tried=today.isoformat())
                 changed = True
             continue
+        if asked >= max_new:
+            break
+        asked += 1
         try:
-            hid, _aid, games = parse_feed(fetch(f"games/h2h/?appTypeId=5&langId=27&gameId={int(gid)}"))
+            _j = fetch(f"games/h2h/?appTypeId=5&langId=27&gameId={int(gid)}")
+            hid, _aid, games = parse_feed(_j)
+            _cl = clubs_of(_j)
         except Exception as e:                          # noqa: BLE001
             log(f"  ! {key}: feed unreachable ({e})")
             continue
         cur = pairs.get(key) or {"a": sorted([m["home"], m["away"]])[0], "b": sorted([m["home"], m["away"]])[1]}
-        got = to_sides(games, hid, a_is_home=(cur["a"] == m["home"]))
+        _ah = cur["a"] == m["home"]
+        ids = {"a": hid if _ah else _aid, "b": _aid if _ah else hid}
+        if cur.get("ids") and None not in ids.values() and set(cur["ids"].values()) != set(ids.values()):
+            # the same two NAMES, two other clubs (النصر والهلال: Riyadh and
+            # Benghazi): their games never join this pair's
+            log(f"  ! {key}: other clubs under the same names ({sorted(ids.values())} vs {sorted(cur['ids'].values())}) - left alone")
+            pairs[key] = dict(cur, clash=today.isoformat())
+            changed = True
+            continue
+        got = to_sides(games, hid, a_is_home=_ah)
         merged, n = merge(cur.get("games") or [], got)
         # `comp`: the pair's competition, kept so its page outlives the fixture (site_lib/h2h.set_auto_pairs)
         pairs[key] = {"fetched": today.isoformat(), "a": cur["a"], "b": cur["b"], "games": merged,
                       "comp": m.get("competition") or cur.get("comp")}
+        if None not in ids.values():
+            pairs[key]["ids"] = ids
+        url = {"a": _cl["home" if _ah else "away"]["url"], "b": _cl["away" if _ah else "home"]["url"]}
+        if all(url.values()):
+            pairs[key]["url"] = url
+        # the page's address, written ONCE (slugs are never renamed): only for a
+        # pair that has no address of its own from two /team pages
+        slug = cur.get("slug") or (slug_of(pairs[key]) if slug_of else None)
+        if slug:
+            pairs[key]["slug"] = slug
         changed = True
         log(f"  {key}: feed {len(got)}, added {n}, held {len(merged)}")
     return pairs, changed
@@ -237,11 +299,15 @@ def main():
         matches = load_data("matches.json")
         pairs = load()
         today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=2))).date()
+        _fx = load_data("fixtures.json")
+        _have = {m.get("match_id") for m in matches}
+        _all = list(matches) + [m for m in near_fixtures(_fx, today) if m["match_id"] not in _have]
+        from site_lib import h2h as _H
         if a.dry:
-            for m in wanted(matches, pairs, today, far=far_matches(load_data("fixtures.json"), today))[:a.max]:
+            for m in wanted(_all, pairs, today, far=far_matches(_fx, today))[:a.max]:
                 print(f"  would ask: {m.get('kickoff')} {m.get('competition')} {pair_key(m['home'], m['away'])}")
             return 0
-        pairs, changed = run(matches, pairs, today, MB._s365, a.max, far=far_matches(load_data("fixtures.json"), today))
+        pairs, changed = run(_all, pairs, today, MB._s365, a.max, far=far_matches(_fx, today), slug_of=_H.open_slug)
         if changed:
             with open(OUT, "w", encoding="utf-8", newline="\n") as f:
                 json.dump({"_why": WHY, "pairs": pairs}, f, ensure_ascii=False, indent=1)

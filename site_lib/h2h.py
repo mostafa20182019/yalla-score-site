@@ -139,6 +139,59 @@ def _comp_of_games(entry):
     return max(seen, key=seen.get) if seen else None
 
 
+# OPEN PAIRS (2026-12-25): two clubs with no /team page (Iraq, Syria, Libya,
+# Tunisia, Morocco, Algeria...) had no head-to-head page whatever the feed
+# held - 156 pairs with four meetings. The feed names each club by its own id
+# and a Latin name, so:
+#   - the pair is THESE two clubs: h2h_feed.py keeps the two ids and refuses
+#     another two clubs under the same names;
+#   - the address is the two Latin names in alphabetical order, written into
+#     the feed entry ONCE (`slug`) - a /team page born later never renames it;
+#   - a name that answers to a club page of ours («الاتحاد», «الأهلي») is not
+#     titled on its own: the pair is left out, as the hand list always did;
+#   - a game of another country's league under the entry leaves the pair out.
+import re as _re
+
+
+def _one_page(pages, comp, raw):
+    from site_lib.names import _team_match
+    hit = [tp for tp in pages if _team_match(tp, {"competition": comp, "home": raw, "away": ""})]
+    return hit[0] if len(hit) == 1 else None
+
+
+def open_slug(entry, pages=None):
+    """The address of a feed entry's page when it cannot come from two /team
+    pages, or None. h2h_feed.py writes it into the entry once."""
+    from site_lib.clubs import TEAM_PAGES
+    pages = TEAM_PAGES if pages is None else pages
+    comp, url = entry.get("comp"), entry.get("url") or {}
+    if not comp or not entry.get("ids") or not url.get("a") or not url.get("b") or url["a"] == url["b"]:
+        return None
+    pa, pb = _one_page(pages, comp, entry.get("a") or ""), _one_page(pages, comp, entry.get("b") or "")
+    if pa and pb and pa is not pb:
+        return None                       # two pages: the page slugs are the address
+    slug = "-".join(sorted([url["a"], url["b"]]))
+    if not _re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug) or slug in {p["slug"] for p in PAIRS}:
+        return None
+    return slug
+
+
+def _foreign_game(entry, comp):
+    """True when the entry holds a game of a league of ANOTHER country than
+    `comp`'s (both known in venue.LEAGUE_CC)."""
+    from site_lib.competitions import COMP_SLUG
+    from site_lib.venue import LEAGUE_CC
+    mine = LEAGUE_CC.get(comp)
+    if not mine:
+        return False
+    back = {comp_label(k): k for k in COMP_SLUG}
+    for g in entry.get("games") or []:
+        cc = LEAGUE_CC.get(back.get((g.get("comp") or "").split(" - ")[0].strip()))
+        if cc and not (cc & mine):
+            return True
+    return False
+
+
 def set_auto_pairs(fx_by_comp, feed=None, pages=None):
     """Fill AUTO from the head-to-head feed. Returns how many pairs."""
     from site_lib.clubs import TEAM_PAGES
@@ -176,7 +229,19 @@ def set_auto_pairs(fx_by_comp, feed=None, pages=None):
         if len(played) < MIN_MEETINGS:
             continue
         pa, pb = page(comp, ra), page(comp, rb)
-        if not pa or not pb or pa is pb:
+        if e.get("slug") or not pa or not pb or pa is pb:
+            # an open pair (see OPEN PAIRS above): its address is the entry's own
+            slug = e.get("slug")
+            a, b = ar_team(ra), ar_team(rb)
+            if (not slug or not e.get("ids") or a == b or answers(a) > 1 or answers(b) > 1
+                    or (answers(a) and not pa) or (answers(b) and not pb)
+                    or pair_key(a, b) in have or slug in slugs or _foreign_game(e, comp)):
+                continue
+            slugs.add(slug)
+            have.add(pair_key(a, b))
+            out.append({"slug": slug, "a": a, "b": b, "a_slug": pa["slug"] if pa else None,
+                        "b_slug": pb["slug"] if pb else None, "league": comp, "auto": True,
+                        "open": True, "feed_key": key})
             continue
         a, b = ar_team(ra), ar_team(rb)
         bare_a, bare_b, country = a, b, None
