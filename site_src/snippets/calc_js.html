@@ -398,6 +398,25 @@
     var b=document.getElementById(g[0]);
     if(b) b.addEventListener('click',function(){ var t=root.querySelector(g[1]); if(t&&t.scrollIntoView) t.scrollIntoView({block:'start'}); });
   });
+  /* the same check without an address bar (2026-12-25): the owner's #diag
+     came from a browser tab, his picks are made where the page opens from his
+     home screen - no bar to type «#diag» in. Five quick taps on the count
+     line show what THIS place holds, in a box he can screenshot. */
+  (function(){
+    var n=0, t0=0; if(!elCount) return;
+    elCount.addEventListener('click',function(){
+      var t=Date.now(); n=(t-t0<1500)?n+1:1; t0=t; if(n<5) return; n=0;
+      var pk=Object.keys(past), raw='', all=0, sa=0;
+      try{ raw=String(localStorage.getItem(KEY+':past')||'').length+'/'+String(localStorage.getItem(KEY)||'').length; all=localStorage.length; }catch(e){ raw='x'; all=-1; }
+      try{ sa=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)?1:0; }catch(e){}
+      var txt='فحص: مفتوحة '+Object.keys(picks).length+' · منتهية محفوظة '+pk.length
+        +' · مطابقة '+pk.filter(function(k){ return done[k]; }).length+' · '+raw+' · مفاتيح '+all+' · تطبيق '+sa
+        +(pk.length?'\n'+pk.slice(0,6).join(','):'')
+        +'\nالسجل:\n'+(LOG.length?LOG.map(function(x){ var d=new Date(x[0]*6e4);
+          return d.getDate()+'/'+(d.getMonth()+1)+' '+d.getHours()+':'+('0'+d.getMinutes()).slice(-2)+' ['+x.slice(1).join(' ')+']'; }).join('\n'):'فارغ');
+      try{ alert(txt); }catch(e){}
+    });
+  })();
   root.classList.add('calc-on');
   drawRound(); drawTable(); count();
   if(hero&&FM&&DOOR){ drawHero(); hero.hidden=false; }
