@@ -300,11 +300,13 @@ def _side(pair, raw):
 
 # a friendly is listed, never counted (the owner's rule for the full records,
 # 2026-12-12; «كم مرة فاز» counted two summer friendlies in the Clasico)
-_FRIENDLY = "الودية"
+# «كأس موسم الرياض» is a friendly cup too (2026-12-26: it stood in the
+# Al Hilal v Al Nassr count; both full lists keep it out of the official games)
+_FRIENDLY = ("الودية", "موسم الرياض")
 
 
 def is_friendly(g):
-    return _FRIENDLY in (g.get("comp") or "")
+    return any(f in (g.get("comp") or "") for f in _FRIENDLY)
 
 
 def others(pair, side, live=None):
