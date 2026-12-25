@@ -604,6 +604,69 @@ def next_meeting(pair, m_all, today, fx_by_comp=None):
     return min(up, key=lambda m: m.get("kickoff") or "") if up else None
 
 
+TITLE_MAX = 80          # a longer title is cut by Google: the plain one is used instead
+SOON_DAYS = 7           # user 2026-12-25: «عنوان الموعد لما تكون فيه مباراة خلال 7 أيام»
+
+
+def wins_word(k):
+    """«فوز واحد», «فوزان», «3 انتصارات», «12 فوزًا»."""
+    return "فوز واحد" if k == 1 else "فوزان" if k == 2 else f"{k} انتصارات" if 3 <= k <= 10 else f"{k} فوزًا"
+
+
+def _to(name):
+    """«للزمالك», «لبيراميدز»: the ل joined to the name as it is written."""
+    return "لل" + name[2:] if name.startswith("ال") else "ل" + name
+
+
+def days_to(nxt, today):
+    """Days from today to the next meeting's kick-off, or None."""
+    import datetime
+    try:
+        return (datetime.date.fromisoformat(str(nxt.get("kickoff"))[:10]) - datetime.date.fromisoformat(str(today)[:10])).days
+    except (AttributeError, ValueError):
+        return None
+
+
+def seo_title(a, b, n, wa, wb, is_full, soon=False, tv=False):
+    """The page's <title> without the site name (user 2026-12-25, after the
+    GSC read of that day: 12,267 impressions on these pages, 41 clicks).
+
+    soon = the two meet within SOON_DAYS: the searches then are about THAT
+    match («إحصاءات / مباريات X – Y», the tabs of Google's match panel), so
+    the title opens with it - the date, the channel only when we show one.
+    Otherwise the real numbers, not a promise of them. «تاريخ» only for a
+    full record (is_full); the feed's window is «آخر N مباراة». A title
+    longer than TITLE_MAX falls back to the plain one."""
+    games = f"{n} مباراة" if n > 10 else "مباراتين" if n == 2 else "مباراة واحدة" if n == 1 else f"{n} مباريات"
+    plain = f"تاريخ مواجهات {a} و{b}: كم مرة فاز كل فريق وآخر مباراة"
+    if soon:
+        t = (f"{a} و{b}: موعد المباراة" + (" والقناة" if tv else "")
+             + (f" وتاريخ المواجهات ({games})" if is_full else f" ونتائج آخر {games}"))
+        return t if len(t) <= TITLE_MAX else f"{a} و{b}: موعد المباراة ونتائج المواجهات"
+    if not wa and not wb:
+        tally = "لا فوز لأي فريق"
+    elif not wa:
+        tally = f"لا فوز {_to(a)} و{wins_word(wb)} {_to(b)}"
+    elif not wb:
+        tally = f"{wins_word(wa)} {_to(a)} ولا فوز {_to(b)}"
+    else:
+        tally = f"{wins_word(wa)} {_to(a)} و{wb} {_to(b)}"
+    t = (f"تاريخ مواجهات {a} و{b}: {tally} في {games}" if is_full
+         else f"مواجهات {a} و{b} في آخر {games}: {tally}")
+    return t if len(t) <= TITLE_MAX else plain
+
+
+def seo_desc(a, b, n, wa, wb, draws, last_txt, lead, next_line=""):
+    """The description: the coming match first when there is one within
+    SOON_DAYS (next_line), then the last result and the tally in numbers;
+    otherwise as it was - the last result, then the lead."""
+    if not next_line:
+        return f"آخر مباراة بين {a} و{b}: {last_txt} {lead}"
+    games = f"{n} مباراة" if n > 10 else f"{n} مباريات"
+    return (f"{next_line} آخر مباراة: {last_txt} في {games} فاز {a} {wa} و{b} {wb}"
+            + (f" وتعادلا {draws}." if draws else " بلا تعادل."))
+
+
 def ar_date(iso):
     """«11 أكتوبر 2026»"""
     try:

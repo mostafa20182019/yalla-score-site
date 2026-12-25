@@ -7,7 +7,7 @@ import os
 
 from site_lib import h2h as H
 from site_lib.clubs import TEAM_PAGES
-from site_lib.competitions import COMP_SLUG
+from site_lib.competitions import COMP_SLUG, match_tv
 from site_lib.config import DIST, REF_TODAY, SITE_BASE, SITE_NAME
 from site_lib.crests import local_crest
 from site_lib.dates import art_reltime, day_month
@@ -170,8 +170,30 @@ def h2h_pages(articles, m_all, urls, fx_by_comp=None):
         # GSC 2026-12-10: 3,900 impressions at position 8.6, searched as
         # «تاريخ مواجهات X وY», «كم مرة فاز» and «آخر مباراة X وY» - the title
         # starts with the query, the description with the last result
-        title = f"تاريخ مواجهات {a} و{b}: كم مرة فاز كل فريق وآخر مباراة | {SITE_NAME}"
-        desc = f"آخر مباراة بين {a} و{b}: {last_txt} {lead}"
+        # 2026-12-25 (user: «نفّذ الحالتين»): the numbers in the title; and when
+        # the two meet within a week the title and the description open with
+        # THAT match - H.seo_title / H.seo_desc
+        _d = H.days_to(nxt, REF_TODAY) if nxt else None
+        _soon = _d is not None and 0 <= _d <= H.SOON_DAYS
+        _tv = (nxt.get("channel") or match_tv(nxt)) if _soon else None
+        _is_full = bool(full.get("games"))
+        title = H.seo_title(a, b, n, t["wins"][a], t["wins"][b], _is_full, _soon, bool(_tv)) + f" | {SITE_NAME}"
+        _next_line = ""
+        if _soon:
+            _next_line = (f"مباراة {ar_team_in(nxt.get('home'), nxt.get('competition'))} و"
+                          f"{ar_team_in(nxt.get('away'), nxt.get('competition'))} "
+                          f"يوم {day_month(nxt.get('kickoff'), weekday=True)}"
+                          + (f" الساعة {nxt.get('koff_time')} بتوقيت القاهرة" if nxt.get("koff_time") else "")
+                          + f" في {comp_label(nxt.get('competition'))}" + (f" على {_tv}." if _tv else "."))
+            # the title says «والقناة»: the page's own answer names it too
+            if _tv and _tv not in next_txt:
+                next_txt = next_txt.rstrip(".") + f" على {_tv}."
+                faq[3] = (faq[3][0], next_txt)
+                faq_ld = jsonld({"@context": "https://schema.org", "@type": "FAQPage",
+                                 "mainEntity": [{"@type": "Question", "name": q,
+                                                 "acceptedAnswer": {"@type": "Answer", "text": ans}}
+                                                for q, ans in faq]})
+        desc = H.seo_desc(a, b, n, t["wins"][a], t["wins"][b], t["draws"], last_txt, lead, _next_line)
         _ua, _ub = crest_of(a, pair["league"]), crest_of(b, pair["league"])
         ca, cb = (local_crest(_ua) if _ua else ""), (local_crest(_ub) if _ub else "")
         # the link preview: the tally on our own card (og_card.py, designer

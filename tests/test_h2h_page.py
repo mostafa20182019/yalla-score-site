@@ -163,8 +163,11 @@ ck("29 the page never claims an all-time record", "عبر التاريخ" not in
 ck("30 it links to both club pages", 'href="/team/al-ahly' in page and 'href="/team/zamalek' in page)
 # GSC 2026-12-10: searched as «تاريخ مواجهات X وY», «كم مرة فاز X على Y»
 # (both ways round) and «آخر مباراة X وY»
-ck("30b the title starts with the query and names wins + the last match",
-   "<title>تاريخ مواجهات الأهلي والزمالك: كم مرة فاز كل فريق وآخر مباراة" in page)
+# 2026-12-25: the title carries the real numbers (site_lib/h2h.seo_title,
+# tests/test_h2h_titles.py); «تاريخ» only on a full record
+import re as _re
+ck("30b the title starts with the query and carries the wins in numbers",
+   bool(_re.search(r"<title>(تاريخ مواجهات الأهلي والزمالك: |مواجهات الأهلي والزمالك في آخر \d+ مبارا\S+: )[^<]*\d", page)))
 ck("30c the description opens with the last result",
    'name="description" content="آخر مباراة بين الأهلي والزمالك: ' in page)
 ck("30d one FAQ question per side, each saying the window",
