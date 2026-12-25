@@ -390,8 +390,20 @@ def h2h(pair_slug):
     games = H.meetings(pair, history, pool)
     if len(games) < MIN_MEETINGS:
         raise NoPack(f"{pair_slug}: {len(games)} meeting(s) on record, {MIN_MEETINGS} needed")
-    nxt = ([m for m in _upcoming(_club(pair["a_slug"]), n=20) if {m["home"], m["away"]} == {pair["a"], pair["b"]}][:1]
-           if pair.get("a_slug") else [])
+    if pair.get("a_slug"):
+        nxt = [m for m in _upcoming(_club(pair["a_slug"]), n=20) if {m["home"], m["away"]} == {pair["a"], pair["b"]}][:1]
+    else:
+        # a pair of clubs with no /team page (الهلال والنصر): the fixtures are
+        # read by the pair itself. 2026-12-26: its full record was wired and
+        # the article could never fire - the next match was looked up only
+        # through a club page.
+        nxt = sorted(({"home": ar_team(m["home"]), "away": ar_team(m["away"]), "kickoff": m.get("kickoff"),
+                       "time": m.get("koff_time"), "competition_ar": comp_label(f.get("competition")),
+                       "url": f"{SITE_BASE}/m/{m['match_id']}"}
+                      for f in load("fixtures.json") or [] for rd in f.get("rounds") or [] for m in rd.get("matches") or []
+                      if (m.get("status") or "").upper() == "UPCOMING" and (m.get("kickoff") or "") >= REF_TODAY
+                      and H.is_pair(pair, m.get("home"), m.get("away"), f.get("competition"))),
+                     key=lambda m: m.get("kickoff") or "")[:1]
     if not near_fixture(nxt, REF_TODAY):
         raise NoPack(f"{pair_slug}: no match between the two in the next {H2H_DAYS} days - "
                      "their meetings are written when they are about to meet")

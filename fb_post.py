@@ -968,6 +968,7 @@ def xi_post(token, gid, dry=False, redo=False):
     gid = str(gid).strip()
     if not gid:
         print("--xi needs a 365scores game id"); return 1
+    _TAG[0] = "xi"
     rec = store.get_post("xi", gid)
     if rec and rec.get("post_id") and not redo:
         print(f"xi {gid}: already posted ({rec['post_id']})"); return 0
@@ -1080,6 +1081,10 @@ def goal_post(token, payload, dry=False):
     except Exception as e:  # noqa: BLE001
         print(f"--goal: bad payload ({e})"); return 1
     ref = f"{g['id']}:{seq}"
+    # each live card's visits under its own kind (2026-12-26, item 19 of the
+    # 12-25 review: they were all counted as the general "fb" - 40% of the
+    # page's posts and nobody could say which kind brings a visit)
+    _TAG[0] = "goal"
     if d.get("fix"):
         return goal_fix(token, g, ev, seq, d["fix"], dry=dry)
     rec = store.get_post("goal", ref)
@@ -1257,6 +1262,7 @@ def whistle_post(token, payload, dry=False):
     except Exception as e:  # noqa: BLE001
         print(f"--whistle: bad payload ({e})"); return 1
     ref = str(g["id"])
+    _TAG[0] = kind                      # ko / ht / sh / ft, each counted apart
     rec = store.get_post(kind, ref)
     if rec and rec.get("post_id"):
         print(f"{kind} {ref}: already posted ({rec['post_id']})"); return 0

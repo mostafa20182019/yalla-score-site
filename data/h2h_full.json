@@ -2741,7 +2741,11 @@
      "name": "theyscored - Al Hilal vs Al Nassr",
      "url": "https://www.theyscored.com/head-to-head/al-hilal-vs-al-nassr"
     }
-   ]
+   ],
+   "comp_alias": {
+    "كأس الملك سلمان للاندية الابطال": "البطولة العربية للأندية",
+    "كأس الملك": "كأس الملك"
+   }
   }
  }
 }

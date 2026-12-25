@@ -430,6 +430,15 @@ def page_history(pair):
         out.append(g)
         used.add(d)
     out += [g for g in history if (g.get("date") or "")[:10] not in used]
+    # the feed's name of a competition, as the record names it (`comp_alias`,
+    # 2026-12-26: «كأس الملك سلمان للاندية الابطال» stood apart from the
+    # record's «البطولة العربية للأندية» in the by-competition table)
+    alias = load_full(pair).get("comp_alias") or {}
+    if alias:
+        for g in out:
+            base, sep, stage = " ".join((g.get("comp") or "").split()).partition(" - ")
+            if base in alias:
+                g["comp"] = alias[base] + sep + stage
     return out
 
 
