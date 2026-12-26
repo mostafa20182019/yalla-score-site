@@ -160,5 +160,38 @@ ck("h2h.2 a long name fits its room at a readable size",
 ck("h2h.3 the row no longer borrows the results reel's crest places",
    "DR.HOME_X" not in rd("h2h_reel.py") and "DR.NAME_GAP" not in rd("h2h_reel.py"))
 ck("h2h.4 the crest stays inside the row's card", 540 + HR.ROW_CREST_DX + 52 <= 1080 - 50)
+
+# ---- 23: a crawler's fetch of a marked link is not a visit
+import json as _json                             # noqa: E402
+_probe = os.path.join(tmp, "bot.mjs")
+_ua = {
+    "Mozilla/5.0 (Linux; Android 13; SM-A536B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36": False,
+    "Mozilla/5.0 (Linux; Android 13; SM-A536B Build/TP1A; wv) AppleWebKit/537.36 Chrome/126.0 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/470.0.0.0;]": False,
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [FBAN/FBIOS;FBAV/470.0]": False,
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36": False,
+    "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)": True,
+    "meta-externalagent/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/crawler)": True,
+    "WhatsApp/2.23.20.0 A": True,
+    "TelegramBot (like TwitterBot)": True,
+    "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)": True,
+    "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)": True,
+    "Twitterbot/1.0": True,
+    "curl/8.4.0": True,
+    "python-requests/2.31": True,
+    "": True,
+}
+io.open(_probe, "w", encoding="utf-8").write(
+    "import { isCrawler } from " + _json.dumps("file:///" + os.path.join(HERE, "worker.js").replace("\\", "/")) + ";\n"
+    "const ua = " + _json.dumps(list(_ua)) + ";\nconsole.log(JSON.stringify(ua.map(isCrawler)));\n")
+try:
+    r = subprocess.run(["node", _probe], capture_output=True, text=True, timeout=60)
+    got = _json.loads(r.stdout) if r.returncode == 0 else None
+    ck("23.1 preview fetchers, crawlers and scripts are told from readers (Facebook's in-app browser is a reader)",
+       got == list(_ua.values()))
+except FileNotFoundError:
+    print("  skip 23.1 (no node here)")
+wj = rd("worker.js")
+ck("23.2 a marked visit is counted only for a reader",
+   '!isCrawler(request.headers.get("user-agent"))) ctx.waitUntil(countVisit(env, vk))' in wj)
 print(f"\n{len(fails)} FAILED" if fails else "\nALL OK")
 sys.exit(1 if fails else 0)

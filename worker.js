@@ -1735,6 +1735,16 @@ export function visitKind(url) {
   if (f) return "f:" + (VISIT_KINDS.includes(f) ? f : "other");
   return s === "img" ? "f:img" : "";
 }
+// A link in a post is fetched by machines before any reader taps it: Facebook's
+// own preview fetcher reads EVERY link the page posts, WhatsApp and Telegram
+// read a link when it is pasted, and search crawlers follow them later. Each
+// was counted as a visit (2026-12-25 review, item 23: «the counter has no
+// crawler filter») - a post nobody opened still showed one. A request with no
+// User-Agent is a script, not a reader.
+const CRAWLER_UA = /bot\b|bot[\/;) ]|crawl|spider|facebookexternalhit|facebookcatalog|meta-external|whatsapp|telegram|preview|slurp|embedly|quora link|outbrain|pinterest|vkshare|skypeuripreview|curl\/|wget\/|python-|go-http|okhttp|headless|lighthouse|pagespeed|gtmetrix|monitor|uptime/i;
+export function isCrawler(ua) {
+  return !ua || CRAWLER_UA.test(ua);
+}
 async function countVisit(env, name) {
   if (!env.DB || !name) return;
   try {
@@ -1928,7 +1938,7 @@ export default {
     // a marked visit is counted, then the page is served exactly as unmarked
     if (request.method === "GET" && url.search) {
       const vk = visitKind(url);
-      if (vk && ctx && ctx.waitUntil) ctx.waitUntil(countVisit(env, vk));
+      if (vk && ctx && ctx.waitUntil && !isCrawler(request.headers.get("user-agent"))) ctx.waitUntil(countVisit(env, vk));
     }
     return assetResponse(await env.ASSETS.fetch(request), url);
   },
