@@ -659,6 +659,15 @@ FIXTURES_FROM_H = 10
 FIXTURES_MIN, FIXTURES_MAX = 2, 8
 
 
+def month_cal_on():
+    """«أضف المباريات إلى تقويمك» on the month's fixtures post (2026-12-26,
+    item 21 of the 12-25 review: the calendar brought 640 visits in a month
+    from one post, this post's own link 20). A changed wording: off until the
+    repo variable FB_MONTH_CAL is "on" - the owner reads a sample first."""
+    import os
+    return (os.environ.get("FB_MONTH_CAL", "") or "").strip().lower() == "on"
+
+
 def fixtures_month_event(slug, matches, fixtures, day):
     """The event of `slug` for the month of `day`: its matches still to play
     from `day` to the month's end. None under FIXTURES_MIN matches."""
@@ -695,8 +704,15 @@ def fixtures_month_event(slug, matches, fixtures, day):
     if more > 0:
         lines.append(f"وباقي مباريات الشهر في صفحة {club}.")
     lines.append("المواعيد بتوقيت القاهرة.")
+    link, label = f"{SE.SITE}/team/{slug}", f"صفحة {club}"
+    # the team page writes /team/<slug>.ics (and its button) only from matches
+    # with a kick-off time - no timed row here, no calendar to promise
+    if month_cal_on() and any(r["time"] for r in rows):
+        lines += ["", f"📲 أضف مباريات {club} إلى تقويم هاتفك بضغطة واحدة.",
+                  "إذا تغيّر موعد مباراة يتعدّل في تقويمك تلقائيًا."]
+        link, label = f"{SE.SITE}/team/{slug}#cal", "أضف المباريات إلى تقويمك"
     return SE.event(KIND_FIXTURES, f"{slug}:{ym}", f"مواعيد مباريات {club} في {month_txt}", lines,
-                    f"{SE.SITE}/team/{slug}", f"صفحة {club}", [SE._club_tag(club)],
+                    link, label, [SE._club_tag(club)],
                     club=club, slug=slug, month=ym, month_txt=month_txt, badge=badge, rows=rows)
 
 

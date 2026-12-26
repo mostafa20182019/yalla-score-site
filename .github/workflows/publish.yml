@@ -442,6 +442,7 @@ jobs:
           FB_ROUND: ${{ vars.FB_ROUND }}
           FB_ROUND_HL: ${{ vars.FB_ROUND_HL }}
           FB_MONTH: ${{ vars.FB_MONTH }}
+          FB_MONTH_CAL: ${{ vars.FB_MONTH_CAL }}
           FB_HIGHLIGHTS: ${{ vars.FB_HIGHLIGHTS }}
           FB_HL_SCORER: ${{ vars.FB_HL_SCORER }}
           FB_SCENARIO_CARD: ${{ vars.FB_SCENARIO_CARD }}

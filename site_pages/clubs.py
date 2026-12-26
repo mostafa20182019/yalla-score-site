@@ -428,6 +428,8 @@ def club_pages(_plog, _preds, articles, forms, m_all, season, st_by_comp, urls,
             _wt(f"team/{slug}.ics", _ics)
             cal_menu = _CAL.menu_html(f"أضف مباريات {name} إلى تقويمك", _CAL.google_subscribe(f"/team/{slug}.ics"),
                                       f"webcal://{_CAL.HOST}/team/{slug}.ics")
+            # the month's fixtures post links the button itself (#cal, 2026-12-26)
+            cal_menu = cal_menu.replace('<details class="cal-d">', '<details class="cal-d" id="cal" style="scroll-margin-top:90px">', 1)
         # «مركزه بعد كل مباراة» and «عام <year> بالأرقام» (2026-12-03): both
         # from the league's results, both silent unless the count closes on
         # the league table's own row for the club
