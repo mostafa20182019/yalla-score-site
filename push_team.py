@@ -216,8 +216,14 @@ def goal(payload, dry=False, sender=None):
     slugs = slugs_for_game(g)
     if not slugs:
         print(f"push-team goal {g.get('id')}: no followed-club page plays in it"); return 0
-    rec = store.get_post("goal", f"{g['id']}:{seq}")
-    if not dry and not (rec and rec.get("post_id")):
+    # po = «push only» (followpush.js, 2026-12-26): a club page outside the
+    # curated twelve has no Facebook card to wait for - the Worker's own
+    # guards (a named scorer, one claim per goal) stand in for it
+    po = bool(d.get("po"))
+    if po and not (ev.get("p") or "").strip():
+        print(f"push-team goal {g['id']}:{seq}: no scorer named - not pushed"); return 0
+    rec = None if po else store.get_post("goal", f"{g['id']}:{seq}")
+    if not dry and not po and not (rec and rec.get("post_id")):
         print(f"push-team goal {g['id']}:{seq}: the goal card was not posted - not pushed"); return 0
     fix = d.get("fix")
     data = fix_payload(g, ev) if fix else goal_payload(g, ev)
@@ -250,8 +256,11 @@ def whistle(payload, dry=False, sender=None):
     slugs = slugs_for_game(g)
     if not slugs:
         print(f"push-team {kind} {g.get('id')}: no followed-club page plays in it"); return 0
-    rec = store.get_post(kind, str(g["id"]))
-    if not dry and not (rec and rec.get("post_id")):
+    po = bool(d.get("po"))                  # push only: no card to wait for (see goal())
+    if po and kind != "ft":
+        print(f"push-team {kind} {g.get('id')}: only the final whistle is sent without a card"); return 0
+    rec = None if po else store.get_post(kind, str(g["id"]))
+    if not dry and not po and not (rec and rec.get("post_id")):
         print(f"push-team {kind} {g['id']}: the card was not posted - not pushed"); return 0
     data = whistle_payload(kind, g, goals)
     send = sender or _sender(WHISTLE_TTL, f"g{g['id']}", "high" if kind == "ko" else "normal")

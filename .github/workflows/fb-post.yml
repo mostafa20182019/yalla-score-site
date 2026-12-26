@@ -171,13 +171,21 @@ jobs:
             command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; }
             python moment_reel.py --script "moments/$MOMENT.json" --publish | tee /tmp/fb.txt; rc=${PIPESTATUS[0]}
           elif [ -n "$WHISTLE" ]; then
-            python fb_post.py --whistle "$WHISTLE" | tee /tmp/fb.txt; rc=${PIPESTATUS[0]}
+            # "po":1 = push only (followpush.js, 2026-12-26): a followed club
+            # outside the curated twelve - no card, no Facebook post
+            case "$WHISTLE" in
+              *'"po":1'*) rc=0; echo "push only - no Facebook post" | tee /tmp/fb.txt ;;
+              *) python fb_post.py --whistle "$WHISTLE" | tee /tmp/fb.txt; rc=${PIPESTATUS[0]} ;;
+            esac
             # «تابع فريقك» (2026-11-19): the same kick-off / full-time to the
             # browsers that follow one of the two clubs - only once the card
             # above is posted, and never a reason for this job to fail
             python push_team.py --whistle "$WHISTLE" | tee -a /tmp/fb.txt || true
           elif [ -n "$GOAL" ]; then
-            python fb_post.py --goal "$GOAL" | tee /tmp/fb.txt; rc=${PIPESTATUS[0]}
+            case "$GOAL" in
+              *'"po":1'*) rc=0; echo "push only - no Facebook post" | tee /tmp/fb.txt ;;
+              *) python fb_post.py --goal "$GOAL" | tee /tmp/fb.txt; rc=${PIPESTATUS[0]} ;;
+            esac
             python push_team.py --goal "$GOAL" | tee -a /tmp/fb.txt || true
           elif [ -n "$XI" ]; then
             python fb_post.py --xi "$XI" | tee /tmp/fb.txt; rc=${PIPESTATUS[0]}

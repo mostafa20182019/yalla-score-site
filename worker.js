@@ -11,6 +11,7 @@ import { healthResponse, watchdog } from "./health.js";
 import { pushApi } from "./push.js";
 // live Facebook posts (goal / VAR / lineup) for the Egyptian scope - see its header;
 // needs the Worker secret FB_PAGE_TOKEN, a no-op without it
+import { followPushes } from "./followpush.js";
 import { livePosts, lineupPosts, postScope, curatedLive, goalFallbacks, cancelConfirms, homeScope, isStatusText } from "./liveposts.js";
 
 // Live-scores edge endpoint (/live.json): proxies 365scores' current-games
@@ -881,6 +882,7 @@ async function storeApply(env, fresh, now) {
   const fixes = [];                 // a posted goal whose scorer the feed corrected -> liveposts.js
   const restores = [];              // a cancelled goal the feed gave back -> liveposts.js
   const hts = [], ends = [], kos = [], shs = [];   // half-time / final whistle / kick-off / second half -> liveposts.js
+  const fts = [];                   // EVERY game that just left «live» -> followpush.js (a followed club's result)
   const goalRow = (g, seq, ev, p = null, held = 0) => (p
     ? env.DB.prepare(GOAL_INS_IF).bind(g.id, seq, ev.s, ev.p || null, ev.m || null, ev.t || null, g.hs, g.as, g.c, g.h, g.a, now, held,
                                        g.id, p.changed_at == null ? null : Number(p.changed_at))
@@ -1053,6 +1055,7 @@ async function storeApply(env, fresh, now) {
     // THE FINAL WHISTLE: a game we saw live is not live any more. This is the
     // only moment we can be sure the match just ended (a game first seen
     // already finished never transitions - the four fixed slots cover that).
+    if (p && p.live && !g.live) fts.push({ g });
     if (p && p.live && !g.live && curatedLive(g)) {
       stmts.push(env.DB.prepare(REPORT_INS)
         .bind(g.id, g.c, g.h, g.a, g.hs, g.as, now, now + REPORT_DELAY_MS));
@@ -1166,7 +1169,7 @@ async function storeApply(env, fresh, now) {
   // insert above reports 0 changes when an overlapping refresh got there
   // first (that refresh posted it), or when the seq already existed
   const applied = (i) => { const r = res[i]; return !(r && r.meta && r.meta.changes === 0); };
-  return { upserts, events, ended, posts: posts.filter(x => x.at == null || applied(x.at)), cancels, fixes, restores, hts, ends, kos, shs };
+  return { upserts, events, ended, posts: posts.filter(x => x.at == null || applied(x.at)), cancels, fixes, restores, hts, ends, kos, shs, fts };
 }
 
 // One refresh: upstream -> store. A failed upstream read changes nothing (the
@@ -1186,6 +1189,9 @@ async function refreshLive(env) {
     const fbDispatch = env.GH_TOKEN ? (inputs) => dispatchWorkflow(env, "fb-post.yml", inputs) : null;
     try { fb = await livePosts(env, r, fbDispatch); }     // after the batch: the store is the truth first
     catch (e) { console.log("live posts failed:", e && e.message); }
+    // a followed club outside the curated twelve: its goal and its result, push only
+    try { const fp = await followPushes(env, r, fbDispatch, now); if (fp.goals || fp.fts) console.log("follow pushes:", JSON.stringify(fp)); }
+    catch (e) { console.log("follow pushes failed:", e && e.message); }
     if (env.FB_PAGE_TOKEN) {
       // a cancelled goal is written on its post only once confirmed (2026-12-06)
       try { const cc = await cancelConfirms(env, now); if (cc.edited) console.log("cancel confirms:", JSON.stringify(cc)); }
