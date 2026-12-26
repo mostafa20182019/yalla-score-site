@@ -83,8 +83,9 @@ print("4. the workflows")
 wf = open(os.path.join(".github", "workflows", "fb-post.yml"), encoding="utf-8").read()
 pub = open(os.path.join(".github", "workflows", "publish.yml"), encoding="utf-8").read()
 night = wf.split('elif [ -n "$DAYCARD" ]; then')[1].split("elif [ -n")[0]
-ck("the night run keeps the results card and reel and carries NO round reel",
-   "python fb_post.py --daycard" in night and "python day_reel.py --publish" in night
+ck("the night run keeps the results card; its reel goes out in the morning run, and NO round reel rides at night",
+   "python fb_post.py --daycard" in night and "python day_reel.py" not in night and "rc3" not in wf
+   and "python day_reel.py --yesterday --publish" in wf.split('elif [ "$DAYCARD" = "results-reel" ]; then')[1].split("elif [")[0]
    and not any(x in night for x in ("python scorers_reel.py", "python movers_reel.py", "python race_reel.py")))
 ck("the events run posts the slot that is due, and cannot fail on it",
    "python reel_slots.py --run | tee -a /tmp/fb.txt || true" in wf)

@@ -417,6 +417,15 @@ def publish(path, ms, date, fixtures=False):
         return 1
 
 
+def yesterday_cairo(now=None):
+    """The Cairo day before today - the day the morning run posts (fb_post.
+    daycard_date reads the clock: after 04:00 it already means today)."""
+    import datetime
+    from zoneinfo import ZoneInfo
+    now = now or datetime.datetime.now(ZoneInfo("Africa/Cairo"))
+    return (now.date() - datetime.timedelta(days=1)).isoformat()
+
+
 def main():
     import fb_post as P
     import match_brief as MB
@@ -426,9 +435,13 @@ def main():
     ap.add_argument("--sheet", help="also write a contact sheet PNG (one frame per scene)")
     ap.add_argument("--publish", action="store_true", help="upload to the page (needs FB_PAGE_TOKEN)")
     ap.add_argument("--today", action="store_true", help="the MORNING reel: today's matches still to be played")
+    ap.add_argument("--yesterday", action="store_true",
+                    help="the results reel's morning run: the Cairo day before today, whatever the hour")
     args = ap.parse_args()
     fx = args.today
     date = args.date or (P.todaycard_date() if fx else P.daycard_date())
+    if args.yesterday and not args.date and not fx:
+        date = yesterday_cairo()
     name = "today" if fx else "day"
     if args.publish:
         rec = store.get_post(R.KIND, f"{name}:{date}")

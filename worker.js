@@ -1661,6 +1661,21 @@ async function dataBundle(env, ctx) {
   return res;
 }
 
+// The RESULTS reel's hour (2026-12-26, item 22 of the 12-25 review; the owner:
+// «كمل ريل النتائج للصبح»): the card and the reel of the same results landed
+// a minute apart at 00:47 and buried each other. The card stays at night;
+// the reel goes out the next morning at 07:46 Cairo, asked again at 08:16
+// (the store posts it once). Read on the CAIRO clock, so summer time does
+// not push it onto the morning card (09:01) or inside three hours of the
+// voiced reel's slot (11:00, reel_slots.GAP_H).
+export const RESULTS_REEL_CAIRO = ["07:46", "08:16"];
+export function resultsReelDue(date) {
+  const hm = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit", hour12: false,
+  }).format(date).replace(/^24/, "00");
+  return RESULTS_REEL_CAIRO.includes(hm);
+}
+
 export function matchSlotCairo(date) {
   const hm = new Intl.DateTimeFormat("en-GB", {
     timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit", hour12: false,
@@ -1995,6 +2010,10 @@ export default {
         && ((when.getUTCHours() === 22 && when.getUTCMinutes() === 46)
             || (when.getUTCHours() === 23 && when.getUTCMinutes() === 16))) {
       await dispatchWorkflow(env, "fb-post.yml", { daycard: "results" });
+    }
+    // the same results as a REEL, the next morning (resultsReelDue above)
+    if (event.cron === "1,16,31,46 * * * *" && resultsReelDue(when)) {
+      await dispatchWorkflow(env, "fb-post.yml", { daycard: "results-reel" });
     }
     // 07:01 UTC (09:01 / 10:01 Cairo) -> fb-post.yml daycard=today: the
     // MORNING card, today's fixtures with kick-off times and channels (user,
