@@ -209,7 +209,7 @@ def _crest(img, d, cx, cy, r, badge):
     if not badge:
         return False
     try:
-        im = _fonts().crest_image(badge, int(2 * r * 0.70))
+        im = _fonts().crest_big(badge, int(2 * r * 0.70))        # fills its disc (designer review 12-25, item 28)
     except Exception:                                   # noqa: BLE001 - offline, odd file
         im = None
     if im is None:
