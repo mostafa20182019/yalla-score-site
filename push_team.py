@@ -106,18 +106,33 @@ def _base(title, body, url, tag):
                       ensure_ascii=False)
 
 
+def _score(g):
+    return f"{g['h']} {g['hs']} - {g['as']} {g['a']}"
+
+
+def _who(ev):
+    """«جون إيغان 60'» (+ «ركلة جزاء» / «هدف عكسي»)."""
+    import goal_card
+    who = [" ".join(x for x in ((ev.get("p") or "").strip(),
+                                 f"{ev['m']}'" if goal_card.minute_text(ev.get("m")) else "") if x)]
+    if ev.get("t") == "ج": who.append("ركلة جزاء")
+    if ev.get("t") == "عكسية": who.append("هدف عكسي")
+    return " · ".join(x for x in who if x)
+
+
 def goal_payload(g, ev):
-    cap = FB.goal_caption(g, ev).split("\n")
-    body = cap[1] if len(cap) > 1 and cap[1].startswith("🥅") else ""
-    return _base(cap[0], body, GP.page_url(g), f"g-{g['id']}")
+    """«⚽ هدف لهال سيتي!» / «هال سيتي 1 - 1 ليفربول · جون إيغان 60'» (user
+    2026-12-26: the scoring side first - a notification has one font)."""
+    head = FB.goal_head(g, ev)
+    if len(head) == 1:                      # the feed gave no side: the old shape
+        return _base(head[0], "🥅 " + _who(ev) if _who(ev) else "", GP.page_url(g), f"g-{g['id']}")
+    return _base(head[0], " · ".join(x for x in (head[1], _who(ev)) if x), GP.page_url(g), f"g-{g['id']}")
 
 
 def fix_payload(g, ev):
     """«✏️ تصحيح: حوريا 0 - 1 بيراميدز» / «🥅 عبد الرحمن مجدي · الدقيقة 38» -
     the goal's own tag, so it takes the wrong notification's place."""
-    cap = FB.goal_caption(g, ev).split("\n")
-    body = cap[1] if len(cap) > 1 and cap[1].startswith("🥅") else ""
-    return _base("✏️ تصحيح: " + cap[0].replace("⚽ هدف! ", ""), body, GP.page_url(g), f"g-{g['id']}")
+    return _base("✏️ تصحيح: " + _score(g), "🥅 " + _who(ev) if _who(ev) else "", GP.page_url(g), f"g-{g['id']}")
 
 
 def whistle_payload(kind, g, goals):

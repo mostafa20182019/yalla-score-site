@@ -1106,11 +1106,27 @@ def _game_url(g):
     return page_url(g)
 
 
+def for_team(name):
+    """«لهال سيتي» / «للأهلي»: the «ل» that joins a club's name."""
+    n = (name or "").strip()
+    return "لل" + n[2:] if n.startswith("ال") else "ل" + n
+
+
+def goal_head(g, ev):
+    """WHOSE goal, first (user 2026-12-26: «عشان يبقى واضح ده هدف لفريق ايه»):
+    [«⚽ هدف لهال سيتي!», «هال سيتي 1 - 1 ليفربول»] - the same two lines
+    liveposts.js writes (goalHead). A goal whose side the feed did not give
+    keeps the old one-line head."""
+    score = f"{g['h']} {g['hs']} - {g['as']} {g['a']}"
+    side = {"h": g.get("h"), "a": g.get("a")}.get((ev or {}).get("s"))
+    return [f"⚽ هدف {for_team(side)}!", score] if side else [f"⚽ هدف! {score}"]
+
+
 def goal_caption(g, ev):
     """The «⚽ هدف!» text - the same lines liveposts.js writes (goalMessage)."""
     import goal_card
     tag = _tag
-    lines = [f"⚽ هدف! {g['h']} {g['hs']} - {g['as']} {g['a']}"]
+    lines = goal_head(g, ev)
     who = []
     if ev.get("p"): who.append(ev["p"])
     if goal_card.minute_text(ev.get("m")): who.append(f"الدقيقة {ev['m']}")

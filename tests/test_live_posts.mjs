@@ -183,7 +183,7 @@ ck("2 scope: the Saudi الأهلي and the Port Said المصري are OUT; Arse
    && !postScope({ c: 627, h: "جامعة ويلوالو أديجرات", a: "الأهلي طرابلس" }));   // the Libyan namesake (2026-10-17)
 const gm = goalMessage({ id: 901, c: 552, h: "الزمالك", a: "الإسماعيلي", hs: 2, as: 0 }, { s: "h", p: "زيزو", m: "63", t: "ج" });
 ck("3 goal text: spaced score, scorer, minute, penalty, match link, hashtags",
-   gm.startsWith("⚽ هدف! الزمالك 2 - 0 الإسماعيلي") && gm.includes("🥅 زيزو · الدقيقة 63 · ركلة جزاء")
+   gm.startsWith("⚽ هدف للزمالك!\nالزمالك 2 - 0 الإسماعيلي") && gm.includes("🥅 زيزو · الدقيقة 63 · ركلة جزاء")
    && gm.includes("https://elgoon.com/m/901") && gm.endsWith("#الجون #الزمالك #الإسماعيلي"), gm);
 ck("4 goal text never carries a betting word", !gm.includes("مراهنة"));
 // 2026-10-24 (Pyramids 3-0 El Merrikh Bentiu): a score-only goal first seen
@@ -191,7 +191,7 @@ ck("4 goal text never carries a betting word", !gm.includes("مراهنة"));
 // post read «الدقيقة استراحة». A minute is a number or nothing.
 const gmHT = goalMessage({ id: 902, c: 624, h: "بيراميدز", a: "المريخ بنتو", hs: 3, as: 0 }, { s: "h", m: "استراحة" });
 ck("4b the break label is never printed as a minute",
-   !gmHT.includes("الدقيقة") && !gmHT.includes("استراحة") && gmHT.startsWith("⚽ هدف! بيراميدز 3 - 0 المريخ بنتو"), gmHT);
+   !gmHT.includes("الدقيقة") && !gmHT.includes("استراحة") && gmHT.startsWith("⚽ هدف لبيراميدز!\nبيراميدز 3 - 0 المريخ بنتو"), gmHT);
 import { livePosts } from "../liveposts.js";
 const _skip = await livePosts({ DB: fakeD1(), FB_PAGE_TOKEN: "tok" }, { posts: [{ g: { id: 1, c: 552, h: "الزمالك", a: "الإسماعيلي", hs: 1, as: 0 }, seq: 1, ev: { s: "h", m: "70'" } }] });
 ck("4d the edge itself refuses a goal post with no scorer (nothing claimed, nothing posted)",
@@ -227,7 +227,7 @@ await tick();
 ck("8 exactly ONE post: the Zamalek goal, as a PHOTO with our card",
    posts().length === 1 && posts()[0].path === "me/photos" && posts()[0].url === "https://elgoon.com/media/matchup-901-preview.jpg",
    JSON.stringify(posts()));
-ck("9 the caption is the goal text", (posts()[0].caption || "").startsWith("⚽ هدف! الزمالك 2 - 0 الإسماعيلي") && posts()[0].caption.includes("عمر جابر"));
+ck("9 the caption is the goal text", (posts()[0].caption || "").startsWith("⚽ هدف للزمالك!\nالزمالك 2 - 0 الإسماعيلي") && posts()[0].caption.includes("عمر جابر"));
 ck("10 the lock row records the post id", db.fb.get("goal|901:2") && db.fb.get("goal|901:2").post_id === "P1");
 
 /* ------------------------------------------------ 4 no re-post */
@@ -258,7 +258,7 @@ ck("14a the next refresh still carrying the score is NOT enough: no name, no pos
 detailFor[905] = DETAIL(1, 0, [{ s: "h", pid: 12, m: 70 }]);     // the detail arrives, naming it
 await tick();
 ck("14b the name is the confirmation: posted once, with the scorer, on the held row",
-   posts().length === 2 && posts()[1].caption.startsWith("⚽ هدف! بيراميدز 1 - 0 زد") && posts()[1].caption.includes("🥅 عمر جابر · الدقيقة 70")
+   posts().length === 2 && posts()[1].caption.startsWith("⚽ هدف لبيراميدز!\nبيراميدز 1 - 0 زد") && posts()[1].caption.includes("🥅 عمر جابر · الدقيقة 70")
    && db.goals.filter(g => g.game_id === 905).length === 1 && db.goals.find(g => g.game_id === 905).held === 0, JSON.stringify(posts().slice(-1)));
 await tick();
 ck("14c ...and only once", posts().length === 2);
@@ -348,7 +348,7 @@ await tick();
 // 2026-11-20 -> 11-22 goal cards were for the Egyptian and Sudanese sides
 // only; the user brought them back for every curated club on 11-22
 ck("23 a European curated club's second-half goal posts its «هدف!» again (2026-11-22)",
-   posts().length === n1 + 2 && posts()[n1 + 1].caption.startsWith("⚽ هدف! ليفربول 2 - 0 برينتفورد"), JSON.stringify(posts().slice(-1)));
+   posts().length === n1 + 2 && posts()[n1 + 1].caption.startsWith("⚽ هدف لليفربول!\nليفربول 2 - 0 برينتفورد"), JSON.stringify(posts().slice(-1)));
 ck("23b goal scope: every curated club IN (الأهلي، بيراميدز، مصر، الهلال السوداني، ليفربول، أرسنال، طرابزون سبور); the Saudi الأهلي and المصري OUT",
    goalScope({ c: 552, h: "الأهلي", a: "سموحة" }) && goalScope({ c: 624, h: "بيراميدز", a: "الهلال السوداني" })
    && goalScope({ c: 588, h: "مصر", a: "أنغولا" }) && goalScope({ c: 624, h: "الهلال السوداني", a: "حوريا" })
@@ -513,12 +513,12 @@ const gd = ghCalls.slice(gh0).find(c => c.inputs && c.inputs.goal);
 ck("32 with GH_TOKEN a live goal is DISPATCHED as a card (goal=<json>), not posted from the edge",
    !!gd && JSON.parse(gd.inputs.goal).g.id === 995 && JSON.parse(gd.inputs.goal).ev.p === "زيزو" && posts().length === n3
    && db.fb.has("goal|995:1") && !db.fb.get("goal|995:1").post_id, JSON.stringify(ghCalls.slice(gh0)));
-ck("33 the claim keeps the WHOLE goal text for the fallback", db.fb.get("goal|995:1").title.includes("\n") && db.fb.get("goal|995:1").title.startsWith("⚽ هدف! الأهلي 1 - 0 كيتارا"));
+ck("33 the claim keeps the WHOLE goal text for the fallback", db.fb.get("goal|995:1").title.includes("\n") && db.fb.get("goal|995:1").title.startsWith("⚽ هدف للأهلي!\nالأهلي 1 - 0 كيتارا"));
 await tickGh();
 ck("34 the next minute posts nothing (the runner's turn)", posts().length === n3);
 db.fb.get("goal|995:1").claimed_at -= 5 * 60;                // the runner never came back
 await tickGh();
-ck("35 ...after 4 minutes the goal text goes out from the edge", posts().length === n3 + 1 && posts()[n3].caption.startsWith("⚽ هدف! الأهلي 1 - 0 كيتارا") && db.fb.get("goal|995:1").post_id, JSON.stringify(posts().slice(-1)));
+ck("35 ...after 4 minutes the goal text goes out from the edge", posts().length === n3 + 1 && posts()[n3].caption.startsWith("⚽ هدف للأهلي!\nالأهلي 1 - 0 كيتارا") && db.fb.get("goal|995:1").post_id, JSON.stringify(posts().slice(-1)));
 await tickGh();
 ck("36 ...once", posts().length === n3 + 1);
 
@@ -563,7 +563,7 @@ ck("41 a score-only goal stays held until a detail NAMES it; then it is posted w
    posts().length === n5 && (detailFor[997] = DETAIL(2, 1, [{ s: "h", pid: 11, m: 23 }, { s: "h", pid: 11, m: 28 }, { s: "a", pid: 12, m: 71 }]), true));   // the list must add up to the score or gameDetail drops it
 await tick();
 ck("41b ...posted once, named, on the held row",
-   posts().length === n5 + 1 && posts()[n5].caption.startsWith("⚽ هدف! بيراميدز 2 - 1 المريخ بنتو") && posts()[n5].caption.includes("🥅 عمر جابر · الدقيقة 71")
+   posts().length === n5 + 1 && posts()[n5].caption.startsWith("⚽ هدف للمريخ بنتو!\nبيراميدز 2 - 1 المريخ بنتو") && posts()[n5].caption.includes("🥅 عمر جابر · الدقيقة 71")
    && db.goals.filter(g => g.game_id === 997 && g.side === "a" && !g.cancelled).length === 1, JSON.stringify(posts().slice(-1)));
 const phantomId = `P${fbCalls.indexOf(posts()[n5]) + 1}`;
 delete detailFor[997];                                           // the detail fails again; the list falls back to 2-0
@@ -650,7 +650,7 @@ const nA = posts().length;
 await tickReal();
 const goalPostA = posts()[nA];
 ck("A1 the detail's goal is posted while the list still says 0-0",
-   posts().length === nA + 1 && goalPostA && goalPostA.caption.startsWith("⚽ هدف! الأهلي 1 - 0 سموحة"), JSON.stringify(posts().slice(-1)));
+   posts().length === nA + 1 && goalPostA && goalPostA.caption.startsWith("⚽ هدف للأهلي!\nالأهلي 1 - 0 سموحة"), JSON.stringify(posts().slice(-1)));
 const callsA = fbCalls.length;
 delete detailFor[2001];                                        // the detail call fails this minute
 await tickReal();
@@ -721,7 +721,7 @@ LIST.games[0] = live(2004, 552, "الأهلي", "الجونة", 1, 0);
 const nD4 = posts().length;
 await tick();
 ck("D4 given back after that: the same post is edited back to the goal, still no second post",
-   fbCalls.slice(-1)[0].path === pD && fbCalls.slice(-1)[0].message.startsWith("✅ الهدف قائم بعد المراجعة\n⚽ هدف! الأهلي 1 - 0 الجونة")
+   fbCalls.slice(-1)[0].path === pD && fbCalls.slice(-1)[0].message.startsWith("✅ الهدف قائم بعد المراجعة\n⚽ هدف للأهلي!\nالأهلي 1 - 0 الجونة")
    && posts().length === nD4 && db.goals.filter(g => g.game_id === 2004 && !g.cancelled).length === 1, JSON.stringify(fbCalls.slice(-1)));
 
 // ...but his goal disallowed at 40' does not swallow a real one of his at 75'

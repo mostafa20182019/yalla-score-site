@@ -86,7 +86,7 @@ ck("6 a match of clubs with no page reaches nobody; a league page's club reaches
 # ------------------------------------------------------------- 2. payloads
 gp = json.loads(T.goal_payload(G(552, "الأهلي", "بيراميدز"), {"s": "h", "p": "إمام عاشور", "m": "34"}))
 ck("7 goal: the score line as the title, the scorer and minute as the body, the match page as the link",
-   gp["title"] == "⚽ هدف! الأهلي 1 - 0 بيراميدز" and "إمام عاشور" in gp["body"] and "34" in gp["body"]
+   gp["title"] == "⚽ هدف للأهلي!" and gp["body"].startswith("الأهلي 1 - 0 بيراميدز · ") and "إمام عاشور" in gp["body"] and "34" in gp["body"]
    and gp["url"] == "https://elgoon.com/m/900" and gp["tag"] == "g-900", str(gp))
 fp = json.loads(T.whistle_payload("ft", G(552, "الأهلي", "بيراميدز", 2, 1), [{"s": "h", "p": "تريزيجيه", "m": "88"}]))
 kp = json.loads(T.whistle_payload("ko", G(552, "الأهلي", "بيراميدز", 0, 0), []))

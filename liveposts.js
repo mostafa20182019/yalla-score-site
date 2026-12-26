@@ -132,8 +132,18 @@ export const isStatusText = (s) => typeof s === "string" && STATUS_TEXT.test(s.t
 
 export const isMinute = (m) => /^\d+(\+\d+)?['′]?$/.test(String(m || ""));
 
+// WHOSE goal, first (user 2026-12-26, on a notification «هدف! هال سيتي 1 - 1
+// ليفربول»: «عشان يبقى واضح ده هدف لفريق ايه» - a notification and a caption
+// are plain text, no second font): «⚽ هدف لهال سيتي!», then the score on its
+// own line. «ل» joins the name; before «ال» it is «لل» («للأهلي»). A goal
+// whose side the feed did not give keeps the old one-line head.
+export const forTeam = (name) => { const n = (name || "").trim(); return n.startsWith("ال") ? "لل" + n.slice(2) : "ل" + n; };
+export function goalHead(g, ev) {
+  const side = ev && (ev.s === "h" ? g.h : ev.s === "a" ? g.a : "");
+  return side ? [`⚽ هدف ${forTeam(side)}!`, scoreLine(g)] : [`⚽ هدف! ${scoreLine(g)}`];
+}
 export function goalMessage(g, ev) {
-  const lines = [`⚽ هدف! ${scoreLine(g)}`];
+  const lines = goalHead(g, ev);
   const who = [];
   if (ev && ev.p) who.push(ev.p);
   if (ev && isMinute(ev.m)) who.push(`الدقيقة ${ev.m}`);
@@ -419,7 +429,7 @@ export async function livePosts(env, r, dispatch = null) {
     // a goal the detail named and then dropped was reviewed; a nameless one
     // (the score-only path) only went back down - say that, not «VAR»
     const head = ev.p ? "❌ أُلغي الهدف بعد مراجعة الفيديو (VAR)" : "❌ الهدف لم يُحتسب - تراجعت النتيجة";
-    const msg = `${head}\n` + goalMessage(g, ev).replace("⚽ هدف! ", "كان: ");
+    const msg = `${head}\n` + "كان: " + goalMessage(g, ev).replace(/^⚽ هدف! /, "").replace(/^⚽ هدف [^\n]*!\n/, "");
     // NOT edited now (user, 2026-12-06: طرابزون سبور 24' read «أُلغي» and
     // then stood): the edit waits CANCEL_CONFIRM_MS in a claim that keeps its
     // text; goalFallbacks() makes it only if the goal is still cancelled then

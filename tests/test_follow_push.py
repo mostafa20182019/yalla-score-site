@@ -74,7 +74,7 @@ reset(); sub("e-bri", "brighton"); sub("e-eve", "everton,tottenham"); sub("e-ahl
 s, calls = fake()
 T.goal(json.dumps({"g": G, "seq": 1, "ev": EV, "po": 1}), sender=s)
 ck("1 a push-only goal reaches both clubs' followers with NO Facebook card on record",
-   sorted(c[0] for c in calls) == ["e-bri", "e-eve"] and all("هدف" in c[1] and "برايتون 1 - 0 إيفرتون" in c[1] for c in calls), str(calls))
+   sorted(c[0] for c in calls) == ["e-bri", "e-eve"] and all(c[1] == "⚽ هدف لبرايتون!" for c in calls), str(calls))
 T.goal(json.dumps({"g": G, "seq": 1, "ev": EV, "po": 1}), sender=s)
 ck("2 the same goal again sends nothing", len(calls) == 2)
 s, calls = fake()
@@ -164,6 +164,26 @@ ck("16 the workflow posts NOTHING to Facebook for a push-only payload",
    and yml.index("""*'"po":1'*)""") < yml.index('python fb_post.py --whistle "$WHISTLE"'))
 ck("17 the curated clubs' own path is untouched: push-only is sent only outside their scope",
    "filter(x => !goalScope(x.g))" in rd("followpush.js") and "filter(x => !postScope(x.g))" in rd("followpush.js"))
+
+# ---------------------------------------------------------------- whose goal, first
+import fb_post as FB             # noqa: E402
+HULL = {"id": 5, "c": 7, "h": "هال سيتي", "a": "ليفربول", "hs": 1, "as": 1}
+gp = json.loads(T.goal_payload(HULL, {"s": "h", "p": "جون إيغان", "m": "60"}))
+ck("18 the notification names the scoring side first, then the score and the scorer (the user's sample, 2026-12-26)",
+   gp["title"] == "⚽ هدف لهال سيتي!" and gp["body"] == "هال سيتي 1 - 1 ليفربول · جون إيغان 60'", str(gp))
+ck("19 «ل» before «ال» is «لل»; the away side is named when it scores",
+   FB.goal_head(dict(HULL, h="الأهلي"), {"s": "h"})[0] == "⚽ هدف للأهلي!"
+   and FB.goal_head(HULL, {"s": "a"}) == ["⚽ هدف لليفربول!", "هال سيتي 1 - 1 ليفربول"])
+ck("20 a goal with no side keeps the old one-line head", FB.goal_head(HULL, {}) == ["⚽ هدف! هال سيتي 1 - 1 ليفربول"])
+cap = FB.goal_caption(HULL, {"s": "h", "p": "جون إيغان", "m": "60"}).split("\n")
+ck("21 the Facebook caption: whose goal, the score, the scorer - three lines in that order",
+   cap[0] == "⚽ هدف لهال سيتي!" and cap[1] == "هال سيتي 1 - 1 ليفربول" and cap[2] == "🥅 جون إيغان · الدقيقة 60", str(cap[:3]))
+fx = json.loads(T.fix_payload(HULL, {"s": "h", "p": "جون إيغان", "m": "60"}))
+ck("22 a corrected scorer: the score as the title, the right name under it",
+   fx["title"] == "✏️ تصحيح: هال سيتي 1 - 1 ليفربول" and fx["body"] == "🥅 جون إيغان 60'", str(fx))
+lj = rd("liveposts.js")
+ck("23 the Worker writes the same head, and a cancelled goal's «كان:» line is the score",
+   "`⚽ هدف ${forTeam(side)}!`, scoreLine(g)" in lj and '"كان: " + goalMessage(g, ev)' in lj)
 
 print(f"\n{len(fails)} FAILED" if fails else "\nALL OK")
 sys.exit(1 if fails else 0)
