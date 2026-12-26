@@ -473,6 +473,15 @@ def post_article(token, art):
     if post_variant(art) == "photo":
         img = image_bytes(art)
         if img:
+            # Facebook only: the image 4:5 with the headline on it (item 25 of
+            # the 12-25 review) when FB_ART_45 is on; any failure = the
+            # article's own image, as before
+            import fb_art_image as _A45
+            if _A45.on():
+                tall = _A45.compose(img, title)
+                if tall:
+                    img = tall
+                    print("  image: 4:5 with the headline")
             if link not in message:
                 message += f"\n{link}"          # a photo post has no link card: the URL lives in the text
             print(f"  variant=photo ({len(img) // 1024} KB)")

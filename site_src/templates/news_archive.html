@@ -6,7 +6,9 @@
 <nav class="crumbs" aria-label="مسار الصفحة"><a href="/">الرئيسية</a> › <a href="/news.html">كل الأخبار</a> › {{ h1 }}</nav>
 {% endif %}
 <nav class="news-sec" aria-label="أقسام الأخبار">{% for s in sections %}<a href="{{ s.href }}"{% if s.cur %} class="cur" aria-current="page"{% endif %}>{{ s.label }}</a>{% endfor %}</nav>
-{{ facts }}
+{# the data-news box sits AFTER the first three articles (2026-12-26, designer
+   review item 30): above the list it pushed the first article off a phone's
+   first screen. With three rows or fewer it follows the list. #}
 {% if rows %}
 <div class="alist">
   {% for r in rows %}
@@ -20,8 +22,16 @@
       <span class="al-m">{{ r.byline }}{% if r.when %} · {{ r.when }}{% endif %}</span>
     </span>
   </a>
+  {% if facts and loop.index == 3 and not loop.last %}
+</div>
+{{ facts }}
+<div class="alist">
+  {% endif %}
   {% endfor %}
 </div>
+{% if facts and rows|length <= 3 %}
+{{ facts }}
+{% endif %}
 {% if pager and pager.n > 1 %}
 {# «الأحدث» = the page before this one, «الأقدم» = the page after (the list
    runs newest first); the count tells a reader and a crawler how deep it goes #}
@@ -32,6 +42,7 @@
 </nav>
 {% endif %}
 {% else %}
+{{ facts }}
 <p class="empty-note">لا توجد أخبار بعد.</p>
 {% endif %}
 {{ page_foot }}

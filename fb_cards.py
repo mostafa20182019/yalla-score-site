@@ -134,6 +134,36 @@ def crest_image(url, size):
     canvas.paste(im, ((size - im.width) // 2, (size - im.height) // 2), im)
     return canvas
 
+def crest_big(url, size, frac=0.94):
+    """A crest that FILLS a big box (2026-12-26, designer review item 28: the
+    poster's crest was a 100-149px file in a 273px box, a dot in its disc).
+    The 365scores image cache serves the size the address asks for, so the
+    300px copy is asked first; whatever comes back is then scaled so its
+    longer side takes `frac` of the box. None exactly when crest_image is."""
+    import re
+    big = re.sub(r"w_\d+,h_\d+", "w_300,h_300", url) if url and "imagecache.365scores.com" in url else url
+    im = None
+    if big != url:
+        try:
+            im = crest_image(big, size)
+        except Exception:                                   # noqa: BLE001 - offline: the cached small copy below
+            im = None
+    im = im or crest_image(url, size)
+    if im is None:
+        return None
+    bb = im.getchannel("A").getbbox()
+    if not bb:
+        return im
+    w, h = bb[2] - bb[0], bb[3] - bb[1]
+    if max(w, h) >= size * frac:
+        return im
+    k = size * frac / max(w, h)
+    inner = im.crop(bb).resize((max(1, round(w * k)), max(1, round(h * k))), Image.LANCZOS)
+    out = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    out.paste(inner, ((size - inner.width) // 2, (size - inner.height) // 2), inner)
+    return out
+
+
 def initial(name):
     """The letter that stands for a club with no crest: the first letter of
     its NAME, past «ال» and «نادي» - الزمالك, المصري, الأهلي and الهلال all

@@ -86,5 +86,64 @@ try:
     ck("29.10 the script parses (node --check)", r.returncode == 0)
 except FileNotFoundError:
     print("  skip 29.10 (no node here)")
+
+# ---- 30: /news - the facts box after the first three articles
+from site_lib.render import render, Markup      # noqa: E402
+import re                                       # noqa: E402
+
+
+def news(n, f="<F>"):
+    rows = [dict(href=f"/a/{i}", th="", kl="", k="", title=f"T{i}", summary="s", byline="b", when="") for i in range(n)]
+    h = render("news_archive.html", page_head="", h1="h", crumbs=False, rows=rows, pager=None, facts=Markup(f),
+               sections=[], page_foot="")
+    return re.sub(r'<a class="al-row".*?</a>', "R", h)
+
+
+ck("30.1 the facts box follows the third article", '<div class="alist">RRR</div><F><div class="alist">RR</div>' in news(5))
+ck("30.2 three articles or fewer: the box follows the list", news(3).endswith('<div class="alist">RRR</div><F>')
+   and news(2).endswith('<div class="alist">RR</div><F>'))
+ck("30.3 no box: one list, as before", '<div class="alist">RRRRR</div>' in news(5, "") and news(5, "").count("alist") == 1)
+ck("30.4 the box is written once whatever the count", all(news(n).count("<F>") == 1 for n in (0, 1, 3, 4, 9)))
+
+# ---- 28: the poster's crest fills its disc
+import fb_cards as FCM                           # noqa: E402
+small = Image.new("RGBA", (120, 120), (0, 0, 0, 0))
+ImageDraw.Draw(small).ellipse([10, 10, 110, 110], fill=(200, 0, 0, 255))
+_real = FCM.crest_image
+FCM.crest_image = lambda url, size: (lambda c: (c.paste(small, ((size - 120) // 2, (size - 120) // 2), small), c)[1])(
+    Image.new("RGBA", (size, size), (0, 0, 0, 0)))
+try:
+    big = FCM.crest_big("https://example.org/c.png", 273)
+    bb = big.getchannel("A").getbbox()
+    ck("28.1 a 100px crest is scaled to fill a 273px box, centred",
+       big.size == (273, 273) and 250 <= bb[2] - bb[0] <= 262 and abs((bb[0] + bb[2]) / 2 - 136.5) <= 2)
+    FCM.crest_image = lambda url, size: None
+    ck("28.2 no crest stays no crest (the card then draws the letter)", FCM.crest_big("https://example.org/c.png", 273) is None)
+finally:
+    FCM.crest_image = _real
+ck("28.3 the poster asks for the filled crest", "FC.crest_big(badge" in rd("match_poster.py"))
+
+# ---- 25: Facebook's 4:5 article image with the headline (behind FB_ART_45)
+import fb_art_image as A45                       # noqa: E402
+buf = io.BytesIO()
+Image.new("RGB", (1600, 900), (40, 90, 60)).save(buf, "JPEG")
+out = A45.compose(buf.getvalue(), "ريال مدريد يسجل 13 هدفًا في آخر ربع ساعة بالدوري الإسباني")
+im = Image.open(io.BytesIO(out)) if out else None
+ck("25.1 the image is 1080x1350 (4:5)", im is not None and im.size == (1080, 1350))
+ck("25.2 the article's image is whole across the top, the panel under it is ours",
+   im is not None and abs(im.getpixel((540, 300))[1] - 90) < 12 and im.getpixel((20, 1000))[2] > im.getpixel((20, 1000))[0])
+ck("25.3 a headline too long for readable type is not cut: no image", A45.compose(buf.getvalue(), " ".join(["كلمة"] * 90)) is None)
+ck("25.4 no title or no image: nothing", A45.compose(buf.getvalue(), "") is None and A45.compose(b"", "عنوان") is None
+   and A45.compose(b"not an image", "عنوان") is None)
+os.environ.pop("FB_ART_45", None)
+off = A45.on()
+os.environ["FB_ART_45"] = "on"
+ck("25.5 off until the variable says on", off is False and A45.on() is True)
+os.environ.pop("FB_ART_45", None)
+fp = rd("fb_post.py")
+ck("25.6 the post uses it only for the photo post, and falls back to the article's own image",
+   "_A45.on()" in fp and "if tall:" in fp and fp.index("_A45.on()") < fp.index("return post_photo(token, img, message)"))
+ck("25.7 both workflows hand the switch to the run",
+   all(rd(".github", "workflows", w).count("FB_ART_45: ${{ vars.FB_ART_45 }}") == 1 for w in ("fb-post.yml", "publish.yml")))
 print(f"\n{len(fails)} FAILED" if fails else "\nALL OK")
 sys.exit(1 if fails else 0)

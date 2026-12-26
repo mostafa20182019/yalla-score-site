@@ -443,6 +443,7 @@ jobs:
           FB_ROUND_HL: ${{ vars.FB_ROUND_HL }}
           FB_MONTH: ${{ vars.FB_MONTH }}
           FB_ART_SHORT: ${{ vars.FB_ART_SHORT }}
+          FB_ART_45: ${{ vars.FB_ART_45 }}
           FB_MONTH_CAL: ${{ vars.FB_MONTH_CAL }}
           FB_HIGHLIGHTS: ${{ vars.FB_HIGHLIGHTS }}
           FB_HL_SCORER: ${{ vars.FB_HL_SCORER }}

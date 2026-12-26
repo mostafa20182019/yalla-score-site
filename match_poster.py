@@ -163,7 +163,7 @@ def render(m, out=None, feed=None):
         d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=WHITE, outline=(214, 222, 232), width=4)
         im = None
         try:
-            im = FC.crest_image(badge, int(2 * r * 0.72)) if badge else None
+            im = FC.crest_big(badge, int(2 * r * 0.72)) if badge else None      # fills its disc (item 28)
         except Exception:                                   # noqa: BLE001 - offline, an odd file
             im = None
         if im is not None:
@@ -194,7 +194,7 @@ def render(m, out=None, feed=None):
     # one script a line: an Arabic sentence with a Latin channel name and a
     # Latin address in it came out in the wrong order
     line2 = "بتوقيت القاهرة" + (f" · على {tv.split(' (')[0]}" if tv else "")
-    text_c(W // 2, 1280, line2, fit(line2, "Bold", 32, W - 100), (214, 226, 240))
+    text_c(W // 2, 1280, line2, fit(line2, "Bold", 36, W - 100), (214, 226, 240))
     buf = io.BytesIO()
     img.save(buf, "JPEG", quality=90, optimize=True)
     data = buf.getvalue()
