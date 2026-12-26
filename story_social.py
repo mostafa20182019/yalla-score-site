@@ -267,6 +267,97 @@ def round_result(matches, fixtures, standings, today=None, comps=SCENARIO_COMPS)
     return events
 
 
+# ---- «ملخصات الجولة» (KIND_ROUND_HL, 2026-12-26, item 20 of the 12-25
+# review): ONE post for a whole Egyptian round, the day after its last match,
+# that sends the reader to /goals - the round's videos were posted match by
+# match (or not at all: a beIN/ON video that does not play on our page gets no
+# post) and nothing said «all of them are in one place». A NEW wording: behind
+# its own switch FB_ROUND_HL in fb_post.py.
+KIND_ROUND_HL = "round-highlights"
+ROUND_HL_COMPS = ("Egyptian Premier League",)
+ROUND_HL_MIN_VIDEOS = 3      # fewer videos than this and the page is not the round's page
+
+
+def round_highlights(matches, fixtures, highlights, details, today=None, comps=ROUND_HL_COMPS):
+    """One event per finished round (round_result's own test: every match
+    FINISHED with a score, the last kick-off yesterday) whose matches have at
+    least ROUND_HL_MIN_VIDEOS videos on /goals. Lines: the round and its
+    count, the widest result when ONE match holds it, the round's top scorer
+    when ONE player holds it and every match's goal list adds up."""
+    SE = _se()
+    import re
+    import goal_clock as GC
+    from site_lib.matchdata import match_details_index
+    from site_lib.names import ar_team_in
+    now = SE._now(today)
+    if not _after(now, today, RESULT_FROM_H):
+        return []
+    yesterday = (_cairo_day(now) - datetime.timedelta(days=1)).isoformat()
+    fresh = {str(m.get("match_id")): m for m in matches or []}
+    with_video = {str(v.get("match_id")) for v in highlights or [] if v.get("vid") and v.get("match_id")}
+    idx = match_details_index(details) if details else None
+    events = []
+    for fx in fixtures or []:
+        comp = fx.get("competition")
+        if comp not in comps:
+            continue
+        for rd in fx.get("rounds") or []:
+            if rd.get("label") or not isinstance(rd.get("round"), int):
+                continue
+            ms = [fresh.get(str(m.get("match_id")), m) for m in rd.get("matches") or []]
+            if len(ms) < 4:
+                continue
+            if any((m.get("status") or "").upper() != "FINISHED" or m.get("home_score") is None for m in ms):
+                continue
+            if max(str(m.get("kickoff") or "")[:10] for m in ms) != yesterday:
+                continue
+            videos = sum(1 for m in ms if str(m.get("match_id")) in with_video)
+            if videos < ROUND_HL_MIN_VIDEOS:
+                continue
+            rn, season = rd["round"], SE.season_of(yesterday)
+            goals = sum(int(m["home_score"]) + int(m["away_score"]) for m in ms)
+            label = SE.comp_label(comp)
+            lines = [f"🎬 ملخصات الجولة {rn} من {label} في صفحة واحدة.",
+                     f"{SE._list_n(len(ms), 'مباراة', 'مباراتان', 'مباريات', 'مباراة')} "
+                     f"و{SE._list_n(goals, 'هدف', 'هدفان', 'أهداف', 'هدفًا')} في الجولة."]
+            # the widest result, when one match holds it alone
+            gap = lambda m: abs(int(m["home_score"]) - int(m["away_score"]))      # noqa: E731
+            top = max(gap(m) for m in ms)
+            wide = [m for m in ms if gap(m) == top]
+            if top >= 2 and len(wide) == 1:
+                m = wide[0]
+                lines.append(f"أكبر نتيجة: {ar_team_in(m.get('home'), comp)} {m['home_score']} - "
+                             f"{m['away_score']} {ar_team_in(m.get('away'), comp)}.")
+            # the round's top scorer, when the goal lists are whole
+            scorer = None
+            if idx is not None:
+                count, whole = {}, True
+                for m in ms:
+                    gl = GC.goals_of(m, idx)
+                    if gl is None:
+                        whole = False
+                        break
+                    for g in gl:
+                        if g["own"]:
+                            continue
+                        if not g["player"] or re.search(r"[A-Za-z]", g["player"]):
+                            whole = False
+                            break
+                        team = ar_team_in(m.get("home") if g["side"] == "h" else m.get("away"), comp)
+                        count[(g["player"], team)] = count.get((g["player"], team), 0) + 1
+                best = max(count.values(), default=0)
+                first = [k for k, v in count.items() if v == best]
+                if whole and best >= 2 and len(first) == 1:
+                    scorer = first[0]
+                    n = "هدفين" if best == 2 else f"{best} أهداف"
+                    lines.append(f"هداف الجولة: {scorer[0]} ({scorer[1]}) سجل {n}.")
+            events.append(SE.event(
+                KIND_ROUND_HL, f"{comp}:R{rn}:{season}", f"ملخصات الجولة {rn} من {label}",
+                lines, f"{SE.SITE}/goals", "شاهد ملخصات الجولة", [SE.comp_tag(comp)],
+                competition=comp, round=rn, season=season, matches=len(ms), goals=goals, videos=videos))
+    return events
+
+
 # ---------------------------------------------------------------- «ركن السودان»
 def _next_line(SE, tp, up, now, days=SUDAN_AHEAD_D):
     nxt = SE.next_fixture(tp, up, now, 24 * days)

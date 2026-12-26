@@ -1581,6 +1581,15 @@ FACTS_KINDS = ("match-facts", "match-after")      # before a match / after it - 
 ROUND_KINDS = ("round-result",)
 
 
+# «ملخصات الجولة» (story_social.KIND_ROUND_HL, 2026-12-26): one post for an
+# Egyptian round's videos, linking /goals. Its own switch - FB_ROUND_HL.
+ROUND_HL_KINDS = ("round-highlights",)
+
+
+def round_hl_on():
+    return (os.environ.get("FB_ROUND_HL", "") or "").strip().lower() == "on"
+
+
 def round_on():
     return (os.environ.get("FB_ROUND", "") or "").strip().lower() == "on"
 
@@ -1683,7 +1692,8 @@ def would_post(ev):
         return False
     if (kind in SOCIAL_KINDS and not social_on()) or (kind in FACTS_KINDS and not facts_on()) \
             or (kind in FORM_KINDS and not form_on()) or (kind in ROUND_KINDS and not round_on()) \
-            or (kind in MONTH_KINDS and not month_on()) or (kind in HL_KINDS and not highlights_on()):
+            or (kind in MONTH_KINDS and not month_on()) or (kind in HL_KINDS and not highlights_on()) \
+            or (kind in ROUND_HL_KINDS and not round_hl_on()):
         return False
     if kind in HL_KINDS and highlights_full():
         return False
@@ -1821,6 +1831,9 @@ def events_post(token, dry=False, today=None):
     armed_round = round_on()
     if not dry and armed and not armed_round and any(ev["kind"] in ROUND_KINDS for ev in evs):
         print("events: FB_ROUND is not on - «نتيجة الجولة» is printed, not posted")
+    armed_round_hl = round_hl_on()
+    if not dry and armed and not armed_round_hl and any(ev["kind"] in ROUND_HL_KINDS for ev in evs):
+        print("events: FB_ROUND_HL is not on - «ملخصات الجولة» is printed, not posted")
     armed_month = month_on()
     if not dry and armed and not armed_month and any(ev["kind"] in MONTH_KINDS for ev in evs):
         print("events: FB_MONTH is not on - «مواعيد مباريات الشهر» is printed, not posted")
@@ -1836,7 +1849,8 @@ def events_post(token, dry=False, today=None):
             print(f"{kind} {ref}: already posted ({rec['post_id']})"); continue
         if (dry or not armed or (kind in FORM_KINDS and not armed_form) or (kind in SOCIAL_KINDS and not armed_social)
                 or (kind in FACTS_KINDS and not armed_facts) or (kind in ROUND_KINDS and not armed_round)
-                or (kind in MONTH_KINDS and not armed_month) or (kind in HL_KINDS and not armed_hl)):
+                or (kind in MONTH_KINDS and not armed_month) or (kind in HL_KINDS and not armed_hl)
+                or (kind in ROUND_HL_KINDS and not armed_round_hl)):
             how = " (the form card as a photo; the reel behind FB_REELS)" if kind in FORM_KINDS else ""
             print(f"--- {kind} / {ref}{how}\n{event_text(ev)}\n"); continue
         if not token:

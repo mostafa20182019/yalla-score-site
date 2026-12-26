@@ -440,6 +440,7 @@ jobs:
           FB_FACTS: ${{ vars.FB_FACTS }}
           # «نتيجة الجولة» (story_social.round_result, 2026-12-03) prints until this one is "on"
           FB_ROUND: ${{ vars.FB_ROUND }}
+          FB_ROUND_HL: ${{ vars.FB_ROUND_HL }}
           FB_MONTH: ${{ vars.FB_MONTH }}
           FB_HIGHLIGHTS: ${{ vars.FB_HIGHLIGHTS }}
           FB_HL_SCORER: ${{ vars.FB_HL_SCORER }}
