@@ -145,5 +145,20 @@ ck("25.6 the post uses it only for the photo post, and falls back to the article
    "_A45.on()" in fp and "if tall:" in fp and fp.index("_A45.on()") < fp.index("return post_photo(token, img, message)"))
 ck("25.7 both workflows hand the switch to the run",
    all(rd(".github", "workflows", w).count("FB_ART_45: ${{ vars.FB_ART_45 }}") == 1 for w in ("fb-post.yml", "publish.yml")))
+
+# ---- the meetings reel's rows: a name never runs over the score (owner's screenshot 2026-12-26)
+import h2h_reel as HR                            # noqa: E402
+import fb_cards as FCN                           # noqa: E402
+room = HR.name_room(104)
+dd = ImageDraw.Draw(Image.new("RGB", (1080, 200)))
+f84 = FCN.font("ExtraBold", 84)
+ck("h2h.1 a name's width ends before a two-digit score begins",
+   HR.ROW_SCORE_HALF >= 74 + dd.textlength("10", font=f84) / 2 and room >= 200)
+nm = FCN.ar("مولودية الجزائر")
+ck("h2h.2 a long name fits its room at a readable size",
+   dd.textlength(nm, font=FCN.fit(dd, nm, "ExtraBold", 42, room, 18)) <= room and FCN.fit(dd, nm, "ExtraBold", 42, room, 18).size >= 26)
+ck("h2h.3 the row no longer borrows the results reel's crest places",
+   "DR.HOME_X" not in rd("h2h_reel.py") and "DR.NAME_GAP" not in rd("h2h_reel.py"))
+ck("h2h.4 the crest stays inside the row's card", 540 + HR.ROW_CREST_DX + 52 <= 1080 - 50)
 print(f"\n{len(fails)} FAILED" if fails else "\nALL OK")
 sys.exit(1 if fails else 0)

@@ -43,11 +43,13 @@ def match(i, t="20:00"):
 
 ms = [match(i) for i in range(7)]
 ls = V.lines_of(ms)
-check(len(ls) == 8 and ls[0] == "النهاردة سبع ماتشات تستاهل", "the opening line counts the matches")
+check(len(ls) == 8 and ls[0] == "أهم مباريات اليوم" == V.OPENING, "the opening line is the title, in plain words (owner 2026-12-26)")
+check(V.LEAD >= 0.4, "the first word waits for the player (owner 2026-12-26: the opening was not understood)")
 check(ls[1] == "فريق 0 وضيف 0، تمانية بالليل", "a match line: the two names, then the hour")
 check(V.lines_of([match(1, None)])[1] == "فريق 1 وضيف 1", "no kick-off time: the names alone")
 check(V.MAX_MATCHES == 8 and V.MAX_SECS == 30.0, "eight matches and 30 seconds at most (user 2026-12-25)")
-check(abs(V.total_secs([2.0, 3.0, 3.0]) - (8.0 + 3 * V.GAP + V.OUTRO)) < 1e-6, "the length = the lines + a breath each + the outro")
+check(abs(V.total_secs([2.0, 3.0, 3.0]) - (V.LEAD + 8.0 + 3 * V.GAP + V.OUTRO)) < 1e-6,
+      "the length = the lead-in + the lines + a breath each + the outro")
 
 secs = [2.2] + [3.5] * 7
 scenes = V.build(ms, "2026-12-26", secs)

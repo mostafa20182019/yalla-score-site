@@ -6,7 +6,7 @@
 العدد» - up to 30 s, his exception to the 15 s rule for THIS reel only).
 
     opening   «مباريات اليوم» + the day + the competitions; the voice says
-              «النهاردة سبع ماتشات تستاهل»
+              «أهم مباريات اليوم» (plain words, after half a second)
     a shot    per match: the competition, the two crests on white tiles with
               the names under them, the kick-off, the ground and the channel;
               the voice says «الزمالك وطلائع الجيش، تمانية بالليل»
@@ -54,6 +54,8 @@ MAX_MATCHES = 8                      # user 2026-12-25: «لحد 8»
 MAX_SECS = 30.0                      # his exception for this reel
 OUTRO = 1.8
 GAP = 0.22                           # the breath after a line, on its shot
+LEAD = 0.5                           # silence before the first word: a player swallows a reel's first instant
+OPENING = "أهم مباريات اليوم"
 VOICE = "ar-EG-ShakirNeural"
 RATES = (12, 18, 24)                 # % faster than the voice's own pace; the next only when the reel is too long
 # the dark band; the dots under it end inside R.SAFE_BOTTOM. 2026-12-26 (the
@@ -88,7 +90,10 @@ def say_time(hhmm):
 
 def lines_of(ms):
     """What the voice says: the opening line, then one line a match."""
-    out = [f"النهاردة {COUNT.get(len(ms), str(len(ms)) + ' ماتشات')} تستاهل"]
+    # the opening is the title on the screen, in plain words the voice says
+    # clearly (2026-12-26, the owner on the first reel: «النهاردة سبع ماتشات
+    # تستاهل» came out «كلام مش مفهوم»)
+    out = [OPENING]
     for m in ms:
         pair = f"{DR.team_name(m, 'home')} و{DR.team_name(m, 'away')}"
         when = say_time(m.get("koff_time"))
@@ -134,7 +139,7 @@ def voice(texts, tmp):
 
 
 def total_secs(line_secs):
-    return sum(s + GAP for s in line_secs) + OUTRO
+    return LEAD + sum(s + GAP for s in line_secs) + OUTRO
 
 
 def mix(video, clips, starts, out):
@@ -322,9 +327,10 @@ def render(ms, date, out, sheet=None, now=None):
                 break
             ms = ms[:-1]
         per = [s + GAP for s in line_secs]
+        per[0] += LEAD                                  # the opening shot waits, then speaks
         starts, at = [], 0.0
-        for x in per:
-            starts.append(at + 0.12)
+        for i, x in enumerate(per):
+            starts.append(at + (LEAD if i == 0 else 0.12))
             at += x
         scenes = build(ms, date, per, now)
         secs = sum(s[1] for s in scenes)

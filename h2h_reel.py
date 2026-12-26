@@ -164,13 +164,19 @@ def build(ctx):
         d = ImageDraw.Draw(lay)
         d.rounded_rectangle((50, cy - h / 2 + 6, W - 50, cy + h / 2 - 6), int(h * 0.2), fill=(255, 255, 255, 26))
         cs = int(min(104, h * 0.62))
-        for team, x, anchor, edge in ((g["home"], DR.HOME_X, "rm", DR.HOME_X - cs / 2 - 16),
-                                      (g["away"], DR.AWAY_X, "lm", DR.AWAY_X + cs / 2 + 16)):
-            R.crest_at(lay, ctx["badges"].get(team), team, cs, x, cy)
-            nm = C.ar(team)
-            d.text((edge, cy), nm, font=C.fit(d, nm, "ExtraBold", int(min(42, h * 0.3)), abs(edge - W / 2) - DR.NAME_GAP, 22),
-                   fill=C.WHITE, anchor=anchor)
         sy = cy - h * 0.09
+        # the crests stand at the row's two ends and each name runs from its
+        # crest towards the score, in a width that ENDS before the digits
+        # (2026-12-26, the owner's screenshot: «مولودية الجزائر» and «اتحاد
+        # العاصمة» were written over the score - this row borrowed the results
+        # reel's crest places, which moved inwards when its names went under
+        # the crests, and left a name 100px)
+        for team, x, anchor, sign in ((g["home"], W / 2 + ROW_CREST_DX, "rm", -1), (g["away"], W / 2 - ROW_CREST_DX, "lm", 1)):
+            R.crest_at(lay, ctx["badges"].get(team), team, cs, x, cy)
+            edge = x + sign * (cs / 2 + 14)
+            nm = C.ar(team)
+            d.text((edge, sy), nm, font=C.fit(d, nm, "ExtraBold", int(min(42, h * 0.3)), name_room(cs), 18),
+                   fill=C.WHITE, anchor=anchor)
         f = C.font("ExtraBold", int(min(84, h * 0.5)))
         d.text((W / 2 + DR.SCORE_DX, sy), str(g["hg"]), font=f, fill=C.WHITE, anchor="mm")       # HOME goals on the right
         d.text((W / 2 - DR.SCORE_DX, sy), str(g["ag"]), font=f, fill=C.WHITE, anchor="mm")
@@ -192,6 +198,16 @@ def build(ctx):
         return M.scene({"kind": "cta", "secs": OUTRO, "lines": ["تابع صفحة الجون", "أرقام المواجهات قبل كل قمة"]}, t, mctx)
 
     return [(intro, INTRO, True), (tally, TALLY, True), (games, GAMES, True), (outro, OUTRO, False)]
+
+
+ROW_CREST_DX = 398                   # a meetings row: each crest this far from the middle
+ROW_SCORE_HALF = 124                 # the score's half width (two digits a side at the largest size) + air
+
+
+def name_room(cs):
+    """The width a club's name may take in a meetings row: from its crest's
+    inner edge to where the score begins."""
+    return ROW_CREST_DX - cs / 2 - 14 - ROW_SCORE_HALF
 
 
 def caption(ctx):
