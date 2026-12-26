@@ -149,6 +149,7 @@ jobs:
           FB_ROUND: ${{ vars.FB_ROUND }}
           FB_ROUND_HL: ${{ vars.FB_ROUND_HL }}
           FB_MONTH: ${{ vars.FB_MONTH }}
+          FB_ART_SHORT: ${{ vars.FB_ART_SHORT }}
           FB_MONTH_CAL: ${{ vars.FB_MONTH_CAL }}
           # the head-to-head post links the pair's /h2h page once this one is "on" (2026-12-13)
           FB_H2H_PAGE: ${{ vars.FB_H2H_PAGE }}

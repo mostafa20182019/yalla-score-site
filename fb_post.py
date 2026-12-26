@@ -390,6 +390,64 @@ def post_photo(token, img, caption):
     return resp.get("post_id") or resp.get("id")
 
 
+# ---- THE SHORT-POST TEST (2026-12-26, item 18 of the 12-25 review; the owner:
+# «جهّز التجربة على نص المقالات لمدة أسبوعين»). His 09-05 rule makes an
+# article's post the whole article condensed (median 668 characters) and it
+# brings 15 visits a post against 25 for a highlight or calculator post. For
+# two weeks HALF the articles (an even article id) go out short: the first
+# line, the next two facts, one line that says how many more facts the page
+# holds, the link and the hashtags. Nothing is rewritten - lines are only
+# dropped - and the writer's prompts do not change. A short post's visits are
+# counted as `art-short`, the others stay `art`. Off unless the repo variable
+# FB_ART_SHORT is "on"; over by itself after ART_SHORT_UNTIL.
+ART_SHORT_FROM, ART_SHORT_UNTIL = "2026-12-26", "2027-01-09"
+ART_SHORT_FACTS = 2
+ART_SHORT_MIN_DROPPED = 2        # dropping one line is not a different post
+
+
+def art_short_on(today=None):
+    if (os.environ.get("FB_ART_SHORT", "") or "").strip().lower() != "on":
+        return False
+    if today is None:
+        from zoneinfo import ZoneInfo
+        today = datetime.datetime.now(ZoneInfo("Africa/Cairo")).strftime("%Y-%m-%d")
+    return ART_SHORT_FROM <= str(today)[:10] <= ART_SHORT_UNTIL
+
+
+def _more_facts(n):
+    return {1: "معلومة أخرى", 2: "معلومتان أخريان"}.get(n) or (f"{n} معلومات أخرى" if n <= 10 else f"{n} معلومة أخرى")
+
+
+def art_short_text(message):
+    """The short form of a post text, or None when it cannot be cut (fewer
+    than ART_SHORT_MIN_DROPPED lines would go). Kept as written: the first
+    line, the next ART_SHORT_FACTS lines, every line with a link to the site
+    and the hashtag lines. The writer's own «... على الموقع 👇» line is
+    replaced by the count of what was left out."""
+    lines = [ln.strip() for ln in (message or "").split("\n") if ln.strip()]
+    tags = [ln for ln in lines if ln.startswith("#")]
+    links = [ln for ln in lines if "https://" in ln and not ln.startswith("#")]
+    body = [ln for ln in lines if ln not in tags and ln not in links and "👇" not in ln]
+    dropped = len(body) - 1 - ART_SHORT_FACTS
+    if dropped < ART_SHORT_MIN_DROPPED or not links:
+        return None
+    out = [body[0], ""] + body[1:1 + ART_SHORT_FACTS] + ["", f"على الموقع: {_more_facts(dropped)} والتفاصيل الكاملة 👇"]
+    return "\n".join(out + links + ([""] + tags if tags else []))
+
+
+def art_short(message, art, today=None):
+    """(text, True) when THIS article is in the test's short half and its
+    text can be cut, else (message, False)."""
+    try:
+        even = int(str(art.get("article_id", "")).strip()) % 2 == 0
+    except ValueError:
+        even = False
+    if not even or not art_short_on(today):
+        return message, False
+    short = art_short_text(message)
+    return (short, True) if short else (message, False)
+
+
 def post_article(token, art):
     """Publish the post (page already verified live by the caller): a PHOTO
     post when the image can be read (every article since 2026-11-20), else
@@ -408,6 +466,10 @@ def post_article(token, art):
         # a report written while the model was on can still carry its line
         # («🤖 …», «هل أصاب توقع الجون») - those lines never go out now
         message = _strip_pred(message)
+    message, is_short = art_short(message, art)
+    if is_short:
+        _TAG[0] = "art-short"
+        print("  short-post test: this article goes out short")
     if post_variant(art) == "photo":
         img = image_bytes(art)
         if img:
@@ -417,7 +479,7 @@ def post_article(token, art):
             return post_photo(token, img, message)
     print("  variant=link")
     import link_tag as _LT
-    data = urllib.parse.urlencode({"message": _marked(message), "link": _LT.tag_url(link, "art"),
+    data = urllib.parse.urlencode({"message": _marked(message), "link": _LT.tag_url(link, _TAG[0]),
                                    "access_token": token}).encode()
     with urllib.request.urlopen(urllib.request.Request(GRAPH_FEED, data=data), timeout=30) as r:
         resp = json.load(r)

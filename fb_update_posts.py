@@ -53,6 +53,9 @@ def main():
         if not PREDICTIONS_ON:                   # an edited post loses the model's lines too
             from site_lib.pred_off import strip_lines
             msg = strip_lines(msg)
+        # the short-post test (fb_post.art_short, 2026-12-26): an article that
+        # went out short is edited as short - an update must not lengthen it
+        msg, _ = FP.art_short(msg, a)
         if not msg:
             print(f"{aid}: empty fb_post - skipped"); continue
         print(f"--- {aid} -> post {rec['post_id']} ({len(msg)} chars)\n{msg}\n")
