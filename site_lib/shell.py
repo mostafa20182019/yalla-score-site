@@ -294,7 +294,7 @@ def head(title, desc, url, image=None, og_type="website", active="",
     <a href="/#pick" class="navtab nt-my"><span class="ico" aria-hidden="true"></span> فريقي</a>
 {pred_tab}{stats_tab}{vids_tab}{reels_tab}
     </div></nav><span class="head-social">{social}</span>
-    {_FOLLOW.STAR}{push_bell}
+    {_SEARCH.BUTTON}{_FOLLOW.STAR}{push_bell}
     {_DARK.BUTTON}
   </div>
 </header>
@@ -552,6 +552,7 @@ def _js_body(snippet):
 
 
 from site_lib import dark as _DARK      # noqa: E402  «الوضع الليلي» (2026-11-27)
+from site_lib import search_ui as _SEARCH   # noqa: E402  the header's search (2026-12-26)
 from site_lib import follow as _FOLLOW  # noqa: E402  the header's star and its dialog (2026-11-29)
 
 
@@ -571,7 +572,8 @@ def app_js():
         + "try{" + _js_body(VOTE_JS) + "\n}catch(e){}\n" \
         + _FOLLOW.pick_data_js() + "\n" \
         + "try{" + _js_body(FOLLOW_JS) + "\n}catch(e){}\n" \
-        + "try{" + _js_body(_DARK.BUTTON_JS) + "\n}catch(e){}\n"   # «الوضع الليلي»: the footer's switch (site_lib/dark.py)
+        + "try{" + _js_body(_DARK.BUTTON_JS) + "\n}catch(e){}\n" \
+        + "try{" + _js_body(_SEARCH.JS) + "\n}catch(e){}\n"   # the header's search, every page (site_lib/search_ui.py)
     # (SHOT_JS = the «صورة» button, 2026-11-25: on its own line, the tuple above is pinned by tests)
 
 

@@ -56,7 +56,12 @@ OUTRO = 1.8
 GAP = 0.22                           # the breath after a line, on its shot
 VOICE = "ar-EG-ShakirNeural"
 RATES = (12, 18, 24)                 # % faster than the voice's own pace; the next only when the reel is too long
-BAND_T, BAND_B = 560, 1380           # the dark band; the dots under it end inside R.SAFE_BOTTOM
+# the dark band; the dots under it end inside R.SAFE_BOTTOM. 2026-12-26 (the
+# designer's review, item 27; the owner: «اعمل 27»): the band held 43% of the
+# frame - it starts higher now (560 -> 400), the logo is smaller above it, and
+# the crests, the kick-off time and the names grew into the room.
+BAND_T, BAND_B = 400, 1380
+LOGO_Y, LOGO_H = 285, 112
 NAVY = (8, 34, 66)
 
 HOURS = {1: "واحدة", 2: "اتنين", 3: "تلاتة", 4: "أربعة", 5: "خمسة", 6: "ستة", 7: "سبعة", 8: "تمانية",
@@ -188,16 +193,33 @@ def build(ms, date, secs, now=None):
     title = DR.today_label(date, now)
     n = len(ms)
 
+    # the opening shot shows WHO plays today: the crests of the first matches,
+    # a pair a match, the first match on the right (item 27: it was text only)
+    pairs = ms[:4]
+
     def intro(t):
         im = bg.copy()
-        R.logo_at(im, W / 2, 330, 150)
+        R.logo_at(im, W / 2, LOGO_Y, LOGO_H)
         band(im)
         d = ImageDraw.Draw(im)
-        C.draw_center(d, W / 2, 800, C.ar(title), C.fit(d, C.ar(title), "ExtraBold", 120, W * 0.9, 60), C.WHITE)
-        C.draw_center(d, W / 2, 950, C.ar(DR.day_name(date)), C.font("ExtraBold", 64), M.GOLD)
+        C.draw_center(d, W / 2, 435, C.ar(title), C.fit(d, C.ar(title), "ExtraBold", 128, W * 0.9, 60), C.WHITE)
+        C.draw_center(d, W / 2, 590, C.ar(DR.day_name(date)), C.font("ExtraBold", 68), M.GOLD)
+        tile, cs, gap, pair_gap = 190, 150, 14, 46
+        rows = [pairs[:2], pairs[2:]] if len(pairs) > 2 else [pairs]
+        y0 = 930 if len(rows) == 1 else 822
+        for r, row in enumerate(rows):
+            cy = y0 + r * (tile + 34)
+            pw = 2 * tile + gap
+            total = len(row) * pw + (len(row) - 1) * pair_gap
+            for k, m in enumerate(row):
+                right = W / 2 + total / 2 - k * (pw + pair_gap)          # the row runs right to left
+                for j, side in enumerate(("home", "away")):
+                    x = right - tile / 2 - j * (tile + gap)
+                    d.rounded_rectangle((x - tile / 2, cy - tile / 2, x + tile / 2, cy + tile / 2), 24, fill=(255, 255, 255))
+                    R.crest_at(im, m.get(f"{side}_badge"), ar_team(m[side]), cs, x, cy)
         cl = C.ar(comps_line(ms))
-        d.text((W / 2, 1080), cl, font=C.fit(d, cl, "Bold", 52, W * 0.86, 30), fill=C.WHITE, anchor="mm")
-        C.draw_center(d, W / 2, 1220, C.ar("بتوقيت القاهرة"), C.font("Bold", 42), (255, 255, 255))
+        d.text((W / 2, 1212), cl, font=C.fit(d, cl, "Bold", 56, W * 0.86, 30), fill=C.WHITE, anchor="mm")
+        C.draw_center(d, W / 2, 1275, C.ar("بتوقيت القاهرة"), C.font("Bold", 44), (255, 255, 255))
         return im
 
     def shot(m, i):
@@ -205,25 +227,25 @@ def build(ms, date, secs, now=None):
 
         def draw(t):
             im = bg.copy()
-            R.logo_at(im, W / 2, 330, 150)
+            R.logo_at(im, W / 2, LOGO_Y, LOGO_H)
             band(im)
             e = M.ease(t, 0.0, M.FADE)
             lay = M.layer()
             d = ImageDraw.Draw(lay)
             lb = C.ar(comp_label(m["competition"]))
-            d.text((W / 2, 655), lb, font=C.fit(d, lb, "ExtraBold", 56, W * 0.86, 32), fill=M.GOLD + (255,), anchor="mm")
-            tile, cs, cy = 250, 200, 880
-            for side, x in (("home", W / 2 + 255), ("away", W / 2 - 255)):       # home on the RIGHT
+            d.text((W / 2, 490), lb, font=C.fit(d, lb, "ExtraBold", 64, W * 0.86, 32), fill=M.GOLD + (255,), anchor="mm")
+            tile, cs, cy = 340, 280, 760
+            for side, x in (("home", W / 2 + 265), ("away", W / 2 - 265)):       # home on the RIGHT
                 d.rounded_rectangle((x - tile / 2, cy - tile / 2, x + tile / 2, cy + tile / 2), 28, fill=(255, 255, 255, 255))
                 R.crest_at(lay, m.get(f"{side}_badge"), ar_team(m[side]), cs, x, cy)
                 nm = C.ar(DR.team_name(m, side))
-                d.text((x, cy + tile / 2 + 60), nm, font=C.fit(d, nm, "ExtraBold", 58, 470, 30), fill=C.WHITE, anchor="mm")
-            d.text((W / 2, cy), "×", font=C.font("ExtraBold", 70), fill=M.GOLD + (255,), anchor="mm")
-            d.text((W / 2, 1195), str(m.get("koff_time") or "--:--"), font=C.font("ExtraBold", 150),
+                d.text((x, cy + tile / 2 + 62), nm, font=C.fit(d, nm, "ExtraBold", 66, 500, 32), fill=C.WHITE, anchor="mm")
+            d.text((W / 2, cy), "×", font=C.font("ExtraBold", 80), fill=M.GOLD + (255,), anchor="mm")
+            d.text((W / 2, 1180), str(m.get("koff_time") or "--:--"), font=C.font("ExtraBold", 200),
                    fill=M.GOLD + (255,), anchor="mm")
             if under:
                 u = C.ar(under)
-                d.text((W / 2, 1310), u, font=C.fit(d, u, "Bold", 42, W * 0.88, 26), fill=(255, 255, 255, 235), anchor="mm")
+                d.text((W / 2, 1318), u, font=C.fit(d, u, "Bold", 46, W * 0.88, 28), fill=(255, 255, 255, 235), anchor="mm")
             M.put(im, lay, e, dy=M.SLIDE * (1 - e))
             # where we are in the list: dots under the band, the first on the right
             dd = ImageDraw.Draw(im)

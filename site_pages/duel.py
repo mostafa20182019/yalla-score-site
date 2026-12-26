@@ -30,7 +30,13 @@ def duel_page(matches, today=None):
     ds = DU.days(today)
     title = "تحدّى صاحبك: توقّع مباريات اليوم وشوف مين يكسب"
     desc = "توقّع مباريات اليوم وابعت الرابط لصاحبك. صاحبك يتوقع على نفس الرابط، وبعد الصافرة تعرفان من توقّع أكثر."
-    html = render("duel.html", page_head=Markup(head(f"{title} | {SITE_NAME}", desc, SITE_BASE + URL, active="")),
+    # the link preview: the page's own headline (og_card.title, 2026-12-26) -
+    # a link sent to a friend IS this page's whole distribution, and it
+    # arrived as the site banner
+    import og_card
+    _og = og_card.title(title, os.path.join(DIST, "og", "challenge.jpg"))
+    _img = f"{SITE_BASE}/og/challenge.jpg?v={og_card.text_version(title)}" if _og else None
+    html = render("duel.html", page_head=Markup(head(f"{title} | {SITE_NAME}", desc, SITE_BASE + URL, image=_img, active="")),
                   days=Markup(",".join(ds[DU.BACK:])), min_open=DU.MIN_OPEN, share_url=Markup(SITE_BASE + "/challenge"),
                   duel_js=Markup(_src("snippets/duel_js.html")), page_foot=Markup(foot()))
     write("challenge.html", noindex(html))

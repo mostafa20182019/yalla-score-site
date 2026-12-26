@@ -150,6 +150,100 @@ def h2h(a, b, n, since, wins_a, draws, wins_b, crest_a, crest_b, out):
         return None
 
 
+def _lines(FC, d, text, weight, size, max_w, max_lines, max_h, min_size=36):
+    """`text` broken into at most max_lines lines no wider than max_w, at the
+    largest size from `size` down whose block is no taller than max_h. Still
+    too long at min_size: cut at max_lines and ended with «…»."""
+    words = (text or "").split()
+    lines, f = [], FC.font(weight, min_size)
+    for sz in range(size, min_size - 1, -4):
+        f = FC.font(weight, sz)
+        lines, cur = [], ""
+        for w in words:
+            t = (cur + " " + w).strip()
+            if not cur or d.textlength(FC.ar(t), font=f) <= max_w:
+                cur = t
+            else:
+                lines.append(cur)
+                cur = w
+        lines.append(cur)
+        if len(lines) <= max_lines and len(lines) * round(sz * 1.42) <= max_h:
+            return lines, f, sz
+    lines = lines[:max_lines]
+    lines[-1] = lines[-1].rstrip("،.؛: ") + "…"
+    return lines, f, min_size
+
+
+def title(text, out, kicker=""):
+    """A page's own headline on the card's canvas (2026-12-26, the designer's
+    review of 12-25, item 26): «تحدّى صاحبك», the «حصاد» index and an article
+    whose image is a placeholder all previewed as the same site banner. Words
+    only - no photo and no crest, so the preview never shows a person or a
+    club the page is not about."""
+    try:
+        FC = _fc()
+        img, d = _canvas(pitch=False)
+        top = 60
+        if kicker:
+            _text_c(FC, d, W // 2, 54, kicker, _fit(FC, d, kicker, "Bold", 36, 900), SOFT)
+            top = 120
+        room = (H - 110) - top
+        # three lines when the headline fits them at a readable size, else four
+        lines, f, sz = _lines(FC, d, text.strip(), "ExtraBold", 84, X1 - X0, 3, room, min_size=60)
+        if lines[-1].endswith("…") and not text.strip().endswith("…"):
+            lines, f, sz = _lines(FC, d, text.strip(), "ExtraBold", 72, X1 - X0, 4, room)
+        gap = round(sz * 1.42)
+        y = top + (room - gap * len(lines)) / 2
+        for i, ln in enumerate(lines):
+            _text_c(FC, d, W // 2, y + i * gap, ln, f)
+        _brand_row(FC, img, d)
+        return _save(img, out)
+    except Exception as ex:                                 # noqa: BLE001
+        print(f"  ! og image {os.path.basename(out)} not drawn: {ex}")
+        return None
+
+
+def wrap(name, year, played, wins, draws, losses, gf, ga, crest, out):
+    """A club's «حصاد» page: its crest, the year, and the four numbers the
+    page opens with (site_lib/yearwrap.py - the same numbers, never others)."""
+    try:
+        FC = _fc()
+        img, d = _canvas(pitch=False)
+        head = f"حصاد {name} في {year}"
+        cim = FC.crest_image(crest, 108) if crest else None
+        xr = X1
+        if cim is not None:                               # no crest = no empty ring
+            _ring(img, d, 1040, 120, 78, cim)
+            xr = 930
+        _text_r(FC, d, xr, 62, head, _fit(FC, d, head, "ExtraBold", 72, xr - X0 - 20))
+        _text_r(FC, d, xr, 156, f"{wins} فوز · {draws} تعادل · {losses} خسارة — في كل البطولات",
+                FC.font("Bold", 30), SOFT)
+        _rrect(img, [X0, 236, X1, 500], 28, PANEL, PANEL_LINE)
+        d = ImageDraw.Draw(img)
+        fnum = FC.font("ExtraBold", 124)
+        cells = ((played, "مباراة"), (wins, "فوز"), (gf, "هدف له"), (ga, "هدف عليه"))
+        cw = (X1 - X0) / len(cells)
+        for i, (k, label) in enumerate(cells):
+            cx = X1 - cw * (i + 0.5)                       # the first number on the right
+            s = str(k)
+            d.text((cx - d.textlength(s, font=fnum) / 2, 250), s, font=fnum, fill=WHITE)
+            _text_c(FC, d, cx, 412, label, FC.font("Bold", 34), SOFT)
+            if i:
+                d.line([(cx + cw / 2, 276), (cx + cw / 2, 460)], fill=(255, 255, 255, 70), width=2)
+        _brand_row(FC, img, d)
+        return _save(img, out)
+    except Exception as ex:                                 # noqa: BLE001
+        print(f"  ! og image {os.path.basename(out)} not drawn: {ex}")
+        return None
+
+
+def text_version(*parts):
+    """A short stamp of what the card says, for its address («?v=») - Facebook
+    and WhatsApp keep a picture by its address."""
+    import hashlib
+    return hashlib.md5("|".join(str(p) for p in parts).encode("utf-8")).hexdigest()[:8]
+
+
 _MATCH_BASE = {}
 
 

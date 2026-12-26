@@ -66,7 +66,7 @@ def _art_meta(a):
     return esc(byline(a)) + (f" · {t}" if t else "")
 
 
-def club_crest(tp, standings, matches, fixtures):
+def club_crest(tp, standings, matches, fixtures, raw=False):
     """Self-hosted crest URL for a TEAM_PAGES club: its standings row first,
     else any match badge (matches ∪ fixtures rounds); "" when unknown."""
     toks = tp["match_tokens"]
@@ -76,7 +76,7 @@ def club_crest(tp, standings, matches, fixtures):
             continue
         for r in st.get("table") or []:
             if any(t in (r.get("team") or "") for t, _ in toks) and r.get("crest"):
-                return local_crest(r["crest"])
+                return r["crest"] if raw else local_crest(r["crest"])       # raw: the feed's address, for a drawn card
     pool = list(matches)
     for fx in fixtures:
         for rd in fx.get("rounds", []):
@@ -86,7 +86,7 @@ def club_crest(tp, standings, matches, fixtures):
             continue
         for side in ("home", "away"):
             if any(t in (m.get(side) or "") for t, _ in toks) and m.get(side + "_badge"):
-                return local_crest(m[side + "_badge"])
+                return m[side + "_badge"] if raw else local_crest(m[side + "_badge"])
     return ""
 
 

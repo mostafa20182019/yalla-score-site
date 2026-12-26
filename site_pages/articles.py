@@ -136,7 +136,16 @@ def article_pages(articles, articles_all, matches, urls):
                         if 0 < i <= 154), default=-1)
             if _cut > 0:
                 _desc = _desc[:_cut + 1]
-        page_head = Markup(head(f"{a['title']} — {SITE_NAME}", _desc, url, image=img, og_type="article"))
+        # an article whose image is our placeholder previewed as the site
+        # banner (19 articles, designer's review 12-25 item 26): its link
+        # preview is its own headline on our card. The page itself keeps the
+        # placeholder - only og:image changes.
+        _og_img = img
+        if not img or str(img).lower().endswith(".svg"):
+            import og_card
+            if og_card.title(a["title"], os.path.join(DIST, "og", "a", f"{a['article_id']}.jpg")):
+                _og_img = f"{SITE_BASE}/og/a/{a['article_id']}.jpg?v={og_card.text_version(a['title'])}"
+        page_head = Markup(head(f"{a['title']} — {SITE_NAME}", _desc, url, image=_og_img, og_type="article"))
         article_ld = Markup(jsonld(ld))
         _crumbs = [("الرئيسية", SITE_BASE + "/"), ("كل الأخبار", SITE_BASE + "/news.html")]
         if _lead_tp:

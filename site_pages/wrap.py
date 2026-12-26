@@ -41,8 +41,17 @@ def wrap_pages(standings, matches, fixtures, urls):
         fx = YW.facts(name, year, w)
         shot = json.dumps(YW.card(name, year, w), ensure_ascii=False, separators=(",", ":"))
         share = f"حصاد {name} في {year}: {t['w']} فوز في {t['p']} مباراة و{t['gf']} هدفًا."
+        # the link preview: the year's four numbers on our own card (og_card.wrap,
+        # 2026-12-26) - the page shared the site banner. The address carries the
+        # numbers: Facebook and WhatsApp keep a picture by its address.
+        import og_card
+        _og = og_card.wrap(name, year, t["p"], t["w"], t["d"], t["l"], t["gf"], t["ga"],
+                           club_crest(tp, standings, matches, fixtures, raw=True),
+                           os.path.join(DIST, "og", "wrap", str(year), f"{slug}.jpg"))
+        _img = (f"{SITE_BASE}/og/wrap/{year}/{slug}.jpg?v={t['p']}-{t['w']}-{t['d']}-{t['l']}-{t['gf']}-{t['ga']}"
+                if _og else None)
         write(f"wrap/{year}/{slug}.html", render(
-            "wrap.html", page_head=Markup(head(f"{title} | {SITE_NAME}", desc, SITE_BASE + url)),
+            "wrap.html", page_head=Markup(head(f"{title} | {SITE_NAME}", desc, SITE_BASE + url, image=_img)),
             crumbs_ld=Markup(breadcrumb_ld([("الرئيسية", SITE_BASE + "/"), (f"حصاد {year}", f"{SITE_BASE}/wrap/{year}"),
                                             (name, SITE_BASE + url)])),
             name=name, year=year, slug=Markup(slug), until=YW.day_ar(w["last"]),
@@ -63,8 +72,11 @@ def wrap_pages(standings, matches, fixtures, urls):
     title = f"حصاد {year}: عام فريقك بالأرقام في صورة واحدة"
     desc = (f"اختر فريقك وشاهد حصاده في {year}: المباريات والانتصارات والأهداف وأكبر فوز وأطول سلسلة، "
             "في كل البطولات، مع صورة جاهزة للمشاركة.")
+    import og_card
+    _og = og_card.title(title, os.path.join(DIST, "og", "wrap", f"{year}.jpg"), kicker="اختر فريقك")
+    _img = f"{SITE_BASE}/og/wrap/{year}.jpg?v={og_card.text_version(title)}" if _og else None
     write(f"wrap/{year}.html", render(
-        "wrap_index.html", page_head=Markup(head(f"{title} | {SITE_NAME}", desc, SITE_BASE + url)),
+        "wrap_index.html", page_head=Markup(head(f"{title} | {SITE_NAME}", desc, SITE_BASE + url, image=_img)),
         crumbs_ld=Markup(breadcrumb_ld([("الرئيسية", SITE_BASE + "/"), (f"حصاد {year}", SITE_BASE + url)])),
         year=year, tiles=tiles, page_foot=Markup(foot())))
     urls.append(url)

@@ -59,7 +59,8 @@ check(V.BAND_B + 58 <= R.SAFE_BOTTOM, "the dots end inside the Reels safe band")
 gold = sum(1 for x in range(0, 1080, 2) for y in range(V.BAND_B + 40, V.BAND_B + 58, 2)
            if im1.getpixel((x, y))[:3] == V.M.GOLD)
 check(gold > 20, "one gold dot marks the match on screen")
-check(im1.getpixel((540 + 255 + 100, 880))[:3] == (255, 255, 255), "the crests sit on white tiles")
+check(im1.getpixel((540 + 265 + 155, 760))[:3] == (255, 255, 255), "the crests sit on white tiles")
+check(V.BAND_B - V.BAND_T >= 950, "the band fills half the frame and more (designer review 12-25, item 27)")
 
 # the pick (user 2026-12-25): the curated clubs' matches first, in ANY competition, the others fill the reel
 def pm(i, comp, t, ours=False):
