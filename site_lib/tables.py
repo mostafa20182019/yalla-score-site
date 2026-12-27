@@ -251,6 +251,17 @@ def standings_table(comp, rows, past=False, season_label="", zeroed=False, form_
         # how many finished matches of this team our data holds
         if games is not None:
             tr_attr += f' data-pc="{len(mine)}"'
+            # the source already counts a match our data has not finished (a
+            # match in play): the row as it was before it (fetch_data.keep_pre)
+            # - what the live table adds the live score to
+            pre = r.get("pre")
+            try:
+                if (isinstance(pre, list) and len(pre) == 8 and int(pre[0]) == len(mine)
+                        and int(r.get("played") or 0) == len(mine) + 1
+                        and pre[0] == pre[1] + pre[2] + pre[3] and min(pre[:6]) >= 0):
+                    tr_attr += ' data-lb="' + ",".join(str(int(x)) for x in pre) + '"'
+            except (TypeError, ValueError):
+                pass
         if live:
             for m, _ in mine:
                 used[str(m["match_id"])] = m

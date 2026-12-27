@@ -29,6 +29,13 @@
      hold. So a row is touched only while لعب = ف + ت + خ and its points are
      not more than 3 x ف + ت (fewer = a deduction, which is fine); and once a
      team has one match added, a second line of the reply for it is left out.
+     A SOURCE THAT COUNTS THE MATCH IN PLAY (2026-12-28, the owner: «بيتحدث
+     بس بعد وقت طويل»): its row says «لعب» = our count + 1 from the kick-off,
+     at the score of the minute it was fetched - so the rule above left the
+     match out and the table stood still until the next fetch. The build now
+     writes the row as it was BEFORE that match (data-lb); while the match is
+     live the live score is added to THAT row, never to the one that already
+     counts it.
      «مباشر» is on the table only while a match IS live; a table that only
      waits for the official numbers after the whistle carries no label.
      Tie order: points, difference, goals for, then the official
@@ -38,6 +45,10 @@
   function txt(e){return e?(e.textContent||'').trim():'';}
   function num(e){var n=parseInt(txt(e).replace(/[^\d\-+]/g,''),10);return isNaN(n)?0:n;}
   function tc(tr){try{return JSON.parse(tr.getAttribute('data-tc')||'{}');}catch(e){return {};}}
+  function lb(tr){
+    var a=(tr.getAttribute('data-lb')||'').split(',').map(Number);
+    return a.length===8&&a.every(function(x){return x===x;})?a:null;
+  }
   function base(tbl){
     if(tbl.__lt) return tbl.__lt;
     var tb=tbl.querySelector('tbody'); if(!tb) return null;
@@ -47,7 +58,7 @@
       return {tr:tr,name:norm(txt(tr.querySelector('.lt-tb bdi')||tr.querySelector('.lt-team bdi'))),
               pos:num(td[0]),v:cells.slice(1).map(num),cells:cells,
               html:cells.map(function(c){return c.innerHTML;}),
-              pc:tr.hasAttribute('data-pc')?+tr.getAttribute('data-pc'):null,tc:tc(tr)};
+              pc:tr.hasAttribute('data-pc')?+tr.getAttribute('data-pc'):null,tc:tc(tr),lb:lb(tr)};
     });
     if(rows.some(function(r){return !r;})) return null;
     tbl.__lt={tb:tb,rows:rows,sig:''};
@@ -69,7 +80,7 @@
     var B=base(tbl); if(!B) return;
     var by={}; B.rows.forEach(function(r){by[r.name]=r;});
     var gs=(window.__lvGames||[]).filter(function(g){return String(g.c)===String(cid);});
-    var add={}, playing={}, used=[], anyLive=false;
+    var add={}, playing={}, used=[], anyLive=false, alt={};
     var cut=new Date(Date.now()-36*3600e3).toISOString().slice(0,10);
     gs.forEach(function(g){
       var H=by[norm(g.h)],A=by[norm(g.a)]; if(!H||!A) return;
@@ -81,7 +92,11 @@
          the match in play, so the guard below left it out entirely) */
       if(g.live){ playing[H.name]=1; playing[A.name]=1; anyLive=true; }
       if(add[H.name]||add[A.name]) return;
-      var ok=[H,A].every(function(r){
+      var ok=[H,A].every(function(q){
+        var r=q;
+        /* the official row already counts this match in play: work from the
+           row before it */
+        if(g.live&&q.lb&&q.pc!==null&&q.v[0]===q.pc+1&&q.lb[0]===q.pc){ r={pc:q.pc,v:q.lb,tc:q.tc}; alt[q.name]=q.lb; }
         if(r.pc===null) return false;
         if(r.v[0]!==r.v[1]+r.v[2]+r.v[3]||r.v[7]>3*r.v[1]+r.v[2]) return false;
         if(g.live) return r.v[0]===r.pc;
@@ -89,7 +104,7 @@
         var inPool=!!(r.tc.ls&&same(r.tc.ls,g)&&r.tc.ls.s===(g.hs+' - '+g.as));
         return inPool?r.v[0]<r.pc:r.v[0]===r.pc;
       });
-      if(!ok) return;
+      if(!ok){ delete alt[H.name]; delete alt[A.name]; return; }
       [[H,+g.hs,+g.as],[A,+g.as,+g.hs]].forEach(function(x){
         var d=add[x[0].name]=add[x[0].name]||[0,0,0,0,0,0,0,0];
         var res=x[1]>x[2]?1:(x[1]===x[2]?2:3);
@@ -110,7 +125,7 @@
     }
     B.sig=sig;
     var now=B.rows.map(function(r){
-      var d=add[r.name], v=r.v.slice();
+      var d=add[r.name], v=((d&&alt[r.name])||r.v).slice();
       if(d) for(var i=0;i<8;i++) v[i]+=d[i];
       return {r:r,v:v,d:!!d};
     });

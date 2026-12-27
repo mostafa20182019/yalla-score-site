@@ -75,6 +75,39 @@ def write_items(name, items):
     with open(os.path.join(DATA, name), "w", encoding="utf-8") as f:
         json.dump({"results": [{"items": items}]}, f, ensure_ascii=False)
 
+PRE_KEYS = ("played", "won", "draw", "lost", "gf", "ga", "gd", "pts")
+
+
+def keep_pre(new, old):
+    """THE ROW BEFORE THE MATCH IN PLAY (2026-12-28, the owner: the live table
+    «بيتحدث بعد وقت طويل»). Some sources count a match in their table from
+    its kick-off, at the score of that minute. The page's live table then had
+    nothing safe to add the live score to (it would count the match twice),
+    so it stood still on the source's numbers until the next fetch.
+    When a row's «لعب» goes up by exactly one between two fetches, the row as
+    it was BEFORE is kept beside it (row["pre"]); it is carried while «لعب»
+    stays the same. The page uses it only while that extra match is one our
+    data has not finished (tables.py), and adds the live score to it."""
+    was = {}
+    for s in old or []:
+        for r in s.get("table") or []:
+            was[(s.get("competition"), r.get("team"))] = r
+    for s in new or []:
+        for r in s.get("table") or []:
+            o = was.get((s.get("competition"), r.get("team")))
+            r.pop("pre", None)
+            try:
+                if not o or any(o.get(k) is None or r.get(k) is None for k in PRE_KEYS):
+                    continue
+                if int(r["played"]) == int(o["played"]) + 1:
+                    r["pre"] = [int(o[k]) for k in PRE_KEYS]
+                elif int(r["played"]) == int(o["played"]) and isinstance(o.get("pre"), list) and len(o["pre"]) == 8:
+                    r["pre"] = [int(x) for x in o["pre"]]
+            except (TypeError, ValueError):
+                r.pop("pre", None)
+    return new
+
+
 def read_items(name):
     """Previous committed copy of a data file (empty list when absent/broken)."""
     try:
@@ -2455,6 +2488,7 @@ if __name__ == "__main__":
         _DBG["standings"] = "skipped (quiet window) - keeping existing standings.json"
     if standings is not None:   # empty list is valid -> clears last-season tables
         standings.extend(s365_standings)
+        keep_pre(standings, read_items("standings.json"))
         write_items("standings.json", standings)
         print(f"standings: {len(standings)} leagues")
     # transfers feature removed 2026-09-01 (user decision — the home widget
