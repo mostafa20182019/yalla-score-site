@@ -25,7 +25,7 @@
      waits for the final score (D.done, «نتيجة توقعاتك»). It is forgotten
      once the page no longer carries the match and two weeks have gone. */
   var live={}; D.rounds.forEach(function(r){ r.m.forEach(function(m){ live[m[0]]=1; }); });
-  var past={}, done={}, NOW=Date.now();
+  var past={}, done={}, NOW=Date.now(), shared=false;
   (D.done||[]).forEach(function(x){ done[x[0]]=x; });
   try{ past=JSON.parse(localStorage.getItem(KEY+':past')||'{}')||{}; }catch(e){ past={}; }
   RAW[1]=Object.keys(past).length;
@@ -37,8 +37,117 @@
     var p=past[k];
     if(!p||'hda'.indexOf(p[0])<0||(!done[k]&&!(NOW-p[1]<14*864e5))) delete past[k];
   });
-  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(picks)); localStorage.setItem(KEY+':past',JSON.stringify(past)); }catch(e){} }
+  /* THE COPY ON OUR SIDE (2026-12-27, the owner, a third time: «دخلت على
+     التوقعات لقيتها مش موجودة … عايز حل جذرى»). Nothing in this page deletes
+     a pick: the browser itself had emptied its storage. So every change is
+     also sent to /picks/save, under a random number that names this browser
+     only, and a page that opens with NOTHING saved asks /picks/load first and
+     puts the picks back. The number is kept three ways - a cookie the server
+     sets, localStorage, IndexedDB - and one of them is enough.
+     The one rule that protects the copy: a page that opened empty never
+     writes until the copy has answered (cloudOK) - else one tap on an emptied
+     browser would write one pick over ten. The question stays open across
+     visits (ASK): a tap made while we could not answer makes the storage
+     non-empty, and the next opening must still ask before it writes. */
+  var SLUG=root.getAttribute('data-slug')||'', IDK='elgoonCalcId', SENT=KEY+':sent', ASK=KEY+':ask', BACK='elgoonCalcBack:'+SLUG,
+      cloudOK=!!(RAW[0]||RAW[1]), cloudT=0, taps=0;
+  try{ if(!cloudOK) localStorage.setItem(ASK,'1'); else if(localStorage.getItem(ASK)) cloudOK=false; }catch(e){}
+  function idb(fn){
+    var done=false, end=function(db){ if(done) return; done=true; fn(db); };
+    try{
+      var rq=indexedDB.open('elgoonCalc',1);
+      rq.onupgradeneeded=function(){ try{ rq.result.createObjectStore('kv'); }catch(e){} };
+      rq.onsuccess=function(){ end(rq.result); };
+      rq.onerror=rq.onblocked=function(){ end(null); };
+      setTimeout(function(){ end(null); },1500);
+    }catch(e){ end(null); }
+  }
+  function idGet(cb){
+    var id=''; try{ id=localStorage.getItem(IDK)||''; }catch(e){}
+    if(id) return cb(id);
+    idb(function(db){
+      if(!db) return cb('');
+      try{
+        var g=db.transaction('kv').objectStore('kv').get('id');
+        g.onsuccess=function(){ cb(typeof g.result==='string'?g.result:''); };
+        g.onerror=function(){ cb(''); };
+      }catch(e){ cb(''); }
+    });
+  }
+  function idPut(id){
+    if(!/^[A-Za-z0-9_-]{22}$/.test(id||'')) return;
+    try{ localStorage.setItem(IDK,id); }catch(e){}
+    idb(function(db){ try{ if(db) db.transaction('kv','readwrite').objectStore('kv').put(id,'id'); }catch(e){} });
+  }
+  function api(path,body,cb){
+    try{
+      fetch(path,{method:'POST',headers:{'content-type':'application/json'},credentials:'same-origin',keepalive:true,body:JSON.stringify(body)})
+        .then(function(r){ return r.ok?r.json():null; }).then(cb,function(){ cb(null); });
+    }catch(e){ cb(null); }
+  }
+  function cloudSend(){
+    cloudT=0;
+    var s=JSON.stringify([picks,past]), was='';
+    try{ was=localStorage.getItem(SENT)||''; }catch(e){}
+    /* the same as last time, or nothing to keep and nothing ever sent */
+    if(s===was||(!was&&s==='[{},{}]')) return;
+    idGet(function(id){
+      api('/picks/save',{id:id,slug:SLUG,picks:picks,past:past},function(j){
+        if(!j||!j.ok) return;
+        if(j.id) idPut(j.id);
+        try{ localStorage.setItem(SENT,s); }catch(e){}
+      });
+    });
+  }
+  function cloudSave(){
+    if(!cloudOK||shared||!SLUG||typeof fetch!=='function') return;
+    if(cloudT) clearTimeout(cloudT);
+    cloudT=setTimeout(cloudSend,2500);
+  }
+  /* the reader leaves before the wait is over: send now */
+  try{ window.addEventListener('pagehide',function(){ if(cloudT){ clearTimeout(cloudT); cloudSend(); } }); }catch(e){}
+  /* and ask the browser to keep this site's storage (Chrome answers without
+     a question; Firefox would ask, so it is left alone) */
+  function keep(){ try{ if(navigator.storage&&navigator.storage.persist&&!/Firefox/.test(navigator.userAgent||'')) navigator.storage.persist(); }catch(e){} }
+  var cloudSays='';                    /* what the «no picks» box adds, once the copy has answered */
+  function cloudNote(){
+    var n0=document.getElementById('calcResN');
+    if(n0&&cloudSays&&!n0.querySelector('.calc-cloud')) n0.appendChild(el('span','calc-res-s calc-cloud',cloudSays));
+  }
+  function cloudLoad(){
+    var tried=''; try{ tried=sessionStorage.getItem(BACK)||''; }catch(e){}
+    if(tried||!SLUG||typeof fetch!=='function'){ cloudOK=true; try{ localStorage.removeItem(ASK); }catch(e){} return; }
+    idGet(function(id){
+      api('/picks/load',{id:id,slug:SLUG},function(j){
+        if(!j||!j.ok) return;          /* no answer: this page never writes over the copy */
+        cloudOK=true;
+        try{ localStorage.removeItem(ASK); }catch(e){}
+        if(j.id) idPut(j.id);
+        var got=0, k, p=j.picks||{}, q=j.past||{};
+        /* what he tapped while we waited wins; the copy fills the rest */
+        for(k in p) if('hda'.indexOf(p[k])>=0&&p[k].length===1&&!picks[k]&&!past[k]){
+          if(live[k]) picks[k]=p[k]; else past[k]=[p[k],Date.now()]; got++;
+        }
+        for(k in q) if(q[k]&&'hda'.indexOf(q[k][0])>=0&&!past[k]&&!picks[k]){ past[k]=[q[k][0],+q[k][1]||Date.now()]; got++; }
+        if(!got){
+          cloudSays=j.known?'ولا توجد نسخة محفوظة لهذا المتصفح عندنا.':'هذا المتصفح لم يُحفظ منه اختيار في الحاسبة من قبل.';
+          cloudNote(); cloudSave(); return;
+        }
+        try{
+          localStorage.setItem(KEY,JSON.stringify(picks)); localStorage.setItem(KEY+':past',JSON.stringify(past));
+          localStorage.setItem(SENT,''); sessionStorage.setItem(BACK,'1');
+        }catch(e){ return; }
+        location.reload();             /* the page is drawn again from what is saved */
+      });
+    });
+  }
+  function save(){
+    try{ localStorage.setItem(KEY,JSON.stringify(picks)); localStorage.setItem(KEY+':past',JSON.stringify(past)); }catch(e){}
+    if(taps++===1) keep();             /* the first save is the page's own; the second is his */
+    cloudSave();
+  }
   save();
+  if(!cloudOK) cloudLoad();
   /* the page's own diary (2026-12-25, the owner again: «أول ما آخر مباراة
      تخلص: لا توجد اختيارات», from inside the site, and the script run on the
      real round keeps every pick): each opening writes one line - the minute,
@@ -61,7 +170,6 @@
      page reads the saved ones again: what the browser holds is the truth,
      never this page's memory. A friend's shared picks (#p=) are the one
      case that is in memory on purpose - then only `past` is read again. */
-  var shared=false;
   function sync(){
     var q, p;
     try{ p=JSON.parse(localStorage.getItem(KEY+':past')||'{}')||{}; }catch(e){ p={}; }
@@ -312,6 +420,7 @@
           var d=new Date(x[0]*6e4); return d.getDate()+'/'+(d.getMonth()+1)+' '+d.getHours()+':'+('0'+d.getMinutes()).slice(-2)+' ['+x.slice(1).join(' ')+']'; }).join(' · '):'فارغ')));
       }
       resBox.hidden=false;
+      cloudNote();
       return;
     }
     var rmax=Math.max.apply(null,mine.map(function(d){ return d.r; }));
@@ -377,6 +486,11 @@
     if(prev){ prev.hidden=false; prev.disabled=ri===0; }
     if(next){ next.hidden=false; next.disabled=ri===D.rounds.length-1; }
   }
+  (function(){
+    var b=''; try{ b=sessionStorage.getItem(BACK)||''; if(b==='1') sessionStorage.setItem(BACK,'2'); }catch(e){}
+    if(b==='1'&&elCount&&elCount.parentNode&&elCount.parentNode.parentNode)
+      elCount.parentNode.parentNode.insertBefore(el('p','calc-res-s calc-back','استرجعنا اختياراتك المحفوظة على هذا المتصفح.'),elCount.parentNode);
+  })();
   function count(){
     var n=Object.keys(picks).length;
     if(elCount) elCount.textContent=n? ('توقعاتك: '+(n===1?'مباراة واحدة':n===2?'مباراتان':n<=10?n+' مباريات':n+' مباراة')) : 'لم تختر أي نتيجة بعد';

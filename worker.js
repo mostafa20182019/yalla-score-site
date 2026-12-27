@@ -12,6 +12,7 @@ import { pushApi } from "./push.js";
 // live Facebook posts (goal / VAR / lineup) for the Egyptian scope - see its header;
 // needs the Worker secret FB_PAGE_TOKEN, a no-op without it
 import { followPushes } from "./followpush.js";
+import { picksApi } from "./picks.js";
 import { livePosts, lineupPosts, postScope, curatedLive, goalFallbacks, cancelConfirms, homeScope, isStatusText } from "./liveposts.js";
 
 // Live-scores edge endpoint (/live.json): proxies 365scores' current-games
@@ -1864,6 +1865,9 @@ export default {
     }
     if (url.pathname === "/push/subscribe" || url.pathname === "/push/unsubscribe") {
       return pushApi(request, env, url);          // web push (push.js)
+    }
+    if (url.pathname === "/picks/save" || url.pathname === "/picks/load") {
+      return picksApi(request, env, url);         // the calculator's picks, our copy (picks.js)
     }
     if (url.pathname === "/health") {
       return healthResponse(env, ctx);

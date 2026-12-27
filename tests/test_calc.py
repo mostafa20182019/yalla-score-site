@@ -144,7 +144,11 @@ ck("15c a shared link opens the sender's table: the known pick is applied, an un
    [x[0] for x in o2.get("start", [])][:2] == ["ب", "أ"] and {x[0]: x[3] for x in o2.get("start", [])}.get("ب") == 13, r2.stderr[:200])
 ck("16 nothing from the feed is parsed as HTML", "innerHTML" not in body and "insertAdjacentHTML" not in body
    and "document.write" not in body)
-ck("17 no request leaves the page", "fetch(" not in body and "XMLHttpRequest" not in body and "sendBeacon" not in body)
+# 2026-12-27: the picks have a copy on our side (picks.js) - the ONE place the
+# page talks to, and only to our own /picks routes (tests/test_calc_cloud.mjs)
+ck("17 the only request the page makes is the picks' copy, to our own /picks routes",
+   body.count("fetch(") == 1 and "api('/picks/save'" in body and "api('/picks/load'" in body
+   and "XMLHttpRequest" not in body and "sendBeacon" not in body and "http" not in body.split("function api(")[1].split("}")[0])
 # site review 2026-11-19
 ck("17b the picked side is told apart: the button is ticked and the winner's name goes bold",
    "(v===o[0]?'✓ ':'')+o[1]" in body and "v==='h'?' calc-win':''" in body and "v==='a'?' calc-win':''" in body)
