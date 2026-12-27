@@ -168,6 +168,32 @@ def table_block(m, standings, ar):
     return None
 
 
+PAIR_BEATS = 5                       # 2.3 s: two rows are read at a glance
+PAIR_TITLE = "ترتيب الفريقين في الجدول"
+
+
+def pair_block(m, standings, ar, label=""):
+    """The scene after the numbers (the owner, 2026-12-26: «فى الشوط اللى بعده
+    يجيب ترتيب الفريقين فى الجدول»): the two sides' own rows of the league
+    table, the higher one first. None when the competition has no single
+    table holding both (a cup, a group stage). The CALLER decides whether the
+    table already counts this match (cfg_for: reads.table_after) - a table
+    that has not caught up is never drawn."""
+    comp = m.get("competition") or ""
+    st = next((x for x in standings or [] if x.get("competition") == comp), None) or {}
+    tab = st.get("table") or []
+    if len(tab) < 6 or st.get("zeroed") or st.get("past"):
+        return None
+    rows = []
+    for side, key in (("h", "home"), ("a", "away")):
+        r = next((x for x in tab if x.get("team") == m.get(key)), None)
+        if not r or r.get("pos") is None or r.get("pts") is None:
+            return None
+        rows.append([int(r["pos"]), ar(r["team"]), int(r["pts"]), True, int(r.get("played") or 0), side])
+    rows.sort(key=lambda r: r[0])
+    return {"pair": True, "title": PAIR_TITLE, "sub": label or "", "drop_from": None, "rows": rows}
+
+
 # The numbers scene (the owner, 2026-12-19: «حاسه ضعيف، انا عايز الاستحواذ وعدد
 # التمريرات والتسديدات والتسديدات على المرمى والكروت ولو فيه حاجة تانية كويسة
 # ضيفها»). His five first, in his order; big chances and corners are ours.
@@ -200,19 +226,21 @@ def stats_rows(st, with_table):
     return [r[1:] for r in rows]
 
 
-def plan(m, goals, st, standings, focus, ar, colours, badges):
+def plan(m, goals, st, standings, focus, ar, colours, badges, pair_ok=False, label=""):
     """Everything the renderer draws, as one dict (pure: tests read it).
     goals = [(minute, side, scorer, tag)], st = {"h": {...}, "a": {...}} or {}."""
     home, away = ar(m.get("home")), ar(m.get("away"))
     hs, as_ = int(m["home_score"]), int(m["away_score"])
     goals = [(mi, s, short(p), t) for mi, s, p, t in goals]
-    tb = table_block(m, standings, ar)
+    # the two sides' places when the table is known to count this match
+    # (pair_ok); else the older scene - a side first or in the drop places
+    tb = (pair_block(m, standings, ar, label) if pair_ok else None) or table_block(m, standings, ar)
     if focus not in ("h", "a"):                 # both sides ours, or neither: the winner's story
         focus = "h" if hs >= as_ else "a"
     q, opts = question(home, away, hs, as_, focus, goals)
     return {"home": home, "away": away, "hs": hs, "as": as_, "goals": goals,
             "hook": hook(home, away, hs, as_, focus, goals),
-            "stats": stats_rows(st, bool(tb)), "punch": punch(home, away, hs, as_, st) if PUNCH_ON else None,
+            "stats": stats_rows(st, bool(tb) and not tb.get("pair")), "punch": punch(home, away, hs, as_, st) if PUNCH_ON else None,
             "table": tb, "question": q, "options": list(opts),
             "home_color": list(colours[0]), "away_color": list(colours[1]),
             "home_badge": badges[0], "away_badge": badges[1],
@@ -237,11 +265,12 @@ def timeline(cfg):
     # الارقام بتقول ايه نزود ثانيتين او تلاتة لإن انا مبلحقش اقرى اخر جزء»).
     # They are written at the same speed; once the last line is up the scene
     # holds READ_BEATS more - as many of them as the 16 s cap leaves room for.
-    rest = (7 if tb else 0) + 6
+    tlen = 0 if not tb else PAIR_BEATS if tb.get("pair") else 7
+    rest = tlen + 6
     hold = max(0, min(READ_BEATS, MAX_BEATS - s_after - rest)) if st else 0
     s_after += hold
     s_table = s_after if tb else None
-    s_q = (s_table + 7) if tb else s_after
+    s_q = (s_table + tlen) if tb else s_after
     total = s_q + 6
     return {"step": step, "stats": s_stats if st else None, "srow": srow, "punch": s_punch,
             "table": s_table, "q": s_q, "total": total, "hold": hold}
@@ -391,6 +420,10 @@ class Reel:
         tb = cfg["table"]
         self.tab_t = fit_text(tb["title"], "ExtraBold", 96, WHITE, 1000) if tb else None
         self.zone_t = text_img("منطقة الهبوط", "ExtraBold", 54, (255, 110, 125))
+        self.pair_c = {}
+        if tb and tb.get("pair"):
+            self.tab_s = fit_text(tb["sub"], "Bold", 60, ACC, 900) if tb.get("sub") else None
+            self.pair_c = {"h": self._crest(cfg["home_badge"], 150), "a": self._crest(cfg["away_badge"], 150)}
 
     def _crest(self, url, size):
         FC = _fc()
@@ -522,7 +555,44 @@ class Reel:
             paste_c(img, self.punch[1], W / 2, 1580, ease((b - t["punch"] - 0.5) * 2.5))
         return img
 
+    def _pair(self, b):
+        """Two tall rows: place, crest, name - points and games played."""
+        tb, s0 = self.c["table"], self.t["table"]
+        img = self.dark.copy()
+        img.alpha_composite(self.logo, (0, 40))
+        paste_c(img, self.tab_t, W / 2, 330, ease((b - s0) * 2.5))
+        if self.tab_s is not None:
+            paste_c(img, self.tab_s, W / 2, 440, lin((b - s0 - 0.3) * 3))
+        top, rh = 560, 330
+        for k, (pos, name, pts, _ours, played, side) in enumerate(tb["rows"]):
+            a = ease((b - s0 - 0.5 - k * 0.35) * 3)
+            if a <= 0.01:
+                continue
+            row = Image.new("RGBA", (W - 100, rh - 40), (0, 0, 0, 0))
+            d = ImageDraw.Draw(row)
+            d.rounded_rectangle([0, 0, row.width - 1, row.height - 1], 36, fill=WHITE)
+            cy = row.height // 2
+            # the place, in the club's side of the row (right, Arabic reads from there)
+            d.ellipse([row.width - 150, cy - 60, row.width - 30, cy + 60], fill=INK)
+            pi = text_img(str(pos), "ExtraBold", 76, WHITE)
+            row.alpha_composite(pi, (row.width - 90 - pi.width // 2, cy - pi.height // 2))
+            cr = self.pair_c.get(side)
+            if cr is not None:
+                row.alpha_composite(cr, (row.width - 250 - cr.width // 2, cy - cr.height // 2))
+            ni = fit_text(name, "ExtraBold", 72, INK, 400)
+            row.alpha_composite(ni, (row.width - 345 - ni.width, cy - 78))
+            pl = fit_text(f"لعب {played}", "Bold", 44, (90, 100, 125), 400)
+            row.alpha_composite(pl, (row.width - 345 - pl.width, cy + 22))
+            pt = text_img(str(pts), "ExtraBold", 120, INK)
+            lab = text_img("نقطة", "Bold", 44, (90, 100, 125))
+            row.alpha_composite(pt, (40 + max(0, (150 - pt.width) // 2), cy - pt.height // 2 - 26))
+            row.alpha_composite(lab, (40 + max(0, (150 - lab.width) // 2), cy + 52))
+            paste_c(img, row, W / 2 + (1 - a) * 500, top + k * rh + rh / 2)
+        return img
+
     def _table(self, b):
+        if self.c["table"].get("pair"):
+            return self._pair(b)
         tb, s0 = self.c["table"], self.t["table"]
         img = self.dark.copy()
         img.alpha_composite(self.logo, (0, 40))
@@ -774,7 +844,22 @@ def cfg_for(m):
         goals = []
     colours = MP.fills(MP.MC_name(m, "home"), MP.MC_name(m, "away"), m.get("competition"), FC._feed_colors(m))
     return plan(m, goals, match_stats_for(m), b.load("standings.json"), focus_side(m), b.ar_team,
-                colours, (m.get("home_badge"), m.get("away_badge")))
+                colours, (m.get("home_badge"), m.get("away_badge")),
+                pair_ok=table_counts(m), label=b.comp_label(m.get("competition") or ""))
+
+
+def table_counts(m):
+    """True when the official table already counts THIS match for both sides
+    and no later match of theirs has been played (reads.table_after - the same
+    test the match page's «ماذا تغيّر في الجدول» passes before it speaks)."""
+    try:
+        import build_site as b                           # noqa: PLC0415
+        comp = m.get("competition")
+        st = {s.get("competition"): s for s in b.load("standings.json")}.get(comp)
+        fin = b._finished_by_comp(b.load("fixtures.json")).get(comp) or []
+        return bool(b.table_after(m, st, {}, fin, b.ar_team(m.get("home")), b.ar_team(m.get("away"))))
+    except Exception:                                    # noqa: BLE001 - no table is better than a wrong one
+        return False
 
 
 def main():

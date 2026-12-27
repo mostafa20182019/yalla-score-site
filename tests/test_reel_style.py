@@ -182,6 +182,42 @@ ck("the result reel's title is its hook",
 ck("numpy is in requirements.txt (the music needs it on the runner)",
    "numpy" in open("requirements.txt", encoding="utf-8").read())
 
+print("9. the two sides' places after the numbers (the owner, 2026-12-26)")
+tab2 = [{"pos": i, "team": f"T{i}", "pts": 60 - 2 * i, "played": 17} for i in range(1, 21)]
+tab2[1]["team"], tab2[9]["team"] = "Manchester City FC", "Newcastle United FC"
+STD2 = [{"competition": "Premier League", "table": tab2}]
+m2 = {"match_id": 7, "competition": "Premier League", "home": "Newcastle United FC", "away": "Manchester City FC",
+      "home_score": 1, "away_score": 2}
+pb = RS.pair_block(m2, STD2, ar, "الدوري الإنجليزي")
+ck("both sides' own rows, the higher place first, with points and games played",
+   pb and pb["pair"] and pb["title"] == "ترتيب الفريقين في الجدول" and pb["sub"] == "الدوري الإنجليزي"
+   and [r[0] for r in pb["rows"]] == [2, 10] and [r[5] for r in pb["rows"]] == ["a", "h"]
+   and pb["rows"][0][2] == 56 and pb["rows"][0][4] == 17)
+ck("no scene when a side is not in the table, the table is zeroed, or it is a cup",
+   RS.pair_block(dict(m2, home="Nobody FC"), STD2, ar) is None
+   and RS.pair_block(m2, [dict(STD2[0], zeroed=True)], ar) is None
+   and RS.pair_block(dict(m2, competition="FA Cup"), STD2, ar) is None)
+ST7 = {"h": dict(poss=50, passes=400, shots=10, sot=4, big=2, corners=5, yellow=1),
+       "a": dict(poss=50, passes=410, shots=11, sot=5, big=3, corners=4, yellow=2)}
+G3 = [("17", "a", "هالاند", ""), ("41", "h", "ميرفي", ""), ("44", "a", "دوكو", "")]
+ARGS = (m2, G3, ST7, STD2, None, ar, ((0, 0, 0), (9, 9, 9)), (None, None))
+c_on, c_off = RS.plan(*ARGS, pair_ok=True, label="الدوري الإنجليزي"), RS.plan(*ARGS)
+ck("drawn only when the caller says the table counts this match",
+   c_on["table"] and c_on["table"].get("pair") and c_off["table"] is None)
+t_on = RS.timeline(c_on)
+ck("the scene sits between the numbers and the question, 5 beats, all seven number rows kept",
+   t_on["q"] - t_on["table"] == RS.PAIR_BEATS == 5 and t_on["stats"] < t_on["table"] and len(c_on["stats"]) == 7)
+ck("the reel stays inside its 16 s cap and the numbers still hold for reading",
+   t_on["total"] <= RS.MAX_BEATS and t_on["hold"] >= 5, str(t_on))
+G8 = [(str(10 * k), "h" if k % 2 else "a", f"لاعب{k}", "") for k in range(1, 9)]
+t8 = RS.timeline(RS.plan(dict(m2, home_score=4, away_score=4), G8, ST7, STD2, None, ar, ((0, 0, 0), (9, 9, 9)), (None, None), pair_ok=True))
+ck("eight goals: still under the cap", t8["total"] <= RS.MAX_BEATS, str(t8))
+ck("the older scene (first place / the drop places) still stands where the table is not confirmed",
+   RS.plan(m, [], {}, STD, None, ar, ((0, 0, 0), (9, 9, 9)), (None, None))["table"]["drop_from"] == 18)
+src = open("reel_style.py", encoding="utf-8").read()
+ck("the reel asks the match page's own test before it draws the table",
+   "pair_ok=table_counts(m)" in src and "b.table_after(m, st, {}, fin" in src)
+
 print()
 print("ALL OK" if not fails else f"{fails} FAILED")
 sys.exit(1 if fails else 0)
