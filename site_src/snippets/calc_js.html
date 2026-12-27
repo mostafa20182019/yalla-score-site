@@ -528,7 +528,16 @@
         +(pk.length?'\n'+pk.slice(0,6).join(','):'')
         +'\nالسجل:\n'+(LOG.length?LOG.map(function(x){ var d=new Date(x[0]*6e4);
           return d.getDate()+'/'+(d.getMonth()+1)+' '+d.getHours()+':'+('0'+d.getMinutes()).slice(-2)+' ['+x.slice(1).join(' ')+']'; }).join('\n'):'فارغ');
-      try{ alert(txt); }catch(e){}
+      /* and what OUR copy holds for this browser, asked now (2026-12-27, the
+         owner: «اتأكد ان النسخة اتحفظت») */
+      var show=function(extra){ try{ alert(txt+'\n'+extra); }catch(e){} };
+      if(!SLUG||typeof fetch!=='function') return show('النسخة عندنا: غير متاحة هنا');
+      idGet(function(id){ api('/picks/load',{id:id,slug:SLUG},function(j){
+        if(!j||!j.ok) return show('النسخة عندنا: لا رد من السيرفر');
+        if(!j.known) return show('النسخة عندنا: هذا المتصفح بلا رقم بعد');
+        show('النسخة عندنا: مفتوحة '+Object.keys(j.picks||{}).length+' · منتهية '+Object.keys(j.past||{}).length
+          +(j.ts?' · آخر حفظ '+new Date(j.ts*1000).toLocaleString('ar-EG',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'numeric'}):''));
+      }); });
     });
   })();
   root.classList.add('calc-on');

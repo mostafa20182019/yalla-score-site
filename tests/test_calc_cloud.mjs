@@ -111,12 +111,13 @@ function open(pf, env, opt = {}) {
       return r;
     },
   };
+  ctx.alert = t => { ctx.__alert = t; };
   ctx.window = { addEventListener() {}, matchMedia: () => ({ matches: false }), fetch: ctx.fetch };
   vm.runInNewContext(SCRIPT, ctx);
   const btns = () => get("calcMatches").all(e => e.tag === "button");
   return { sent, reloaded: () => reloaded, btns, note: () => get("calcResN").textContent, bar: () => wrap.textContent,
     tap(i) { btns()[i].click(); }, picked: () => btns().filter(b => b.attrs["aria-pressed"] === "true").length,
-    persist: () => ctx.__persist || 0 };
+    persist: () => ctx.__persist || 0, alerted: () => ctx.__alert || "", five() { for (let i = 0; i < 5; i++) get("calcCount").click(); } };
 }
 const picksOf = pf => JSON.parse(pf.local.getItem("elgoonCalc:england") || "{}");
 const row = (env, pf) => { const r = env.DB.rows.get(pf.cookie + "|england"); return r ? JSON.parse(r.picks) : null; };
@@ -136,6 +137,8 @@ ck("the browser was asked to keep this site's storage", pg.persist() === 1, Stri
 pg = open(pf, env); await tick(60);
 ck("opening again with the same picks: nothing asked, nothing written", pg.sent.length === 0 && env.DB.writes() === 1, JSON.stringify(pg.sent));
 
+pg.five(); await tick(60);
+ck("five taps on the count line: the box says the copy holds the three picks", /النسخة عندنا: مفتوحة 3 · منتهية 0/.test(pg.alerted()), pg.alerted());
 console.log("2. the browser empties its storage - the cookie still knows the number");
 const id = pf.cookie;
 pf.local.clear(); pf.session.clear(); pf.idb.clear();
@@ -211,6 +214,7 @@ ck("the cookie is unreadable by scripts, sent to /picks only, kept 400 days",
 ck("answers are never cached", r1.headers.get("cache-control") === "no-store");
 
 console.log("9. wiring");
+ck("the five-tap box asks our copy now and prints what it holds", /النسخة عندنا: مفتوحة /.test(SCRIPT) && /لا رد من السيرفر/.test(SCRIPT));
 ck("the Worker routes /picks/save and /picks/load to picks.js", /import \{ picksApi \} from "\.\/picks\.js"/.test(worker) && /"\/picks\/save" \|\| url\.pathname === "\/picks\/load"/.test(worker));
 ck("the privacy page says the picks have a copy on our side, under a random number", /نحتفظ بنسخة منها عندنا/.test(privacy) && /رقم عشوائي/.test(privacy));
 ck("a page that opened empty writes only after the copy answered", /cloudOK=!!\(RAW\[0\]\|\|RAW\[1\]\)/.test(SCRIPT) && /if\(!cloudOK\|\|shared/.test(SCRIPT));
