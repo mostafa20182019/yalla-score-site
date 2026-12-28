@@ -443,7 +443,7 @@ DOMESTIC_SLUGS = ("england", "spain", "italy", "germany", "france", "turkey")
 # «الدوريات العربية» - the North African leagues (2026-11-02), joined by the
 # Egyptian league and cups and the Saudi league (user, 2026-11-03: «انقل الدورى
 # المصرى وكأس مصر والدورى السعودى للدوريات العربية»)
-ARAB_SLUGS = ("egypt", "egypt-cup", "egypt-capital-cup", "egypt-second-division", "saudi",
+ARAB_SLUGS = ("egypt", "egypt-cup", "egypt-capital-cup", "egypt-second-division", "saudi", "saudi-king-cup",
               "morocco", "algeria", "tunisia", "libya", "iraq", "syria", "sudan-league")
 
 

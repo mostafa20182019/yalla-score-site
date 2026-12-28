@@ -1,6 +1,6 @@
 {
  "_why": "Photos the editor put by hand into team-photos/<club>/ and team_photos.py copied into media/ with the credit he wrote in that folder's credits.txt. A media/ file is usable only when a credit for it lives here, in data/media_credits.json or in data/articles.json. Generated; do not hand-edit.",
- "generated_at": "2026-11-27T21:28:42+02:00",
+ "generated_at": "2026-12-28T02:28:35+02:00",
  "photos": [
   {
    "file": "30-june-stadium-pyramids.jpg",
@@ -459,6 +459,18 @@
    "width": 1600
   },
   {
+   "file": "al-hilal-saudi-identity-card.jpg",
+   "credit": "الصورة: تصميم الجون",
+   "subject": "شعار الهلال السعودي",
+   "club": "الهلال السعودي",
+   "slug": "al-hilal-saudi",
+   "year": 2026,
+   "is_person": false,
+   "source": "team-photos/al-hilal-saudi/identity-card.jpg",
+   "added": "2026-12-28",
+   "width": 1600
+  },
+  {
    "file": "al-hilal-sudan-identity-card.jpg",
    "credit": "الصورة: تصميم الجون",
    "subject": "شعار الهلال السوداني",
@@ -468,6 +480,18 @@
    "is_person": false,
    "source": "team-photos/al-hilal-sudan/identity-card.jpg",
    "added": "2026-11-13",
+   "width": 1600
+  },
+  {
+   "file": "al-nassr-identity-card.jpg",
+   "credit": "الصورة: تصميم الجون",
+   "subject": "شعار النصر السعودي",
+   "club": "النصر السعودي",
+   "slug": "al-nassr",
+   "year": 2026,
+   "is_person": false,
+   "source": "team-photos/al-nassr/identity-card.jpg",
+   "added": "2026-12-28",
    "width": 1600
   },
   {

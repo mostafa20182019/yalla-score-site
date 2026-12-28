@@ -171,14 +171,20 @@ const posts = () => fbCalls.filter(c => c.path === "me/photos" || c.path === "me
 ck("1 scope: الأهلي in the Egyptian league, مصر in the AFCON qualifiers",
    postScope({ c: 552, h: "الأهلي", a: "سموحة" }) && postScope({ c: 588, h: "مصر", a: "أنغولا" }));
 ck("2 scope: the Saudi الأهلي and the Port Said المصري are OUT; Arsenal (every curated club, 2026-10-17) is IN",
-   !postScope({ c: 649, h: "الأهلي", a: "النصر" }) && postScope({ c: 7, h: "أرسنال", a: "توتنهام" })
+   !postScope({ c: 649, h: "الأهلي", a: "التعاون" }) && postScope({ c: 7, h: "أرسنال", a: "توتنهام" })
    && !postScope({ c: 552, h: "المصري", a: "إنبي" }) && postScope({ c: 573, h: "طرابزون سبور", a: "ليل" })
-   && !postScope({ c: 7, h: "إيفرتون", a: "توتنهام" }) && CURATED_LIVE.length === 13
+   && !postScope({ c: 7, h: "إيفرتون", a: "توتنهام" }) && CURATED_LIVE.length === 15
    // Al Hilal Omdurman (2026-11-13): its full name in the CAF Champions League only -
    // never the Saudi «الهلال», never «هلال الساحل», never another competition
    && postScope({ c: 624, h: "الهلال السوداني", a: "حوريا" }) && postScope({ c: 624, h: "بيراميدز", a: "الهلال السوداني" })
-   && !postScope({ c: 649, h: "الهلال", a: "النصر" }) && !postScope({ c: 624, h: "هلال الساحل", a: "حوريا" })
-   && !postScope({ c: 649, h: "الهلال السوداني", a: "النصر" })
+   && !postScope({ c: 624, h: "الهلال", a: "حوريا" }) && !postScope({ c: 624, h: "هلال الساحل", a: "حوريا" })
+   // the two Saudi clubs (2026-12-28): their bare names in the Saudi league, the King's Cup and
+   // the AFC Champions League - never Libya's «الهلال» / «النصر» (559), never «النصر العماني»
+   && postScope({ c: 649, h: "الهلال", a: "الفتح" }) && postScope({ c: 5501, h: "الزلفي", a: "النصر" })
+   && postScope({ c: 623, h: "النصر", a: "الوصل" }) && postScope({ c: 623, h: "السد", a: "الهلال" })
+   && !postScope({ c: 559, h: "الهلال", a: "الأخضر" }) && !postScope({ c: 559, h: "النصر", a: "الأخضر" })
+   && !postScope({ c: 623, h: "النصر العماني", a: "الوصل" }) && !postScope({ c: 649, h: "الفتح", a: "التعاون" })
+   && !postScope({ c: 649, h: "الهلال السوداني", a: "التعاون" })
    && postScope({ c: 627, h: "كيتارا", a: "الأهلي" })                       // the Egyptian club in the Confederation Cup
    && !postScope({ c: 627, h: "جامعة ويلوالو أديجرات", a: "الأهلي طرابلس" }));   // the Libyan namesake (2026-10-17)
 const gm = goalMessage({ id: 901, c: 552, h: "الزمالك", a: "الإسماعيلي", hs: 2, as: 0 }, { s: "h", p: "زيزو", m: "63", t: "ج" });
@@ -355,7 +361,8 @@ ck("23b goal scope: every curated club IN (الأهلي، بيراميدز، م�
    && goalScope({ c: 7, h: "ليفربول", a: "برينتفورد" }) && goalScope({ c: 7, h: "أرسنال", a: "توتنهام" })
    && goalScope({ c: 573, h: "طرابزون سبور", a: "ليل" }) && CURATED_LIVE.every(s => s.goals)
    && !goalScope({ c: 7, h: "إيفرتون", a: "فولهام" })
-   && !goalScope({ c: 649, h: "الأهلي", a: "النصر" }) && !goalScope({ c: 552, h: "المصري", a: "إنبي" }));
+   && goalScope({ c: 649, h: "الهلال", a: "الفتح" }) && goalScope({ c: 623, h: "النصر", a: "الوصل" })
+   && !goalScope({ c: 649, h: "الأهلي", a: "التعاون" }) && !goalScope({ c: 552, h: "المصري", a: "إنبي" }));
 detailFor[970] = withStatus(DETAIL(2, 0, [{ s: "h", pid: 11, m: 30 }, { s: "h", pid: 12, m: 78 }]), { statusGroup: 4, statusText: "انتهت", shortStatusText: "انتهت" });
 LIST.games[0] = over(970, 7, "ليفربول", "برينتفورد", 2, 0);
 LIST.games[1] = over(971, 7, "إيفرتون", "فولهام", 1, 1);

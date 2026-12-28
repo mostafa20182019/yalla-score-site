@@ -24,7 +24,9 @@ S365_COMPETITIONS = ("Egyptian Premier League", "Turkish Super Lig",
                      # 2026-11-19 (user ask)
                      "Iraq Stars League", "Syrian Premier League",
                      # 2026-12-03 (item 66)
-                     "Sudan Premier League")
+                     "Sudan Premier League",
+                     # 2026-12-28 (user ask)
+                     "AFC Champions League Elite", "Saudi King Cup")
 
 # The header ticker shows ONLY these clubs' matches (user pick 2026-08-08).
 # Tokens are substring-matched against football-data team names, so keep them
@@ -63,6 +65,8 @@ COMP_SLUG = {
     "Iraq Stars League": "iraq",                            # 2026-11-19
     "Syrian Premier League": "syria",                       # 2026-11-19
     "Sudan Premier League": "sudan-league",                 # 2026-12-03 (/team/sudan is the national team)
+    "AFC Champions League Elite": "afc-champions-league",   # 2026-12-28
+    "Saudi King Cup": "saudi-king-cup",                     # 2026-12-28
 }
 
 # The competition's OWN site, shown under «المصادر» of a data article as a
@@ -222,6 +226,14 @@ COMP_LOGO = {
         "https://imagecache.365scores.com/image/upload/"
         "f_png,w_68,h_68,c_limit,q_auto:eco,dpr_2,"
         "d_Competitions:default1.png/v4/Competitions/553",
+    "AFC Champions League Elite":
+        "https://imagecache.365scores.com/image/upload/"
+        "f_png,w_68,h_68,c_limit,q_auto:eco,dpr_2,"
+        "d_Competitions:default1.png/v4/Competitions/623",
+    "Saudi King Cup":
+        "https://imagecache.365scores.com/image/upload/"
+        "f_png,w_68,h_68,c_limit,q_auto:eco,dpr_2,"
+        "d_Competitions:default1.png/v4/Competitions/5501",
     "Egyptian League Cup":
         "https://imagecache.365scores.com/image/upload/"
         "f_png,w_68,h_68,c_limit,q_auto:eco,dpr_2,"
@@ -262,6 +274,9 @@ COMP_LABEL = {
     "Sudan Premier League": "الدوري السوداني",    # 2026-12-03
     "UEFA Conference League": "دوري المؤتمر الأوروبي",
     "Egypt Cup": "كأس مصر",
+    # 2026-12-28: the user's own words for both (365scores: «دوري أبطال آسيا للنخبة», «كأس الملك»)
+    "AFC Champions League Elite": "دوري أبطال آسيا",
+    "Saudi King Cup": "كأس الملك السعودي",
     "Egyptian League Cup": "كأس عاصمة مصر",   # 365scores: «كأس الرابطة المصرية»
     # 2026-11-11: the user's own words for both
     "Egyptian Second Division": "دوري المحترفين المصري",   # 365scores: «… - ممتاز أ»
@@ -309,12 +324,15 @@ LEAGUE_BAR = ("Egyptian Premier League", "Premier League", "Primera Division",
 COMP_ORDER = ["Egyptian Premier League",
               "Egypt Cup", "Egyptian League Cup",   # right after the league (user ask 2026-11-03)
               "Premier League", "Primera Division",
-              "Turkish Super Lig", "Saudi Pro League", "Ligue 1",
+              "Turkish Super Lig", "Saudi Pro League",
+              "Saudi King Cup",         # the cup right after its league, as in Egypt (2026-12-28)
+              "Ligue 1",
               "Bundesliga", "Serie A", "UEFA Champions League",
               "UEFA Europa League",     # right after the UCL (user ask 2026-10-15)
               "UEFA Conference League", # right after the UEL (user ask 2026-11-02)
               "CAF Champions League",   # after UCL (user pick 2026-09-02)
               "CAF Confederation Cup",  # right after the CAF CL (user ask 2026-10-17)
+              "AFC Champions League Elite",   # with the continental club cups (2026-12-28)
               # the national teams before the Arab leagues (user, 2026-11-11:
               # «عايز بطولة تصفيات افريقيا وبطولة دورى الامم الاوروبية تظهر
               # فوق الدورى التونسى» - an international break's day showed
@@ -336,7 +354,7 @@ COMP_ORDER = ["Egyptian Premier League",
 
 # 365scores competition ids for the leagues TICKER_TEAMS scopes by name —
 # must agree with LIVE_COMPS in worker.js
-# (552,78,649,7,11,17,25,35,572,624,588,7016,573,627,557,560,554,559,7685,553,7808,6994,5582,6822,564,5481).
+# (552,78,649,7,11,17,25,35,572,624,588,7016,573,627,557,560,554,559,7685,553,7808,6994,5582,6822,564,5481,623,5501).
 # (LIVE_COMP_ID below adds the football-data leagues' 365scores ids)
 S365_COMP_IDS = {
     "Egyptian Premier League": 552,
@@ -359,6 +377,8 @@ S365_COMP_IDS = {
     "Iraq Stars League": 6822,          # 2026-11-19
     "Syrian Premier League": 564,       # 2026-11-19
     "Sudan Premier League": 5481,       # 2026-12-03
+    "AFC Champions League Elite": 623,  # 2026-12-28
+    "Saudi King Cup": 5501,             # 2026-12-28
 }
 
 

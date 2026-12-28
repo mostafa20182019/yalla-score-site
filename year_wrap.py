@@ -40,6 +40,7 @@ CLUBS = {
     "real-madrid": 131, "barcelona": 132,
     "man-united": 105, "man-city": 110, "arsenal": 104, "liverpool": 108, "chelsea": 106,
     "al-hilal-sudan": 12778, "trabzonspor": 950,
+    "al-hilal-saudi": 5457, "al-nassr": 7549,          # curated since 2026-12-28
 }
 # friendlies, and the summer invitation cups the feed lists as competitions
 FRIENDLY = ("ودية", "الودية", "وديات", "خوان غامبر", "كأس الامارات", "كأس أودي")

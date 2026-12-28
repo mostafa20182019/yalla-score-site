@@ -166,7 +166,7 @@ for comp, page in (("Egyptian Premier League", "egypt"), ("Saudi Pro League", "s
 if os.path.exists(os.path.join("dist", "team", "al-ahly.html")):
     h = open(os.path.join("dist", "team", "al-ahly.html"), encoding="utf-8").read()
     ck("a curated club's page lists its own league's pages, not the Saudi ones",
-       'href="/team/smouha' in h and 'href="/team/al-nassr' not in h)
+       'href="/team/smouha' in h and 'href="/team/al-ittihad-saudi' not in h)   # النصر is curated since 2026-12-28
 
 print("\nALL OK" if not fails else f"\n{fails} FAILED")
 sys.exit(1 if fails else 0)

@@ -1038,6 +1038,14 @@ S365_LEAGUES = [
     # fixture and no result after 2026-05-16 - nothing to show, not added.
     (6994, "Egyptian Second Division"),
     (5582, "FIFA U-17 World Cup"),
+    # user ask 2026-12-28: «ضفلى بطولتى دورى ابطال اسيا وكأس الملك فى
+    # السعودية». Ids from 365scores' own search the same day: 623 «دوري أبطال
+    # آسيا للنخبة» (league phase in TWO regions - one standings entry, rows
+    # with groupNum, «منطقة الغرب» / «منطقة الشرق» -> GROUP_TABLES; rounds
+    # numbered 1-8); 5501 «كأس الملك» (Saudi Arabia, knock-out: no table, no
+    # round numbers, stages «دور الـ 32» / «دور الـ 16» -> STAGE_ROUNDS).
+    (623, "AFC Champions League Elite"),
+    (5501, "Saudi King Cup"),
 ]
 EGY_ENABLED = True
 # Group stages shown GROUP BY GROUP (user ask 2026-11-13: «عايز فى بطولة تصفيات
@@ -1052,7 +1060,7 @@ EGY_ENABLED = True
 # no page answering it. Probed the same day: stage 2 of both carries four
 # named groups (rows with groupNum; the preliminary rounds' teams have none
 # and are dropped by s365_group_tables). Group stage from 27 Nov 2026.
-GROUP_TABLES = {588, 7016, 624, 627, 5481, 559}   # + the Sudanese league's four groups (2026-12-03), the Libyan league's two (2026-12-25: /standings/libya was a 404)
+GROUP_TABLES = {588, 7016, 624, 627, 5481, 559, 623}   # + the Sudanese league's four groups (2026-12-03), the Libyan league's two (2026-12-25: /standings/libya was a 404)
 
 
 def _group_name(name, num):
@@ -1092,7 +1100,7 @@ def s365_group_tables(st):
     return out
 # knock-out cups whose page is built STAGE by stage (no round numbers in the
 # feed): كأس مصر (user ask 2026-11-03: «اعمل صفحة لكأس مصر مقسمة بالأدوار»)
-STAGE_ROUNDS = {553}                      # master switch for the 365scores leagues
+STAGE_ROUNDS = {553, 5501}                      # master switch for the 365scores leagues
 # GROUPS FIRST, THEN A KNOCK-OUT (كأس العالم تحت 17, found 2026-12-01): the
 # group games carry roundNum 1-3, the knock-out games none - only a stage
 # («دور الـ 32», stageNum 2). The day the round of 32 began, results/ held
@@ -1418,7 +1426,7 @@ GOAL_DETAIL_CAP = 65        # per-run ceiling on game/ detail calls
 GOAL_PRIORITY = ("الأهلي", "الزمالك", "بيراميدز", "ريال مدريد", "برشلونة",
                  "مانشستر", "أرسنال", "ليفربول", "تشيلسي", "طرابزون سبور",
                  "الهلال السوداني")
-S365_ALL_COMPS = "552,78,649,7,11,17,25,35,572,624,588,7016,573,627,557,560,554,559,7685,553,7808,6994,5582,6822,564,5481"
+S365_ALL_COMPS = "552,78,649,7,11,17,25,35,572,624,588,7016,573,627,557,560,554,559,7685,553,7808,6994,5582,6822,564,5481,623,5501"
 
 def _is_shootout(ev):
     """True for an event of the penalty shoot-out (365scores stage 11, status
@@ -2139,6 +2147,7 @@ S365_SCORER_COMPS = [
     (553, "Egypt Cup"), (7808, "Egyptian League Cup"),
     (6994, "Egyptian Second Division"), (5582, "FIFA U-17 World Cup"),   # 2026-11-11
     (6822, "Iraq Stars League"),          # 2026-11-19; the Syrian chart is empty in the feed
+    (623, "AFC Champions League Elite"), (5501, "Saudi King Cup"),   # 2026-12-28
 ]
 
 # the response carries several athlete charts per competition; these are the

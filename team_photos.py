@@ -59,6 +59,8 @@ TEAMS = {
     "arsenal": "أرسنال", "liverpool": "ليفربول", "chelsea": "تشيلسي",
     "trabzonspor": "طرابزون سبور",
     "al-hilal-sudan": "الهلال السوداني",
+    "al-hilal-saudi": "الهلال السعودي",
+    "al-nassr": "النصر السعودي",
 }
 
 # a subject that starts with one of these is a place or a thing, not a person

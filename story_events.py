@@ -61,7 +61,7 @@ KIND_COACH = "coach-left"
 
 # The cups whose rounds are STAGES (fixtures.json rounds carry a label such
 # as «دور الـ 32»). A league cup with numbered group rounds is not one.
-STAGED_CUPS = ("Egypt Cup",)
+STAGED_CUPS = ("Egypt Cup", "Saudi King Cup")   # + the King's Cup, 2026-12-28
 # «في مثل هذا اليوم» needs a match worth remembering. From the data only:
 #   * a derby - both sides of one of these pairs (Arabic feed names, or the
 #     football-data English names), in any order

@@ -70,6 +70,7 @@ const COMP_AR = {
   554: "الدوري التونسي", 559: "الدوري الليبي",
   6822: "الدوري العراقي", 564: "الدوري السوري", 5481: "الدوري السوداني",
   553: "كأس مصر", 7808: "كأس عاصمة مصر",
+  623: "دوري أبطال آسيا", 5501: "كأس الملك السعودي",
 };
 
 // The curated clubs as 365scores spells them (the live feed is langId=27, so
@@ -78,6 +79,7 @@ const COMP_AR = {
 // only in the Egyptian league (552) and the CAF Champions League (624);
 // «مصر» only exactly (it is a substring of «المصري»); comps null = anywhere.
 const EGY_LIVE_COMPS = [552, 624, 627, 553, 7808];   // league, CAF CL, CAF Confederation Cup, Egypt Cup, Capital Cup (2026-11-03)
+const KSA_LIVE_COMPS = [649, 5501, 623];   // Saudi league, King's Cup, AFC Champions League Elite
 export const CURATED_LIVE = [
   // exact (2026-10-17): «الأهلي طرابلس» plays the same Confederation Cup
   // goals: true (user 2026-11-20, «اعمل 5»): the sides whose GOALS get a card
@@ -90,6 +92,12 @@ export const CURATED_LIVE = [
   { t: "طرابزون سبور", comps: [78, 573], goals: true },
   // Al Hilal Omdurman (user 2026-11-13): the feed's own full name, exact, in the CAF Champions League
   { t: "الهلال السوداني", comps: [624], exact: true, goals: true, home: true },
+  // the two Saudi clubs (user 2026-12-28: «ضفلى الهلال السعودى والنصر السعودى
+  // للفرق المميزة»): the feed's bare names, exact, in the Saudi league, the
+  // King's Cup and the AFC Champions League ONLY - Libya's league has a
+  // «الهلال» and an «النصر» of its own, and the Sudanese side is «الهلال السوداني»
+  { t: "الهلال", comps: KSA_LIVE_COMPS, exact: true, goals: true },
+  { t: "النصر", comps: KSA_LIVE_COMPS, exact: true, goals: true },
   { t: "ريال مدريد", comps: null, goals: true },
   { t: "برشلونة", comps: null, goals: true },
   { t: "مانشستر يونايتد", comps: null, goals: true },

@@ -38,6 +38,13 @@ NT_SCOPE = ("Africa Cup of Nations Qualification",)
 # next match, cards, notifications, reels) are the first team only.
 SUDAN_SCOPE = ("CAF Champions League",)
 
+# The two Saudi clubs (user, 2026-12-28: «ضفلى الهلال السعودى والنصر السعودى
+# للفرق المميزة»). The feed names them with the bare «الهلال» / «النصر»
+# (competitors 5457 and 7549); the scope is what keeps the names theirs: the
+# Libyan league has a «الهلال» and an «النصر» of its own, the Sudanese club is
+# «الهلال السوداني» in the CAF Champions League.
+KSA_SCOPE = ("Saudi Pro League", "Saudi King Cup", "AFC Champions League Elite")
+
 TICKER_TEAMS = [
     ("Real Madrid", None), ("FC Barcelona", None), ("Manchester United", None),
     ("Manchester City", None), ("Arsenal FC", None), ("Liverpool FC", None),
@@ -48,6 +55,8 @@ TICKER_TEAMS = [
     ("مصر", NT_SCOPE),
     ("طرابزون سبور", "Turkish Super Lig"),
     ("الهلال السوداني", SUDAN_SCOPE),
+    ("الهلال", KSA_SCOPE),
+    ("النصر", KSA_SCOPE),
 ]
 
 # Evergreen club pages (/team/<slug>) — one per curated club, targeting
@@ -122,6 +131,17 @@ TEAM_PAGES = [
      # another curated side (article 1146: Salah + «منتخب مصر» got the
      # «طرابزون سبور» crumb and keywords - SEO review 2026-11-12)
      "proxy_tokens": ["محمد صلاح"]},
+    # the two Saudi clubs, curated since 2026-12-28. Their pages existed as
+    # league pages (2026-12-01) under these same slugs - SLUGS ARE NEVER
+    # RENAMED. news: the full name only - a bare «الهلال» is also the Sudanese
+    # and the Libyan club, a bare «النصر» is an everyday word («يحقق النصر»)
+    {"slug": "al-hilal-saudi", "name": "الهلال السعودي", "league": "Saudi Pro League",
+     "match_tokens": [("الهلال", KSA_SCOPE)],
+     "news_tokens": ["الهلال السعودي", "نادي الهلال", "فريق الهلال"],
+     "news_excl": ["الهلال السوداني", "هلال أم درمان", "الهلال الأمدرماني", "هلال السودان"]},
+    {"slug": "al-nassr", "name": "النصر السعودي", "league": "Saudi Pro League",
+     "match_tokens": [("النصر", KSA_SCOPE)],
+     "news_tokens": ["النصر السعودي", "نادي النصر", "فريق النصر"]},
     # ---- PAGE-ONLY entries (user, 2026-11-19: «أيوه، الأربعة»). Search shows
     # the site near position 10 for the Turkish league in Syria, Iraq and
     # Turkey, with one Turkish club page (Trabzonspor); Sudan is where the
@@ -182,7 +202,7 @@ TEAM_PAGES = [
 # SLUGS ARE NEVER RENAMED.
 _EGY_LEAGUE = ("Egyptian Premier League", "Egypt Cup", "Egyptian League Cup",
                "CAF Champions League", "CAF Confederation Cup")
-_KSA_LEAGUE = ("Saudi Pro League",)
+_KSA_LEAGUE = KSA_SCOPE        # + the King's Cup and the AFC Champions League (2026-12-28)
 
 
 def _lp(slug, feed, league, scope, news, name=None):
@@ -209,9 +229,7 @@ LEAGUE_PAGES = [_lp(s, f, "Egyptian Premier League", _EGY_LEAGUE, n) for s, f, n
     ("abu-qir-fertilizers", "ابو قير للاسمدة", ["أبو قير للأسمدة", "ابو قير للاسمدة"]),
     ("el-gouna", "الجونة", ["نادي الجونة", "فريق الجونة"]),
 )] + [_lp(s, f, "Saudi Pro League", _KSA_LEAGUE, n, name=nm) for s, f, nm, n in (
-    ("al-hilal-saudi", "الهلال", "الهلال السعودي", ["الهلال السعودي"]),
     ("al-qadsiah", "القادسية", "القادسية السعودي", ["القادسية السعودي", "نادي القادسية"]),
-    ("al-nassr", "النصر", "النصر السعودي", ["النصر السعودي"]),
     ("al-ittihad-saudi", "الاتحاد", "الاتحاد السعودي", ["الاتحاد السعودي", "اتحاد جدة"]),
     ("neom", "نيوم", None, ["نادي نيوم", "فريق نيوم"]),
     ("al-ahli-saudi", "الأهلي", "الأهلي السعودي", ["الأهلي السعودي", "أهلي جدة"]),

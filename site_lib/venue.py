@@ -68,7 +68,7 @@ LEAGUE_CC = {
     "Egyptian Premier League": {"EG"}, "Egypt Cup": {"EG"}, "Egyptian League Cup": {"EG"},
     "Egyptian Second Division": {"EG"}, "Premier League": {"GB"}, "Primera Division": {"ES"},
     "Serie A": {"IT"}, "Bundesliga": {"DE"}, "Ligue 1": {"FR", "MC"}, "Turkish Super Lig": {"TR"},
-    "Saudi Pro League": {"SA"}, "Moroccan Botola Pro": {"MA"}, "Algerian Ligue 1": {"DZ"},
+    "Saudi Pro League": {"SA"}, "Saudi King Cup": {"SA"}, "Moroccan Botola Pro": {"MA"}, "Algerian Ligue 1": {"DZ"},
     "Tunisian Ligue 1": {"TN"}, "Libyan Premier League": {"LY"}, "Iraq Stars League": {"IQ"},
     "Syrian Premier League": {"SY"},
 }

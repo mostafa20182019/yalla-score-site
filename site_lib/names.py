@@ -156,7 +156,9 @@ def ar_team(name):
 # Libyan sides already arrive distinct («الأهلي طرابلس» / «الأهلي بنغازي»).
 # Standings tables, tickers and club matchers keep the bare feed name - they
 # are scoped by competition already (clubs.EGY_SCOPE, names._tok_hit).
-_AHLI_BY_COMP = {"Saudi Pro League": "الأهلي السعودي"}
+_AHLI_BY_COMP = {"Saudi Pro League": "الأهلي السعودي",
+                 # 2026-12-28: the same club in its cup and in Asia
+                 "Saudi King Cup": "الأهلي السعودي", "AFC Champions League Elite": "الأهلي السعودي"}
 
 
 def ar_team_in(name, comp):
@@ -220,6 +222,7 @@ def comp_emoji(name):
     if "bundesliga" in n: return "🇩🇪"
     if "ligue 1" in n: return "🇫🇷"
     if "caf" in n or "أفريقيا" in n: return "🌍"   # before the generic "champions"
+    if "afc" in n or "آسيا" in n: return "🌏"      # 2026-12-28, before the generic "champions"
     if "europa" in n or "الأوروبي" in n: return "🇪🇺"   # the Europa League (2026-10-15)
     if "champions" in n: return "⭐"
     return "⚽"
