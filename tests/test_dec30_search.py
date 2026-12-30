@@ -94,5 +94,16 @@ ck("the Arabic name finds a club whose feed token is English", team_page_href("P
    and team_page_href("UEFA Champions League", "ريال مدريد") == "/team/real-madrid.html")
 ck("«الأهلي» is the club of the competition it plays in", team_page_href("Saudi Pro League", "الأهلي") == "/team/al-ahli-saudi.html"
    and team_page_href("Egyptian Premier League", "الأهلي") == "/team/al-ahly.html")
+# 2026-12-31, the owner's screenshot («حسّن شكل اللينكات»): the links under a
+# page are a row of chips, and a league's head-to-head pairs sit closed in one
+# box - never again a paragraph of twenty underlined links
+import glob as _g, re as _re2
+_st = open("dist/standings/egypt.html", encoding="utf-8").read()
+ck("links: the standings page ends in a row of chips", '<nav class="lk-row" aria-label="صفحات ذات صلة">' in _st)
+ck("links: the pairs sit in one closed box that says how many",
+   bool(_re2.search(r'<details class="lk-more">\s*<summary>تاريخ مواجهات أندية الدوري المصري \(\d+\)</summary>', _st)))
+ck("links: every pair still linked, by the two names alone", _st.count('href="/h2h/') >= 20 and "تاريخ مواجهات الأهلي والزمالك ←" not in _st)
+ck("links: no template joins a list of links with dots any more",
+   not any('<p class="more-link">{% for' in open(t, encoding="utf-8").read() for t in _g.glob("site_src/templates/*.html")))
 print("ALL OK" if not fails else f"{fails} FAILED")
 sys.exit(1 if fails else 0)

@@ -143,10 +143,10 @@
 {% endfor %}
 {{ faq }}
 {% if hub_links %}
-<p class="more-link">{% for x in hub_links %}{% if not loop.first %} · {% endif %}<a href="{{ x.href }}">{{ x.label }} ←</a>{% endfor %}</p>
+<nav class="lk-row" aria-label="صفحات ذات صلة">{% for x in hub_links %}<a href="{{ x.href }}">{{ x.label }} ←</a>{% endfor %}</nav>
 {% endif %}
 {% if h2h %}
-<p class="h2h-cta more-link">{% for x in h2h %}{% if not loop.first %} · {% endif %}<a href="{{ x.href }}">{{ x.label }} ←</a>{% endfor %}</p>
+<nav class="h2h-cta lk-row" aria-label="تاريخ المواجهات">{% for x in h2h %}<a href="{{ x.href }}">{{ x.label }} ←</a>{% endfor %}</nav>
 {% endif %}
 <nav class="club-chips" aria-label="صفحات الأندية">
   <span>أندية أخرى:</span>

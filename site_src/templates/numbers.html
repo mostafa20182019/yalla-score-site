@@ -63,5 +63,5 @@
 {% endif %}
 {{ extra }}
 {{ faq }}
-<p class="more-link">{% for link in links %}{% if not loop.first %} · {% endif %}{{ link }}{% endfor %}</p>
+<nav class="lk-row" aria-label="صفحات ذات صلة">{% for link in links %}{{ link }}{% endfor %}</nav>
 {{ page_foot }}

@@ -136,9 +136,9 @@ ck("12c still no next-round rows on top (user 2026-11-15)", "next_rows" not in _
 from site_lib.competitions import ARAB_LEAGUES, COMP_SLUG as _CS
 _ar = [p for p in pages if any(p.replace("\\", "/").endswith(f"/fixtures/{_CS[c]}.html") for c in ARAB_LEAGUES)]
 ck("12d an Arab league's fixtures page links the other Arab leagues",
-   bool(_ar) and all("مباريات الدوريات العربية:" in rd(p) for p in _ar), len(_ar))
+   bool(_ar) and all('<span class="lk-h">مباريات الدوريات العربية</span>' in rd(p) for p in _ar), len(_ar))
 _eg = [p for p in pages if p.replace("\\", "/").endswith("/fixtures/egypt.html")]
-ck("12e ... and only those", all("مباريات الدوريات العربية:" not in rd(p) for p in _eg))
+ck("12e ... and only those", all('<span class="lk-h">مباريات الدوريات العربية</span>' not in rd(p) for p in _eg))
 _home = open(f"{DIST}/index.html", encoding="utf-8").read()
 ck("12f the home rail is «أهم البطولات» only (user 2026-12-12)",
    "مواعيد الدوريات العربية" not in _home and "تاريخ المواجهات" not in _home

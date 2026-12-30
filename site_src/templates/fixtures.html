@@ -26,9 +26,9 @@
 {{ rounds_panel }}
 {{ faq }}
 {{ popup }}
-<p class="more-link">{% for link in links %}{% if not loop.first %} · {% endif %}{{ link }}{% endfor %}</p>
+<nav class="lk-row" aria-label="صفحات ذات صلة">{% for link in links %}{{ link }}{% endfor %}</nav>
 {% if arab_links %}
-<p class="more-link">مباريات الدوريات العربية: {% for link in arab_links %}{% if not loop.first %} · {% endif %}{{ link }}{% endfor %}</p>
+<nav class="lk-row" aria-label="مباريات الدوريات العربية"><span class="lk-h">مباريات الدوريات العربية</span>{% for link in arab_links %}{{ link }}{% endfor %}</nav>
 {% endif %}
 {{ crumbs_ld }}
 {{ page_foot }}

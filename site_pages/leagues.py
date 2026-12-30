@@ -149,7 +149,7 @@ def league_pages(_bycomp, _preds, as_by_comp, as_ok, forms, matches, sc_by_comp,
                 _more.append(f'<a href="/calc/{slug}.html">حاسبة ترتيب {esc(label)}: توقّع النتائج وشاهد الجدول ←</a>')
             if asst:      # its own page is written below whenever the chart exists
                 _more.append(f'<a href="/assists/{slug}.html">ترتيب صناع الأهداف في {esc(label)} ←</a>')
-            _more += [f'<a href="/h2h/{p["slug"]}.html">{esc(_H2H.link_label(p))} ←</a>'
+            _pairs = [{"href": f'/h2h/{p["slug"]}.html', "label": f'{p["a"]} و{p["b"]}'}
                       for p in _H2H.pairs_for_league(comp)]
             write(f"standings/{slug}.html", render(
                 "standings.html", page_head=page_head, crumbs_ld=crumbs_ld, label=label, alt=alt,
@@ -161,7 +161,7 @@ def league_pages(_bycomp, _preds, as_by_comp, as_ok, forms, matches, sc_by_comp,
                 next_rows=[Markup(r) for r in next_rows], next_title=next_title,
                 # «نظام البطولة» (item 60, 2026-12-03): hand-written rules, shown only
                 # once the owner has checked them - site_lib/rules.py
-                faq=Markup(_faq + _RL.rules_html(comp, label, len(st.get("table") or []))), more=[Markup(x) for x in _more],
+                faq=Markup(_faq + _RL.rules_html(comp, label, len(st.get("table") or []))), more=[Markup(x) for x in _more], pairs=_pairs,
                 popup=Markup(popup), page_foot=Markup(foot())))
             urls.append(st_url)
             n_lp += 1

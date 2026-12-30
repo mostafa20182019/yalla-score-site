@@ -698,6 +698,16 @@ a.how{color:var(--green-d);font-weight:700;white-space:nowrap}   /* the link to 
 .ms-w::before{content:"· "}
 .ms-l small{display:block}
 .more-link{font-weight:800;margin:8px 0}
+/* the links under a page (2026-12-31, the owner: «حسّن شكل اللينكات»): a row of
+   chips, not a paragraph of underlined text */
+.lk-row{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0;align-items:center}
+.lk-row a{display:inline-flex;align-items:center;padding:9px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-weight:700;font-size:.88rem;line-height:1.5;text-decoration:none}
+.lk-row a:hover,.lk-row a:focus-visible{border-color:var(--green-d);color:var(--green-d)}
+.lk-h{flex-basis:100%;font-weight:800;font-size:.9rem;color:var(--muted)}
+.lk-more{margin:16px 0;padding:2px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.lk-more summary{cursor:pointer;font-weight:800;padding:12px 0}
+.lk-more .lk-row{margin:2px 0 14px}
+.lk-more .lk-row a{background:var(--bg);font-size:.84rem;padding:7px 12px}
 /* archive pagination (/news/p2 ...), 2026-11-04 */
 .pager{display:flex;align-items:center;justify-content:center;gap:16px;margin:18px 0 8px;font-weight:800}
 .pg-a{color:var(--green-d);border:1px solid var(--line);border-radius:999px;padding:4px 14px}

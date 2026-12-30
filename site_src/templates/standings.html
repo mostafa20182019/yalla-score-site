@@ -26,7 +26,15 @@
 {% endif %}
 {{ faq }}
 {% if more %}
-<p class="more-link">{% for link in more %}{% if not loop.first %} · {% endif %}{{ link }}{% endfor %}</p>
+<nav class="lk-row" aria-label="صفحات ذات صلة">{% for link in more %}{{ link }}{% endfor %}</nav>
+{% endif %}
+{# the clubs' meetings (2026-12-31, the owner's screenshot: twenty-odd
+   underlined links in one paragraph): closed until asked for, a chip a pair #}
+{% if pairs %}
+<details class="lk-more">
+  <summary>تاريخ مواجهات أندية {{ label }} ({{ pairs|length }})</summary>
+  <nav class="lk-row" aria-label="تاريخ مواجهات الأندية">{% for x in pairs %}<a href="{{ x.href }}">{{ x.label }}</a>{% endfor %}</nav>
+</details>
 {% endif %}
 {{ popup }}
 {# «لعب / ف / ت / خ» → the team's matches (site_lib.tables.standings_table) #}

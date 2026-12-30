@@ -31,7 +31,7 @@
 {% endif %}
 {{ faq }}
 {% if more %}
-<p class="more-link">{% for link in more %}{% if not loop.first %} · {% endif %}{{ link }}{% endfor %}</p>
+<nav class="lk-row" aria-label="صفحات ذات صلة">{% for link in more %}{{ link }}{% endfor %}</nav>
 {% endif %}
 {{ games_js }}
 {{ page_foot }}
