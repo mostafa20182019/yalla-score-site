@@ -711,6 +711,7 @@ def next_meeting(pair, m_all, today, fx_by_comp=None):
     return min(up, key=lambda m: m.get("kickoff") or "") if up else None
 
 
+TITLE_FIT = 70          # the numbers title aims under it (2026-12-30; at 65, 128 titles lost their match count)
 TITLE_MAX = 80          # a longer title is cut by Google: the plain one is used instead
 SOON_DAYS = 7           # user 2026-12-25: «عنوان الموعد لما تكون فيه مباراة خلال 7 أيام»
 
@@ -745,7 +746,6 @@ def seo_title(a, b, n, wa, wb, is_full, soon=False, tv=False):
     full record (is_full); the feed's window is «آخر N مباراة». A title
     longer than TITLE_MAX falls back to the plain one."""
     games = f"{n} مباراة" if n > 10 else "مباراتين" if n == 2 else "مباراة واحدة" if n == 1 else f"{n} مباريات"
-    plain = f"تاريخ مواجهات {a} و{b}: كم مرة فاز كل فريق وآخر مباراة"
     if soon:
         t = (f"{a} و{b}: موعد المباراة" + (" والقناة" if tv else "")
              + (f" وتاريخ المواجهات ({games})" if is_full else f" ونتائج آخر {games}"))
@@ -757,10 +757,30 @@ def seo_title(a, b, n, wa, wb, is_full, soon=False, tv=False):
     elif not wb:
         tally = f"{wins_word(wa)} {_to(a)} ولا فوز {_to(b)}"
     else:
-        tally = f"{wins_word(wa)} {_to(a)} و{wb} {_to(b)}"
-    t = (f"تاريخ مواجهات {a} و{b}: {tally} في {games}" if is_full
-         else f"مواجهات {a} و{b} في آخر {games}: {tally}")
-    return t if len(t) <= TITLE_MAX else plain
+        # the short form (user, 2026-12-30: «مواجهات X وY: 42 فوزًا مقابل 14 في
+        # 81 مباراة»): the median title was 69 characters and 320 of 425 ran
+        # past 65, where Google cuts. The first number is the first club's -
+        # the order of the names says whose it is, so the names are not
+        # repeated. A side with NO win is still named (the branches above).
+        _b = "فوز واحد" if wb == 1 else "فوزين" if wb == 2 else str(wb)
+        tally = f"{wins_word(wa)} مقابل {_b}"
+    span = f"في {'' if is_full else 'آخر '}{games}"
+    head = f"مواجهات {a} و{b}: "
+    t = f"{head}{tally} {span}"
+    # a side with no win is named, so that title may run to TITLE_MAX; the
+    # rest fit TITLE_FIT. Too long (two long club names): the same title with
+    # less in it, never a longer one - the old fallback «تاريخ مواجهات … كم مرة
+    # فاز كل فريق وآخر مباراة» was 87 characters on the pages that needed it.
+    one_sided = bool(wa) != bool(wb)
+    if len(t) <= (TITLE_MAX if one_sided else TITLE_FIT):
+        return t
+    if one_sided:
+        w, k = (a, wa) if wa else (b, wb)
+        alts = [f"{head}{wins_word(k)} {_to(w)} {span}", f"{head}{wins_word(k)} {_to(w)}"]
+    else:
+        alts = [f"{head}{tally}"]
+    alts.append(f"{head}كل النتائج")
+    return next((x for x in alts if len(x) <= TITLE_FIT), alts[-1])
 
 
 def seo_desc(a, b, n, wa, wb, draws, last_txt, lead, next_line=""):

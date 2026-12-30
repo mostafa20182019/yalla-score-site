@@ -24,16 +24,25 @@ def check(cond, msg):
 
 
 Z, P = "الزمالك", "بيراميدز"
-check(H.seo_title(Z, P, 26, 12, 3, True) == "تاريخ مواجهات الزمالك وبيراميدز: 12 فوزًا للزمالك و3 لبيراميدز في 26 مباراة",
+check(H.seo_title(Z, P, 26, 12, 3, True) == "مواجهات الزمالك وبيراميدز: 12 فوزًا مقابل 3 في 26 مباراة",
       "a full record: «تاريخ مواجهات» + the real numbers")
-check(H.seo_title("ريال مدريد", "برشلونة", 13, 6, 7, False) == "مواجهات ريال مدريد وبرشلونة في آخر 13 مباراة: 6 انتصارات لريال مدريد و7 لبرشلونة",
+check(H.seo_title("ريال مدريد", "برشلونة", 13, 6, 7, False) == "مواجهات ريال مدريد وبرشلونة: 6 انتصارات مقابل 7 في آخر 13 مباراة",
       "the feed's window: «في آخر N مباراة», never «تاريخ»")
 check("ولا فوز لسيراميكا" in H.seo_title("الأهلي", "سيراميكا", 16, 12, 0, False), "a side with no win is said so")
 check(H.wins_word(1) == "فوز واحد" and H.wins_word(2) == "فوزان" and H.wins_word(5) == "5 انتصارات" and H.wins_word(11) == "11 فوزًا",
       "the count reads as Arabic")
 long_a, long_b = "نادي الاتحاد السكندري الرياضي", "نادي سيراميكا كليوباترا لكرة القدم"
-check(H.seo_title(long_a, long_b, 16, 5, 4, False) == f"تاريخ مواجهات {long_a} و{long_b}: كم مرة فاز كل فريق وآخر مباراة",
-      "a title past TITLE_MAX falls back to the plain one")
+check(H.seo_title(long_a, long_b, 16, 5, 4, False) == f"مواجهات {long_a} و{long_b}: كل النتائج",
+      "two long names: the same title with less in it, never a longer one")
+check(H.seo_title("الأهلي", "الزمالك", 81, 42, 14, True) == "مواجهات الأهلي والزمالك: 42 فوزًا مقابل 14 في 81 مباراة",
+      "the form the owner chose (2026-12-30)")
+check(H.seo_title("نوتنجهام فورست", "وولفرهامبتون واندررز", 24, 11, 10, False) == "مواجهات نوتنجهام فورست ووولفرهامبتون واندررز: 11 فوزًا مقابل 10",
+      "past TITLE_FIT the span is dropped first")
+check(H.seo_title("ميلان", "كومو", 5, 3, 1, False).endswith("3 انتصارات مقابل فوز واحد في آخر 5 مباريات")
+      and H.seo_title("ميلان", "كومو", 5, 3, 2, False).endswith("مقابل فوزين في آخر 5 مباريات"), "one win and two wins read as words")
+check(all(len(H.seo_title(x, y, n, wa, wb, f)) <= H.TITLE_FIT for x, y, n, wa, wb, f in (
+    ("الأهلي", "الزمالك", 81, 42, 14, True), ("ريال مدريد", "برشلونة", 13, 6, 7, False), ("الاتحاد المنستيري", "النجم الرياضي بالمتلوي", 12, 5, 3, False),
+    ("نوتنجهام فورست", "وولفرهامبتون", 24, 11, 10, False))), "a title with wins on both sides fits TITLE_FIT")
 check(H.seo_title(Z, P, 26, 12, 3, True, soon=True, tv=True) == "الزمالك وبيراميدز: موعد المباراة والقناة وتاريخ المواجهات (26 مباراة)",
       "a meeting within a week: the title opens with the match")
 check("والقناة" not in H.seo_title(Z, P, 26, 12, 3, True, soon=True, tv=False), "no channel known: the title does not promise one")
