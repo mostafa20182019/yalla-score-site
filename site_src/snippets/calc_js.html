@@ -123,6 +123,24 @@
         cloudOK=true;
         try{ localStorage.removeItem(ASK); }catch(e){}
         if(j.id) idPut(j.id);
+        /* a browser we know, emptied: its season's count comes back too
+           (asked before the picks are put back - that reloads the page) */
+        if(j.known&&!Object.keys(tot).length&&!j.totDone){
+          api('/picks/load',{id:j.id||id,slug:TSLUG},function(t){
+            var tp=(t&&t.ok&&t.picks)||{}, any=false;
+            Object.keys(tp).forEach(function(x){
+              var i=x.indexOf('-'), r=+x.slice(0,i), m=x.slice(i+1);
+              if(i>0&&r>0&&m&&!tot[m]){ tot[m]=[r,tp[x]==='h'?1:0]; any=true; }
+            });
+            if(any){ try{ localStorage.setItem(TKEY,JSON.stringify(tot)); localStorage.setItem(TKEY+':sent',''); }catch(e){} totDraw(); }
+            j.totDone=1; back(j);
+          });
+          return;
+        }
+        back(j);
+      });
+    });
+    function back(j){
         var got=0, k, p=j.picks||{}, q=j.past||{};
         /* what he tapped while we waited wins; the copy fills the rest */
         for(k in p) if('hda'.indexOf(p[k])>=0&&p[k].length===1&&!picks[k]&&!past[k]){
@@ -138,8 +156,48 @@
           localStorage.setItem(SENT,''); sessionStorage.setItem(BACK,'1');
         }catch(e){ return; }
         location.reload();             /* the page is drawn again from what is saved */
+    }
+  }
+  /* THE SEASON'S COUNT (2026-12-31, the owner: «عداد على مستوى البطولة يعد مع
+     كل جولة: الجولة الأولى 5 من 10، العاشرة 6 من 10، يبقى معايا 11 من 20»).
+     `past` forgets a pick two weeks after its match leaves the page, so the
+     count has its own record that is never pruned: {match: [round, 1|0]},
+     one per league AND season (a new season starts at nothing). It is
+     written when a pick meets its final score (drawRes), and copied to our
+     side through the same /picks/save - under the league's name + the
+     season, each entry as <round>-<match>: h (right) / a (wrong) - so an
+     emptied browser gets its count back with its picks. */
+  var SEASON=(root.getAttribute('data-season')||'').replace(/[^0-9]+/g,'-').replace(/^-+|-+$/g,''),
+      TKEY=KEY+':tot'+(SEASON?':'+SEASON:''), TSLUG=(SLUG+'--t'+SEASON).slice(0,40), tot={};
+  try{ tot=JSON.parse(localStorage.getItem(TKEY)||'{}')||{}; }catch(e){ tot={}; }
+  Object.keys(tot).forEach(function(k){ var v=tot[k]; if(!v||!(v[0]>0)||(v[1]!==0&&v[1]!==1)) delete tot[k]; });
+  function totSend(){
+    if(!cloudOK||shared||!SLUG||typeof fetch!=='function') return;
+    var enc={}, n=0; Object.keys(tot).forEach(function(k){ enc[tot[k][0]+'-'+k]=tot[k][1]?'h':'a'; n++; });
+    var s=JSON.stringify(enc), was='';
+    try{ was=localStorage.getItem(TKEY+':sent')||''; }catch(e){}
+    if(!n||s===was) return;
+    idGet(function(id){
+      api('/picks/save',{id:id,slug:TSLUG,picks:enc,past:{}},function(j){
+        if(!j||!j.ok) return;
+        if(j.id) idPut(j.id);
+        try{ localStorage.setItem(TKEY+':sent',s); }catch(e){}
       });
     });
+  }
+  function totSave(){ try{ localStorage.setItem(TKEY,JSON.stringify(tot)); }catch(e){} totSend(); }
+  function totDraw(){
+    var e=document.getElementById('calcTot'); if(!e) return;
+    var ks=Object.keys(tot), n=ks.length, hit=0, rs={};
+    ks.forEach(function(k){ hit+=tot[k][1]; rs[tot[k][0]]=1; });
+    var r=Object.keys(rs).length;
+    /* one round is what the box above already says: the count starts at two */
+    if(shared||r<2){ e.hidden=true; return; }
+    e.textContent='';
+    e.appendChild(document.createTextNode('رصيدك في '+(root.getAttribute('data-label')||'البطولة')+' هذا الموسم: '));
+    e.appendChild(el('b','',hit+' من '+n));
+    e.appendChild(document.createTextNode(' في '+(r===2?'جولتين':r<=10?r+' جولات':r+' جولة')+'.'));
+    e.hidden=false;
   }
   function save(){
     try{ localStorage.setItem(KEY,JSON.stringify(picks)); localStorage.setItem(KEY+':past',JSON.stringify(past)); }catch(e){}
@@ -345,8 +403,17 @@
   function drawRes(){
     var mine=Object.keys(past).filter(function(k){ return done[k]; }).map(function(k){
       var x=done[k], v=past[k][0], real=x[6]>x[7]?'h':x[6]<x[7]?'a':'d';
-      return {r:x[1], h:x[2], a:x[3], hc:x[4], ac:x[5], hs:String(x[6]), as:String(x[7]), v:v, ok:v===real};
+      return {k:k, r:x[1], h:x[2], a:x[3], hc:x[4], ac:x[5], hs:String(x[6]), as:String(x[7]), v:v, ok:v===real};
     });
+    /* each pick that met its final score goes into the season's count; a
+       score corrected later corrects its entry. A friend's shared picks
+       (#p=) are never counted as the reader's own. */
+    if(!shared){
+      var tch=false;
+      mine.forEach(function(d){ var o=tot[d.k], ok=d.ok?1:0; if(!o||o[0]!==d.r||o[1]!==ok){ tot[d.k]=[d.r,ok]; tch=true; } });
+      if(tch) totSave();
+    }
+    totDraw();
     if(!resBox) return;
     if(!mine.length){
       /* he came from the «انتهت الجولة» post (?f=round-result) and this

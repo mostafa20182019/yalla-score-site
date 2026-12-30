@@ -16,7 +16,7 @@
   <div id="calcAns" class="calc-ans" role="status"></div>
   <p id="calcHeroGo" class="calc-hgo" hidden><button type="button" id="calcGoT">الجدول كاملًا ↓</button><button type="button" id="calcGoM">بقية المباريات ↓</button></p>
 </section>
-<div id="calc" class="calc" data-slug="{{ slug }}" data-cid="{{ cid }}" data-label="{{ label }}" data-icon="{{ icon }}">
+<div id="calc" class="calc" data-slug="{{ slug }}" data-season="{{ season }}" data-cid="{{ cid }}" data-label="{{ label }}" data-icon="{{ icon }}">
   {# «نتيجة توقعاتك» (2026-11-25): the reader's picks on the matches that have
      since ended - shown only to a reader who made some. The script fills it. #}
   <section id="calcRes" class="minfo calc-res" hidden>
@@ -24,6 +24,9 @@
     <p id="calcResN" class="calc-res-n"></p>
     <div id="calcResL" class="calc-res-l"></div>
   </section>
+  {# the season's count (2026-12-31, the owner: «في الجولة الأولى جبت 5 من
+     عشرة والعاشرة 6 من عشرة يبقى معايا 11 من عشرين»). The script fills it. #}
+  <p id="calcTot" class="calc-tot" hidden></p>
   <section class="minfo">
     <p class="hintline calc-how">اختر الفائز أو التعادل في كل مباراة، ثم خذ صورة لتوقعاتك أو للجدول بعدها.</p>
     <div class="calc-nav">
