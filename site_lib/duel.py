@@ -21,14 +21,16 @@ from site_lib.competitions import COMP_ORDER
 from site_lib.crests import local_crest
 from site_lib.names import _is_ticker_team, ar_team, comp_label
 
-TOP = 8             # matches the page offers for a day
+TOP = 12            # matches the page offers for a day (8 until 2026-12-30, the owner: «خلّي الحد الأقصى 12»; the link's own cap is MAXP=12)
 # The competitions a challenge is made of (the owner, 2026-12-30: «عايز يكون
 # فيه مباريات اليوم لبطولات انا هحددها فقط» - his eleven, his list). A match
 # of any other competition stays in the day's file, so a link made before
 # this still finds its matches, but is never offered.
 DUEL_COMPS = ("Premier League", "Primera Division", "Bundesliga", "Serie A", "Ligue 1",
               "Egyptian Premier League", "Saudi Pro League", "Turkish Super Lig",
-              "UEFA Champions League", "CAF Champions League", "CAF Confederation Cup")
+              "UEFA Champions League", "CAF Champions League", "CAF Confederation Cup",
+              # + three more, the same day: «ضيف كأس مصر وكأس ملك السعودية ودورى ابطال اسيا»
+              "Egypt Cup", "Saudi King Cup", "AFC Champions League Elite")
 BACK = 5            # days behind today that keep their file (the data's own window)
 AHEAD = 1           # tomorrow's file: the page falls to it when today has nothing left to call
 MIN_OPEN = 2        # a challenge needs at least this many matches still to start
