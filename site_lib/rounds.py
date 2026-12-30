@@ -49,6 +49,64 @@ def numbered(fx):
     return sorted(out, key=lambda x: x[0])
 
 
+def with_archive(fx, rows):
+    """`fx` with the rounds the feed no longer lists, rebuilt from the
+    season's results (2026-12-30).
+
+    WHY: the 365 feed hands a league a WINDOW of rounds (the Egyptian league
+    on 30 December: 11 to 19), so /fixtures/egypt/round-1 to round-10 answered
+    404 - pages that had been built, indexed and linked while their round was
+    inside the window. A played round is content for good (indexable()), so
+    it is rebuilt from the results archive, which keeps every result.
+
+    `rows` = the competition's finished matches of the season
+    (analysis.season_matches: one row a fixture, each with its round). A round
+    is taken only when it is COMPLETE - as many matches as the feed's own
+    rounds hold - so a half-archived round never gets a page that says «انتهت
+    الجولة» over five of its nine matches. A complete round of the feed is
+    never touched, and `fx` itself is not changed: the fixtures page and the
+    calculator keep reading it."""
+    if not fx or not rows:
+        return fx
+    have = {r.get("round") for r in fx.get("rounds") or []}
+    sizes = [len(ms) for _, ms in numbered(fx)]
+    if not sizes:
+        return fx
+    full = max(set(sizes), key=sizes.count)
+    by = {}
+    for m in rows:
+        n = m.get("round")
+        if isinstance(n, int) and not isinstance(n, bool) and n not in have and _st(m) == "FINISHED" \
+                and m.get("home_score") is not None:
+            by.setdefault(n, []).append(m)
+    extra = [{"round": n, "matches": ms} for n, ms in sorted(by.items()) if len(ms) == full]
+    # a round the feed holds only PART of (the Saudi round 9 on 30 December:
+    # the three matches replayed in December, without the six played in
+    # November) is completed the same way - and only when that makes it whole
+    part = {}
+    for m in rows:
+        n = m.get("round")
+        if isinstance(n, int) and not isinstance(n, bool) and n in have and _st(m) == "FINISHED" \
+                and m.get("home_score") is not None:
+            part.setdefault(n, []).append(m)
+    rounds, mended = [], False
+    for r in fx.get("rounds") or []:
+        ms = r.get("matches") or []
+        n = r.get("round")
+        if isinstance(n, int) and not r.get("label") and 0 < len(ms) < full and n in part:
+            got = {(m.get("home"), m.get("away")) for m in ms} | {str(m.get("match_id")) for m in ms}
+            more = [m for m in part[n] if (m.get("home"), m.get("away")) not in got and str(m.get("match_id")) not in got]
+            if len(ms) + len(more) == full:
+                r, mended = dict(r, matches=list(ms) + more), True
+        rounds.append(r)
+    return dict(fx, rounds=rounds + extra) if (extra or mended) else fx
+
+
+def last_day(ms):
+    """The day of the round's last match, 'YYYY-MM-DD' ('' when no row has a date)."""
+    return max((str(m.get("kickoff") or "")[:10] for m in ms), default="")
+
+
 def _st(m):
     return (m.get("status") or "").upper()
 

@@ -59,6 +59,7 @@ def day_pages(matches, ge_idx, st_by_comp, fx_by_comp, urls, today=None):
                                             "mainEntity": [{"@type": "Question", "name": q,
                                                             "acceptedAnswer": {"@type": "Answer", "text": a}}
                                                            for q, a in qa]}) if qa else ""),
+                      week=[(f"/day/{x}.html", " ".join(fmt_day(x).split()[:3])) for x in DP.week_strip(order, i)],
                       h1=h1, d=d, nav=nav, past=day < today, summary=f"{DP.n_matches(n)} في {DP.n_comps(len(labels))}",
                       page_foot=Markup(foot()))
         if DP.indexed(day, today, n):

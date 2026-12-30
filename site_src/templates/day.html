@@ -15,6 +15,13 @@
   <a class="dp-home" href="/">مباريات اليوم</a>
   {% endif %}
 </nav>
+{% if week %}
+<nav class="dp-week" aria-label="أيام قريبة">
+  {% for href, label in week %}
+  <a href="{{ href }}">{{ label }}</a>
+  {% endfor %}
+</nav>
+{% endif %}
 <div class="dp-day">
   {% include "_day.html" %}
 </div>

@@ -30,7 +30,7 @@ import site_lib.tables as T                                  # noqa: E402
 sc = [{"name": "محمد صلاح", "team": "طرابزون سبور", "goals": 9}, {"name": "أ\"ب", "team": "x", "goals": 2}]
 g = T.scorers_list(sc, "أهداف", "Turkish Super Lig")
 ck("1 a goals chart names its live id, its kind and the build moment",
-   re.search(r'<div class="sc-list sc-nom" data-cid="78" data-k="g" data-at="\d{13}">', g) is not None, g[:120])
+   re.search(r'<table class="sc-list sc-nom" data-cid="78" data-k="g" data-at="\d{13}">', g) is not None, g[:120])
 ck("2 an assists chart is kind «a»", 'data-k="a"' in T.scorers_list(sc, "صناعة", "Turkish Super Lig"))
 ck("3 each row names its player and club, escaped",
    'data-n="محمد صلاح" data-t="طرابزون سبور"' in g and 'data-n="أ&quot;ب"' in g)

@@ -17,7 +17,7 @@
        20). Wider screens, og:image and the RSS keep the 1600px file. #}
     <picture>
     {% if img_sm %}<source media="(max-width:640px)" srcset="{{ img_sm }}">{% endif %}
-    <img class="a-img" src="{{ img }}" alt="{{ img_alt }}"{% if img_w %} width="{{ img_w }}" height="{{ img_h }}"{% endif %} loading="eager" fetchpriority="high">
+    <img class="a-img" src="{{ img }}" alt="{{ img_alt }}"{% if img_w %} width="{{ img_w }}" height="{{ img_h }}" style="--ar:{{ img_w }}/{{ img_h }}"{% endif %} loading="eager" fetchpriority="high">
     </picture>
     {% if credit %}
     <figcaption class="a-credit">{{ credit }}</figcaption>

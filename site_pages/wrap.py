@@ -14,7 +14,7 @@ from site_lib.cards import club_crest
 from site_lib.clubs import TEAM_PAGES
 from site_lib.config import DIST, SITE_BASE, SITE_NAME
 from site_lib.render import Markup, render
-from site_lib.shell import foot, head, write
+from site_lib.shell import _LASTMOD, foot, head, write
 from site_lib.text import esc
 from site_lib.urls import breadcrumb_ld
 from urllib.parse import quote as _quote
@@ -64,6 +64,8 @@ def wrap_pages(standings, matches, fixtures, urls):
             share_url=Markup(SITE_BASE + url),
             page_foot=Markup(foot())))
         urls.append(url)
+        if len(str(w.get("last") or "")) >= 10:
+            _LASTMOD[url] = str(w["last"])[:10]      # the club's last match of the year
         tiles.append({"name": name, "href": Markup(url), "crest": Markup(esc(crest)) if crest else "",
                       "line": f"{t['w']} فوز · {t['d']} تعادل · {t['l']} خسارة", "p": t["p"], "gf": t["gf"]})
     if not tiles:

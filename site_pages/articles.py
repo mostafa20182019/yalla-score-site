@@ -74,7 +74,13 @@ def article_pages(articles, articles_all, matches, urls):
         if is_match_piece(a):
             _match_arts.setdefault(str(a["match_id"]), []).append(a)
             _moved.append((f"/a/{a['article_id']}", article_href(a)))
-            write(f"a/{a['article_id']}.html", article_moved_stub(a))
+            # article 404's stub would be dist/a/404.html - the file Workers
+            # serves for EVERY unknown /a/ address (not_found_handling =
+            # "404-page" takes the nearest 404.html), so /a/99999 answered 404
+            # with a body that sent the reader to that article's match
+            # (2026-12-30). _redirects alone answers /a/404.
+            if str(a["article_id"]) != "404":
+                write(f"a/{a['article_id']}.html", article_moved_stub(a))
             continue
         url = article_url(a)
         img = a.get("image_url")

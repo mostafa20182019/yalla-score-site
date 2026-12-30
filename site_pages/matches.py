@@ -14,7 +14,7 @@ from site_lib import prefacts as _PF
 from site_lib import vote as _VT
 from site_lib.config import DIST, REF_TODAY, SITE_BASE, SITE_NAME, load
 from site_lib.crests import comp_icon, local_crest
-from site_lib.dates import fmt_day
+from site_lib.dates import fmt_day, mecca_time
 from site_lib.daylist import comp_hrefs, day_sections, inline_days, write_day_fragments
 from site_lib.league_desc import matches_desc
 from site_lib.matchdata import absence_block, match_details_for, match_goals, prematch_for, scorers_line
@@ -175,6 +175,10 @@ def matches_page(_plog, _preds, articles, fixtures, forms, fx_by_comp, ge_idx, l
 OG_DAYS_BACK, OG_DAYS_AHEAD = 7, 7
 
 
+# the competitions whose readers keep the Mecca clock: its time leads the snippet
+MECCA_FIRST = ("Saudi Pro League", "Saudi King Cup", "AFC Champions League Elite")
+
+
 def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _tstats, articles,
                 fixtures, forms, ge_idx, matches, md_idx, st_by_comp, urls, mstats=None,
                 charts=None):
@@ -222,6 +226,8 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
     for m in matches:
         if m.get("match_id"):
             m_all[m["match_id"]] = m      # day-window copy is always fresher
+    # the days that get a /day page (site_pages/days.py reads the same feed)
+    _day_pages = {str(x.get("kickoff") or "")[:10] for x in matches or [] if x.get("kickoff")}
     # ±7 days, not ±30: see the sitemap note at the match-page append below
     sm_cut = (datetime.date.today() - datetime.timedelta(days=7)).isoformat()
     # the rounds that have a page of their own (site_lib/rounds.py): a match
@@ -282,6 +288,15 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
         hs, as_ = m.get("home_score"), m.get("away_score")
         when = day_txt + (f" الساعة {m['koff_time']} بتوقيت القاهرة"
                           if m.get("koff_time") else "")
+        # a Saudi or Asian match: the snippet opens with the Mecca clock, Cairo
+        # second (2026-12-30 - Saudi Arabia is the second country by
+        # impressions with the lowest click rate, and all 21 such upcoming
+        # pages gave Cairo time only)
+        _sa_t = mecca_time(m.get("kickoff"), m.get("koff_time")) if m.get("competition") in MECCA_FIRST else ""
+        if _sa_t and _sa_t != m.get("koff_time"):
+            when = day_txt + f" الساعة {_sa_t} بتوقيت مكة المكرمة ({m['koff_time']} بتوقيت القاهرة)"
+        elif _sa_t:
+            when = day_txt + f" الساعة {_sa_t} بتوقيت مكة المكرمة والقاهرة"
         # a cup tie decided on penalties (2026-11-10): the title and the
         # description name the shoot-out - «0-0» alone reads as a draw
         _hp, _ap = m.get("home_pens"), m.get("away_pens")
@@ -296,10 +311,16 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
         # and minutes the page holds, instead of «مسجلو الأهداف ... هنا.»
         _who = scorers_line(match_goals(ge_idx, m)) if st == "FINISHED" else ""
         if st == "FINISHED" and hs is not None and _hl:
-            title = f"أهداف وملخص مباراة {h_ar} و{a_ar} {hs}-{as_}{_pens} — {comp} | {SITE_NAME}"
+            # a goalless match has a summary, not goals (2026-12-30: «أهداف
+            # وملخص مباراة إيفرتون ومانشستر سيتي 0-0», and a description that
+            # promised its scorers)
+            _gl = not (int(hs or 0) + int(as_ or 0))
+            _vid = "ملخص" if _gl else "أهداف وملخص"
+            title = f"{_vid} مباراة {h_ar} و{a_ar} {hs}-{as_}{_pens} — {comp} | {SITE_NAME}"
             _chn = f" من {_hl[1]}" if _hl[1] else ""
-            desc = (f"شاهد أهداف وملخص مباراة {h_ar} و{a_ar} {hs}-{as_} بالفيديو{_chn}. "
-                    + (_who if _who else f"انتهت المباراة في {comp} يوم {day_txt}. مسجلو الأهداف وترتيب البطولة هنا."))
+            desc = (f"شاهد {_vid} مباراة {h_ar} و{a_ar} {hs}-{as_} بالفيديو{_chn}. "
+                    + (_who if _who else f"انتهت المباراة في {comp} يوم {day_txt}"
+                       + (" بلا أهداف. ترتيب البطولة هنا." if _gl else ". مسجلو الأهداف وترتيب البطولة هنا.")))
         elif st == "FINISHED" and hs is not None:
             title = f"نتيجة مباراة {h_ar} و{a_ar} {hs}-{as_}{_pens} — {comp} | {SITE_NAME}"
             desc = (f"انتهت مباراة {h_ar} و{a_ar} بنتيجة {hs}-{as_}{_pen_win} يوم {day_txt} في {comp}. "
@@ -312,7 +333,11 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
             title = f"تأجيل مباراة {h_ar} و{a_ar} — {comp} | {SITE_NAME}"
             desc = f"تأجلت مباراة {h_ar} و{a_ar} في {comp} التي كانت مقررة يوم {day_txt}."
         else:
-            title = (f"موعد مباراة {h_ar} و{a_ar} والقنوات الناقلة — "
+            # «اليوم» on the match's own day (2026-12-30): the day's searches
+            # say it - «القناة الناقلة لمباراة المنصورة اليوم» - and the page is
+            # rebuilt every 15 minutes, so the word is never a day old
+            _tod = " اليوم" if m["kickoff"][:10] == REF_TODAY else ""
+            title = (f"موعد مباراة {h_ar} و{a_ar}{_tod} والقنوات الناقلة — "
                      f"{comp} | {SITE_NAME}")
             # the channel in the snippet (SEO review 2026-11-13: 0 of 220
             # upcoming pages named it there, though the page shows it)
@@ -524,7 +549,10 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
             info.append(("الجولة", str(m["round"])))
         elif m.get("stage"):
             info.append(("الدور", m["stage"]))     # كأس مصر (2026-11-03)
-        info.append(("التاريخ", day_txt))
+        # the date opens its day's page when the day has one (2026-12-30: a
+        # /day page was linked from its two neighbours only)
+        info.append(("التاريخ", Markup(f'<a href="/day/{m["kickoff"][:10]}.html">{esc(day_txt)}</a>')
+                     if m["kickoff"][:10] in _day_pages else day_txt))
         if m.get("koff_time"):
             info.append(("موعد الانطلاق", f"{m['koff_time']} بتوقيت القاهرة"))
         if m.get("channel"):
@@ -554,7 +582,7 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
         for k, v in info:
             # the live layer overwrites the state text while the match can still
             # move (UPCOMING -> LIVE -> FINISHED); a finished page stays static
-            info_rows.append((k, str(v), k == "الحالة" and st in ("UPCOMING", "LIVE")))
+            info_rows.append((k, v if isinstance(v, Markup) else str(v), k == "الحالة" and st in ("UPCOMING", "LIVE")))
         _clubs = [tp for tp in TEAM_PAGES if _team_match(tp, m)]
         stc = st_by_comp.get(m.get("competition"))
         table = table_heading = ""

@@ -67,9 +67,9 @@ ck("19 nothing judged: no «أفضل», «مفاجأة», «تاريخ» in any 
 src = io.open("site_pages/rounds.py", encoding="utf-8").read()
 ck("20 the page: rows freshened from the day's pool and linked, the table only for the latest round, far rounds noindex",
    "pool.get(m.get(\"match_id\"), m)" in src and "if table and latest and st != \"coming\":" in src
-   and "idx = RD.indexable(fx, n, ms)" in src and "html = noindex(html)" in src and "if n in win and idx:" in src)
+   and "idx = RD.indexable(fx, n, ms)" in src and "html = noindex(html)" in src and "if idx and (n in win or st == \"done\"):" in src)
 b = io.open("build_site.py", encoding="utf-8").read()
-ck("21 built once, after the match pages and before the sitemap", b.count("round_pages(fx_by_comp, st_by_comp, forms, m_all, urls, md_idx=md_idx)") == 1
+ck("21 built once, after the match pages and before the sitemap", b.count("round_pages(fx_by_comp, st_by_comp, forms, m_all, urls, md_idx=md_idx, bycomp=_bycomp)") == 1
    and b.index("m_all = match_pages(") < b.index("round_pages(fx_by_comp"))
 ck("22 the league's fixtures page links the window's rounds", "_RD.round_url(comp, _n)" in io.open("site_pages/leagues.py", encoding="utf-8").read())
 msrc = io.open("site_pages/matches.py", encoding="utf-8").read()
@@ -118,5 +118,31 @@ SY2 = dict(SY, current=8)
 ck("30 a `current` that has been played stays", open_round(SY2) == 8, open_round(SY2))
 ck("31 the usual case is unchanged", open_round(FX) == 9, open_round(FX))
 ck("32 the navigator opens on that round", 'data-current="9"' in __import__("site_lib.tables", fromlist=["x"]).league_rounds_panel("Syrian Premier League", SY))
+
+# ---- 2026-12-30: the feed lists a WINDOW of rounds; the played rounds before it answered 404
+def fin(i, rnd, day, h, a):
+    return dict(m(i, rnd, day, "FINISHED", 1, 0, h, a), match_id=str(i))
+WFX = {"current": 9, "rounds": [{"round": 8, "matches": R8}, {"round": 9, "matches": R9}, {"round": 10, "matches": R10}]}
+ARCH = [fin(71, 7, "2026-10-19", "الأهلي", "سموحة"), fin(72, 7, "2026-10-21", "الزمالك", "بيراميدز"),
+        fin(61, 6, "2026-10-11", "الأهلي", "المصري"),                     # half a round: no page
+        fin(81, 8, "2026-10-28", "الأهلي", "الزمالك"),                    # the feed has round 8: untouched
+        dict(fin(51, 5, "2026-09-14", "الأهلي", "إنبي"), round=None), dict(fin(52, 5, "2026-09-15", "زد", "إنبي"), round=None)]
+W = RD.with_archive(WFX, ARCH)
+ck("33 a played round the feed no longer lists is rebuilt from the season's results - only when complete",
+   [n for n, _ in RD.numbered(W)] == [7, 8, 9, 10] and len(dict(RD.numbered(W))[7]) == 2, str([n for n, _ in RD.numbered(W)]))
+ck("34 the feed's own rounds are never touched, and the feed's dict is not changed",
+   dict(RD.numbered(W))[8] == R8 and len(WFX["rounds"]) == 3)
+ck("35 nothing to add: the same object back; no feed or no results: as given",
+   RD.with_archive(FX, [fin(81, 8, "2026-10-28", "الأهلي", "الزمالك")]) is FX and RD.with_archive(None, ARCH) is None and RD.with_archive(WFX, None) is WFX)
+ck("36 the rebuilt round reads as finished, is indexable and never takes the window",
+   RD.state(dict(RD.numbered(W))[7]) == "done" and RD.indexable(W, 7, dict(RD.numbered(W))[7]) and RD.window(W) == RD.window(WFX)
+   and RD.last_day(dict(RD.numbered(W))[7]) == "2026-10-21")
+ck("37 the page builder reads the widened list and the build hands it the season's results",
+   "fx = RD.with_archive((fx_by_comp or {}).get(comp), (bycomp or {}).get(comp))" in src and "RD.last_day(ms) or REF_TODAY" in src)
+PFX = {"current": 9, "rounds": [{"round": 7, "matches": [m(73, 7, "2026-12-21", "FINISHED", 2, 2, "زد", "إنبي")]}, {"round": 8, "matches": R8}, {"round": 9, "matches": R9}]}
+P = RD.with_archive(PFX, ARCH[:1])
+ck("38 a round the feed holds part of is completed from the results - only when that makes it whole",
+   len(dict(RD.numbered(P))[7]) == 2 and len(PFX["rounds"][0]["matches"]) == 1
+   and RD.with_archive(PFX, [fin(73, 7, "2026-12-21", "زد", "إنبي")]) is PFX)
 print("ALL OK" if not fails else f"{fails} FAILED")
 sys.exit(1 if fails else 0)

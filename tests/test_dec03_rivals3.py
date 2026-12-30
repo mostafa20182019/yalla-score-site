@@ -64,10 +64,17 @@ ck("a feed day is shown as the feed has it", [m["match_id"] for m in p["2026-12-
 ck("an old day comes from the archive, finished matches only", [m["match_id"] for m in p["2026-11-20"]] == [10])
 ck("a day to come is the feed's", [m["match_id"] for m in p["2026-12-04"]] == [3])
 h1, _t, desc = DP.texts("2026-12-02", "الأربعاء 2 ديسمبر 2026", "2026-12-03", 23, ["الدوري المصري", "الدوري السعودي"])
-ck("a past day: «نتائج مباريات»", h1 == "نتائج مباريات الأربعاء 2 ديسمبر 2026" and "23 مباراة في بطولتين" in desc)
+ck("a past day: «نتائج مباريات»", h1 == "نتائج مباريات أمس الأربعاء 2 ديسمبر 2026" and "23 مباراة في بطولتين" in desc)
 ck("a day to come: «مواعيد مباريات» and Cairo time",
-   DP.texts("2026-12-04", "الجمعة", "2026-12-03", 2, ["x"])[0] == "مواعيد مباريات الجمعة"
-   and "بتوقيت القاهرة" in DP.texts("2026-12-04", "الجمعة", "2026-12-03", 2, ["x"])[2])
+   DP.texts("2026-12-05", "السبت", "2026-12-03", 2, ["x"])[0] == "مواعيد مباريات السبت"
+   and "بتوقيت القاهرة" in DP.texts("2026-12-05", "السبت", "2026-12-03", 2, ["x"])[2])
+# 2026-12-30: the day before and the day after are searched by those words
+ck("tomorrow: «مباريات الغد»; yesterday: «نتائج مباريات أمس»",
+   DP.texts("2026-12-04", "الجمعة", "2026-12-03", 2, ["x"])[0] == "مباريات الغد الجمعة"
+   and DP.texts("2026-12-02", "الأربعاء", "2026-12-03", 2, ["x"])[0] == "نتائج مباريات أمس الأربعاء"
+   and DP.texts("2026-12-01", "الثلاثاء", "2026-12-03", 2, ["x"])[0] == "نتائج مباريات الثلاثاء")
+ck("the days around a day that have a page: three each side, never the day itself",
+   DP.week_strip(list("abcdefghi"), 4) == list("bcd") + list("fgh") and DP.week_strip(list("abc"), 0) == ["b", "c"])
 ck("counts in Arabic", [DP.n_matches(n) for n in (1, 2, 3, 11)] == ["مباراة واحدة", "مباراتان", "3 مباريات", "11 مباراة"])
 # 2026-12-21: the thinnest pages the sitemap named were days of 3-5 matches and days two weeks ahead
 ck("a day's page is indexed with MIN_INDEX matches, and no further ahead than AHEAD_INDEX_D days",
@@ -126,7 +133,7 @@ else:
     in_sm = [d for d in days if f"/day/{d}<" in sm]
     ck(f"{len(in_sm)} of them in the sitemap", len(in_sm) > 15)
     past, nxt = [d for d in days if d < today], [d for d in days if d > today]
-    for d, word in ((past[-1], "نتائج مباريات"), (nxt[0], "مواعيد مباريات")) if past and nxt else ():
+    for d, word in ((past[-1], "نتائج مباريات"), (nxt[0], "مباريات الغد" if DP._rel_day(nxt[0], today) == 1 else "مواعيد مباريات")) if past and nxt else ():
         h = rd(dist, "day", d + ".html")
         ck(f"/day/{d}: «{word}», its own canonical, rows that link match pages",
            f"<h1 class=\"page-h\">{word}" in h and f'rel="canonical" href="https://elgoon.com/day/{d}"' in h

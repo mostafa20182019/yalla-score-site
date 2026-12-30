@@ -16,7 +16,7 @@ from urllib.parse import quote as _quote
 
 from site_lib.names import _team_news, ar_team, ar_team_in, comp_label
 from site_lib.render import Markup, render
-from site_lib.shell import foot, head, thumb_url, write
+from site_lib.shell import _LASTMOD, foot, head, thumb_url, write
 from site_lib.stats import _cnt
 from site_lib.tables import match_row
 from site_lib.text import esc, jsonld
@@ -249,6 +249,10 @@ def h2h_pages(articles, m_all, urls, fx_by_comp=None):
             has_table=bool(lslug) and os.path.exists(os.path.join(DIST, "standings", f"{lslug}.html")),
             page_foot=Markup(foot())))
         urls.append(url)
+        # <lastmod> (2026-12-30: none of the 425 pages carried one, and 136 sat
+        # in «Discovered - not indexed»): the day the page last changed - its
+        # newest meeting, or today while the title opens with the coming match
+        _LASTMOD[url] = REF_TODAY if _soon else (str(last.get("date") or "")[:10] or REF_TODAY)
         written += 1
     print(f"  + head-to-head pages: {written}")
     return written

@@ -408,7 +408,7 @@ def match_article_block(a, comp, page_title=None, status=None):
         # picture's box before it loads, so the text under it does not jump
         from site_lib.shell import _og_dims
         _iw, _ih = _og_dims(img)
-        _wh = f' width="{_iw}" height="{_ih}"' if _iw and _ih else ""
+        _wh = f' width="{_iw}" height="{_ih}" style="--ar:{_iw}/{_ih}"' if _iw and _ih else ""
         out.append(f'<figure class="a-fig"><img class="a-img" src="{esc(img)}" '
                    f'alt="{esc(a["title"])}"{_wh} loading="lazy">')
         if a.get("image_credit"):

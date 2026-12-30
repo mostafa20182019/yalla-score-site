@@ -118,6 +118,29 @@ def all_pairs():
     return PAIRS + AUTO
 
 
+def has_page(pair, m_all):
+    """The test site_pages/h2h.py writes a page by: four meetings on record
+    (friendlies counted for the address, never in the tally)."""
+    fr = []
+    games = meetings(pair, page_history(pair), m_all, friendlies=fr)
+    return bool(games) and len(games) + len(fr) >= MIN_MEETINGS
+
+
+def drop_pageless(m_all):
+    """Take out of AUTO the feed pairs that will get no page, BEFORE any page
+    links one. Returns their slugs.
+
+    WHY (2026-12-30): set_auto_pairs counts the feed's played games, the page
+    counts meetings() - which leaves out another pair's game and a shoot-out
+    saved as a score. /h2h/hoffenheim-sv-07-elversberg passed the first and
+    failed the second: no page, and a link to it on the league's standings
+    and fixtures pages and on a match page (a 404 from our own links). The
+    hand-listed PAIRS are left alone."""
+    gone = [p["slug"] for p in AUTO if not has_page(p, m_all)]
+    AUTO[:] = [p for p in AUTO if p["slug"] not in gone]
+    return gone
+
+
 def _feed_games(entry):
     """A feed entry's games in the saved history's shape (home / away by name)."""
     ra, rb = entry.get("a") or "", entry.get("b") or ""

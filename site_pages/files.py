@@ -26,7 +26,13 @@ from site_lib.sitemap import SITEMAP_PARTS, sitemap_part  # noqa: E402
 
 def robots_sitemap_ads(articles, urls):
     # ---- robots + sitemap + ads.txt ----
-    write("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {SITE_BASE}/sitemap.xml\n"
+    # Disallow (2026-12-30): files that are not pages and were taking the
+    # crawl - the 12-22 coverage export held 41 .ics files and several JSON
+    # ones under «Crawled - not indexed». Only what no page needs to RENDER:
+    # the calendar files, the line-up and squad JSON a tap opens (/lu, /sq)
+    # and the counter endpoint (/e). /im, /pi and /matches/d|l stay open.
+    write("robots.txt", f"User-agent: *\nAllow: /\nDisallow: /*.ics$\nDisallow: /lu/\nDisallow: /sq/\nDisallow: /e/\n"
+                        f"Sitemap: {SITE_BASE}/sitemap.xml\n"
                         f"Sitemap: {SITE_BASE}/sitemap-news.xml\n"
                         f"Sitemap: {SITE_BASE}/sitemap-videos.xml\n")
     # VIDEO SITEMAP (2026-12-10, user): every match page that plays its
@@ -108,7 +114,7 @@ def robots_sitemap_ads(articles, urls):
     # last crawl (it ignores changefreq/priority but uses lastmod). Listing,
     # team, standings and scorers pages are rebuilt with fresh data every
     # run -> today; legal/static pages carry none.
-    _dyn = ("/", "/news.html", "/stats.html", "/analysis.html", "/insights.html")
+    _dyn = ("/", "/news.html", "/stats.html", "/analysis.html", "/insights.html", "/goals.html", "/leagues.html")
     # ONE FILE PER PAGE TYPE, sitemap.xml their index (2026-12-03, item 39 of
     # the rival-sites review): Search Console reports «indexed / not indexed»
     # per sitemap FILE, so one file of 2,000 mixed URLs could only say «some
@@ -132,7 +138,7 @@ def robots_sitemap_ads(articles, urls):
     parts = {k: [] for k, _ in SITEMAP_PARTS}
     for u in urls:
         lm = _LASTMOD.get(u)
-        if not lm and (u in _dyn or u.startswith(("/news/", "/team/", "/standings/", "/scorers/", "/analysis/"))):
+        if not lm and (u in _dyn or u.startswith(("/news/", "/team/", "/standings/", "/scorers/", "/assists/", "/analysis/"))):
             lm = REF_TODAY
         parts[sitemap_part(u)].append((u, lm))
     index = ['<?xml version="1.0" encoding="UTF-8"?>',

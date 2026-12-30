@@ -103,3 +103,14 @@ def _days_between(d1, d2):
         return (a - b_).days
     except Exception:
         return None
+
+
+def mecca_time(day, time):
+    """A kick-off the site keeps on the Cairo clock ('YYYY-MM-DD', 'HH:MM'),
+    on the Mecca clock: 'HH:MM', or '' when either part is missing or bad."""
+    try:
+        from zoneinfo import ZoneInfo
+        dt = datetime.datetime.fromisoformat(f"{str(day)[:10]}T{time}:00").replace(tzinfo=ZoneInfo("Africa/Cairo"))
+        return dt.astimezone(ZoneInfo("Asia/Riyadh")).strftime("%H:%M")
+    except Exception:
+        return ""

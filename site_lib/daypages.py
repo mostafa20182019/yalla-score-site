@@ -94,6 +94,23 @@ def faq(day_txt, n, labels, first, tv, is_today=False):
     return qa
 
 
+def _rel_day(day, today):
+    """-1 = yesterday, 1 = tomorrow, else None."""
+    from datetime import date
+    try:
+        d = (date.fromisoformat(day[:10]) - date.fromisoformat(today[:10])).days
+    except ValueError:
+        return None
+    return d if d in (-1, 1) else None
+
+
+def week_strip(order, i, span=3):
+    """The days around day `i` of `order` that have a page: up to `span` each
+    side, oldest first, without the day itself (2026-12-30: 112 day pages
+    were a previous/next chain, up to 112 clicks from the home page)."""
+    return order[max(0, i - span):i] + order[i + 1:i + 1 + span]
+
+
 def texts(day, day_txt, today, n, labels, tv=False):
     """(h1, title, description) of a day's page. `tv`: the page names channels,
     so the title may promise them."""
@@ -104,7 +121,11 @@ def texts(day, day_txt, today, n, labels, tv=False):
         return (h1, f"{h1}: المواعيد والقنوات الناقلة" if tv else f"{h1}: المواعيد والنتائج",
                 f"{n_matches(n)} في {n_comps(len(labels))} اليوم {day_txt}" + (f": {lead}" if lead else "")
                 + ". المواعيد بتوقيت القاهرة والنتائج بعد نهاية كل مباراة.")
-    h1 = f"{'نتائج' if past else 'مواعيد'} مباريات {day_txt}"
+    # the day before and the day after are searched by those words
+    # (2026-12-30): «نتائج مباريات أمس», «مباريات الغد»
+    rel = _rel_day(day, today)
+    h1 = (f"نتائج مباريات أمس {day_txt}" if rel == -1 else f"مباريات الغد {day_txt}" if rel == 1
+          else f"{'نتائج' if past else 'مواعيد'} مباريات {day_txt}")
     lead = "، ".join(labels[:4])
     desc = (f"{n_matches(n)} في {n_comps(len(labels))} يوم {day_txt}"
             + (f": {lead}" if lead else "")

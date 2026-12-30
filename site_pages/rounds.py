@@ -18,14 +18,16 @@ from site_lib.text import esc, jsonld
 from site_lib.urls import breadcrumb_ld, match_url
 
 
-def round_pages(fx_by_comp, st_by_comp, forms, m_all, urls, md_idx=None):
-    """One page per numbered round of every league in RD.ROUND_COMPS. In the
-    sitemap: the round on show, the one before and the one after. Returns how
-    many pages were written."""
+def round_pages(fx_by_comp, st_by_comp, forms, m_all, urls, md_idx=None, bycomp=None):
+    """One page per numbered round of every league in RD.ROUND_COMPS - the
+    feed's rounds plus the played rounds the feed no longer lists, rebuilt
+    from the season's results (`bycomp`, RD.with_archive). In the sitemap:
+    every played round (its last match day as lastmod) and, of the rounds to
+    come, the window's. Returns how many pages were written."""
     n_pages = 0
     pool = m_all or {}
     for comp in RD.ROUND_COMPS:
-        fx = (fx_by_comp or {}).get(comp)
+        fx = RD.with_archive((fx_by_comp or {}).get(comp), (bycomp or {}).get(comp))
         slug = COMP_SLUG.get(comp)
         rounds = RD.numbered(fx)
         if not slug or not rounds:
@@ -86,9 +88,12 @@ def round_pages(fx_by_comp, st_by_comp, forms, m_all, urls, md_idx=None):
             if not idx:
                 html = noindex(html)        # a round weeks away: built and linked, not advertised
             write(f"fixtures/{slug}/round-{n}.html", html)
-            if n in win and idx:            # never a noindexed page in the sitemap
+            # never a noindexed page in the sitemap. A finished round stays
+            # listed after it leaves the window (2026-12-30: 130 indexable
+            # round pages, 32 in the sitemap), dated by its last match
+            if idx and (n in win or st == "done"):
                 urls.append(url)
-                _LASTMOD[url] = REF_TODAY
+                _LASTMOD[url] = REF_TODAY if n in win else (RD.last_day(ms) or REF_TODAY)
                 in_sm.append(n)
             n_pages += 1
         print(f"  + round pages, {label}: {len(rounds)} ({len(in_sm)} in the sitemap: {in_sm})")

@@ -255,6 +255,12 @@ def build():
     # are settled HERE, before any page that links one is written
     from site_lib import h2h as _H2H_ALL
     print(f"  + head-to-head pairs from the feed: {_H2H_ALL.set_auto_pairs(fx_by_comp)}")
+    # ... and only the pairs that WILL get a page (the pool match_pages builds
+    # its own from: the archive, then the day window on top)
+    _h2h_pool = {m["match_id"]: m for m in (load("matches_archive.json") or []) + (matches or []) if m.get("match_id")}
+    _h2h_gone = _H2H_ALL.drop_pageless(_h2h_pool)
+    if _h2h_gone:
+        print(f"  + head-to-head pairs with no page, never linked: {_h2h_gone}")
     # the home page after the pairs are settled (2026-12-10; prove-same: order-neutral)
     home_page(articles, fixtures, ge_idx, matches, standings)
     _match_arts, _moved = article_pages(articles, articles_all, matches, urls)
@@ -291,7 +297,7 @@ def build():
     group_standings_pages(groups_by_comp, fx_by_comp, season, urls, m_all=m_all, bycomp=_bycomp)
     fixtures_pages(fx_by_comp, season, st_by_comp, urls, groups_by_comp,
                    m_all=m_all, bycomp=_bycomp)
-    round_pages(fx_by_comp, st_by_comp, forms, m_all, urls, md_idx=md_idx)   # a league round as its own page (2026-11-27)
+    round_pages(fx_by_comp, st_by_comp, forms, m_all, urls, md_idx=md_idx, bycomp=_bycomp)   # a league round as its own page (2026-11-27)
     calc_pages(fx_by_comp, season, st_by_comp, urls)    # «حاسبة الترتيب» (2026-11-19)
     numbers_pages(_bycomp, md_idx, season, fx_by_comp, st_by_comp, urls)   # «أرقام الدوري» (2026-11-19)
     leagues_page(_comps_with_table, fx_by_comp, urls)   # «البطولات» tab (2026-10-26)

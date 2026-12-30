@@ -147,6 +147,8 @@ def league_pages(_bycomp, _preds, as_by_comp, as_ok, forms, matches, sc_by_comp,
             _has_calc = bool(_calc_data(st, (fx_by_comp or {}).get(comp)))
             if _has_calc:
                 _more.append(f'<a href="/calc/{slug}.html">حاسبة ترتيب {esc(label)}: توقّع النتائج وشاهد الجدول ←</a>')
+            if asst:      # its own page is written below whenever the chart exists
+                _more.append(f'<a href="/assists/{slug}.html">ترتيب صناع الأهداف في {esc(label)} ←</a>')
             _more += [f'<a href="/h2h/{p["slug"]}.html">{esc(_H2H.link_label(p))} ←</a>'
                       for p in _H2H.pairs_for_league(comp)]
             write(f"standings/{slug}.html", render(

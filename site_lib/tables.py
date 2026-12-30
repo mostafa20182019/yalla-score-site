@@ -643,7 +643,7 @@ def scorers_list(sc, unit="أهداف", comp=None):
     comp (2026-11-14): the competition, so the chart can follow its live
     matches (data-cid / data-k / data-at, each row data-n / data-t)."""
     has_m = any((x.get("played") or 0) for x in sc)
-    m_hd = "<span>مباريات</span>" if has_m else ""
+    m_hd = '<th scope="col">مباريات</th>' if has_m else ""
     from site_lib.competitions import LIVE_COMP_ID
     _k = {"أهداف": "g", "صناعة": "a"}.get(unit)
     _live = (f' data-cid="{LIVE_COMP_ID[comp]}" data-k="{_k}" data-at="{BUILD_MS}"'
@@ -655,19 +655,24 @@ def scorers_list(sc, unit="أهداف", comp=None):
         from site_lib.names import comp_label as _cl
         _shot = shot_btn("s", ("هدافي " if _k == "g" else "صناع أهداف ") + _cl(comp),
                          f' data-u="{_k}" data-cl="{esc(_cl(comp))}"')
-    rows = [f'<div class="sc-list{"" if has_m else " sc-nom"}"{_live}>'
-            f'<div class="sc-hd"><span></span><span>اللاعب{_shot}</span>'
-            f'{m_hd}<span>{esc(unit)}</span></div>']
+    # a real <table> (2026-12-30): a ranking in div/span rows is a list no
+    # search engine can read as one, on the page type that wins the clicks
+    # («ترتيب هدافي …»). Same class names, same grid - the rows are still laid
+    # out by .sc-hd/.sc-row, and the live and picture scripts read the classes.
+    rows = [f'<table class="sc-list{"" if has_m else " sc-nom"}"{_live}>'
+            f'<thead><tr class="sc-hd"><th scope="col"><span class="sr-only">الترتيب</span></th>'
+            f'<th scope="col">اللاعب{_shot}</th>'
+            f'{m_hd}<th scope="col">{esc(unit)}</th></tr></thead><tbody>']
     for i, x in enumerate(sc, 1):
         club = (f'<span class="sc-club"><bdi>{esc(x.get("team"))}</bdi></span>'
                 if x.get("team") else "")
-        m_cell = f'<span class="sc-m">{x.get("played")}</span>' if has_m else ""
-        rows.append(f'<div class="sc-row" data-n="{esc(x.get("name") or "")}" data-t="{esc(x.get("team") or "")}">'
-                    f'<span class="sc-n">{i}</span>'
-                    f'<span class="sc-p">{_scorer_face(x)}'
-                    f'<span class="sc-nm"><bdi>{esc(x.get("name"))}</bdi>{club}</span></span>'
-                    f'{m_cell}<b class="sc-g">{_pval(x)}</b></div>')
-    rows.append('</div>')
+        m_cell = f'<td class="sc-m">{x.get("played")}</td>' if has_m else ""
+        rows.append(f'<tr class="sc-row" data-n="{esc(x.get("name") or "")}" data-t="{esc(x.get("team") or "")}">'
+                    f'<td class="sc-n">{i}</td>'
+                    f'<td class="sc-p">{_scorer_face(x)}'
+                    f'<span class="sc-nm"><bdi>{esc(x.get("name"))}</bdi>{club}</span></td>'
+                    f'{m_cell}<td class="sc-g">{_pval(x)}</td></tr>')
+    rows.append('</tbody></table>')
     return "".join(rows)
 
 

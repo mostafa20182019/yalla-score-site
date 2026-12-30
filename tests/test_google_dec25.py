@@ -132,9 +132,10 @@ ck("three questions: how many, the first match, the channels",
 ck("no time, no channel: one question only", len(DP.faq("x", 2, ["أ"], None, [])) == 1)
 ck("today's questions say «اليوم»", DP.faq("الجمعة", 3, ["أ"], None, [], is_today=True)[0][0] == "كم مباراة تقام اليوم الجمعة؟")
 ck("the title promises channels only when the page names them, and never for a past day",
-   DP.texts("2026-12-26", "السبت", "2026-12-25", 7, ["أ"], tv=True)[1] == "مواعيد مباريات السبت والقنوات الناقلة"
-   and DP.texts("2026-12-26", "السبت", "2026-12-25", 7, ["أ"])[1] == "مواعيد مباريات السبت"
-   and DP.texts("2026-12-24", "الخميس", "2026-12-25", 7, ["أ"], tv=True)[1] == "نتائج مباريات الخميس"
+   DP.texts("2026-12-27", "الأحد", "2026-12-25", 7, ["أ"], tv=True)[1] == "مواعيد مباريات الأحد والقنوات الناقلة"
+   and DP.texts("2026-12-27", "الأحد", "2026-12-25", 7, ["أ"])[1] == "مواعيد مباريات الأحد"
+   and DP.texts("2026-12-26", "السبت", "2026-12-25", 7, ["أ"], tv=True)[1] == "مباريات الغد السبت والقنوات الناقلة"
+   and DP.texts("2026-12-24", "الخميس", "2026-12-25", 7, ["أ"], tv=True)[1] == "نتائج مباريات أمس الخميس"
    and DP.texts("2026-12-25", "الجمعة", "2026-12-25", 7, ["أ"], tv=True)[1].endswith(": المواعيد والقنوات الناقلة"))
 tpl = io.open("site_src/templates/day.html", encoding="utf-8").read()
 ck("the template shows both blocks and the FAQ markup", "dp-tv" in tpl and "{{ faq_ld }}" in tpl)
