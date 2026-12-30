@@ -2154,6 +2154,10 @@ a.lt-tb{text-decoration:none}
 /* /fixtures/<slug>/round-N (2026-11-27): the round's rows are the site's
    own list; the broadcaster line sits close under the sentence */
 .rd-tv{margin:6px 0 0}
+.rd-pre ul{list-style:none;margin:0;padding:0}
+.rd-pre li{padding:10px 0;border-top:1px solid var(--line);line-height:1.8}
+.rd-pre li:first-child{border-top:0}
+.rd-pre li b{display:block}
 /* /tv - «القنوات الناقلة لمباريات اليوم» (2026-11-27): the numbers table,
    with the kick-off as a two-line cell (Cairo, Mecca under it) */
 /* «تشكيلة الجولة» on a round page (site_lib/roundteam.py, 2026-12-03) */

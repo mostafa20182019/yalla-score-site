@@ -19,6 +19,16 @@
   {{ r }}
   {% endfor %}
 </div>
+{% if before %}
+<section class="minfo rd-pre">
+  <h2>قبل الجولة {{ n }}: المراكز وآخر لقاء</h2>
+  <ul>
+    {% for b in before %}
+    <li><b>{{ b.home }} × {{ b.away }}</b>{% if b.pos %} <span>{{ b.pos }}</span>{% endif %}{% if b.last %} <span>{{ b.last }}</span>{% endif %}{% if b.h2h_url %} <a href="{{ b.h2h_url }}">{{ b.h2h_txt }} ←</a>{% endif %}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
 {{ team }}
 {% if table %}
 <h2 class="fx-all-h">{{ table_h }}</h2>

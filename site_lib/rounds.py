@@ -79,6 +79,18 @@ def with_archive(fx, rows):
         if isinstance(n, int) and not isinstance(n, bool) and n not in have and _st(m) == "FINISHED" \
                 and m.get("home_score") is not None:
             by.setdefault(n, []).append(m)
+    # the opening round the archive holds WITHOUT a number (the Saudi league,
+    # 13-15 August 2026: nine results with round null, so /round-1 stayed a
+    # 404). It is round 1 only when nothing else can be: no round 1 anywhere,
+    # exactly one round's worth of matches, every club once, all played
+    # before the first numbered round began.
+    loose = [m for m in rows if not isinstance(m.get("round"), int) and m.get("home_score") is not None
+             and m.get("away_score") is not None and m.get("kickoff")]
+    numbered_days = [str(m.get("kickoff"))[:10] for m in rows if isinstance(m.get("round"), int) and m.get("kickoff")]
+    if 1 not in have and 1 not in by and len(loose) == full and numbered_days \
+            and len({t for m in loose for t in (m.get("home"), m.get("away"))}) == 2 * full \
+            and max(str(m["kickoff"])[:10] for m in loose) < min(numbered_days):
+        by[1] = [dict(m, round=1, status="FINISHED") for m in loose]
     extra = [{"round": n, "matches": ms} for n, ms in sorted(by.items()) if len(ms) == full]
     # a round the feed holds only PART of (the Saudi round 9 on 30 December:
     # the three matches replayed in December, without the six played in
@@ -100,6 +112,56 @@ def with_archive(fx, rows):
                 r, mended = dict(r, matches=list(ms) + more), True
         rounds.append(r)
     return dict(fx, rounds=rounds + extra) if (extra or mended) else fx
+
+
+def before_lines(comp, ms, table, m_all):
+    """«قبل الجولة» - one entry a match still to play: where the two clubs
+    stand, their last meeting, the link to all their meetings (2026-12-30:
+    a round to come was a list of kick-off times, the thinnest indexable page
+    the site had). Every part is left out when the data does not hold it;
+    a match with no part gets no entry. Returns
+    [{"home","away","pos","last","h2h_url","h2h_txt"}]."""
+    from site_lib import h2h as H
+    pos = {}
+    for r in table or []:
+        if r.get("team") and r.get("pos") and (r.get("played") or 0) > 0:
+            pos[ar_team_in(r["team"], comp)] = r      # the European tables name clubs in English
+    out = []
+    for m in ms:
+        if _st(m) in ("FINISHED", "LIVE", "POSTPONED", "CANCELLED", "CANCELED") or m.get("home_score") is not None:
+            continue
+        h, a = ar_team_in(m.get("home"), comp), ar_team_in(m.get("away"), comp)
+        if not h or not a:
+            continue
+        e = {"home": h, "away": a, "pos": "", "last": "", "h2h_url": "", "h2h_txt": ""}
+        ph, pa = pos.get(h), pos.get(a)
+        if ph and pa:
+            def _pts(r):
+                k = int(r.get("pts") or 0)
+                return "بلا نقاط" if k == 0 else "برصيد " + _cnt(k, "نقطة واحدة", "نقطتين", "نقاط", "نقطة")
+            e["pos"] = f"{h} في المركز {ph['pos']} {_pts(ph)}، و{a} في المركز {pa['pos']} {_pts(pa)}."
+        pair = H.pair_of_match(m.get("home"), m.get("away"), comp)
+        g = None
+        if pair:
+            games = H.meetings(pair, H.load_history(pair), m_all)
+            g = games[0] if games else None
+            if H.has_page(pair, m_all):
+                e["h2h_url"], e["h2h_txt"] = f"/h2h/{pair['slug']}.html", f"كل مواجهات {h} و{a}"
+        else:
+            # no pair on record: the two clubs' last match in THIS competition
+            # that our own pages hold (the same competition, so never a namesake)
+            same = [x for x in (m_all or {}).values()
+                    if x.get("competition") == comp and _st(x) == "FINISHED" and x.get("home_score") is not None
+                    and {x.get("home"), x.get("away")} == {m.get("home"), m.get("away")}]
+            if same:
+                x = max(same, key=lambda x: x.get("kickoff") or "")
+                g = {"home": ar_team_in(x.get("home"), comp), "away": ar_team_in(x.get("away"), comp),
+                     "hg": int(x["home_score"]), "ag": int(x["away_score"]), "date": str(x.get("kickoff"))[:10]}
+        if g:
+            e["last"] = f"آخر لقاء: {H.score_line(g)} ({H.ar_date(g['date'])})."
+        if e["pos"] or e["last"] or e["h2h_url"]:
+            out.append(e)
+    return out
 
 
 def last_day(ms):

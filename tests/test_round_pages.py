@@ -144,5 +144,31 @@ P = RD.with_archive(PFX, ARCH[:1])
 ck("38 a round the feed holds part of is completed from the results - only when that makes it whole",
    len(dict(RD.numbered(P))[7]) == 2 and len(PFX["rounds"][0]["matches"]) == 1
    and RD.with_archive(PFX, [fin(73, 7, "2026-12-21", "زد", "إنبي")]) is PFX)
+# ---- the opening round saved without a number (the Saudi league, August 2026)
+L1 = [dict(fin(11, 1, "2026-08-13", "الأهلي", "سموحة"), round=None, status=None), dict(fin(12, 1, "2026-08-14", "الزمالك", "بيراميدز"), round=None, status=None)]
+N7 = ARCH[:2]
+W1 = RD.with_archive(WFX, N7 + L1)
+ck("39 one round's worth of results with no number, every club once, before the first numbered round: round 1",
+   [n for n, _ in RD.numbered(W1)] == [1, 7, 8, 9, 10] and RD.state(dict(RD.numbered(W1))[1]) == "done" and L1[0]["round"] is None,
+   str([n for n, _ in RD.numbered(W1)]))
+ck("40 never a guess: a club twice, a later date, or a round 1 that exists",
+   1 not in dict(RD.numbered(RD.with_archive(WFX, N7 + [L1[0], dict(L1[1], home="الأهلي")])))
+   and 1 not in dict(RD.numbered(RD.with_archive(WFX, N7 + [L1[0], dict(L1[1], kickoff="2026-10-20")])))
+   and len(dict(RD.numbered(RD.with_archive(WFX, N7 + L1 + [fin(13, 1, "2026-08-13", "زد", "إنبي"), fin(14, 1, "2026-08-13", "المصري", "سموحة")])))[1]) == 2)
+# ---- «قبل الجولة»: a line a match still to play
+TB = [{"pos": 1, "team": "الأهلي", "played": 8, "pts": 20}, {"pos": 4, "team": "الزمالك", "played": 8, "pts": 0}]
+UP = [m(91, 11, "2026-11-20", "UPCOMING", None, None, "الأهلي", "الزمالك"), m(92, 11, "2026-11-20", "FINISHED", 1, 0, "زد", "إنبي")]
+POOL = {"81": dict(fin(81, 8, "2026-10-28", "الزمالك", "الأهلي"), home_score=0, away_score=2, competition="Egyptian Premier League")}
+BL = RD.before_lines("Egyptian Premier League", [dict(x, competition="Egyptian Premier League") for x in UP], TB, POOL)
+ck("41 only the match still to play, with both places", len(BL) == 1 and BL[0]["pos"] == "الأهلي في المركز 1 برصيد 20 نقطة، والزمالك في المركز 4 بلا نقاط.", str(BL))
+ck("42 the last meeting is a real one, score with spaces", BL and (BL[0]["last"] == "" or ("آخر لقاء: " in BL[0]["last"] and " - " in BL[0]["last"])), str(BL))
+ck("43 a table that has not started gives no places; nothing known gives no entry",
+   RD.before_lines("Egyptian Premier League", [dict(m(93, 11, "2026-11-20", "UPCOMING", None, None, "نادٍ أ", "نادٍ ب"), competition="Egyptian Premier League")],
+                   [{"pos": 1, "team": "نادٍ أ", "played": 0, "pts": 0}, {"pos": 2, "team": "نادٍ ب", "played": 0, "pts": 0}], {}) == [])
+ck("44 the page shows the block only for a round not finished",
+   "before=RD.before_lines(comp, ms, table, pool) if st != \"done\" else []" in src and "{% if before %}" in io.open("site_src/templates/round.html", encoding="utf-8").read())
+EB = RD.before_lines("Premier League", [dict(m(95, 20, "2027-01-02", "UPCOMING", None, None, "Arsenal FC", "Liverpool FC"), competition="Premier League")],
+                     [{"pos": 1, "team": "Arsenal FC", "played": 19, "pts": 45}, {"pos": 3, "team": "Liverpool FC", "played": 19, "pts": 38}], {})
+ck("45 a table that names its clubs in English still gives the places", EB and EB[0]["pos"].startswith("أرسنال في المركز 1 برصيد 45 نقطة"), str(EB))
 print("ALL OK" if not fails else f"{fails} FAILED")
 sys.exit(1 if fails else 0)

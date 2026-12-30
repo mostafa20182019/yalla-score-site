@@ -81,6 +81,7 @@ def round_pages(fx_by_comp, st_by_comp, forms, m_all, urls, md_idx=None, bycomp=
                 rows_h=(f"مباريات الجولة {n} من {label}" if st == "coming" else f"نتائج ومباريات الجولة {n} من {label}"),
                 rows=[Markup(r) for r in rows],
                 tv=(COMP_TV.get(comp) or "") if st != "done" else "",
+                before=RD.before_lines(comp, ms, table, pool) if st != "done" else [],
                 table_h=table_h, table=Markup(table_html), faq=Markup(faq_html),
                 team=Markup(_RT.html(ms, md_idx, comp, n, label) if st == "done" else ""),
                 links=[Markup(x) for x in links], page_foot=Markup(foot()))
