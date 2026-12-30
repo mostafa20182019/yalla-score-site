@@ -80,6 +80,9 @@ LIVE_TXT = "#dc6d85"     # = text("#e11d48"): 5.3:1 on a card, where #e11d48 rea
 CALM = "".join(f"html[data-theme=dark] {x}{{color:var(--ink)}}" for x in
                (".page-h", ".day-h", ".mp-h", ".a-body h2", ".lt-head", ".lt-n", "summary")) \
     + "html[data-theme=dark] .site-head{background:linear-gradient(90deg,#114f72,#135d8a)}"
+# the lifted crest (style.css, .mrow .team img): on a dark row the slate shadow
+# is invisible - a black one, a little wider
+CALM += "html[data-theme=dark] .mrow .team img{filter:drop-shadow(0 4px 4px rgba(0,0,0,.8))}"
 EXTRA = ("html[data-theme=dark] .lg-logo{filter:drop-shadow(0 0 1px rgba(255,255,255,.75))}"
          "html[data-theme=dark] .navtab.is-active{border-bottom-color:#fff}"
          + CALM)
