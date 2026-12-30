@@ -30,6 +30,7 @@ const totEl = pg => pg.sent && null;
 
 console.log("1. a pick that met its final score is counted, for good");
 let env = { DB: H.fakeDB() }, pf = H.profile();
+pf.local.setItem(TK + ":from", "16");                            // it first came while round 16 was on
 withPast(pf, { old1: ["h", NOW], old2: ["a", NOW] });            // one right, one wrong
 let pg = H.open(pf, env); await tick();
 let tot = JSON.parse(pf.local.getItem(TK) || "{}");
@@ -57,11 +58,28 @@ pf.local.clear(); pf.session.clear();
 pg = H.open(pf, env, { data: data([]) }); await tick(80);
 tot = JSON.parse(pf.local.getItem(TK) || "{}");
 ck("2 of 5 again, from our copy", sum(tot).join("/") === "2/5", JSON.stringify(tot));
+ck("and it keeps its own start (round 16), not the day it was emptied", pf.local.getItem(TK + ":from") === "16", String(pf.local.getItem(TK + ":from")));
+pg = H.open(pf, env, { data: data([]) }); await tick(80);
+ck("still 2 of 5 on the next visit", sum(JSON.parse(pf.local.getItem(TK) || "{}")).join("/") === "2/5");
 
 console.log("5. another browser starts at nothing");
 const pf2 = H.profile();
 pg = H.open(pf2, env); await tick();
 ck("no record, no write of a count", !pf2.local.getItem(TK) && !pg.sent.some(([p, b]) => b.slug === "england--t"));
+
+console.log("5b. the count starts at the round in play: nothing before it, ever");
+const pf3 = H.profile(), env3 = { DB: H.fakeDB() };
+pf3.local.setItem("elgoonCalc:england:past", JSON.stringify({ old1: ["h", NOW], old2: ["d", NOW] }));   // two right picks of round 16
+pf3.local.setItem(TK, JSON.stringify({ x1: [15, 1], x2: [16, 1] }));                                     // and a record an earlier page wrote
+pg = H.open(pf3, env3); await tick();                                                                   // the page is at round 17
+ck("the browser notes round 17 as its start", pf3.local.getItem(TK + ":from") === "17", String(pf3.local.getItem(TK + ":from")));
+ck("round 16's picks are not counted, the earlier record is dropped", (pf3.local.getItem(TK) || "{}") === "{}" || !Object.keys(JSON.parse(pf3.local.getItem(TK))).length, String(pf3.local.getItem(TK)));
+pf3.local.setItem("elgoonCalc:england:past", JSON.stringify({ n1: ["h", NOW] }));
+pg = H.open(pf3, env3, { data: data([["n1", 17, "أ", "ب", "", "", 1, 0], ["old1", 16, "أ", "ب", "", "", 2, 1]]) }); await tick();
+ck("round 17 is counted: 1 of 1", pf3.local.getItem(TK) === '{"n1":[17,1]}', String(pf3.local.getItem(TK)));
+const dn = H.DATA(); dn.near = [["w1", 16, "أ", "ب", "", ""]];
+const pf4 = H.profile(); pg = H.open(pf4, { DB: H.fakeDB() }, { data: dn }); await tick();
+ck("a round still awaiting a final score is the round in play", pf4.local.getItem(TK + ":from") === "16", String(pf4.local.getItem(TK + ":from")));
 
 console.log("6. wiring");
 const tpl = fs.readFileSync(path.join(here, "..", "site_src", "templates", "calc.html"), "utf8");

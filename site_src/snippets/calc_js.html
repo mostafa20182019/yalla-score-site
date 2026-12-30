@@ -132,7 +132,11 @@
               var i=x.indexOf('-'), r=+x.slice(0,i), m=x.slice(i+1);
               if(i>0&&r>0&&m&&!tot[m]){ tot[m]=[r,tp[x]==='h'?1:0]; any=true; }
             });
-            if(any){ try{ localStorage.setItem(TKEY,JSON.stringify(tot)); localStorage.setItem(TKEY+':sent',''); }catch(e){} totDraw(); }
+            if(any){
+              Object.keys(tot).forEach(function(m){ if(tot[m][0]<FROM) FROM=tot[m][0]; });
+              try{ localStorage.setItem(TKEY,JSON.stringify(tot)); localStorage.setItem(TKEY+':sent',''); localStorage.setItem(TKEY+':from',String(FROM)); }catch(e){}
+              totDraw();
+            }
             j.totDone=1; back(j);
           });
           return;
@@ -170,13 +174,28 @@
   var SEASON=(root.getAttribute('data-season')||'').replace(/[^0-9]+/g,'-').replace(/^-+|-+$/g,''),
       TKEY=KEY+':tot'+(SEASON?':'+SEASON:''), TSLUG=(SLUG+'--t'+SEASON).slice(0,40), tot={};
   try{ tot=JSON.parse(localStorage.getItem(TKEY)||'{}')||{}; }catch(e){ tot={}; }
-  Object.keys(tot).forEach(function(k){ var v=tot[k]; if(!v||!(v[0]>0)||(v[1]!==0&&v[1]!==1)) delete tot[k]; });
+  /* THE COUNT STARTS AT THE ROUND IN PLAY (the owner, 2026-12-31: «نحسب من
+     الجولة الحالية لكل بطولة، أي جولة قبل كده متتحسبش»): the first time this
+     browser opens the league's calculator it notes the round being played -
+     the lowest among the matches still open and those awaiting their final
+     score - and nothing before it is ever counted, picks it still holds
+     included. A count brought back from our copy keeps its own start. */
+  var FROM=0;
+  try{ FROM=+localStorage.getItem(TKEY+':from')||0; }catch(e){}
+  if(!FROM){
+    FROM=D.rounds[0].r;
+    (D.near||[]).forEach(function(x){ var r=+(x||[])[1]; if(r>0&&r<FROM) FROM=r; });
+    try{ localStorage.setItem(TKEY+':from',String(FROM)); }catch(e){}
+  }
+  var cut=false;
+  Object.keys(tot).forEach(function(k){ var v=tot[k]; if(!v||!(v[0]>=FROM)||(v[1]!==0&&v[1]!==1)){ delete tot[k]; cut=true; } });
+  if(cut){ try{ localStorage.setItem(TKEY,JSON.stringify(tot)); }catch(e){} }
   function totSend(){
     if(!cloudOK||shared||!SLUG||typeof fetch!=='function') return;
     var enc={}, n=0; Object.keys(tot).forEach(function(k){ enc[tot[k][0]+'-'+k]=tot[k][1]?'h':'a'; n++; });
     var s=JSON.stringify(enc), was='';
     try{ was=localStorage.getItem(TKEY+':sent')||''; }catch(e){}
-    if(!n||s===was) return;
+    if(s===was||(!n&&!was)) return;   /* an emptied count is sent too: the copy must not keep the old rounds */
     idGet(function(id){
       api('/picks/save',{id:id,slug:TSLUG,picks:enc,past:{}},function(j){
         if(!j||!j.ok) return;
@@ -410,8 +429,8 @@
        (#p=) are never counted as the reader's own. */
     if(!shared){
       var tch=false;
-      mine.forEach(function(d){ var o=tot[d.k], ok=d.ok?1:0; if(!o||o[0]!==d.r||o[1]!==ok){ tot[d.k]=[d.r,ok]; tch=true; } });
-      if(tch) totSave();
+      mine.forEach(function(d){ var o=tot[d.k], ok=d.ok?1:0; if(d.r>=FROM&&(!o||o[0]!==d.r||o[1]!==ok)){ tot[d.k]=[d.r,ok]; tch=true; } });
+      if(tch) totSave(); else totSend();
     }
     totDraw();
     if(!resBox) return;
