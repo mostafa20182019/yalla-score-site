@@ -170,6 +170,24 @@ def ar_team_in(name, comp):
     return nm
 
 
+def team_page_href(comp, shown):
+    """/team/<slug>.html of the club a chart row names in competition comp,
+    or '' (2026-12-30: the club under a scorer's name was plain text on the
+    page type that wins the clicks). Same matching as _team_link."""
+    nm = ar_team(shown)
+    for tp in TEAM_PAGES:
+        if not tp.get("slug") or not _tp_in_comp(tp, comp):
+            continue
+        # the feed's token may be the English name («Arsenal FC») while the
+        # chart shows the Arabic one: the token's own Arabic form, or the
+        # club's name in its OWN league, is the same club
+        # the WHOLE name, never a part of it: «زد» sits inside «شباب بلوزداد»
+        # and «الأهلي» inside «الأهلي طرابلس» (both were linked, 2026-12-30)
+        if tp.get("name") == nm or any(nm in (t, ar_team(t)) for t, _ in tp["match_tokens"]):
+            return f'/team/{tp["slug"]}.html'
+    return ""
+
+
 def _team_link(comp, raw_name):
     """Arabic team name, linked to its /team/ page when it is a curated club."""
     nm = ar_team(raw_name)

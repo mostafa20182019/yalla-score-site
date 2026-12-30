@@ -9,7 +9,7 @@ from site_lib.clubs import TEAM_SPELLINGS, TICKER_TEAMS
 from site_lib.crests import comp_icon, local_crest
 from site_lib.dates import day_month, fmt_day
 from site_lib.matchdata import _athlete_img, _min_key, _pitch_rows, _pshort, _rt_class, score_pill, tag_label
-from site_lib.names import ar_team, comp_label
+from site_lib.names import ar_team, comp_label, team_page_href
 from site_lib.stats import form_dots
 from site_lib.text import _pval, esc
 from site_lib.ticker import _tk_date
@@ -664,7 +664,9 @@ def scorers_list(sc, unit="أهداف", comp=None):
             f'<th scope="col">اللاعب{_shot}</th>'
             f'{m_hd}<th scope="col">{esc(unit)}</th></tr></thead><tbody>']
     for i, x in enumerate(sc, 1):
-        club = (f'<span class="sc-club"><bdi>{esc(x.get("team"))}</bdi></span>'
+        _th = team_page_href(comp, x.get("team")) if comp and x.get("team") else ""
+        _tn = f'<bdi>{esc(x.get("team"))}</bdi>'
+        club = (f'<span class="sc-club">{f"""<a href="{_th}">{_tn}</a>""" if _th else _tn}</span>'
                 if x.get("team") else "")
         m_cell = f'<td class="sc-m">{x.get("played")}</td>' if has_m else ""
         rows.append(f'<tr class="sc-row" data-n="{esc(x.get("name") or "")}" data-t="{esc(x.get("team") or "")}">'

@@ -227,6 +227,8 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
         if m.get("match_id"):
             m_all[m["match_id"]] = m      # day-window copy is always fresher
     # the days that get a /day page (site_pages/days.py reads the same feed)
+    from site_lib import tvguide as _TVG
+    _tv_pages = set(_TVG.channel_days(m_all.values(), _TVG.cairo_today()))
     _day_pages = {str(x.get("kickoff") or "")[:10] for x in matches or [] if x.get("kickoff")}
     # ±7 days, not ±30: see the sitemap note at the match-page append below
     sm_cut = (datetime.date.today() - datetime.timedelta(days=7)).isoformat()
@@ -556,12 +558,14 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
         if m.get("koff_time"):
             info.append(("موعد الانطلاق", f"{m['koff_time']} بتوقيت القاهرة"))
         if m.get("channel"):
-            info.append(("القناة الناقلة", str(m["channel"])))
+            _cl = _TVG.channel_link(str(m["channel"]), _tv_pages)
+            info.append(("القناة الناقلة", Markup(_cl) if _cl else str(m["channel"])))
         elif st != "FINISHED" and match_tv(m):
             # growth plan 2026-10-08: «موعد المباراة والقنوات الناقلة» is the
             # title's promise; the verified per-competition map keeps it when
             # the feed names no channel (every European league, in practice)
-            info.append(("القنوات الناقلة", match_tv(m)))
+            _cl = _TVG.channel_link(match_tv(m), _tv_pages)
+            info.append(("القنوات الناقلة", Markup(_cl) if _cl else match_tv(m)))
         elif st not in ("FINISHED", "POSTPONED", "LIVE"):
             # the title says «والقنوات الناقلة»: a page that holds no channel
             # says so in words instead of saying nothing (2026-12-25 - the

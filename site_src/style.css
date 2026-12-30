@@ -412,6 +412,8 @@ tbody>.sc-row:first-child{background:#f3f9fd}
 .sc-nm{display:flex;flex-direction:column;min-width:0;line-height:1.3}
 .sc-nm bdi{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sc-club{font-size:.75rem;color:var(--muted);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc-club a{color:inherit;text-decoration:none}
+.sc-club a:hover{text-decoration:underline}
 .sc-m{text-align:center;color:var(--muted);font-weight:700;font-size:.78rem}
 .sc-g{text-align:center;color:var(--green-d);font-size:.95rem}
 @media(max-width:560px){

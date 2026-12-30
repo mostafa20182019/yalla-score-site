@@ -127,6 +127,22 @@ def families(channel):
     return [slug for slug, _n, _alt, pat in FAMILIES if re.search(pat, low)]
 
 
+def channel_link(channel, pages):
+    """The channel text of a match page, linked to its /tv/<slug> page
+    (2026-12-30: the channel was plain text, and /tv/<channel> was reached
+    from /tv only). `pages` = the slugs written by this build. One family ->
+    the whole text is the link; several («MBC Action وشاهد») -> the text, then
+    a link a family. No family with a page -> None, the caller keeps the text."""
+    from site_lib.text import esc
+    fams = [s for s in families(channel) if s in (pages or ())]
+    if not fams:
+        return None
+    if len(fams) == 1 and len(families(channel)) == 1:
+        return f'<a href="/tv/{fams[0]}.html">{esc(channel)}</a>'
+    return esc(channel) + " · " + " · ".join(
+        f'<a href="/tv/{s}.html">مباريات {esc(family(s)["name"])}</a>' for s in fams)
+
+
 def family(slug):
     return next(({"slug": s, "name": n, "alt": a} for s, n, a, _p in FAMILIES if s == slug), None)
 

@@ -71,5 +71,28 @@ print("16. the article picture keeps its place before it loads")
 ck("the tag carries its own ratio and the rule reserves the box", 'style="--ar:{{ img_w }}/{{ img_h }}"' in src("site_src/templates/article.html")
    and 'style="--ar:{_iw}/{_ih}"' in src("site_lib/articles.py")
    and '.a-img[style*="--ar"]{width:min(100%,calc(540px*var(--ar)));aspect-ratio:var(--ar);max-height:none}' in css)
+print("9. the channel and the club are links")
+from site_lib import tvguide as TV
+ck("one family with a page: the channel text is the link",
+   TV.channel_link("beIN Sports 1", {"bein-sports"}) == '<a href="/tv/bein-sports.html">beIN Sports 1</a>')
+ck("no page written for the family: no link", TV.channel_link("beIN Sports 1", {"thmanyah"}) is None)
+ck("a name no rule knows: no link", TV.channel_link("قناة لا نعرفها", {"bein-sports"}) is None)
+_two = TV.channel_link("MBC Action وشاهد", {"mbc-action", "shahid"}) or ""
+ck("two families: the text stays, a link a family",
+   _two.startswith("MBC Action وشاهد · ") and _two.count("<a href=") == 2, _two)
+_one = TV.channel_link("MBC Action وشاهد", {"shahid"}) or ""
+ck("two families, one page: one link, the text whole", _one.count("<a href=") == 1 and "/tv/shahid.html" in _one, _one)
+_sc = scorers_list([{"name": "لاعب", "team": "الزمالك", "goals": 3}, {"name": "آخر", "team": "نادٍ بلا صفحة", "goals": 2}],
+                   "أهداف", "Egyptian Premier League")
+ck("a club with a page is linked under the scorer", '<span class="sc-club"><a href="/team/zamalek.html"><bdi>الزمالك</bdi></a></span>' in _sc, _sc[:300])
+ck("a club with no page stays plain text", '<span class="sc-club"><bdi>نادٍ بلا صفحة</bdi></span>' in _sc)
+ck("no competition given: nothing is guessed", "<a href" not in scorers_list([{"name": "لاعب", "team": "الزمالك", "goals": 3}]))
+from site_lib.names import team_page_href
+ck("a name that only CONTAINS a club's token is another club: no link",
+   team_page_href("CAF Confederation Cup", "شباب بلوزداد") == "" and team_page_href("CAF Confederation Cup", "الأهلي طرابلس") == "")
+ck("the Arabic name finds a club whose feed token is English", team_page_href("Premier League", "أرسنال") == "/team/arsenal.html"
+   and team_page_href("UEFA Champions League", "ريال مدريد") == "/team/real-madrid.html")
+ck("«الأهلي» is the club of the competition it plays in", team_page_href("Saudi Pro League", "الأهلي") == "/team/al-ahli-saudi.html"
+   and team_page_href("Egyptian Premier League", "الأهلي") == "/team/al-ahly.html")
 print("ALL OK" if not fails else f"{fails} FAILED")
 sys.exit(1 if fails else 0)
