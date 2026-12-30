@@ -56,6 +56,18 @@ ck("5 the score only when the match is over", by["3"]["s"] == "f" and (by["3"]["
 many = [m(100 + i, f"H{i}", f"A{i}", "20:00") for i in range(20)]
 ck("6 at most TOP matches are offered, the rest stay in the file",
    sum(1 for r in DU.day_rows(many, DAY) if r.get("top")) == DU.TOP == 8 and len(DU.day_rows(many, DAY)) == 20)
+# 2026-12-30 (the owner: «مباريات اليوم لبطولات انا هحددها فقط»): his eleven
+mix = [m(200, "H", "A", comp=c) for c in DU.DUEL_COMPS] and [m(200 + i, f"H{i}", f"A{i}", comp=c) for i, c in enumerate(
+    ("Premier League", "Egypt Cup", "Saudi King Cup", "UEFA Europa League", "Libyan Premier League", "CAF Confederation Cup",
+     "AFC Champions League Elite", "Egyptian Second Division", "Turkish Super Lig"))]
+mrows = {r["id"]: r for r in DU.day_rows(mix, DAY)}
+ck("6b only his competitions are offered; the others stay in the file for a link made before",
+   [i for i in sorted(mrows) if mrows[i].get("top")] == ["200", "205", "208"] and len(mrows) == 9)
+ck("6c the list is his eleven", set(DU.DUEL_COMPS) == {
+    "Premier League", "Primera Division", "Bundesliga", "Serie A", "Ligue 1", "Egyptian Premier League", "Saudi Pro League",
+    "Turkish Super Lig", "UEFA Champions League", "CAF Champions League", "CAF Confederation Cup"})
+ck("6d a curated club in another competition (الأهلي in the cup) is not offered",
+   "top" not in DU.day_rows([m(300, "الأهلي", "الزمالك", comp="Egypt Cup")], DAY)[0])
 import datetime                                            # noqa: E402
 ck("7 the kick-off is Cairo's hour (21:00 = 19:00 UTC in winter)", datetime.datetime.fromtimestamp(by["2"]["k"], datetime.timezone.utc).strftime("%Y-%m-%d %H:%M") == "2026-12-20 19:00")
 ck("8 the day files: BACK days behind, today, AHEAD after", DU.days(DAY) == [

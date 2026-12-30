@@ -22,6 +22,13 @@ from site_lib.crests import local_crest
 from site_lib.names import _is_ticker_team, ar_team, comp_label
 
 TOP = 8             # matches the page offers for a day
+# The competitions a challenge is made of (the owner, 2026-12-30: «عايز يكون
+# فيه مباريات اليوم لبطولات انا هحددها فقط» - his eleven, his list). A match
+# of any other competition stays in the day's file, so a link made before
+# this still finds its matches, but is never offered.
+DUEL_COMPS = ("Premier League", "Primera Division", "Bundesliga", "Serie A", "Ligue 1",
+              "Egyptian Premier League", "Saudi Pro League", "Turkish Super Lig",
+              "UEFA Champions League", "CAF Champions League", "CAF Confederation Cup")
 BACK = 5            # days behind today that keep their file (the data's own window)
 AHEAD = 1           # tomorrow's file: the page falls to it when today has nothing left to call
 MIN_OPEN = 2        # a challenge needs at least this many matches still to start
@@ -62,8 +69,9 @@ def day_rows(matches, day):
              "k": ko, "t": m.get("koff_time") or "", "c": comp_label(m.get("competition") or ""), "s": st}
         if st == "f":
             r["hs"], r["as"] = int(m["home_score"]), int(m["away_score"])
-        # offered: it has an hour (a match with none cannot be closed at kick-off) and is not off
-        if st != "p" and ko and top < TOP:
+        # offered: one of his competitions, it has an hour (a match with none
+        # cannot be closed at kick-off) and is not off
+        if st != "p" and ko and top < TOP and m.get("competition") in DUEL_COMPS:
             r["top"] = 1
             top += 1
         rows.append(r)
