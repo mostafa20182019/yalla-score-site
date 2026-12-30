@@ -258,6 +258,7 @@ def head(title, desc, url, image=None, og_type="website", active="",
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>(function(c){{c.add('js');try{{var v=document.createElement('canvas');if(v.getContext&&v.toBlob)c.add('shot-on')}}catch(e){{}}}})(document.documentElement.classList)</script>
 <script>{_DARK.HEAD_JS}</script>
+<script>{_MOTION.VT_JS}</script>
 <script>try{{window.__livePromise=fetch('/live.json?b='+Math.floor(Date.now()/1e4),{{cache:'no-store'}})}}catch(e){{}}</script>
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
@@ -552,6 +553,7 @@ def _js_body(snippet):
 
 
 from site_lib import dark as _DARK      # noqa: E402  «الوضع الليلي» (2026-11-27)
+from site_lib import motion as _MOTION  # noqa: E402  the move between pages (2026-12-31)
 from site_lib import search_ui as _SEARCH   # noqa: E402  the header's search (2026-12-26)
 from site_lib import follow as _FOLLOW  # noqa: E402  the header's star and its dialog (2026-11-29)
 

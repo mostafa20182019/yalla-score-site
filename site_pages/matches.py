@@ -29,6 +29,7 @@ from site_lib.stats import _finished_by_comp
 import json as _json_tc
 from site_lib.pick import pick_page as _pick_page
 from site_lib.tables import hero_card_data as _hero_card_data
+from site_lib import motion as _MOTION
 from site_lib.tables import fixture_mini, league_rounds_panel, match_details_html, match_row, match_stats_html, motm_html, scorers_list, standings_table
 from site_lib.text import esc, jsonld
 from site_lib.urls import article_href, breadcrumb_ld, pick_match_article
@@ -698,7 +699,8 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
             round_href=Markup(round_href), round_label=round_label,
             h_ar=h_ar, a_ar=a_ar,
             h1=_h1,
-            hero_row=Markup(hero_row), hero_tc=_hero_tc, kickoff_info=kickoff_info,
+            hero_row=Markup(hero_row), hero_tc=_hero_tc,
+            hero_tint=_MOTION.hero_tint(ar_team(m.get("home")), ar_team(m.get("away")), m.get("competition")), kickoff_info=kickoff_info,
             shot_label="صورة النتيجة" if st == "FINISHED" else "صورة المباراة",
             pick_door=Markup(_pick_page(m.get("competition") or "", [m])) if st == "UPCOMING" else "", round_txt=Markup(_rd),
             when_txt=Markup(_tw), channel=str(m["channel"]) if m.get("channel") else "",

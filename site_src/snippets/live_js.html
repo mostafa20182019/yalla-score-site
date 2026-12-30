@@ -389,6 +389,17 @@
   }
   /* replay the CSS animation on an element that may already carry the class:
      removing it is not enough, the browser needs a reflow in between. */
+  /* THE GOAL MOMENT (2026-12-31): the row lights up and the side whose number
+     went UP carries a ball for a few seconds. Only a number that rose: a
+     goal taken back (VAR) changes the score too and is no goal. */
+  function goalOn(row,prev,g){
+    var p=/^(\d+) - (\d+)$/.exec(prev||''); if(!p||!g.live)return;
+    var h=+g.hs>+p[1], a=+g.as>+p[2]; if(!h&&!a)return;
+    row.classList.remove('goal-on','goal-h','goal-a'); void row.offsetWidth;
+    row.classList.add('goal-on'); if(h)row.classList.add('goal-h'); if(a)row.classList.add('goal-a');
+    clearTimeout(row.__goalT);
+    row.__goalT=setTimeout(function(){row.classList.remove('goal-on','goal-h','goal-a');},8000);
+  }
   function flash(el){
     if(!el)return;
     el.classList.remove('sc-pop');
@@ -475,7 +486,7 @@
       else e.insertAdjacentHTML('afterbegin','<span class="pill pill-'+cls+'">'+txt+'</span>');
       paintGoals(e,g);
       staleGoals(e,g);
-      if(popped)flash(mid.querySelector('.score'));
+      if(popped){ flash(mid.querySelector('.score')); goalOn(e,prev,g); }
       /* the match page's info card: «الحالة» follows the row (2026-09-13) */
       if(e.closest&&e.closest('.mp-hero')){
         var sd=document.querySelector('[data-lv-state]');

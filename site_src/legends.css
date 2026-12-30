@@ -50,3 +50,35 @@
 .sc-pop{animation:scpop 1.4s ease-out;display:inline-block;border-radius:8px;padding-inline:4px}
 .tk-s.sc-pop{padding-inline:8px}
 @media(prefers-reduced-motion:reduce){.sc-pop{animation:none;outline:2px solid var(--green);outline-offset:2px}}
+/* the goal moment (2026-12-31): LIVE_JS puts .goal-on on the ROW for 8 s, and
+   .goal-h / .goal-a on it for the side that scored - the row lights up twice
+   and that side's name carries a ball */
+@keyframes goalrow{
+  0%,100%{box-shadow:inset 0 0 0 0 rgba(31,148,211,0)}
+  12%,38%{box-shadow:inset 0 0 0 999px rgba(31,148,211,.20)}
+  25%{box-shadow:inset 0 0 0 999px rgba(31,148,211,.08)}
+}
+.mrow.goal-on{animation:goalrow 2.6s ease-out}
+.mrow.goal-h .team.th>span::after,.mrow.goal-a .team.ta>span::after{content:" \26BD";font-size:.9em}
+.mrow.goal-h .team.th bdi,.mrow.goal-a .team.ta bdi{color:var(--green-d)}
+@media(prefers-reduced-motion:reduce){.mrow.goal-on{animation:none}}
+/* THE MOVE BETWEEN PAGES (2026-12-31, site_lib/motion.py): a soft cross-fade
+   inside the site; the header and the phone's tab bar stand still; from a
+   match row to its page the crests and the score travel (the row is named by
+   VT_JS, the page's top row here). Only for a reader who has not asked for
+   less motion; a browser without it opens pages as before. */
+@media(prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  .site-head{view-transition-name:vt-head}
+  .site-nav{view-transition-name:vt-nav}
+  .mp-hero .team.th img{view-transition-name:vt-h}
+  .mp-hero .team.ta img{view-transition-name:vt-a}
+  .mp-hero .mid{view-transition-name:vt-m}
+  ::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
+  ::view-transition-group(vt-h),::view-transition-group(vt-a),::view-transition-group(vt-m){animation-duration:.32s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+}
+/* the two clubs' colours behind the match page's top row (motion.hero_tint):
+   the home side at the start of the row, the away side at its end, each
+   fading out before the middle - a side without a colour stays plain */
+.mp-hero[style]>.mrow{background-image:linear-gradient(to left,color-mix(in srgb,var(--kh,transparent) 20%,transparent),transparent 40%,transparent 60%,color-mix(in srgb,var(--ka,transparent) 20%,transparent))}
+html[data-theme=dark] .mp-hero[style]>.mrow{background-image:linear-gradient(to left,color-mix(in srgb,var(--kh,transparent) 34%,transparent),transparent 42%,transparent 58%,color-mix(in srgb,var(--ka,transparent) 34%,transparent))}
