@@ -46,7 +46,7 @@ import re
 ROOT = "html[data-theme=dark]"
 # --card is the tone surface("#fff") gives, so a card painted with the variable
 # and one painted white are the same surface (they were #161f30 and #161d2d)
-VARS = ("--ink:#e6edf6;--muted:#9db0c8;--card:#161d2d;--bg:#0b1220;--line:#27344a;"
+VARS = ("--ink:#d3dce8;--muted:#9db0c8;--card:#161d2d;--bg:#0b1220;--line:#27344a;"
         "--fin:#94a3b8;--up:#2563eb")     # --up is the «قادمة» pill's BACKGROUND under white text: #7ab8ff gave 2.0:1
 SURF_MIN = 0.80          # a surface this light is repainted dark
 TEXT_MAX = 0.52          # text this dark is repainted light (0.45 left #64748b / #e11d48 / #dc2626 at 3.5:1)
@@ -67,8 +67,22 @@ LIVE_TXT = "#dc6d85"     # = text("#e11d48"): 5.3:1 on a card, where #e11d48 rea
 # Ligue 1) vanished on the dark card - a thin light edge, no box behind it
 # - and the lit tab's white underline on the blue header is a line on a
 # saturated surface, not a light surface: it stays white
+# Eye-comfort pass of 2026-12-31 (the owner asked «هل ده أريح للعين؟», saw a
+# before/after sample and chose all three):
+#   * --ink #e6edf6 -> #d3dce8: 14.3:1 on a card with a heavy face glared at
+#     night; 12.2:1 still reads at a glance;
+#   * headings and the table's played/won/drawn/lost numbers take the ink -
+#     the light blue is kept for links, the lit tab and the points column, so
+#     it marks something again;
+#   * the header a shade deeper. NOT deeper than this: the wordmark is drawn
+#     in black ink and is lost on a darker band (a light wordmark first).
+# One selector a rule, each with its own weight, written last.
+CALM = "".join(f"html[data-theme=dark] {x}{{color:var(--ink)}}" for x in
+               (".page-h", ".day-h", ".mp-h", ".a-body h2", ".lt-head", ".lt-n", "summary")) \
+    + "html[data-theme=dark] .site-head{background:linear-gradient(90deg,#114f72,#135d8a)}"
 EXTRA = ("html[data-theme=dark] .lg-logo{filter:drop-shadow(0 0 1px rgba(255,255,255,.75))}"
-         "html[data-theme=dark] .navtab.is-active{border-bottom-color:#fff}")
+         "html[data-theme=dark] .navtab.is-active{border-bottom-color:#fff}"
+         + CALM)
 TEXT_PROPS = ("color", "fill", "stroke", "caret-color", "text-decoration-color", "-webkit-text-fill-color")
 SURF_PREFIX = ("background", "border", "outline", "box-shadow", "column-rule")
 _COL = re.compile(r"#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|\bwhite\b|\bblack\b")

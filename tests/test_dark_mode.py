@@ -120,5 +120,20 @@ if os.path.isfile(os.path.join(dist, "assets", "style.css")):
     ck("24 every page has the head script and the header's button, before </header>",
        "getItem('theme')==='dark'" in home and 'class="theme-btn head-bell"' in home
        and home.index('class="theme-btn head-bell"') < home.index("</header>"))
+# 2026-12-31, the eye-comfort pass the owner chose from a before/after sample
+def _lum(h):
+    v = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    v = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in v]
+    return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]
+def _cr(a, b):
+    x, y = sorted((_lum(a), _lum(b)), reverse=True)
+    return (x + 0.05) / (y + 0.05)
+_v = dict(x.split(":") for x in D.VARS.split(";"))
+ck("40 the ink on a card reads between 11:1 and 13:1 - clear, without the glare of 14:1",
+   11 <= _cr(_v["--ink"], _v["--card"]) <= 13, "%.1f" % _cr(_v["--ink"], _v["--card"]))
+ck("41 headings and the table's numbers take the ink; the blue is left to links",
+   all(f"html[data-theme=dark] {x}{{color:var(--ink)}}" in D.EXTRA for x in (".page-h", ".a-body h2", ".lt-n", "summary")))
+ck("42 the header is a shade deeper, and white still reads on it",
+   "html[data-theme=dark] .site-head{background:linear-gradient(90deg,#114f72,#135d8a)}" in D.EXTRA and _cr("#ffffff", "#135d8a") >= 4.5)
 print("ALL OK" if not fails else f"{fails} FAILED")
 sys.exit(1 if fails else 0)
