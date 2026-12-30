@@ -342,7 +342,7 @@
   });
   /* «نتيجة توقعاتك»: his picks on the latest round that has final scores */
   var resBox=document.getElementById('calcRes'), resRows=[], resWhat='';
-  (function(){
+  function drawRes(){
     var mine=Object.keys(past).filter(function(k){ return done[k]; }).map(function(k){
       var x=done[k], v=past[k][0], real=x[6]>x[7]?'h':x[6]<x[7]?'a':'d';
       return {r:x[1], h:x[2], a:x[3], hc:x[4], ac:x[5], hs:String(x[6]), as:String(x[7]), v:v, ok:v===real};
@@ -423,6 +423,9 @@
       cloudNote();
       return;
     }
+    /* drawn again after the live feed gave a score: undo the «no picks» box */
+    var sr0=document.getElementById('calcShotR'), mo0=resBox.querySelector('.calc-res-more'), ll0=document.getElementById('calcResL');
+    if(sr0) sr0.hidden=false; if(ll0) ll0.hidden=false; if(mo0&&mo0.parentNode) mo0.parentNode.removeChild(mo0);
     var rmax=Math.max.apply(null,mine.map(function(d){ return d.r; }));
     resRows=mine.filter(function(d){ return d.r===rmax; });
     var hit=resRows.filter(function(d){ return d.ok; }).length, n=resRows.length;
@@ -449,7 +452,39 @@
       });
     }
     resBox.hidden=false;
-  })();
+  }
+  drawRes();
+  /* THE FINAL SCORE FROM THE LIVE FEED (2026-12-30, the owner: «ماتش بيخلص
+     ومبيظهرش فيها غير بعد اكتر من نص ساعة»). D.done is the score as this
+     page was BUILT - the source's delay plus the build's. For a match he
+     picked that the page names (D.near) and has no score for, the page asks
+     /live.json: the same competition, the same two names, not in play, two
+     numbers = ended. Asked once on opening and once a minute while one of
+     his matches still waits; a page with nothing waiting asks nothing. The
+     built score, when it comes, is the one that stays. */
+  var CID=root.getAttribute('data-cid')||'', near={};
+  (D.near||[]).forEach(function(x){ near[x[0]]=x; });
+  function nrm(s){ return (s||'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[.'’]/g,'').replace(/\s+/g,''); }
+  function waiting(){ return Object.keys(past).filter(function(k){ return !done[k]&&near[k]; }); }
+  function liveRes(){
+    var w=waiting();
+    if(!w.length||!CID||typeof fetch!=='function') return;
+    if(typeof document!=='undefined'&&document.hidden){ setTimeout(liveRes,6e4); return; }
+    fetch('/live.json',{credentials:'omit'}).then(function(r){ return r&&r.ok?r.json():null; }).then(function(j){
+      var hit=false;
+      ((j&&j.games)||[]).forEach(function(g){
+        if(String(g.c)!==CID||g.live||typeof g.hs!=='number'||typeof g.as!=='number'||g.hs<0||g.as<0) return;
+        w.forEach(function(k){
+          var x=near[k];
+          if(done[k]||nrm(g.h)!==nrm(x[2])||nrm(g.a)!==nrm(x[3])) return;
+          done[k]=[k,x[1],x[2],x[3],x[4],x[5],g.hs,g.as]; hit=true;
+        });
+      });
+      if(hit) drawRes();
+      if(waiting().length) setTimeout(liveRes,6e4);
+    }).catch(function(){ setTimeout(liveRes,6e4); });
+  }
+  liveRes();
   var shotR=document.getElementById('calcShotR');
   if(shotR) shotR.addEventListener('click',function(){
     var S=window.elgoonShot; if(!S||!resRows.length) return;

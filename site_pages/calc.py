@@ -6,7 +6,7 @@ import json
 import os
 import re
 
-from site_lib.calc import calc_counts, calc_data, calc_done
+from site_lib.calc import calc_counts, calc_data, calc_done, calc_near
 from site_lib.competitions import COMP_SLUG, comp_season
 from site_lib.crests import comp_icon
 from site_lib.config import DIST, REF_TODAY, SITE_BASE, SITE_NAME
@@ -33,6 +33,10 @@ def calc_pages(fx_by_comp, season, st_by_comp, urls):
         n_rounds, n_matches = calc_counts(data)
         # the matches that just ended: the reader's own picks are marked on them
         data["done"] = calc_done(fx, REF_TODAY)
+        # ...and the ones whose final score this build does not hold yet: the
+        # page reads those from the live feed (2026-12-30)
+        data["near"] = calc_near(fx, REF_TODAY, data["done"])
+        from site_lib.competitions import LIVE_COMP_ID
         url = f"/calc/{slug}.html"
         first = data["rounds"][0]
         title = f"حاسبة ترتيب {label} {_season}: توقّع النتائج وشاهد الجدول | {SITE_NAME}"
@@ -70,7 +74,7 @@ def calc_pages(fx_by_comp, season, st_by_comp, urls):
         if os.path.exists(os.path.join(DIST, "scorers", f"{slug}.html")):
             links.append(f'<a href="/scorers/{slug}.html">هدافو {esc(label)} ←</a>')
         write(f"calc/{slug}.html", render(
-            "calc.html", page_head=Markup(page_head), label=label, season=_season, slug=Markup(slug),
+            "calc.html", page_head=Markup(page_head), label=label, season=_season, slug=Markup(slug), cid=LIVE_COMP_ID.get(comp, ""),
             # the league's emblem, for the heading of the two images
             icon=Markup((re.search(r'src="([^"]+)"', comp_icon(comp)) or [None, ""])[1]),
             rounds_txt=_cnt(n_rounds, "جولة واحدة", "جولتان", "جولات", "جولة"),

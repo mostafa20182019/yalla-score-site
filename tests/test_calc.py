@@ -146,8 +146,9 @@ ck("16 nothing from the feed is parsed as HTML", "innerHTML" not in body and "in
    and "document.write" not in body)
 # 2026-12-27: the picks have a copy on our side (picks.js) - the ONE place the
 # page talks to, and only to our own /picks routes (tests/test_calc_cloud.mjs)
-ck("17 the only request the page makes is the picks' copy, to our own /picks routes",
-   body.count("fetch(") == 1 and "api('/picks/save'" in body and "api('/picks/load'" in body
+# 2026-12-30: + the final score of a match he picked, from our own /live.json
+ck("17 the only requests the page makes: the picks' copy (/picks) and the live feed (/live.json), both our own",
+   body.count("fetch(") == 2 and "fetch('/live.json'" in body and "api('/picks/save'" in body and "api('/picks/load'" in body
    and "XMLHttpRequest" not in body and "sendBeacon" not in body and "http" not in body.split("function api(")[1].split("}")[0])
 # site review 2026-11-19
 ck("17b the picked side is told apart: the button is ticked and the winner's name goes bold",

@@ -141,5 +141,38 @@ def calc_done(fx, today, days=DONE_DAYS):
     return out
 
 
+NEAR_BACK, NEAR_AHEAD = 2, 1
+
+
+def calc_near(fx, today, done=()):
+    """The league matches of these days that have no final score in THIS build
+    (2026-12-30, the owner: «ماتش بيخلص ومبيظهرش غير بعد اكتر من نص ساعة»):
+    [key, round, home, away, home crest, away crest]. «نتيجة توقعاتك» waited
+    for the build that carries the final score - the source's own delay plus
+    ours. With this list the page asks the live feed itself (/live.json) for
+    the score of a match the reader picked, by the two names. Nothing here is
+    a result: the names of matches whose result is still to come."""
+    from datetime import date, timedelta
+    try:
+        d0 = date.fromisoformat(str(today)[:10])
+    except ValueError:
+        return []
+    lo, hi = (d0 - timedelta(days=NEAR_BACK)).isoformat(), (d0 + timedelta(days=NEAR_AHEAD)).isoformat()
+    have = {x[0] for x in done or ()}
+    out = []
+    for rd in (fx or {}).get("rounds") or []:
+        if rd.get("label") or not isinstance(rd.get("round"), int):
+            continue
+        for m in rd.get("matches") or []:
+            if (not m.get("match_id") or str(m["match_id"]) in have
+                    or (m.get("status") or "").upper() in ("POSTPONED", "CANCELLED")
+                    or not lo <= (m.get("kickoff") or "") <= hi):
+                continue
+            out.append([str(m["match_id"]), rd["round"], ar_team(m.get("home") or ""), ar_team(m.get("away") or ""),
+                        local_crest(m["home_badge"]) if m.get("home_badge") else "",
+                        local_crest(m["away_badge"]) if m.get("away_badge") else ""])
+    return out
+
+
 def calc_counts(data):
     return len(data["rounds"]), sum(len(r["m"]) for r in data["rounds"])
