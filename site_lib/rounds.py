@@ -26,7 +26,12 @@ ROUND_COMPS = ("Egyptian Premier League", "Saudi Pro League", "Turkish Super Lig
                # rate on the site (8%), and «مباريات الدوري السوري الجولة
                # القادمة» sat at 8.6 with no page of its own to land on
                "Syrian Premier League", "Iraq Stars League", "Libyan Premier League",
-               "Tunisian Ligue 1", "Moroccan Botola Pro", "Algerian Ligue 1")
+               "Tunisian Ligue 1", "Moroccan Botola Pro", "Algerian Ligue 1",
+               # 2026-12-31 (search audit, item 12): the continental
+               # competitions whose rounds carry a number in the feed. A cup's
+               # named stage («دور الـ 16») has no number and gets no page.
+               "CAF Champions League", "CAF Confederation Cup", "AFC Champions League Elite",
+               "UEFA Champions League", "UEFA Europa League")
 TITLE_MAX = 62           # seo_title's own limit
 
 

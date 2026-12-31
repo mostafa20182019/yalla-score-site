@@ -23,7 +23,7 @@ from site_lib.text import esc, jsonld
 from site_lib.urls import article_href, breadcrumb_ld, match_url
 
 
-def h2h_pages(articles, m_all, urls, fx_by_comp=None):
+def h2h_pages(articles, m_all, urls, fx_by_comp=None, st_by_comp=None, mstats=None):
     """/h2h/<slug> for every pair in site_lib.h2h.PAIRS that has at least
     four meetings on record. Markup: h2h.html. Returns how many were written."""
     os.makedirs(os.path.join(DIST, "h2h"), exist_ok=True)
@@ -130,6 +130,64 @@ def h2h_pages(articles, m_all, urls, fx_by_comp=None):
         else:
             next_txt = "لم يُعلن موعد المباراة القادمة بعد. يظهر هنا فور تحديده."
 
+        # where the two stand before they meet (2026-12-31, item 11: the page
+        # is opened on match day and held history only) - from the table of
+        # the competition they meet in, one sentence a club, or nothing
+        places = []
+        _stc = (st_by_comp or {}).get(nxt.get("competition")) if nxt else None
+        if _stc and _stc.get("table") and not _stc.get("zeroed"):
+            from site_lib.reads import _ord_ar, _pts_phrase
+            _by = {r.get("team"): r for r in _stc["table"]}
+            _two = [(_by.get(nxt.get(k)), ar_team_in(nxt.get(k), nxt.get("competition"))) for k in ("home", "away")]
+            if all(r and r.get("pos") is not None and r.get("pts") is not None for r, _n in _two):
+                places = [f"{_n} في المركز {_ord_ar(int(r['pos']))} {_pts_phrase(r.get('pts'))} "
+                          f"في {comp_label(nxt.get('competition'))}." for r, _n in _two]
+
+        # «آخر مباراة بالأرقام»: the scorers, the match's numbers and its
+        # video - only for a game that has our page, from what that page holds
+        last_block = None
+        if last.get("ours"):
+            from site_lib import rounds as _RD
+            from site_lib.matchdata import tag_label
+            from site_lib.media import highlight_links
+            from site_lib.tables import match_stats_html
+            _lid = str(last["ours"])
+            _sc = {"h": [], "a": []}
+            for g in _RD.scored().get(_lid) or []:
+                if g.get("side") in _sc and g.get("player"):
+                    _mn = str(g.get("minute") or "")
+                    _sc[g["side"]].append(g["player"] + (f" {_mn}′" if _mn else "")
+                                          + (f" {tag_label(g['tag'])}" if g.get("tag") else ""))
+            # the archive's own row says which side is at home - never guessed
+            _row = m_all.get(last["ours"]) or m_all.get(int(_lid) if _lid.isdigit() else _lid) or {}
+            _same = (not _row) or ar_team_in(_row.get("home"), _row.get("competition")) == last["home"]
+            _hs, _as = (_sc["h"], _sc["a"]) if _same else (_sc["a"], _sc["h"])
+            _n_goals = int(last["hg"]) + int(last["ag"])
+            _lines = []
+            # the lists are shown only when they add up to the score
+            if _n_goals and len(_hs) == int(last["hg"]) and len(_as) == int(last["ag"]):
+                _lines = [f"أهداف {t}: " + "، ".join(x) + "." for t, x in ((last["home"], _hs), (last["away"], _as)) if x]
+            _stats = match_stats_html((mstats or {}).get(_lid), last["home"], last["away"]) if _same else ""
+            _hl = highlight_links().get(_lid)
+            if _lines or _stats or _hl:
+                last_block = {"lines": _lines,
+                              "stats": Markup(_stats.replace('<section class="minfo mstats"><h2>', '<div class="mstats h2h-st"><h3>', 1)
+                                              .replace("</h2>", "</h3>", 1).replace("</section>", "</div>") if _stats else ""),
+                              "href": Markup(f"/m/{_lid}.html"),
+                              "video": (Markup(f"/m/{_lid}.html#mp-video") if _hl and _hl[2] else ""),
+                              "yt": (Markup(esc(_hl[0])) if _hl and not _hl[2] else "")}
+
+        # «آخر 5 مباريات بين X وY» (item 13): the query's own words as a
+        # heading, with the five games' tally in one sentence
+        five_txt = ""
+        if n > 5:
+            _t5 = H.tally(games[:5], pair, notes)
+            _w5 = lambda c: (f"لم يفز {c}." if not _t5["wins"][c]                      # noqa: E731
+                             else f"فاز {c} في {games_n(_t5['wins'][c])}.")
+            five_txt = (f"في آخر 5 مباريات: {_w5(a)} {_w5(b)} "
+                        + ("لم تنتهِ أي مباراة بالتعادل." if not _t5["draws"]
+                           else f"انتهت {games_n(_t5['draws'], 'مباراتان')} بالتعادل."))
+
         tps = {tp["slug"]: tp for tp in TEAM_PAGES}
         ta, tb = tps.get(pair["a_slug"]), tps.get(pair["b_slug"])
         news = []
@@ -159,6 +217,10 @@ def h2h_pages(articles, m_all, urls, fx_by_comp=None):
         faq = [beat(a, b), beat(b, a),
                (f"ما نتيجة آخر مباراة بين {a} و{b}؟", last_txt),
                (f"متى مباراة {a} و{b} القادمة؟", next_txt)]
+        # the draws and the goals as questions of their own (item 13)
+        faq.append((f"كم مرة تعادل {a} و{b}؟", f"{_since} {draws}"))
+        for x in (a, b):
+            faq.append((f"كم هدفًا سجل {x} في مباريات {a} و{b}؟", f"{_since} {goals(x)}"))
         if big:
             faq.append((f"ما أكبر فوز بين {a} و{b} في آخر {games_n(n)}؟",
                         f"{H.score_line(big)} في {H.comp_base(big['comp'])} يوم {H.ar_date(big['date'])}."))
@@ -235,6 +297,8 @@ def h2h_pages(articles, m_all, urls, fx_by_comp=None):
             wins_a=t["wins"][a], wins_b=t["wins"][b], draws=t["draws"],
             goals_txt=goals_txt, facts=facts, rows=rows, comps=comps,
             next_row=Markup(next_row), next_txt=next_txt, news=news,
+            soon_line=_next_line, places=places, last_block=last_block,
+            five_txt=five_txt, rows5=rows[:5] if n > 5 else [],
             faq=[{"q": q, "a": ans} for q, ans in faq], faq_ld=Markup(faq_ld),
             league_slug=Markup(lslug or ""), league_ar=comp_label(pair["league"]),
             friendlies=[{"date": H.ar_date(g["date"]), "iso": Markup(g["date"]), "home": g["home"], "away": g["away"],

@@ -51,7 +51,9 @@ check(H.seo_title("ريال مدريد", "برشلونة", 13, 6, 7, False, soon
 check(H.days_to({"kickoff": "2026-12-27T18:00:00Z"}, "2026-12-25") == 2 and H.days_to({}, "2026-12-25") is None
       and H.SOON_DAYS == 7, "the window is seven days from the kick-off date")
 d0 = H.seo_desc(Z, P, 26, 12, 3, 11, "الزمالك 1 - 0 بيراميدز.", "لعب الفريقان 26 مباراة.")
-check(d0 == "آخر مباراة بين الزمالك وبيراميدز: الزمالك 1 - 0 بيراميدز. لعب الفريقان 26 مباراة.", "no coming match: the description as it was")
+# since 2026-12-31 (item 13) it ends with what only the page holds, when that fits
+check(d0 == "آخر مباراة بين الزمالك وبيراميدز: الزمالك 1 - 0 بيراميدز. لعب الفريقان 26 مباراة. كل النتائج بالتاريخ والبطولة.",
+      "no coming match: the last result, the lead, then what only the page holds")
 d1 = H.seo_desc(Z, P, 26, 12, 3, 11, "الزمالك 1 - 0 بيراميدز.", "x", "مباراة بيراميدز والزمالك يوم الأحد 27 ديسمبر.")
 check(d1.startswith("مباراة بيراميدز والزمالك يوم الأحد 27 ديسمبر. آخر مباراة: الزمالك 1 - 0 بيراميدز.")
       and d1.endswith("في 26 مباراة فاز الزمالك 12 وبيراميدز 3 وتعادلا 11."), "a coming match: it leads, then the last result and the tally")

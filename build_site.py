@@ -308,7 +308,7 @@ def build():
     club_pages(_plog, _preds, articles, forms, m_all, season, st_by_comp, urls,
                fx_by_comp=fx_by_comp, sc_by_comp=sc_by_comp, sc_ok=sc_ok, md_idx=md_idx,
                groups_by_comp=groups_by_comp, bycomp=_bycomp)
-    h2h_pages(articles, m_all, urls, fx_by_comp)   # «مواجهات الأهلي والزمالك» (2026-11-13)
+    h2h_pages(articles, m_all, urls, fx_by_comp, st_by_comp=st_by_comp, mstats=_mstats)   # «مواجهات الأهلي والزمالك» (2026-11-13)
     wrap_pages(standings, matches, fixtures, urls)   # «حصاد 2026 لفريقك» (2026-12-20)
     # the team card's squads: one small file a team, asked when a card opens (2026-12-03)
     from site_lib import squads as _SQ

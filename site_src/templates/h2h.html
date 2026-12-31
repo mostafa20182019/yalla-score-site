@@ -15,6 +15,10 @@
     {% if since_note %}
     <p class="hintline h2h-era">{{ since_note }}</p>
     {% endif %}
+    {# the coming match under the title while it is within a week (item 11) #}
+    {% if soon_line %}
+    <p class="hintline h2h-soon"><b>المباراة القادمة:</b> {{ soon_line }}</p>
+    {% endif %}
     <p class="hintline h2h-last"><b>آخر مباراة:</b> {{ last_txt }}</p>
   </div>
 </header>
@@ -23,7 +27,17 @@
 <div class="a-act">
   <a class="share-btn" href="{{ share_href }}" target="_blank" rel="noopener" data-share-title="{{ share_title }}" data-share-url="{{ share_url }}">مشاركة ↗</a>
 </div>
-<section class="minfo">
+{# the page's sections one tap away (2026-12-31, item 13) #}
+<nav class="lk-row h2h-jump" aria-label="أقسام الصفحة">
+  <a href="#h2h-tally">الحصيلة</a>
+  <a href="#h2h-next">المباراة القادمة</a>
+  {% if last_block %}<a href="#h2h-lastm">آخر مباراة بالأرقام</a>{% endif %}
+  {% if rows5 %}<a href="#h2h-five">آخر 5 مباريات</a>{% endif %}
+  <a href="#h2h-all">كل النتائج</a>
+  <a href="#h2h-comps">حسب البطولة</a>
+  <a href="#h2h-faq">أسئلة شائعة</a>
+</nav>
+<section class="minfo" id="h2h-tally">
   <h2>حصيلة {{ a }} و{{ b }} منذ {{ since }}</h2>
   <div class="h2h-tally">
     <div class="h2h-cell">{{ crest_a }}<b>{{ wins_a }}</b><span>فوز {{ a }}</span></div>
@@ -32,14 +46,54 @@
   </div>
   <p class="h2h-goals">{% for s in goals_txt %}<span>{{ s }}</span>{% endfor %}</p>
 </section>
-<section class="minfo">
+<section class="minfo" id="h2h-next">
   <h2>مباراة {{ a }} و{{ b }} القادمة</h2>
   {% if next_row %}
   <div class="mlist">{{ next_row }}</div>
+  {% if places %}
+  <ul class="h2h-facts h2h-places">
+    {% for p in places %}
+    <li>{{ p }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
   {% else %}
   <p class="hintline h2h-none">{{ next_txt }}</p>
   {% endif %}
 </section>
+{% if last_block %}
+<section class="minfo" id="h2h-lastm">
+  <h2>آخر مباراة بين {{ a }} و{{ b }} بالأرقام</h2>
+  <p class="hintline">{{ last_txt }}</p>
+  {% if last_block.lines %}
+  <ul class="h2h-facts">
+    {% for l in last_block.lines %}
+    <li>{{ l }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {{ last_block.stats }}
+  <nav class="lk-row">
+    <a href="{{ last_block.href }}">صفحة المباراة ←</a>
+    {% if last_block.video %}<a href="{{ last_block.video }}">ملخص المباراة بالفيديو ←</a>{% endif %}
+    {% if last_block.yt %}<a href="{{ last_block.yt }}" target="_blank" rel="noopener">ملخص المباراة على يوتيوب ↗</a>{% endif %}
+  </nav>
+</section>
+{% endif %}
+{% if rows5 %}
+<section class="minfo" id="h2h-five">
+  <h2>آخر 5 مباريات بين {{ a }} و{{ b }}</h2>
+  <p class="hintline">{{ five_txt }}</p>
+  <ol class="h2h-list">
+    {% for g in rows5 %}
+    <li class="h2h-g">
+      <span class="h2h-d"><time datetime="{{ g.iso }}">{{ g.date }}</time> · {{ g.comp }}</span>
+      <span class="h2h-r"><b class="h2h-n{% if g.home_w %} w{% endif %}">{{ g.home }}</b>{{ g.pill }}<b class="h2h-n{% if g.away_w %} w{% endif %}">{{ g.away }}</b></span>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endif %}
 <section class="minfo">
   <h2>أبرز الأرقام</h2>
   <ul class="h2h-facts">
@@ -48,7 +102,7 @@
     {% endfor %}
   </ul>
 </section>
-<section class="minfo">
+<section class="minfo" id="h2h-all">
   <h2>نتائج مباريات {{ a }} و{{ b }} من الأحدث إلى الأقدم</h2>
   <ol class="h2h-list">
     {% for g in rows %}
@@ -84,7 +138,7 @@
   </ol>
 </section>
 {% endif %}
-<section class="minfo">
+<section class="minfo" id="h2h-comps">
   <h2>المواجهات حسب البطولة</h2>
   <div class="h2h-tw">
     <table class="h2h-t">
@@ -119,7 +173,7 @@
   <img src="{{ card }}" alt="{{ card_alt }}" width="1200" height="630" loading="lazy" decoding="async">
 </figure>
 {% endif %}
-<section class="minfo faq">
+<section class="minfo faq" id="h2h-faq">
   <h2>أسئلة شائعة عن مواجهات {{ a }} و{{ b }}</h2>
   {% for f in faq %}
   <details><summary>{{ f.q }}</summary><p>{{ f.a }}</p></details>

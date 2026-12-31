@@ -84,6 +84,10 @@ def numbers_pages(bycomp, md_idx, season, fx_by_comp, st_by_comp, urls):
             sent_off=[{"player": p, "team": t, "minute": mn, "opp": o} for p, t, mn, o in nb["sent_off"]],
             teams=[{"team": t, "yellow": y, "red": r} for t, y, r in nb["teams"]],
             late_teams=[{"team": t, "n": n} for t, n in nb["late_teams"]],
+            spot=[{"team": t, "pens": p, "own": o} for t, p, o in nb.get("spot") or []],
+            spot_txt=(f"سُجّلت {_cnt(sum(p for _t, p, _o in nb.get('spot') or []), 'ركلة جزاء واحدة', 'ركلتا جزاء', 'ركلات جزاء', 'ركلة جزاء')}"
+                      f" و{_cnt(sum(o for _t, _p, o in nb.get('spot') or []), 'هدف عكسي واحد', 'هدفان عكسيان', 'أهداف عكسية', 'هدفًا عكسيًا')}"
+                      " في المباريات المحسوبة. الجدول يعدّ ركلات الجزاء المسجَّلة فقط، والهدف العكسي يُحسب للفريق الذي احتُسب له."),
             extra=Markup(_SL.month_html(_SL.month_numbers((bycomp or {}).get(comp), md_idx, _SL.last_month(REF_TODAY), comp), label)
                          + _SL.ages_html(_SL.age_lists((bycomp or {}).get(comp), md_idx, comp, _squad_of), label)),
             faq=Markup(faq_html), links=[Markup(x) for x in links], page_foot=Markup(foot())))

@@ -61,6 +61,21 @@
   </table>
 </section>
 {% endif %}
+{# penalties scored and own goals per club (2026-12-31, item 14) #}
+{% if spot %}
+<section class="minfo">
+  <h2>ركلات الجزاء والأهداف العكسية في {{ label }}</h2>
+  <p class="hintline">{{ spot_txt }}</p>
+  <table class="nb-t">
+    <thead><tr><th>#</th><th class="nb-n">الفريق</th><th>ركلات جزاء مسجَّلة</th><th>أهداف عكسية لصالحه</th></tr></thead>
+    <tbody>
+      {% for r in spot %}
+      <tr><td>{{ loop.index }}</td><td class="nb-n"><bdi>{{ r.team }}</bdi></td><td class="nb-v">{{ r.pens }}</td><td class="nb-v">{{ r.own }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
 {{ extra }}
 {{ faq }}
 <nav class="lk-row" aria-label="صفحات ذات صلة">{% for link in links %}{{ link }}{% endfor %}</nav>

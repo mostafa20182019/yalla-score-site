@@ -788,7 +788,11 @@ def seo_desc(a, b, n, wa, wb, draws, last_txt, lead, next_line=""):
     SOON_DAYS (next_line), then the last result and the tally in numbers;
     otherwise as it was - the last result, then the lead."""
     if not next_line:
-        return f"آخر مباراة بين {a} و{b}: {last_txt} {lead}"
+        # ends with what only this page holds (2026-12-31, item 13) - when the
+        # whole sentence fits the 155 characters a result shows; a longer one
+        # was cut before its end, so it stays as it was
+        full = f"آخر مباراة بين {a} و{b}: {last_txt} {lead} كل النتائج بالتاريخ والبطولة."
+        return full if len(full) <= 155 else f"آخر مباراة بين {a} و{b}: {last_txt} {lead}"
     games = f"{n} مباراة" if n > 10 else f"{n} مباريات"
     return (f"{next_line} آخر مباراة: {last_txt} في {games} فاز {a} {wa} و{b} {wb}"
             + (f" وتعادلا {draws}." if draws else " بلا تعادل."))

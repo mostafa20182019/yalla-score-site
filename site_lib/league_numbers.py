@@ -45,7 +45,8 @@ def league_numbers(games, md_idx):
 
     {"n", "of", "goals", "late", "yellow", "red",
      "booked": [(player, team, n)], "sent_off": [(player, team, minute, opponent)],
-     "teams": [(team, yellow, red)], "late_teams": [(team, n)]}"""
+     "teams": [(team, yellow, red)], "late_teams": [(team, n)],
+     "spot": [(team, penalties scored, own goals in its favour)]}"""
     fin, _ids = [], set()
     for m in games or []:
         # each match once: «N of M» counts matches, and the season pool can
@@ -57,6 +58,7 @@ def league_numbers(games, md_idx):
     if not md_idx or len(fin) < MIN_MATCHES:
         return None
     booked, teams, late_t, sent = {}, {}, {}, []
+    spot = {}                # team -> [penalties scored, own goals in its favour]
     used = goals = late = yellow = red = 0
     seen = set()
     for m in fin:
@@ -80,6 +82,12 @@ def league_numbers(games, md_idx):
             teams.setdefault(t, [0, 0])
         for g in e.get("goals") or []:
             goals += 1
+            # a penalty SCORED and an own goal, each for the side the goal
+            # counted for (2026-12-31, item 14). A missed penalty is not in
+            # the goal list, so no «penalties awarded» is ever claimed.
+            _sp = sd(g.get("side"))
+            if _sp in name and g.get("tag") in ("ج", "عكسية"):
+                spot.setdefault(name[_sp], [0, 0])[0 if g["tag"] == "ج" else 1] += 1
             mn = _minute(g.get("minute"))
             if mn is not None and mn >= LATE_FROM:
                 late += 1
@@ -109,4 +117,5 @@ def league_numbers(games, md_idx):
         "sent_off": [s[:4] for s in sorted(sent, key=lambda s: s[4], reverse=True)[:TOP]],
         "teams": [(t, y, r) for t, (y, r) in sorted(teams.items(), key=lambda x: (-(x[1][0] + x[1][1]), x[0]))],
         "late_teams": [(t, n) for t, n in sorted(late_t.items(), key=lambda x: (-x[1], x[0]))[:TOP]],
+        "spot": [(t, p, o) for t, (p, o) in sorted(spot.items(), key=lambda x: (-x[1][0], -x[1][1], x[0]))],
     }

@@ -119,7 +119,10 @@ ck("the two first leagues and the six new ones", set(RD.ROUND_COMPS) == {
     "Serie A", "Bundesliga", "Ligue 1",
     # + the six Arab leagues (2026-12-25)
     "Syrian Premier League", "Iraq Stars League", "Libyan Premier League", "Tunisian Ligue 1",
-    "Moroccan Botola Pro", "Algerian Ligue 1"} and RD.round_url("Syrian Premier League", 11) == "/fixtures/syria/round-11.html" and RD.round_url("Premier League", 14) == "/fixtures/england/round-14.html")
+    "Moroccan Botola Pro", "Algerian Ligue 1",
+    # + the continental competitions with numbered rounds (2026-12-31, item 12)
+    "CAF Champions League", "CAF Confederation Cup", "AFC Champions League Elite",
+    "UEFA Champions League", "UEFA Europa League"} and RD.round_url("Syrian Premier League", 11) == "/fixtures/syria/round-11.html" and RD.round_url("Premier League", 14) == "/fixtures/england/round-14.html")
 
 print("34. the calendar")
 from site_lib import cal as CAL                    # noqa: E402
