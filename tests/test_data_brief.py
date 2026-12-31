@@ -112,9 +112,10 @@ _arts = [{"article_id": 7, "pub_date": "2026-12-05", "sources": [{"note": "data:
          {"article_id": 8, "pub_date": "2026-12-16", "sources": [{"note": "data:minutes:al-ahly:11"}, "plain"]},
          {"article_id": 9, "pub_date": "bad", "sources": [{"note": "data:number:egypt:11"}]}]
 ck("14 the same subject of the same kind rests SUBJECT_GAP_D days: the newest piece answers, another kind or club does not",
-   DB.SUBJECT_GAP_D == 14 and set(DB.GAP_KINDS) == {"number", "minutes", "scorers", "upcoming"}
+   DB.SUBJECT_GAP_D == 21 and set(DB.GAP_KINDS) == {"number", "minutes", "scorers", "upcoming"}
    and DB.subject_written(_arts, "minutes", "al-ahly", "2026-12-21") == (8, 5)
-   and DB.subject_written(_arts, "minutes", "al-ahly", "2026-12-30") is None
+   and DB.subject_written(_arts, "minutes", "al-ahly", "2026-12-30") == (8, 14)
+   and DB.subject_written(_arts, "minutes", "al-ahly", "2027-01-06") is None
    and DB.subject_written(_arts, "minutes", "zamalek", "2026-12-21") is None
    and DB.subject_written(_arts, "number", "egypt", "2026-12-21") is None
    and DB.subject_written(_arts, "standing", "al-ahly", "2026-12-21") is None)
@@ -129,7 +130,7 @@ try:
     except DB.NoPack as e:
         _refused = str(e)
     ck("15 build() refuses the resting subject and says which article; a kind outside the list is not held",
-       "article 8" in _refused and "rests 14 days" in _refused
+       "article 8" in _refused and "rests 21 days" in _refused
        and DB.build("minutes", "zamalek") and DB.build("h2h", "al-ahly"), _refused)
 finally:
     DB.load = _real_load

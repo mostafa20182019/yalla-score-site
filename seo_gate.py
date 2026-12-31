@@ -104,6 +104,60 @@ PRESENT_VERBS = {
 }
 
 
+# ---- the wording review of 2026-12-31 (list items 26 to 30)
+# a NUMBER piece's headline that opens on the table's own verb says nothing
+# («يتصدر» 7, «يسجل» 5, «يحتل» 4 of 22 titles): the number, in the past
+DATA_PRESENT = {"يتصدر": "تصدّر / فاز في N من M", "يحتل": "جمع N نقطة / تأخر N نقاط عن",
+                "يسجل": "سجل", "يملك": "استقبل N / سجل N", "يمتلك": "استقبل N / سجل N",
+                "يحقق": "فاز في N من M", "يستقبل": "استقبل", "يتلقى": "استقبل", "يحافظ": "لم يخسر في N"}
+# a report's story is not «there was a video» nor the score said twice
+_NO_STORY = re.compile(r"(?:[:：]|\.\.)\s*(?:تعادل\s+سلبي|تعادل\s+(?:بدون|بلا|دون)\s+أهداف)")
+# what a link's words must carry, by where it goes
+LINK_WORDS = {"standings": ("ترتيب", "جدول"), "scorers": ("هداف",),
+              "fixtures": ("مباريات", "مواعيد", "جدول", "نتائج"),
+              "team": ("صفحة", "مباريات", "نتائج", "أخبار", "ترتيب", "جدول", "تشكيل")}
+SAME_TITLE = 0.6
+
+
+def _title_words(t):
+    return {w for w in _words(t) if len(w) >= 2}
+
+
+def same_angle(title, old):
+    """True when two headlines are one headline with a number moved."""
+    a, b = _title_words(title), _title_words(old)
+    return bool(a and b) and len(a & b) / len(a | b) >= SAME_TITLE
+
+
+def link_problems(body, is_match=False, clubs=()):
+    """What a link's words promise against where it goes (item 29)."""
+    out = []
+    arts = _load("articles.json") or []
+    titles = {str(a.get("article_id")): a.get("title") or "" for a in arts}
+    for href, text in re.findall(r'<a\b[^>]*\bhref="([^"]+)"[^>]*>(.*?)</a>', body or "", re.S):
+        t = _strip(text)
+        paths = internal_links(f'href="{href}"')
+        if not paths or not t:
+            continue
+        m = re.match(r"^/(team|standings|scorers|fixtures|a|m)/([^/]+)$", paths[0])
+        if not m:
+            continue
+        sec, key = m.groups()
+        if sec in LINK_WORDS and not any(w in t for w in LINK_WORDS[sec]):
+            if sec == "team" and len(t.split()) >= 3:
+                continue
+            eg = {"team": "«مباريات الأهلي وترتيبه»", "standings": "«ترتيب الدوري المصري»",
+                  "scorers": "«هدافو الدوري المصري»", "fixtures": "«مباريات كأس مصر»"}[sec]
+            out.append(f"the link text «{t}» does not say what is behind /{sec}/{key} - a name alone is not enough: {eg}")
+        elif sec in ("a", "m") and len(t.split()) < 3:
+            out.append(f"the link text «{t}» does not say what is behind /{sec}/{key} - "
+                       "write the piece's own news: «تعادل بيراميدز مع سموحة 0-0 في الجولة 12»")
+        if sec == "a" and is_match and clubs and key in titles and not any(c and c in titles[key] for c in clubs):
+            out.append(f"/a/{key} («{titles[key][:45]}») is about neither {clubs[0]} nor {clubs[1]} - "
+                       "a match piece links only an article about one of its two sides")
+    return out
+
+
 def _strip(s):
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", s or "")).strip()
 
@@ -178,6 +232,27 @@ def seo_problems(rec, brief=None):
             if "نتيجة مباراة" not in title and not (sc and (sc in title or (_rv and _rv in title))):
                 out.append(f"a report title carries the result: «نتيجة مباراة X وY {sc or 'h-a'}: …» "
                            f"or «X فاز على Y {sc or 'h-a'}..»")
+    if kind == "report":
+        # the story after the score (item 27)
+        if "ملخص" in title:
+            out.append("a report title does not end on «أهداف وملخص» - after the score comes the match's story "
+                       "(who scored and when, a red card, what changed in the table); the page's own title and "
+                       "its video heading already say «ملخص»")
+        if _NO_STORY.search(title):
+            out.append("«تعادل سلبي» after 0-0 says the score twice - the story instead: a red card, "
+                       "a missed penalty, a first draw of the season, where the point leaves the two sides")
+    bkind = (brief or {}).get("kind") if isinstance(brief, dict) else ""
+    if isinstance(bkind, str) and bkind.startswith("data-") and bkind != "data-h2h":
+        # the number, in the past, and not last time's headline (items 26, 30)
+        now = [w for w in title.split()[:4] if w.strip("،:.") in DATA_PRESENT]
+        if now:
+            w = now[0].strip("،:.")
+            out.append(f"a number piece's title opens on the number in the PAST, not on «{w}» - "
+                       f"«{DATA_PRESENT[w]}»: «الهلال السعودي فاز في 14 من 16 مباراة قبل مواجهة النصر»")
+        prev = brief.get("previous_piece") or {}
+        if prev.get("title") and same_angle(title, prev["title"]):
+            out.append(f"the title repeats article {prev.get('article_id')} («{prev['title'][:50]}») - "
+                       "the same angle again; lead with another number of the pack")
     if is_round and title and not (title.startswith("ترتيب") or title.startswith("نتائج الجولة")):
         out.append("a round review's title starts with «ترتيب {البطولة} بعد الجولة N:» "
                    "(or «نتائج الجولة N من {البطولة}:» when there is no table)")
@@ -203,6 +278,8 @@ def seo_problems(rec, brief=None):
             out.append(f"the link text «{t}» promises a table but goes to a club page ({href}) - link /standings/<slug>")
         if t in ("من هنا", "هنا", "اضغط هنا"):
             out.append(f"a link that says only «{t}» - the link text says what is behind it")
+    _mb = (brief or {}).get("match") if isinstance(brief, dict) else None
+    out += link_problems(body, is_match, ((_mb or {}).get("home") or "", (_mb or {}).get("away") or "") if _mb else ())
 
     # ---- summary = meta description
     if summary and len(summary) > 160:
@@ -223,6 +300,12 @@ def seo_problems(rec, brief=None):
 
     # ---- h2s carry the entity
     h2s = [_strip(x) for x in re.findall(r"<h2[^>]*>(.*?)</h2>", body, re.S)]
+    # the channel is in the first sentence already: its own section goes
+    # last, after what the reader came for (item 28)
+    _ch = [i for i, h in enumerate(h2s) if "القناة الناقلة" in h or "القنوات الناقلة" in h]
+    if kind == "preview" and _ch and _ch[0] != len(h2s) - 1:
+        out.append(f"the section «{h2s[_ch[0]]}» is the LAST one, and only when it adds what the lead did not say "
+                   "(a second channel, an app, the commentator) - otherwise leave it out")
     if body and len(h2s) < 3:
         out.append(f"{len(h2s)} <h2> heading(s) - the structure needs at least three")
     if h2s:

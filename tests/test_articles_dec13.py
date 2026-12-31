@@ -149,7 +149,7 @@ ck("23 a report headline in the present is refused, with the verb named",
    any("يهديان" in p for p in title_problems("نتيجة مباراة ليفربول وسندرلاند 2-1: فيرتز وباركولا يهديان الفوز")))
 ck("24 the same headline in the past passes", not title_problems("نتيجة مباراة ليفربول وسندرلاند 2-1: فيرتز وباركولا أهديا الفوز"))
 ck("25 «تعادل» the noun is not a present verb", not title_problems("نتيجة مباراة ليفربول وسندرلاند 2-1: تعادل ضاع في الدقيقة 90"))
-ck("26 «ليفربول فاز على سندرلاند 2-1» passes", not title_problems("ليفربول فاز على سندرلاند 2-1.. أهداف وملخص المباراة"))
+ck("26 «ليفربول فاز على سندرلاند 2-1» passes", not title_problems("ليفربول فاز على سندرلاند 2-1.. فيرتز سجل هدف الفوز"))
 
 # ---------------------------------------------------------------- 18
 import article_put as AP                                   # noqa: E402

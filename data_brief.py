@@ -76,7 +76,13 @@ ROUND_OPEN_D = 2
 # itself (5 and 16 December 2026) with the next quarter-hour in the title: to
 # a reader of the archive that is one article twice. `standing` has its league
 # gap above and `h2h` waits for the fixture, so neither is in the list.
-SUBJECT_GAP_D = 14
+# 21 since 2026-12-31 (review item 30): with 14 the Ahly piece of 16 December
+# came back on the 30th - exactly 14 days, one day past the rest - as the
+# same quarter-hour with 7 for 6.
+SUBJECT_GAP_D = 21
+# the title of a number piece may end «قبل مواجهة {الخصم}» only while the
+# side plays within this many days (review item 26)
+NEXT_OPP_D = 7
 GAP_KINDS = ("number", "minutes", "scorers", "upcoming")
 UPCOMING_N = 5
 UPCOMING_MIN = 3
@@ -574,14 +580,95 @@ def subject_written(articles, kind, subject, today, days=SUBJECT_GAP_D):
     return best
 
 
+def last_piece(articles, kind, subject, today):
+    """{article_id, title, days_ago} of the newest `kind` piece about
+    `subject`, however old - what the next one must not say again."""
+    from datetime import date
+    best = None
+    for a in articles or []:
+        try:
+            age = (date.fromisoformat(today[:10]) - date.fromisoformat(str(a.get("pub_date") or "")[:10])).days
+        except ValueError:
+            continue
+        if age < 0:
+            continue
+        for s in a.get("sources") or []:
+            parts = ((s.get("note") or "") if isinstance(s, dict) else "").split(":")
+            if parts[:3] == ["data", kind, subject] and (best is None or age < best["days_ago"]):
+                best = {"article_id": a.get("article_id") or a.get("id"), "title": a.get("title") or "", "days_ago": age}
+    return best
+
+
+def _soon(m, today, days):
+    from datetime import date
+    try:
+        d = (date.fromisoformat(str(m.get("kickoff") or "")[:10]) - date.fromisoformat(today[:10])).days
+    except ValueError:
+        return False
+    return 0 <= d <= days and (m.get("status") or "").upper() == "UPCOMING"
+
+
+def next_opponent(tp=None, name=None, comp=None, today=None, days=NEXT_OPP_D):
+    """{opponent, kickoff, competition_ar, url} of the side's first match in
+    the next `days` days, or None. A curated club (`tp`) is matched the way
+    its page matches it, in every competition; a bare Arabic `name` only
+    inside `comp`, where the name is one club's."""
+    today = today or REF_TODAY
+    best = None
+    for f in load("fixtures.json") or []:
+        if not tp and f.get("competition") != comp:
+            continue
+        for rd in f.get("rounds") or []:
+            for m in rd.get("matches") or []:
+                if not _soon(m, today, days):
+                    continue
+                if tp:
+                    if not _team_match(tp, m):
+                        continue
+                    home = _team_match(tp, {"home": m.get("home"), "away": "", "competition": m.get("competition")})
+                else:
+                    sides = (ar_team(m.get("home") or ""), ar_team(m.get("away") or ""))
+                    if name not in sides:
+                        continue
+                    home = sides[0] == name
+                key = (m.get("kickoff") or "", m.get("koff_time") or "")
+                if best is None or key < best[0]:
+                    best = (key, {"opponent": ar_team((m.get("away") if home else m.get("home")) or ""),
+                                  "kickoff": m.get("kickoff"), "competition_ar": comp_label(m.get("competition")),
+                                  "url": f"{SITE_BASE}/m/{m['match_id']}"})
+    return best[1] if best else None
+
+
 def build(kind, subject):
     """The pack, or NoPack - BUILD's function behind the subject's rest."""
+    arts = load("articles.json") if kind in GAP_KINDS else None
     if kind in GAP_KINDS:
-        hit = subject_written(load("articles.json"), kind, subject, REF_TODAY)
+        hit = subject_written(arts, kind, subject, REF_TODAY)
         if hit:
             raise NoPack(f"«{kind} {subject}» was written {hit[1]} day(s) ago (article {hit[0]}) - "
                          f"the same subject rests {SUBJECT_GAP_D} days")
-    return BUILD[kind](subject)
+    brief = BUILD[kind](subject)
+    # added AFTER the pack is closed, so neither widens its allowed numbers
+    # (2026-12-31, review items 26 and 30)
+    if kind in GAP_KINDS and isinstance(brief, dict):
+        prev = last_piece(arts, kind, subject, REF_TODAY)
+        if prev:
+            brief["previous_piece"] = prev
+            brief["previous_note"] = ("كُتب هذا الموضوع من قبل بالعنوان المذكور. اختر زاوية أخرى من نفس الحزمة: "
+                                      "رقم آخر يتصدر العنوان، لا الرقم نفسه بعد أن زاد.")
+    if isinstance(brief, dict) and kind in ("minutes", "standing", "upcoming"):
+        try:
+            opp = next_opponent(tp=_club(subject))
+        except Exception:
+            opp = None
+        if opp:
+            brief["next_opponent"] = opp
+    elif isinstance(brief, dict) and kind == "number":
+        for f in brief.get("facts") or []:
+            opp = next_opponent(name=f.get("team"), comp=brief.get("competition"))
+            if opp:
+                f["next_opponent"] = opp
+    return brief
 
 
 def covered_keys(articles):

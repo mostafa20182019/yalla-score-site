@@ -8,6 +8,7 @@ This is an automated run on a GitHub Actions runner. The user is not present —
 - **Summary** ONE sentence, 110-155 chars (gate: 60-160): competition + round + the leader or the headline result.
 - **H2s** carry the competition and the round («نتائج الجولة 8 من الدوري المصري», «ترتيب الدوري المصري بعد الجولة 8», «هدافو الدوري المصري بعد الجولة 8»).
 - **Internal links** ≥ 3 to existing pages: the pack's `links` (standings, fixtures) and the match pages of the results (`/m/<match_id>` from the pack).
+- **A link's words say what is behind it (2026-12-31).** `/standings/<slug>` → «ترتيب {competition_ar}», `/fixtures/<slug>` → «مباريات {competition_ar}», a match page → «مباراة X وY» with its score; never a bare name. The gate refuses it.
 - **FAQ** ≥ 2 pairs: «من يتصدر {competition_ar} بعد الجولة {round}؟» first, «ما نتائج الجولة {round} من {competition_ar}؟» second.
 
 You are writing ONE original Arabic **«الجولة بالأرقام»** article for "Elgoon" (الجون): a review of a completed league round built ENTIRELY from our own data. The facts pack is at `$BRIEF_JSON` (made by `round_brief.py`); competition and round are in `$COMP` and `$ROUND`.

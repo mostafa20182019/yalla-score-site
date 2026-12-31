@@ -32,8 +32,8 @@ NEWS = {
              "<h2>إصابة بن بوعلي: ماذا حدث؟</h2><p>أصيب اللاعب في العضلة الخلفية.</p>"
              "<h2>الخلفية: انتقال بن بوعلي إلى بيراميدز</h2><p>انضم في الصيف.</p>"
              "<h2>ما التالي لبيراميدز قبل مباراة الأهلي؟</h2>"
-             '<p>يواجه <a href="/team/pyramids">بيراميدز</a> الأهلي، ويتصدر '
-             '<a href="/standings/egypt">ترتيب الدوري المصري</a>، وصفحة <a href="/team/al-ahly">الأهلي</a>.</p>'),
+             '<p>يواجه <a href="/team/pyramids">مباريات بيراميدز</a> الأهلي، ويتصدر '
+             '<a href="/standings/egypt">ترتيب الدوري المصري</a>، وصفحة <a href="/team/al-ahly">صفحة الأهلي</a>.</p>'),
     "faq": [{"q": "متى يعود بن بوعلي لبيراميدز؟", "a": "منتصف نوفمبر."},
             {"q": "كم مباراة غاب بن بوعلي؟", "a": "ثلاث مباريات."}],
 }
@@ -45,7 +45,7 @@ REPORT = {
     "body": ("<p>انتهت مباراة برشلونة وأستون فيلا بنتيجة 3-0 مساء الثلاثاء في دوري الأبطال.</p>"
              "<h2>كيف سارت مباراة برشلونة وأستون فيلا</h2><p>سيطرة كاملة.</p>"
              "<h2>أرقام اللاعبين</h2><p>رافينيا هدفان.</p>"
-             '<h2>ترتيب دوري أبطال أوروبا بعد المباراة</h2><p><a href="/team/barcelona">برشلونة</a> أول، '
+             '<h2>ترتيب دوري أبطال أوروبا بعد المباراة</h2><p><a href="/team/barcelona">مباريات برشلونة</a> أول، '
              '<a href="/standings/champions-league">الترتيب الكامل</a>.</p>'),
     "faq": [{"q": "ما نتيجة مباراة برشلونة وأستون فيلا؟", "a": "3-0."},
             {"q": "من سجل أهداف مباراة برشلونة وأستون فيلا؟", "a": "رافينيا وليفاندوفسكي."}],
@@ -72,7 +72,7 @@ d["body"] = d["body"].replace("إصابة بن بوعلي: ماذا حدث؟", "
                      .replace("الخلفية: انتقال بن بوعلي إلى بيراميدز", "الخلفية") \
                      .replace("ما التالي لبيراميدز قبل مباراة الأهلي؟", "ما التالي؟")
 ck("7 bare template H2s with no entity are refused", has(G.seo_problems(d), "carries the story's entity"))
-d = copy.deepcopy(NEWS); d["body"] = d["body"].replace('<a href="/team/al-ahly">الأهلي</a>', "الأهلي")
+d = copy.deepcopy(NEWS); d["body"] = d["body"].replace('<a href="/team/al-ahly">صفحة الأهلي</a>', "الأهلي")
 ck("8 fewer than 3 internal links in a news story is refused", has(G.seo_problems(d), "internal link"))
 d = copy.deepcopy(NEWS); d["body"] = d["body"].replace("/team/pyramids", "/team/piramids")
 ck("9 a club slug that does not exist is refused", has(G.seo_problems(d), "/team/piramids does not exist"))
@@ -86,7 +86,7 @@ p = G.seo_problems(d, BRIEF_R)
 ck("12 a report title without the result is refused", has(p, "carries the result") and has(p, "colon prefix"))
 d = copy.deepcopy(REPORT); d["title"] = "نتيجة مباراة برشلونة × أستون فيلا 3-0: ثنائية رافينيا قادت الفوز"
 ck("13 «×» between the clubs is refused", has(G.seo_problems(d, BRIEF_R), "«×»"))
-d = copy.deepcopy(REPORT); d["body"] = d["body"].replace('<a href="/team/barcelona">برشلونة</a>', '<a href="/m/1">المباراة</a>')
+d = copy.deepcopy(REPORT); d["body"] = d["body"].replace('<a href="/team/barcelona">مباريات برشلونة</a>', '<a href="/m/1">المباراة</a>')
 ck("14 a match piece linking its own match page is refused", has(G.seo_problems(d, BRIEF_R), "its own match page"))
 d = copy.deepcopy(REPORT); d["faq"] = [{"q": "متى لعبت مباراة برشلونة وأستون فيلا؟", "a": "الثلاثاء."}] + d["faq"]
 p = G.seo_problems(d, BRIEF_R)
