@@ -158,7 +158,7 @@ ck("47 the hint: three visits at most, ended for good by the x or the first tap,
 
 _G = ".mlist>.mrow:has(.mgoals .mg)"
 ck("48 phone: in a row with a highlights link the star shares the scorers' line and the away side keeps room for it",
-   _G + " .mrow-star.has-hl{align-self:start;justify-self:end;width:26px;height:24px}" in _real
+   _G + " .mrow-star.has-hl{align-self:start;justify-self:end;width:26px;height:24px;transform:translateY(11px)}" in _real
    and _G + ":has(.mrow-star.has-hl) .mgoals{grid-row:2}" in _real
    and _G + ":has(.mrow-star.has-hl) .mgoals .mg-side:last-child{padding-inline-end:28px}" in _real)
 ck("49 phone: no scorers - the star goes under the link, in its cell, still no line of its own",

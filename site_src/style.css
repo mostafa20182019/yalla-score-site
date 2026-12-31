@@ -1732,8 +1732,9 @@ a.calc-open{margin-top:8px;font-size:.9rem}
      line of its own (the owner, 2026-12-31: «النجمة ظاهره على سطر لوحدها وده مخلى الارتفاع كبير», then
      «جنب الأهداف على الشمال»). The scorers span the whole row here, so a star alone on the second line
      pushed them to a third; now both share that line and the away side keeps room for the star.
-     No scorers (0-0): the star goes under the link, in its cell. */
-  .mlist>.mrow:has(.mgoals .mg) .mrow-star.has-hl{align-self:start;justify-self:end;width:26px;height:24px}
+     No scorers (0-0): the star goes under the link, in its cell. The star is moved down to the first
+     scorer's line («لازقه فى اللاين اللى فوقيها») by a transform: the row gets no taller. */
+  .mlist>.mrow:has(.mgoals .mg) .mrow-star.has-hl{align-self:start;justify-self:end;width:26px;height:24px;transform:translateY(11px)}
   .mlist>.mrow:has(.mgoals .mg):has(.mrow-star.has-hl) .mgoals{grid-row:2}
   .mlist>.mrow:has(.mgoals .mg):has(.mrow-star.has-hl) .mgoals .mg-side:last-child{padding-inline-end:28px}
   .mlist>.mrow:not(:has(.mgoals .mg)) .mrow-star.has-hl{grid-area:hl;align-self:end;height:22px}
