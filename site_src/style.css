@@ -1728,11 +1728,16 @@ a.calc-open{margin-top:8px;font-size:.9rem}
   .mlist>.mrow .mg{font-size:.7rem}
   .mlist>.mrow .mhl-t{font-size:.66rem;white-space:nowrap}   /* the word shows on phones too (user, 2026-11-02) */
   .mhl-i{width:24px;height:24px}
-  /* phone: the star sits under «الملخص» in the same cell, not on a line of its own (the owner, 2026-12-31:
-     «النجمة ظاهره على سطر لوحدها وده مخلى الارتفاع كبير»). The scorers span the whole row here, so a star
-     placed on the second line pushed them down to a third. */
-  .mlist>.mrow .mrow-star.has-hl{grid-area:hl;align-self:end;height:22px}
-  .mlist>.mrow:has(.mrow-star.has-hl) .mhl{align-self:start;padding-bottom:22px}
+  /* phone: the star of a row with a highlights link stands beside the scorers, at the row's far edge - no
+     line of its own (the owner, 2026-12-31: «النجمة ظاهره على سطر لوحدها وده مخلى الارتفاع كبير», then
+     «جنب الأهداف على الشمال»). The scorers span the whole row here, so a star alone on the second line
+     pushed them to a third; now both share that line and the away side keeps room for the star.
+     No scorers (0-0): the star goes under the link, in its cell. */
+  .mlist>.mrow:has(.mgoals .mg) .mrow-star.has-hl{align-self:start;justify-self:end;width:26px;height:24px}
+  .mlist>.mrow:has(.mgoals .mg):has(.mrow-star.has-hl) .mgoals{grid-row:2}
+  .mlist>.mrow:has(.mgoals .mg):has(.mrow-star.has-hl) .mgoals .mg-side:last-child{padding-inline-end:28px}
+  .mlist>.mrow:not(:has(.mgoals .mg)) .mrow-star.has-hl{grid-area:hl;align-self:end;height:22px}
+  .mlist>.mrow:not(:has(.mgoals .mg)):has(.mrow-star.has-hl) .mhl{align-self:start;padding-bottom:22px}
 }
 /* /h2h/<slug> - «مواجهات الأهلي والزمالك» (2026-11-13). The score sits
    between two names, so it is score_pill(): two spans in an RTL flex row,

@@ -156,8 +156,13 @@ ck("47 the hint: three visits at most, ended for good by the x or the first tap,
    and "rows[i].offsetParent&&rows[i].querySelector('.mstretch')&&rows[i].querySelector('.team[data-ti]')" in _js
    and "e.target.closest('.mrow .team[data-ti],.mrow .mstretch')" in _js)
 
-ck("48 phone: a row with a highlights link keeps its star in that link's cell, under it - no line of its own",
-   ".mlist>.mrow .mrow-star.has-hl{grid-area:hl;align-self:end;height:22px}" in _real
-   and ".mlist>.mrow:has(.mrow-star.has-hl) .mhl{align-self:start;padding-bottom:22px}" in _real)
+_G = ".mlist>.mrow:has(.mgoals .mg)"
+ck("48 phone: in a row with a highlights link the star shares the scorers' line and the away side keeps room for it",
+   _G + " .mrow-star.has-hl{align-self:start;justify-self:end;width:26px;height:24px}" in _real
+   and _G + ":has(.mrow-star.has-hl) .mgoals{grid-row:2}" in _real
+   and _G + ":has(.mrow-star.has-hl) .mgoals .mg-side:last-child{padding-inline-end:28px}" in _real)
+ck("49 phone: no scorers - the star goes under the link, in its cell, still no line of its own",
+   ".mlist>.mrow:not(:has(.mgoals .mg)) .mrow-star.has-hl{grid-area:hl;align-self:end;height:22px}" in _real
+   and ".mlist>.mrow:not(:has(.mgoals .mg)):has(.mrow-star.has-hl) .mhl{align-self:start;padding-bottom:22px}" in _real)
 
 sys.exit(1 if fails else 0)
