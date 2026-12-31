@@ -66,10 +66,31 @@ def home_page(articles, fixtures, ge_idx, matches, standings):
     _centre = match_centre(standings, matches, articles, ge_idx, fixtures)
     # crests + per-match page URL for the live card, curated clubs only
     # (keyed by the Arabic name pair - LIVE_JS normalizes both sides)
-    fav_meta = {}
+    # ONE match a pair, the one nearest today (user, 2026-12-31: the «مباشر
+    # الآن» card of بيراميدز v البنك الاهلي in the cup opened their LEAGUE
+    # match of another day - the same two sides the other way round, and the
+    # script reads a pair in both orders, so the later one overwrote today's).
+    # The card is only ever drawn for a match being played, so the nearest
+    # fixture of the pair is the one the row below it opens.
+    from datetime import date as _date
+    from site_lib.config import REF_TODAY as _today
+
+    def _far(m):
+        try:
+            return abs((_date.fromisoformat(str(m.get("kickoff") or "")[:10]) - _date.fromisoformat(_today[:10])).days)
+        except ValueError:
+            return 10 ** 6
+    fav_meta, _pair_far = {}, {}
     for m in matches:
         if _is_ticker_team(m) and m.get("match_id"):
-            fav_meta[f'{ar_team(m.get("home"))}|{ar_team(m.get("away"))}'] = {
+            h, a = ar_team(m.get("home")), ar_team(m.get("away"))
+            pair = frozenset((h, a))
+            if pair in _pair_far and _pair_far[pair][0] <= _far(m):
+                continue
+            if pair in _pair_far:
+                fav_meta.pop(_pair_far[pair][1], None)
+            _pair_far[pair] = (_far(m), f"{h}|{a}")
+            fav_meta[f"{h}|{a}"] = {
                 "hb": local_crest(m["home_badge"]) if m.get("home_badge") else "",
                 "ab": local_crest(m["away_badge"]) if m.get("away_badge") else "",
                 "u": match_url(m)}
