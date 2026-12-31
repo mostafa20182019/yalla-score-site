@@ -26,7 +26,7 @@
     <thead><tr><th class="nb-n">اللاعب</th><th class="nb-n">النادي</th><th>أهداف</th></tr></thead>
     <tbody>
     {% for r in rest %}
-    <tr><td class="nb-n">{{ r.name }}</td><td class="nb-n">{{ r.team }}</td><td class="nb-v">{{ r.goals }}</td></tr>
+    <tr><td class="nb-n">{{ r.name }}</td><td class="nb-n">{% if r.href %}<a href="{{ r.href }}">{{ r.team }}</a>{% else %}{{ r.team }}{% endif %}</td><td class="nb-v">{{ r.goals }}</td></tr>
     {% endfor %}
     </tbody>
   </table>
@@ -40,7 +40,7 @@
     <thead><tr><th class="nb-n">النادي</th><th class="nb-n">الهداف</th><th>أهداف</th></tr></thead>
     <tbody>
     {% for c in club_tops %}
-    <tr><td class="nb-n">{{ c.team }}</td><td class="nb-n">{{ c.names }}</td><td class="nb-v">{{ c.goals }}</td></tr>
+    <tr><td class="nb-n">{% if c.href %}<a href="{{ c.href }}">{{ c.team }}</a>{% else %}{{ c.team }}{% endif %}</td><td class="nb-n">{{ c.names }}</td><td class="nb-v">{{ c.goals }}</td></tr>
     {% endfor %}
     </tbody>
   </table>
@@ -59,7 +59,7 @@
 {% endif %}
 {{ reading }}
 {% if also %}
-<p class="hintline">شاهد أيضًا: {% for link in also %}{% if not loop.first %} · {% endif %}{{ link }}{% endfor %}</p>
+<nav class="lk-row" aria-label="صفحات ذات صلة">{% for link in also %}{{ link }}{% endfor %}</nav>
 {% endif %}
 {{ reading_faq }}
 {{ page_foot }}

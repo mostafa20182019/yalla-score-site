@@ -91,6 +91,10 @@ def _known_targets():
 
 
 # present-tense verbs a result headline reaches for; each has a past form
+# «فاز تشيلسي على مضيفه كوفنتري سيتي 1-3» / «تشيلسي فاز على إبسويتش 0-4»
+_WON_SCORE = re.compile(r"فاز(?:\s+[^\s\d]+){0,4}?\s+على(?:\s+[^\s\d]+){1,5}?\s+(\d+)\s*-\s*(\d+)")
+_NO_CHANNEL = re.compile(r"(?:لم\s+ت[\u064F]?علن|لم\s+ي[\u064F]?علن|دون\s+إعلان|بلا\s+إعلان)[^.]{0,40}القناة"
+                         r"|القناة\s+الناقلة[^.]{0,25}(?:لم\s+ت[\u064F]?علن|غير\s+معلنة)")
 PRESENT_VERBS = {
     "يفوز", "تفوز", "يحسم", "تحسم", "يحسمان", "يقود", "تقود", "يقودان", "يهدي", "تهدي", "يهديان", "تهديان",
     "يعادل", "يسجل", "تسجل", "يسجلان", "ينقذ", "تنقذ", "يخطف", "تخطف", "يتعادل", "يتعادلان",
@@ -168,12 +172,37 @@ def seo_problems(rec, brief=None):
                 out.append(f"a report title is in the PAST tense - «{now[0]}» is the present: "
                            "«حسم», «قاد», «أهدى», «عادل», «سجل», «أنقذ», «فاز»")
             sc = mb.get("score")
-            if "نتيجة مباراة" not in title and not (sc and sc in title):
+            # «X فاز على Y» carries the winner's goals first, so the score an
+            # away winner's title holds is the brief's «h-a» turned round
+            _rv = "-".join(reversed(sc.split("-"))) if sc and sc.count("-") == 1 else None
+            if "نتيجة مباراة" not in title and not (sc and (sc in title or (_rv and _rv in title))):
                 out.append(f"a report title carries the result: «نتيجة مباراة X وY {sc or 'h-a'}: …» "
                            f"or «X فاز على Y {sc or 'h-a'}..»")
     if is_round and title and not (title.startswith("ترتيب") or title.startswith("نتائج الجولة")):
         out.append("a round review's title starts with «ترتيب {البطولة} بعد الجولة N:» "
                    "(or «نتائج الجولة N من {البطولة}:» when there is no table)")
+
+    # ---- the score after «فاز X على Y» (2026-12-31: «تشيلسي فاز على إبسويتش
+    # تاون 0-4» over a summary that said 4-0 - the home-order score written
+    # after the WINNER's name reads as a defeat; six reports in a month)
+    for where, txt in (("title", title), ("summary", summary)):
+        m = _WON_SCORE.search(txt)
+        if m and int(m.group(1)) < int(m.group(2)):
+            out.append(f"the {where} says «{m.group(0)}» - after «فاز X على Y» the winner's goals come FIRST: "
+                       f"«{m.group(2)}-{m.group(1)}» (the home-order score belongs only to «نتيجة مباراة X وY h-a»)")
+    # ---- a preview that promises a channel it then says is not announced
+    if kind == "preview" and "القناة الناقلة" in title and _NO_CHANNEL.search(summary + " " + _strip(body)):
+        out.append("the title promises «والقناة الناقلة» but the piece says the channel is not announced - "
+                   "write «موعد مباراة X وY في {البطولة}» and name the round instead")
+    # ---- links that mislead (a .html address is fine: the briefs hand them
+    # out and the build writes every one without its extension)
+    for href, text in re.findall(r'<a\b[^>]*\bhref="([^"]+)"[^>]*>(.*?)</a>', body, re.S):
+        t = _strip(text)
+        local = href.startswith("/") or "elgoon.com" in href
+        if local and "ترتيب" in t and "/team/" in href:
+            out.append(f"the link text «{t}» promises a table but goes to a club page ({href}) - link /standings/<slug>")
+        if t in ("من هنا", "هنا", "اضغط هنا"):
+            out.append(f"a link that says only «{t}» - the link text says what is behind it")
 
     # ---- summary = meta description
     if summary and len(summary) > 160:
@@ -270,7 +299,8 @@ _ISO_DATE = re.compile(r"(?<![\d/=])20\d\d-\d\d-\d\d(?!\d)")
 _DECIDE = re.compile(r"(?<![\u0621-\u064A])(?:ي|ت)?قر[\u0651]?ر(?:ت)?\s+"
                      r"(?:اللقاء|المباراة|المواجهة|القمة|الديربي|الكلاسيكو|النتيجة|الفوز)")
 _DECIDE_T = re.compile(r"(?<![\u0621-\u064A])(?:ي|ت)?قر[\u0651]?ر(?:ت)?(?![\u0621-\u064A])")
-BAD_WORDS = (("فوزات", "انتصارات"), ("في عقر داره", "على ملعبه"), ("توليًا", "تواليًا"))
+BAD_WORDS = (("لا يتضمن هذا التقرير", "the fact itself - the writer never speaks about the report"),
+             ("فوزات", "انتصارات"), ("في عقر داره", "على ملعبه"), ("توليًا", "تواليًا"))
 # ONE name for a club or a competition (2026-11-27; the user left the choice
 # to us). The name is the one the SITE shows on its match pages, tables and
 # head-to-head pages (site_lib/names.AR_TEAM, competitions.COMP_LABEL) - the

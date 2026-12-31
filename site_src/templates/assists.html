@@ -13,11 +13,7 @@
   {{ assists }}
   <p class="hintline">التمريرة الحاسمة كما تسجلها بيانات المباريات. الترتيب يتغير مع كل جولة.</p>
 </section>
-<p class="hintline">
-  {% for a in also %}
-  {{ a }}{% if not loop.last %} · {% endif %}
-  {% endfor %}
-</p>
+<nav class="lk-row" aria-label="صفحات ذات صلة">{% for a in also %}{{ a }}{% endfor %}</nav>
 {% if qa %}
 <section class="minfo faq">
   <h2>أسئلة شائعة عن صناع الأهداف في {{ label }}</h2>

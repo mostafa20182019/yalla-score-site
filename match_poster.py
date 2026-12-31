@@ -258,6 +258,7 @@ def publish(m, date, feed=None):
     or nothing to do, 1 = the post failed."""
     import fb_post as P
     import store
+    P._TAG[0] = "poster"               # counted apart from the general «fb» (2026-12-31)
     token = os.environ.get("FB_PAGE_TOKEN", "").strip()
     if not armed() or not token:
         print("poster: FB_POSTER is not on" if not armed() else "poster: FB_PAGE_TOKEN not set", "- printed, not posted")

@@ -610,6 +610,7 @@ def post_digest(token, items, now=None, dry=False):
     """One post for the articles the cap left out. Claimed by the Cairo date,
     so two runs never post it twice; each article is recorded as a
     digest_item, so it never gets a post of its own afterwards."""
+    _TAG[0] = "digest"                 # its visits counted apart from the general «fb» (2026-12-31)
     now = now or _now()
     arts = digest_due(items, now)
     if not arts:
@@ -924,6 +925,7 @@ def h2h_post(token, which, dry=False):
     """0 = posted / dry / nothing due, 1 = asked for a match that cannot be done."""
     import tempfile
     import match_brief as MB
+    _TAG[0] = "h2h"                    # counted apart from the general «fb» (2026-12-31)
     import matchup_card as MC
     import h2h_card as HC
     d = MB.load_all()
@@ -1476,6 +1478,7 @@ def daycard_post(token, what="results", dry=False):
         return todaycard_post(token, dry=dry)
     if what != "results":
         print(f"daycard: unknown kind {what}"); return 1
+    _TAG[0] = "day-results"            # counted apart from the general «fb» (2026-12-31)
     date = daycard_date()
     ref = f"day:{date}"
     rec = store.get_post("card", ref)
@@ -1568,6 +1571,7 @@ def todaycard_post(token, dry=False):
     """Render and post the morning fixtures card; 0 = done or nothing to do."""
     import day_card as DC
     import match_brief as MB
+    _TAG[0] = "day-today"              # counted apart from the general «fb» (2026-12-31)
     date = todaycard_date()
     ref = f"today:{date}"
     rec = store.get_post("card", ref)

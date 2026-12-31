@@ -164,6 +164,45 @@ def before_lines(comp, ms, table, m_all):
     return out
 
 
+_SCORED = None
+
+
+def scored():
+    """match id (as text) -> the goals list of a played match, read once from
+    the results archive. NOT from `bycomp`: for a round still in the feed's
+    window that list holds the feed's row, which carries no scorers."""
+    global _SCORED
+    if _SCORED is None:
+        import results_archive as RA
+        _SCORED = {str(k): v["goals"] for k, v in (RA.load() or {}).items()
+                   if isinstance(v, dict) and v.get("goals")}
+    return _SCORED
+
+
+def hub_links(comp, fx, rows):
+    """[(url, label)] to the league's round pages from its other pages
+    (2026-12-31: a round page had a median of two links pointing at it - the
+    match pages and the rounds beside it - on the page type readers click
+    most): the last round played to the end, and the round on show when it is
+    another one. Asked the way round_pages() builds them (with_archive), so a
+    link never names a page that is not written."""
+    if comp not in ROUND_COMPS or comp not in COMP_SLUG:
+        return []
+    fx = with_archive(fx, rows)
+    rs = numbered(fx)
+    if not rs:
+        return []
+    ns = [n for n, _ in rs]
+    out = []
+    done = [n for n, ms in rs if state(ms) == "done"]
+    if done:
+        out.append((round_url(comp, max(done)), f"نتائج الجولة {max(done)}"))
+    cur = round_on_show(fx)[0]
+    if cur in ns and (not done or cur != max(done)):
+        out.append((round_url(comp, cur), f"مباريات الجولة {cur}"))
+    return out
+
+
 def last_day(ms):
     """The day of the round's last match, 'YYYY-MM-DD' ('' when no row has a date)."""
     return max((str(m.get("kickoff") or "")[:10] for m in ms), default="")

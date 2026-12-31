@@ -1736,7 +1736,11 @@ export const VISIT_KINDS = ["fb", "art", "art-short", "card", "goal", "ht", "sh"
   "cup-round-done", "league-half", "on-this-day", "coach-left", "club-form", "club-streak", "match-facts",
   "match-after", "night-number", "round-scenario", "sudan-corner", "goon-question", "round-movers",
   "abroad-week", "round-result", "goal-clock", "club-month-clock", "club-fixtures-month", "match-highlight",
-  "round-highlights"];
+  "round-highlights",
+  // 2026-12-31: the kinds that shared «fb» and «reel», each counted apart
+  "digest", "h2h", "day-today", "day-results", "poster",
+  "reel-day", "reel-today", "reel-h2h", "reel-scorers", "reel-table", "reel-movers", "reel-form",
+  "reel-group", "reel-race", "reel-moment"];
 export function visitKind(url) {
   const f = url.searchParams.get("f"), s = url.searchParams.get("s");
   if (f) return "f:" + (VISIT_KINDS.includes(f) ? f : "other");

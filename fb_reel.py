@@ -466,15 +466,29 @@ CREDIT_MARKS = ("رخصة", "📷", "🎥")      # a licence / photo / footage c
 REEL_LINK_SAY = "كل التفاصيل والأرقام على «الجون»:"
 
 
-def reel_link(text):
+# Which KIND of reel brought the visit (2026-12-31: 22 reels in four days, all
+# counted as one «reel», so none could be judged). The kind is the script
+# that made the reel; a reel posted from anywhere else stays «reel».
+REEL_KINDS = {"day_reel": "reel-day", "today_voice_reel": "reel-today", "h2h_reel": "reel-h2h",
+              "h2h_race_reel": "reel-h2h", "scorers_reel": "reel-scorers", "table_reel": "reel-table",
+              "movers_reel": "reel-movers", "form_reel": "reel-form", "group_reel": "reel-group",
+              "race_reel": "reel-race", "moment_reel": "reel-moment", "clip_reel": "reel-moment"}
+
+
+def reel_kind(script=None):
+    stem = os.path.splitext(os.path.basename(script if script is not None else (sys.argv[0] or "")))[0]
+    return REEL_KINDS.get(stem, "reel")
+
+
+def reel_link(text, kind=None):
     """The page a reel's own caption named (the first link to the site in the
-    FULL text, before reel_caption trims it to a title), marked ?f=reel - or
-    the home page when it named none."""
+    FULL text, before reel_caption trims it to a title), marked ?f=<the
+    reel's kind> (reel_kind) - or the home page when it named none."""
     import re
     import link_tag as LT
     m = re.search(r"https://elgoon\.com(?:/[^\s<>\"'«»،؛]*)?", text or "")
     url = (m.group(0).rstrip(".,:;!?)") if m else "https://elgoon.com/")
-    return LT.tag_url(url if "://elgoon.com/" in url else url + "/", "reel")
+    return LT.tag_url(url if "://elgoon.com/" in url else url + "/", kind or reel_kind())
 
 
 def link_comment(token, vid, text, post=None):

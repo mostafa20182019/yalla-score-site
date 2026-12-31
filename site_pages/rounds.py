@@ -26,6 +26,14 @@ def round_pages(fx_by_comp, st_by_comp, forms, m_all, urls, md_idx=None, bycomp=
     come, the window's. Returns how many pages were written."""
     n_pages = 0
     pool = m_all or {}
+    # The results archive writes a match id as TEXT ("4804786"), the match
+    # pages' pool keys it as a NUMBER - so a round rebuilt from the archive
+    # linked none of its matches (2026-12-31: 91 of 196 played rounds, under a
+    # title that says «كل المباريات والأهداف»). Both forms are asked.
+    paged = {str(k) for k in pool}
+
+    def _has_page(m):
+        return m.get("match_id") is not None and str(m["match_id"]) in paged
     for comp in RD.ROUND_COMPS:
         fx = RD.with_archive((fx_by_comp or {}).get(comp), (bycomp or {}).get(comp))
         slug = COMP_SLUG.get(comp)
@@ -38,6 +46,9 @@ def round_pages(fx_by_comp, st_by_comp, forms, m_all, urls, md_idx=None, bycomp=
         in_sm = []
         nums = [n for n, _ in rounds]
         table = (st_by_comp.get(comp) or {}).get("table") if st_by_comp else None
+        # the scorers of a played match, from the season's results (the feed's
+        # round rows carry none): the «الأهداف» the title promises
+        scored = RD.scored()
         for n, raw in rounds:
             ms = sorted((pool.get(m.get("match_id"), m) for m in raw),
                         key=lambda m: (m.get("kickoff") or "", m.get("koff_time") or ""))
@@ -46,7 +57,9 @@ def round_pages(fx_by_comp, st_by_comp, forms, m_all, urls, md_idx=None, bycomp=
             ttl = RD.title(comp, n, ms, latest and bool(table))
             url = RD.round_url(comp, n)
             rows = [match_row(m, show_time=True, show_comp=False, show_date=True, card_link=False,
-                              link=match_url(m) if m.get("match_id") in pool else None) for m in ms]
+                              goals=(m.get("goals") or scored.get(str(m.get("match_id"))))
+                              if (m.get("status") or "").upper() == "FINISHED" else None,
+                              link=match_url(m) if _has_page(m) else None) for m in ms]
             qa = RD.faq(comp, n, ms)
             faq_html = ""
             if qa:

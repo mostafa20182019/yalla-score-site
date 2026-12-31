@@ -2409,6 +2409,24 @@ a.lt-tb{text-decoration:none}
 .wr-grid b{font-weight:900;font-size:1.05rem}
 .wr-grid span{font-size:.8rem;color:var(--muted);font-weight:700}
 @media(max-width:560px){.wr-t{font-size:.82rem}.wr-t th,.wr-t td{padding:8px 3px}}
+/* 2026-12-31, the phone and desktop defects of the five-agent review:
+   - the «مباشر» pill is 46px wide in a 28px column on the narrowest phones: it
+     sat on the home club's name and ran 3px out of the card. There it is a red
+     dot; the minute is already written in red under the score.
+   - the phone pitch gave each half ~260px for five rows of players: names
+     were covered by the photo and rating of the row below. Taller pitch.
+   - an article and a match report ran one 1,270px line on a desktop screen.
+   - a four-column table inside a report broke every cell over 3-4 lines. */
+@media(max-width:400px){
+  .mlist>.mrow .pill-live{font-size:0;width:9px;height:9px;padding:0;border-radius:50%;overflow:hidden}
+}
+@media(max-width:759px){.pitch{aspect-ratio:10/20}}
+@media(min-width:1000px){.article,.marticle{max-width:860px;margin-inline:auto}}
+@media(max-width:600px){
+  .a-body table{font-size:.8rem}
+  .a-body th,.a-body td{padding:6px}
+  .a-body td:first-child{white-space:nowrap}
+}
 /* the «الجون» cover placeholder (media/ph-*.svg, 16:9) is shown WHOLE on its
    own blue: a wide box with object-fit:cover sliced the logo on desktop
    (user, 2026-11-11: the Inzaghi story's hero at 1780x500). Last in the file:

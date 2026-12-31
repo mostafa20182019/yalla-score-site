@@ -136,6 +136,9 @@ def league_pages(_bycomp, _preds, as_by_comp, as_ok, forms, matches, sc_by_comp,
             if ((fx_by_comp or {}).get(comp) or {}).get("rounds"):
                 _more.append(f'<a href="/fixtures/{slug}.html">جدول مباريات {esc(label)} ومواعيد المباريات القادمة ←</a>')
             _more.append(f'<a href="{sc_url}">ترتيب هدافي {esc(label)} ←</a>')
+            from site_lib import rounds as _RDL
+            for _ru, _rl in _RDL.hub_links(comp, (fx_by_comp or {}).get(comp), (_bycomp or {}).get(comp)):
+                _more.append(f'<a href="{_ru}">{esc(_rl)} من {esc(label)} ←</a>')
             from site_lib import pastseason as _PS
             if comp in _PS.READY:
                 _more.append(f'<a href="{_PS.READY[comp]["url"]}">ترتيب {esc(label)} الموسم الماضي {_PS.READY[comp]["years"]} ←</a>')
@@ -202,8 +205,12 @@ def league_pages(_bycomp, _preds, as_by_comp, as_ok, forms, matches, sc_by_comp,
             from site_lib.stats import _cnt as _fcnt
             _fs = _full_scorers(_bycomp.get(comp), md_idx, sc) if sc else None
             _goals_txt = lambda n: _fcnt(n, "هدف واحد", "هدفان", "أهداف", "هدفًا")      # noqa: E731
-            _rest_rows = [{"name": p, "team": t, "goals": n} for p, t, n in (_fs or {}).get("rest") or []]
-            _club_rows = [{"team": t, "names": "، ".join(ps[:3]) + (f" و{len(ps) - 3} آخرون" if len(ps) > 3 else ""),
+            # the club is a link where it has a page (2026-12-31: two tables of
+            # plain names on the page type that wins the clicks)
+            from site_lib.names import team_page_href as _tph
+            _rest_rows = [{"name": p, "team": t, "goals": n, "href": Markup(_tph(comp, t) or "")}
+                          for p, t, n in (_fs or {}).get("rest") or []]
+            _club_rows = [{"team": t, "href": Markup(_tph(comp, t) or ""), "names": "، ".join(ps[:3]) + (f" و{len(ps) - 3} آخرون" if len(ps) > 3 else ""),
                            "goals": n} for t, ps, n in (_fs or {}).get("clubs") or []]
             if _club_rows:
                 _cf = "؛ ".join(f"{c['team']}: {c['names']} ({_goals_txt(c['goals'])})" for c in _club_rows[:8])
