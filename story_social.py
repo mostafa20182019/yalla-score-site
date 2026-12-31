@@ -254,14 +254,17 @@ def round_result(matches, fixtures, standings, today=None, comps=SCENARIO_COMPS)
             rn, top = rd["round"], table[0]
             goals = sum(int(m["home_score"]) + int(m["away_score"]) for m in ms)
             season = SE.season_of(yesterday)
-            lines = [f"🏁 انتهت الجولة {rn} من {SE.comp_label(comp)}: {len(ms)} مباريات و{goals} هدفًا."
-                     if 3 <= len(ms) <= 10 else f"🏁 انتهت الجولة {rn} من {SE.comp_label(comp)}.",
+            # opens on the reader's own count (2026-12-31, review item 33: the
+            # post sent 0.5 visits; «رصيدك في الدوري» is what the calculator
+            # shows since the same day, and the only line that is about him)
+            lines = [f"📊 رصيدك في {SE.comp_label(comp)} تحدّث بعد الجولة {rn}: كم نتيجة أصبت؟",
+                     f"🏁 انتهت الجولة بـ{len(ms)} مباريات و{goals} هدفًا."
+                     if 3 <= len(ms) <= 10 else "🏁 انتهت الجولة.",
                      f"{SE.ar_team(top.get('team'))} أول الجدول بـ{_pts(top.get('pts'))}.",
-                     "اخترت نتائج الجولة؟ افتح الحاسبة لترى كم نتيجة أصبت.",
-                     "صوّر نتيجتك وأرسلها في التعليقات."]
+                     "افتح الحاسبة، صوّر رصيدك وأرسله في التعليقات."]
             events.append(SE.event(
                 KIND_ROUND_RESULT, f"{comp}:R{rn}:{season}", f"انتهت الجولة {rn} من {SE.comp_label(comp)}: كم نتيجة أصبت؟",
-                lines, f"{SE.SITE}/calc/{COMP_SLUG[comp]}", "نتيجة اختياراتك",
+                lines, f"{SE.SITE}/calc/{COMP_SLUG[comp]}", "رصيدك في الدوري",
                 [SE.comp_tag(comp), SE._club_tag(SE.ar_team(top.get("team")))],
                 competition=comp, round=rn, season=season, matches=len(ms), goals=goals))
     return events
@@ -474,7 +477,12 @@ def goon_question(matches, archive, today=None):
              "الإجابة غدًا مع السؤال الجديد."]
     prev = day - datetime.timedelta(days=1)
     pq = question_of(pool, prev)
-    return [SE.event(KIND_QUESTION, day.isoformat(), "سؤال الجون", lines, None, None,
+    # a way into the site (2026-12-31, review item 34: four posts, no link):
+    # the league's results, where the five scores can be looked for
+    from site_lib.competitions import COMP_SLUG as _CS
+    _hint = f"{SE.SITE}/fixtures/{_CS[comp]}" if _CS.get(comp) else None
+    return [SE.event(KIND_QUESTION, day.isoformat(), "سؤال الجون", lines, _hint,
+                     f"ابحث عن الإجابة في نتائج {SE.comp_label(comp)}" if _hint else None,
                      ["#سؤال_الجون", SE.comp_tag(comp)], competition=comp, answer=team,
                      results=[{"mark": k, "gf": gf, "ga": ga} for k, gf, ga in res],
                      prev_ref=prev.isoformat(), prev_line=(f"✅ إجابة سؤال أمس: {pq[1]}." if pq else None))]

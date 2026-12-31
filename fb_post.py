@@ -1005,6 +1005,17 @@ def whoami(token):
     return 0
 
 
+# What the link of a live card promises (2026-12-31, review item 31): the goal
+# card sent 1.8 visits a post against the line-up's 6.1 with the SAME sentence
+# - the goal card already tells the whole goal, so «المباراة لحظة بلحظة» gave
+# no reason to open the page. Each kind names what the page holds beyond its
+# card. liveposts.js writes the same sentences (the text fallback).
+LIVE_LINK_SAY = {"xi": "المباراة لحظة بلحظة", "ko": "المباراة لحظة بلحظة", "sh": "المباراة لحظة بلحظة",
+                 "goal": "كل أحداث المباراة دقيقة بدقيقة",
+                 "ht": "ما حدث في الشوط الأول دقيقة بدقيقة",
+                 "ft": "تفاصيل المباراة والهدافون"}
+
+
 def xi_caption(data, names=True):
     """The «📋 التشكيل الرسمي» text. With the card the caption carries no
     names (user, 2026-10-20: «نكتفى بالصورة فقط ... التشكيل الرسمى لمباراة»);
@@ -1018,7 +1029,7 @@ def xi_caption(data, names=True):
             lines.append("، ".join(p["name"] for p in side["players"]))
     else:
         lines = [f"📋 التشكيل الرسمي لمباراة {data['home']['name']} × {data['away']['name']}", comp]
-    lines.append(f"المباراة لحظة بلحظة: {_game_url({'id': data['gid'], 'h': data['home']['name'], 'a': data['away']['name'], 'd': data.get('d')})}")
+    lines.append(f"{LIVE_LINK_SAY['xi']}: {_game_url({'id': data['gid'], 'h': data['home']['name'], 'a': data['away']['name'], 'd': data.get('d')})}")
     tag = _tag
     lines.append(f"#الجون {tag(data['home']['name'])} {tag(data['away']['name'])}")
     return "\n".join(x for x in lines if x)
@@ -1136,7 +1147,7 @@ def goal_caption(g, ev):
     if ev.get("t") == "عكسية": who.append("هدف عكسي")
     if who: lines.append("🥅 " + " · ".join(who))
     comp = GOAL_COMP_AR.get(int(g.get("c") or 0), "")
-    lines.append((f"{comp} · " if comp else "") + f"المباراة لحظة بلحظة: {_game_url(g)}")
+    lines.append((f"{comp} · " if comp else "") + f"{LIVE_LINK_SAY['goal']}: {_game_url(g)}")
     lines.append(f"#الجون {tag(g['h'])} {tag(g['a'])}")
     return "\n".join(lines)
 
@@ -1332,7 +1343,7 @@ def whistle_caption(kind, g, goals):
     if by["h"]: lines.append(f"{g['h']}: " + "، ".join(by["h"]))
     if by["a"]: lines.append(f"{g['a']}: " + "، ".join(by["a"]))
     comp = GOAL_COMP_AR.get(int(g.get("c") or 0), "")
-    link = "المباراة لحظة بلحظة" if kind in ("ht", "ko", "sh") else "تفاصيل المباراة والهدافون"
+    link = LIVE_LINK_SAY.get(kind, LIVE_LINK_SAY["ft"])
     lines.append((f"{comp} · " if comp else "") + f"{link}: {_game_url(g)}")
     lines.append(f"#الجون {tag(g['h'])} {tag(g['a'])}")
     return "\n".join(lines)

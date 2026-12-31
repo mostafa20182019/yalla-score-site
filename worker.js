@@ -1740,7 +1740,9 @@ export const VISIT_KINDS = ["fb", "art", "art-short", "card", "goal", "ht", "sh"
   // 2026-12-31: the kinds that shared «fb» and «reel», each counted apart
   "digest", "h2h", "day-today", "day-results", "poster",
   "reel-day", "reel-today", "reel-h2h", "reel-scorers", "reel-table", "reel-movers", "reel-form",
-  "reel-group", "reel-race", "reel-moment"];
+  "reel-group", "reel-race", "reel-moment",
+  // the year-wrap posts of 1-4 January (wrap_posts.py)
+  "wrap"];
 export function visitKind(url) {
   const f = url.searchParams.get("f"), s = url.searchParams.get("s");
   if (f) return "f:" + (VISIT_KINDS.includes(f) ? f : "other");

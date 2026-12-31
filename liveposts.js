@@ -158,7 +158,7 @@ export function goalMessage(g, ev) {
   if (ev && ev.t === "ج") who.push("ركلة جزاء");
   if (ev && ev.t === "عكسية") who.push("هدف عكسي");
   if (who.length) lines.push("🥅 " + who.join(" · "));
-  lines.push(`${COMP_AR[g.c] || ""} · المباراة لحظة بلحظة: ${SITE}/m/${g.id}?f=goal`.replace(/^ · /, ""));
+  lines.push(`${COMP_AR[g.c] || ""} · كل أحداث المباراة دقيقة بدقيقة: ${SITE}/m/${g.id}?f=goal`.replace(/^ · /, ""));
   lines.push(`#الجون ${tag(g.h)} ${tag(g.a)}`);
   return lines.join("\n");
 }
@@ -187,7 +187,7 @@ export function scorerLines(g, goals) {
 
 export function htMessage(g, goals) {
   return [`⏸️ نهاية الشوط الأول: ${scoreLine(g)}`, ...scorerLines(g, goals),
-          `${COMP_AR[g.c] || ""} · المباراة لحظة بلحظة: ${SITE}/m/${g.id}?f=ht`.replace(/^ · /, ""),
+          `${COMP_AR[g.c] || ""} · ما حدث في الشوط الأول دقيقة بدقيقة: ${SITE}/m/${g.id}?f=ht`.replace(/^ · /, ""),
           `#الجون ${tag(g.h)} ${tag(g.a)}`].join("\n");
 }
 

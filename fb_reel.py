@@ -491,6 +491,19 @@ def reel_link(text, kind=None):
     return LT.tag_url(url if "://elgoon.com/" in url else url + "/", kind or reel_kind())
 
 
+# The comment's own sentence by the reel's kind (2026-12-31, review item 32):
+# one sentence for every reel said nothing about the page it opens.
+REEL_SAY = {"reel-day": "كل نتائج اليوم بالهدافين:", "reel-today": "مواعيد مباريات اليوم والقنوات الناقلة:",
+            "reel-h2h": "كل المواجهات مباراة بمباراة:", "reel-scorers": "قائمة الهدافين كاملة:",
+            "reel-table": "جدول الترتيب كاملًا:", "reel-race": "جدول الترتيب كاملًا:",
+            "reel-movers": "جدول الترتيب بعد الجولة:", "reel-form": "مباريات الفريق ونتائجه:",
+            "reel-group": "ترتيب المجموعة ومبارياتها:", "reel-moment": "تفاصيل المباراة وأهدافها:"}
+
+
+def reel_say(kind=None):
+    return REEL_SAY.get(kind or reel_kind(), REEL_LINK_SAY)
+
+
 def link_comment(token, vid, text, post=None):
     """A reel has no way to the site (social review 2026-12-03: 33 reels a
     week, the kind that grew the followers, and the caption is its title
@@ -500,7 +513,7 @@ def link_comment(token, vid, text, post=None):
     is one printed line. Returns the comment id or None."""
     try:
         out = (post or _post)(f"{GRAPH}/{vid}/comments",
-                              {"message": f"{REEL_LINK_SAY} {reel_link(text)}", "access_token": token})
+                              {"message": f"{reel_say()} {reel_link(text)}", "access_token": token})
         cid = (out or {}).get("id")
         if not cid:
             print(f"  reel {vid}: the link comment was not accepted ({str(out)[:160]})")

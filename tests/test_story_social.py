@@ -156,7 +156,7 @@ _S.question_of = lambda pool, d, comps=(PL,), n=5: _orig_q(pool, d, comps=(PL,),
 _q_ev = _S.goon_question(lg, [], day)
 ck("22 the post: the league as the only hint, five results, the answer NOT in it", len(_q_ev) == 1 and _q_ev[0]["ref"] == "2026-11-19"
    and SE.ar_team(q[1]) not in _q_ev[0]["text"] and q[1] not in _q_ev[0]["text"] and _q_ev[0]["answer"] == q[1]
-   and "الدوري الإنجليزي" in _q_ev[0]["text"] and _q_ev[0]["link"] is None, _q_ev[0]["text"] if _q_ev else "")
+   and "الدوري الإنجليزي" in _q_ev[0]["text"] and _q_ev[0]["link"] == "https://elgoon.com/fixtures/england", _q_ev[0]["text"] if _q_ev else "")
 yq = _orig_q(lg, day - datetime.timedelta(days=1), comps=(PL,))
 e = _q_ev[0]
 ck("23 yesterday's answer opens the post ONLY when yesterday's question is on record",
