@@ -152,7 +152,7 @@ def match_centre(standings, matches, articles, ge_idx, fixtures=None):
     side = ""
     if feat:
         side += (f'<a class="mp-feat" href="{esc(article_href(feat))}">'
-                 f'<img class="mp-feat-img" src="{esc(thumb_url(feat["image_url"]))}" alt="" loading="lazy" decoding="async">'
+                 f'<img class="mp-feat-img" src="{esc(thumb_url(feat["image_url"], photo=True))}" alt="" loading="lazy" decoding="async">'
                  f'<b class="mp-feat-t">{esc(feat.get("title"))}</b><span class="mp-feat-cta">اقرأ الخبر ←</span></a>')
     items = []
     for a in news:

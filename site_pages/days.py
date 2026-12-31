@@ -12,6 +12,9 @@ from site_lib.shell import _LASTMOD, foot, head, noindex, write
 from site_lib.urls import breadcrumb_ld
 
 
+OG_DAYS = 7        # days either side of today whose page gets its own preview image
+
+
 def day_pages(matches, ge_idx, st_by_comp, fx_by_comp, urls, today=None):
     """Write the pages; returns how many."""
     import story_events as SE
@@ -51,8 +54,24 @@ def day_pages(matches, ge_idx, st_by_comp, fx_by_comp, urls, today=None):
             nav.append((f"/day/{prev_d}.html", fmt_day(prev_d), "prev"))
         if next_d:
             nav.append((f"/day/{next_d}.html", fmt_day(next_d), "next"))
+        # the link preview: the day's first three matches on our own card
+        # (og_card.day, 2026-12-31, design item 16) - for the days people
+        # share, the same window the match pages use. The file is named by
+        # the date. Any other day keeps the banner.
+        _og_img = None
+        try:
+            import datetime as _dt
+            _near = abs((_dt.date.fromisoformat(day) - _dt.date.fromisoformat(str(today)[:10])).days) <= OG_DAYS
+        except ValueError:
+            _near = False
+        if _near:
+            import og_card
+            _dc = og_card.day(by_day[day], day, os.path.join(DIST, "og", "day"), today=today)
+            if _dc:
+                _og_img = f"{SITE_BASE}/og/day/{_dc[0]}?v={_dc[1]}"
         html = render("day.html",
-                      page_head=Markup(head(f"{title} | {SITE_NAME}", desc, SITE_BASE + url, active="matches")),
+                      page_head=Markup(head(f"{title} | {SITE_NAME}", desc, SITE_BASE + url, active="matches",
+                                            image=_og_img)),
                       crumbs_ld=Markup(breadcrumb_ld([("الرئيسية", SITE_BASE + "/"), (h1, SITE_BASE + url)])),
                       tv=tv, qa=qa, day_txt=fmt_day(day),
                       faq_ld=Markup(jsonld({"@context": "https://schema.org", "@type": "FAQPage",

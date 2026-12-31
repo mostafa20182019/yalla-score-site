@@ -152,7 +152,7 @@ def matches_page(_plog, _preds, articles, fixtures, forms, fx_by_comp, ge_idx, l
     if articles:
         fa = articles[0]
         feat = {"href": Markup(article_href(fa)), "has_img": bool(fa.get("image_url")),
-                "img": thumb_url(fa["image_url"]) if fa.get("image_url") else "",
+                "img": thumb_url(fa["image_url"], photo=True) if fa.get("image_url") else "",
                 "img_full": fa.get("image_url") or "",      # the big slot: srcset thumb + original (2026-10-18)
                 "title": fa.get("title")}
         for a in articles[1:4]:
@@ -689,11 +689,13 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
             if _ics:
                 _write_text(f"m/{mid}.ics", _ics)
                 cal_menu = _CAL.menu_html("أضف للتقويم", _CAL.google_event(m, _ch), f"/m/{mid}.ics")
+        _today_up = st == "FINISHED" and bool(details)
         article_block, details, jump = page_chips(article_block, details, (
+            ("mp-today", "مباريات اليوم") if _today_strip and _today_up else None,
             ("mp-meet", "المواجهات") if _meet else None,
             ("mp-scorers", "الهدافون") if side_scorers else None,
             ("mp-table", "الترتيب") if table else None,
-            ("mp-today", "مباريات اليوم") if _today_strip else None))
+            ("mp-today", "مباريات اليوم") if _today_strip and not _today_up else None))
         _html = render(
             "match.html", page_head=Markup(page_head), comp=comp, comp_href=Markup(comp_href),
             round_href=Markup(round_href), round_label=round_label,
@@ -731,6 +733,7 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
                                       "live": not _clubs[0].get("page_only")}) if _clubs else ""),
             share_href=Markup("https://wa.me/?text=" + _quote(f"{title.split(' — ')[0]} {SITE_BASE}/m/{mid}")),
             share_url=Markup(f"{SITE_BASE}/m/{mid}"), today_strip=Markup(_today_strip),
+            today_up=_today_up,
             form_card=Markup(form_card), prefacts=Markup(_pf),
             label=comp, has_sc=bool(_sc_h), scorers=Markup(_sc_h),
             has_asst=bool(_as_h), assists=Markup(_as_h), tabs_js=Markup(ST_TABS_JS),

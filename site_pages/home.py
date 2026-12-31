@@ -37,8 +37,15 @@ def home_page(articles, fixtures, ge_idx, matches, standings):
     # query-form title + a full-length description (site-check 2026-11-12: the
     # title was 30 characters and the description 67). Only this page: the
     # footer, the feed and the schema keep SITE_TAGLINE / SITE_DESC.
+    # the link preview: today's first three matches (og_card.day, 2026-12-31,
+    # design item 16) - the same file /day/<today> uses. A day without a
+    # match keeps the site's banner (image=None).
+    import os
+    import og_card
+    from site_lib.config import DIST, REF_TODAY
+    _dc = og_card.day(matches, REF_TODAY, os.path.join(DIST, "og", "day"), today=REF_TODAY)
     page_head = head(HOME_TITLE, HOME_DESC, SITE_BASE + "/",
-                     image=None, active="home")
+                     image=f"{SITE_BASE}/og/day/{_dc[0]}?v={_dc[1]}" if _dc else None, active="home")
     org_ld = jsonld({
         "@context": "https://schema.org",
         "@graph": [

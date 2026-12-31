@@ -58,6 +58,10 @@
    arrangement as the pre-match reading since 2026-10-31. #}
 {{ article_block }}
 {{ details }}
+{# «مباريات اليوم» right under the line-up on a finished page (2026-12-31,
+   item 21): the next click stood 11,800px down a phone; elsewhere it stays
+   at the foot, under the match's own information #}
+{% if today_up %}<div id="mp-today">{{ today_strip }}</div>{% endif %}
 {{ absence }}
 {{ prediction }}
 {# «معلومات المباراة»: off a FINISHED page (user, same day - the score,
@@ -99,7 +103,7 @@
 {# «لعب / ف / ت / خ» popups (2026-11-07) - the standings page's script #}
 {{ games_js }}
 {# «مباريات اليوم»: where to go next, as under an article #}
-<div id="mp-today">{{ today_strip }}</div>
+{% if not today_up %}<div id="mp-today">{{ today_strip }}</div>{% endif %}
 {{ faq }}
 {% if news %}
 <section class="minfo">

@@ -30,12 +30,15 @@ def duel_page(matches, today=None):
     ds = DU.days(today)
     title = "تحدّى صاحبك: توقّع مباريات اليوم وشوف مين يكسب"
     desc = "توقّع مباريات اليوم وابعت الرابط لصاحبك. صاحبك يتوقع على نفس الرابط، وبعد الصافرة تعرفان من توقّع أكثر."
-    # the link preview: the page's own headline (og_card.title, 2026-12-26) -
-    # a link sent to a friend IS this page's whole distribution, and it
-    # arrived as the site banner
+    # the link preview: a link sent to a friend IS this page's whole
+    # distribution. It arrived as the site banner, then as the headline on
+    # three lines (og_card.title, 2026-12-26); since 2026-12-31 it is the
+    # challenge's own card - the name on one line and the three calls
+    # (og_card.challenge, design item 20). A new file name: Facebook and
+    # WhatsApp keep a picture by its address.
     import og_card
-    _og = og_card.title(title, os.path.join(DIST, "og", "challenge.jpg"))
-    _img = f"{SITE_BASE}/og/challenge.jpg?v={og_card.text_version(title)}" if _og else None
+    _og = og_card.challenge(os.path.join(DIST, "og", "challenge-1x2.jpg"))
+    _img = f"{SITE_BASE}/og/challenge-1x2.jpg?v={og_card.text_version('1x2', title)}" if _og else None
     html = render("duel.html", page_head=Markup(head(f"{title} | {SITE_NAME}", desc, SITE_BASE + URL, image=_img, active="")),
                   days=Markup(",".join(ds[DU.BACK:])), min_open=DU.MIN_OPEN, share_url=Markup(SITE_BASE + "/challenge"),
                   duel_js=Markup(_src("snippets/duel_js.html")), page_foot=Markup(foot()))

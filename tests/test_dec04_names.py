@@ -68,8 +68,10 @@ idx = os.path.join(HERE, "dist", "index.html")
 if os.path.exists(idx):
     h = open(idx, encoding="utf-8").read()
     m = re.search(r'<meta property="og:image" content="([^"]+)"', h)
-    ck("8 the home page's preview image is the site banner",
-       bool(m) and "/assets/og-banner.png" in m.group(1), m.group(1) if m else "none")
+    # since 2026-12-31 (item 16) a day with matches shares the day's card; the
+    # banner stays for a day without one - never the old match collage
+    ck("8 the home page's preview image is the day's card or the site banner",
+       bool(m) and ("/og/day/day-" in m.group(1) or "/assets/og-banner.png" in m.group(1)), m.group(1) if m else "none")
 else:
     print("skip 8: no dist/index.html (build first)")
 

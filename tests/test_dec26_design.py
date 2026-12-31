@@ -50,8 +50,9 @@ ck("26.6 the address stamp follows the words", OG.text_version("a") == OG.text_v
 w, du, ar = rd("site_pages", "wrap.py"), rd("site_pages", "duel.py"), rd("site_pages", "articles.py")
 ck("26.7 the club's «حصاد» page hands its card to the head, the numbers in the address",
    "og_card.wrap(" in w and "image=_img" in w and "?v={t['p']}-{t['w']}-{t['d']}-{t['l']}-{t['gf']}-{t['ga']}" in w)
-ck("26.8 the «حصاد» index and «تحدّى صاحبك» get a headline card", w.count("og_card.title(") == 1 and "og_card.title(" in du
-   and "image=_img" in du)
+# 2026-12-31 (design item 20): «تحدّى صاحبك» moved from the headline card to its own (og_card.challenge)
+ck("26.8 the «حصاد» index gets a headline card, «تحدّى صاحبك» its own card", w.count("og_card.title(") == 1
+   and "og_card.challenge(" in du and "image=_img" in du)
 ck("26.9 an article with a placeholder or no image previews as its own headline",
    'str(img).lower().endswith(".svg")' in ar and "og_card.title(a[\"title\"]" in ar and "image=_og_img" in ar)
 ck("26.10 the page itself still shows the article's own image", "img=img, img_sm=" in ar)

@@ -150,6 +150,15 @@ def club_pages(_plog, _preds, articles, forms, m_all, season, st_by_comp, urls,
         og_img = (f"{SITE_BASE}/media/{_card}"
                   if os.path.exists(os.path.join(HERE, "media", _card))
                   else (league_og(COMP_SLUG.get(tp["league"])) or img))
+        # a curated club (2026-12-31, design item 19): its own card - a band
+        # in the club's colour, and its next match or last result
+        # (og_card.team_page). The identity card stays the image of the
+        # club's ARTICLES. A league page (page_only) keeps what it had.
+        if not tp.get("page_only"):
+            import og_card
+            _tc = og_card.team_page(tp, up_next, last_res, os.path.join(DIST, "og", "team"))
+            if _tc:
+                og_img = f"{SITE_BASE}/og/team/{_tc[0]}?v={_tc[1]}"
         page_head = head(title, desc, SITE_BASE + t_url, image=og_img)
         crumbs_ld = breadcrumb_ld([("الرئيسية", SITE_BASE + "/"),
                                    (name, SITE_BASE + t_url)])

@@ -61,5 +61,22 @@
 {% if also %}
 <nav class="lk-row" aria-label="صفحات ذات صلة">{% for link in also %}{{ link }}{% endfor %}</nav>
 {% endif %}
+{# where to go next (2026-12-31, item 22): today's matches, then the league's
+   newest stories - both only when there are any #}
+{{ today_strip }}
+{% if news %}
+<section class="minfo">
+  <h2>أخبار {{ label }}</h2>
+  <div class="alist">
+    {% for n in news %}
+    <a class="al-row" href="{{ n.href }}">{{ n.th }}
+      <span class="al-b">
+        <b class="al-t">{{ n.title }}</b>
+      </span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
 {{ reading_faq }}
 {{ page_foot }}

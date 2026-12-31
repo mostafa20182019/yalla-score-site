@@ -23,7 +23,8 @@ from site_lib.league_desc import fixtures_desc, scorers_desc, standings_desc
 
 
 def league_pages(_bycomp, _preds, as_by_comp, as_ok, forms, matches, sc_by_comp, sc_ok,
-                 st_by_comp, urls, fx_by_comp=None, m_all=None, ge_idx=None, md_idx=None):
+                 st_by_comp, urls, fx_by_comp=None, m_all=None, ge_idx=None, md_idx=None,
+                 articles=None):
     """Evergreen SEO landing pages with their own URLs: «ترتيب الدوري المصري» and
     «هدافو الدوري المصري» are huge monthly queries that a tab inside /matches can
     never rank for. One /standings/<slug> per league with a table, and one
@@ -224,8 +225,23 @@ def league_pages(_bycomp, _preds, as_by_comp, as_ok, forms, matches, sc_by_comp,
             if ((fx_by_comp or {}).get(comp) or {}).get("rounds"):
                 _also.append(f'<a href="/fixtures/{slug}.html">جدول مباريات {esc(label)}</a>')
             _sc_also = _also + ([f'<a href="/assists/{slug}.html">ترتيب صناع الأهداف في {esc(label)}</a>'] if asst else [])
+            # the page's ending (2026-12-31, item 22): today's matches and the
+            # league's three newest stories - it ended in a chart and a dead end
+            from site_lib.today_strip import today_strip as _ts
+            from site_lib.shell import thumb_url as _thumb
+            from site_lib.urls import article_href as _ah
+            _lnews = []
+            for _a in articles or []:
+                if label in (_a.get("title") or "") or label in (_a.get("summary") or ""):
+                    _ni = _thumb(_a.get("image_url"))
+                    _lnews.append({"href": Markup(_ah(_a)), "title": _a["title"],
+                                   "th": Markup(f'<span class="al-th"><img src="{esc(_ni)}" alt="" loading="lazy" decoding="async"></span>'
+                                                if _ni else '<span class="al-th noimg">⚽</span>')})
+                    if len(_lnews) == 3:
+                        break
             _html = render(
                 "scorers.html", page_head=page_head, label=label, season=season,
+                today_strip=Markup(_ts(matches)), news=_lnews,
                 card=Markup(_sc_card), card_alt=_sc_alt,
                 # the one hub page that had no BreadcrumbList (SEO review 2026-11-19)
                 crumbs_ld=Markup(breadcrumb_ld([("الرئيسية", SITE_BASE + "/"),
@@ -488,10 +504,18 @@ def fixtures_pages(fx_by_comp, season, st_by_comp, urls, groups_by_comp=None, m_
                                 f"جدول مباريات {label}: مواعيد {_next}",
                                 f"مواعيد مباريات {label}")      # كأس الكونفدرالية الأفريقية: the longest name we carry
                     if len(t) <= 62), f"مواعيد مباريات {label}")   # 62 = seo_title's own limit
+        # the link preview: the competition's next three matches with their
+        # day and hour (og_card.upcoming, 2026-12-31, design item 16) - the
+        # page of the FIXTURES was shared with the table's card. Nothing left
+        # to play: the table's card, as before.
+        import og_card as _OGF
+        _up_og = _OGF.upcoming(label, [m for r in rounds for m in r.get("matches") or []], REF_TODAY,
+                               os.path.join(DIST, "og", "fixtures", f"{slug}.jpg"))
         page_head = Markup(head(f"{_ft} | {SITE_NAME}",
                                 fixtures_desc(label, season, rounds, n_m),
                                 SITE_BASE + f"/fixtures/{slug}.html", active="leagues",
-                                image=__import__("site_lib.shell", fromlist=["league_og"]).league_og(slug)))
+                                image=(f"{SITE_BASE}/og/fixtures/{slug}.jpg?v={_up_og[1]}" if _up_og else
+                                       __import__("site_lib.shell", fromlist=["league_og"]).league_og(slug))))
         rounds_panel = league_rounds_panel(comp, fx, embedded=True,
                                            pages=m_all if m_all is not None else None)
         # the match pages this competition has that the rounds above do not list

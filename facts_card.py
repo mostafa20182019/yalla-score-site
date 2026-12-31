@@ -42,8 +42,56 @@ FACTS_BOTTOM = H - 90
 # when the sentences do not fit at it, the LAST one is left out (they come
 # strongest first) and the rest are set again. One or two sentences are set
 # large; the list always sits in the middle of its room.
+#
+# design review 2026-12-31 (item 25): three sentences were set at 40 with a
+# band of empty card above and under them, and «5» or «37» - what the card is
+# for - weighed what the words around it did. Three and more now START at 48
+# and step down only as far as the room asks; the spare room goes two thirds
+# UNDER the list, so the first sentence sits close under the two names; every
+# number is drawn in the heaviest weight, in the card's gold.
 MIN_SIZE = 30
-FEW, FEW_SIZE, MANY_SIZE = 2, 54, 40
+FEW, FEW_SIZE, MANY_SIZE = 2, 54, 48
+NUM = __import__("re").compile(r"\d+(?:[-:.,/]\d+)*")
+
+
+def line_flags(lines):
+    """For each line of one sentence (as written, before shaping): one flag
+    per number, True when it is the sentence's own and False when it stands
+    in brackets - an aside: the date of a match, «13 مباراة». A bracket may
+    open on one line and close on the next, so the depth is carried."""
+    out, depth = [], 0
+    for line in lines:
+        flags, i = [], 0
+        for m in NUM.finditer(line):
+            depth += line[i:m.start()].count("(") - line[i:m.start()].count(")")
+            i = m.start()
+            flags.append(depth <= 0)
+        depth += line[i:].count("(") - line[i:].count(")")
+        out.append(flags)
+    return out
+
+
+def num_runs(vis, flags=None):
+    """The drawn line as runs: [(is a number to mark, text)], left to right.
+    `flags` = line_flags' answer for this line, in the order it is WRITTEN: a
+    right-to-left line draws its numbers in the opposite order, each one
+    whole. Without flags a number between two brackets of the line is left
+    plain; flags that do not match the line's numbers mark nothing."""
+    out, i = [], 0
+    ms = list(NUM.finditer(vis))
+    if flags is not None:
+        flags = list(reversed(flags)) if len(flags) == len(ms) else [False] * len(ms)
+    for k, m in enumerate(ms):
+        before = vis[:m.start()]
+        if (not flags[k]) if flags is not None else (before.count("(") + before.count(")")) % 2:
+            continue
+        if m.start() > i:
+            out.append((False, vis[i:m.start()]))
+        out.append((True, m.group()))
+        i = m.end()
+    if i < len(vis):
+        out.append((False, vis[i:]))
+    return out
 
 
 def wrap(d, text, font, max_w, ar):
@@ -167,8 +215,9 @@ def render(ev, out=None):
     PAD, GAP, TW = 22, 12, W - 80 - 2 * 22 - 26
     size = FEW_SIZE if len(facts) <= FEW else MANY_SIZE
     while True:
-        f = FC.font("Bold", size)
-        blocks = [wrap(d, s, f, TW, FC.ar) for s in facts]
+        f, fb = FC.font("Bold", size), FC.font("ExtraBold", size)
+        # 14px narrower than the panel: a line's numbers are drawn heavier than they are measured here
+        blocks = [wrap(d, s, f, TW - 14, FC.ar) for s in facts]
         lh = int(size * 1.55)
         total = sum(len(b) * lh + 2 * PAD for b in blocks) + GAP * max(0, len(blocks) - 1)
         if total <= FACTS_BOTTOM - y:
@@ -179,15 +228,23 @@ def render(ev, out=None):
             facts = facts[:-1]                   # the weakest sentence, not a smaller font
         else:
             break
-    y += max(0, (FACTS_BOTTOM - y - total) // 2)             # the list sits in the middle of its room
+    y += max(0, (FACTS_BOTTOM - y - total) // 3)             # a third of the spare room above the list, the rest under it
     for b in blocks:
         bh = len(b) * lh + 2 * PAD
         if y + bh > FACTS_BOTTOM:
             break
         rrect([40, y, W - 40, y + bh], 16, CARD_FILL)
         d.rounded_rectangle([W - 40 - 14, y + 14, W - 40 - 8, y + bh - 14], 3, fill=GOLD)
+        marks = line_flags(b)
         for i, line in enumerate(b):
-            text_r(W - 40 - PAD - 14, y + PAD + i * lh - 4, line, f, WHITE)
+            # one line, run by run from its left end: the words as they were,
+            # each number heavier and gold. A number is one left-to-right run
+            # of the drawn line, so its digits keep their order.
+            runs = num_runs(FC.ar(line), marks[i])
+            x = W - 40 - PAD - 14 - sum(d.textlength(t, font=fb if n else f) for n, t in runs)
+            for n, t in runs:
+                d.text((x, y + PAD + i * lh - 4), t, font=fb if n else f, fill=GOLD if n else WHITE)
+                x += d.textlength(t, font=fb if n else f)
         y += bh + GAP
 
     text_r(W - 40, H - 52, "الأرقام محسوبة من بيانات الجون", FC.font("Regular", 22), DIM)

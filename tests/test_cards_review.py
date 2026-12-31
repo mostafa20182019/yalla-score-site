@@ -17,7 +17,16 @@ def ck(msg, cond, extra=""):
 
 # ---------------------------------------------------------------- the facts card
 import facts_card as F
-ck("1 the font floor and the sizes shipped", (F.MIN_SIZE, F.FEW, F.FEW_SIZE, F.MANY_SIZE) == (30, 2, 54, 40))
+# 2026-12-31 (design item 25): three and more sentences start at 48, not 40
+ck("1 the font floor and the sizes shipped", (F.MIN_SIZE, F.FEW, F.FEW_SIZE, F.MANY_SIZE) == (30, 2, 54, 48))
+ck("1b a line's numbers are their own runs, in the drawn order",
+   F.num_runs("ab 12 cd 3-1 ef") == [(False, "ab "), (True, "12"), (False, " cd "), (True, "3-1"), (False, " ef")]
+   and F.num_runs("abc") == [(False, "abc")] and F.num_runs("") == []
+   and F.num_runs("5 ab (24 cd 2026) 7") == [(True, "5"), (False, " ab (24 cd 2026) "), (True, "7")])
+ck("1c a bracket that opens on one line and closes on the next keeps its numbers plain",
+   F.line_flags(["تعادل 1-1 في الدوري (29", "أكتوبر 2025) بعد 3"]) == [[True, False], [False, True]]
+   and F.num_runs("29) xx 1-1 yy", [True, False]) == [(False, "29) xx "), (True, "1-1"), (False, " yy")]
+   and F.num_runs("7 xx 5", [True]) == [(False, "7 xx 5")])
 src = io.open("facts_card.py", encoding="utf-8").read()
 ck("2 under the floor a sentence is left out, the font is not shrunk further",
    "facts = facts[:-1]" in src and "size <= 22" not in src and "if size > MIN_SIZE:" in src)

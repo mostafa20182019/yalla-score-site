@@ -293,7 +293,8 @@ def build():
     _past = _PS.set_ready(COMP_SLUG, _ar_in)
     _comps_with_table, season = league_pages(_bycomp, _preds, as_by_comp, as_ok, forms, matches,
                                              sc_by_comp, sc_ok, st_by_comp, urls,
-                                             fx_by_comp, m_all, ge_idx, md_idx=md_idx)
+                                             fx_by_comp, m_all, ge_idx, md_idx=md_idx,
+                                             articles=articles)
     group_standings_pages(groups_by_comp, fx_by_comp, season, urls, m_all=m_all, bycomp=_bycomp)
     fixtures_pages(fx_by_comp, season, st_by_comp, urls, groups_by_comp,
                    m_all=m_all, bycomp=_bycomp)

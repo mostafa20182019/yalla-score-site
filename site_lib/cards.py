@@ -344,7 +344,7 @@ def fmb_block(feat_a, list_items, list_head, more_url, banner="", flip=False, nf
     # list thumbnails beside it keep the thumb (that is where the 2026-09-22
     # weight saving came from).
     full = feat_a.get("image_url") or ""
-    img = thumb_url(full)
+    img = thumb_url(full, photo=True)                 # the same image smaller, never the list picture
     imgdiv = (f'<div class="fmb-img"><img class="fmb-pic" src="{esc(full)}"'
               + (f' srcset="{esc(img)} 640w, {esc(full)} 1600w" sizes="(max-width: 900px) 100vw, 60vw"' if img != full else "")
               + ' alt="" loading="lazy" decoding="async"></div>'

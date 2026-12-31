@@ -28,8 +28,15 @@ def _our_host(u):
     return u
 
 
-def thumb_url(url):
+def thumb_url(url, photo=False):
     """The 640px card copy of one of OUR photos, when it exists on disk.
+
+    A MATCH PIECE in a list (2026-12-31, design item 17): the matchup card
+    and a club's identity card were unreadable at 88x58, so a list slot gets
+    the picture thumb_card.py draws for that size - two crests and the hour
+    or the score; the club's crest on its colour. `photo=True` is for the
+    slots that show the article's own image at a smaller size (the article
+    page, the big «featured» slots with a srcset): they keep the plain copy.
 
     Lighthouse (2026-09-22) measured ~3 MB of the 3.9 MB home page as the
     full 1600px article photos rendered inside card slots. shrink_media.py
@@ -46,6 +53,11 @@ def thumb_url(url):
             or path.startswith("/media/thumbs/"):
         return url
     name = path.split("/media/", 1)[1].split("?")[0]
+    if not photo:
+        import thumb_card
+        _drawn = thumb_card.url_for(name) if thumb_card.wants(name) else None
+        if _drawn:
+            return (SITE_BASE if u.startswith(SITE_BASE) else "") + _drawn
     if not os.path.exists(os.path.join(HERE, "media", "thumbs", name)):
         return url
     return (SITE_BASE if u.startswith(SITE_BASE) else "") + "/media/thumbs/" + name

@@ -416,7 +416,16 @@ def match_article_block(a, comp, page_title=None, status=None):
         out.append('</figure>')
     if a.get("summary"):
         out.append(f'<p class="lead">{esc(a["summary"])}</p>')
+    # a REPORT on a finished page is folded on a phone after about two
+    # paragraphs (five-agent review 2026-12-31, item 21: 4,700px of text stood
+    # between the score and the events). A checkbox and its label - no script,
+    # so with CSS off or on a wide screen the whole report simply shows.
+    _fold = (status or "").upper() == "FINISHED" and not _stale
+    if _fold:
+        out.append('<input type="checkbox" id="rf-c" class="rf-c" hidden>')
     out.append(f'<div class="a-body">{fix_moved_links(a.get("body")) or ""}</div>')
+    if _fold:
+        out.append('<label class="rf-more" for="rf-c">اقرأ التقرير كاملًا</label>')
     faq = [f for f in (a.get("faq") or []) if isinstance(f, dict) and f.get("q") and f.get("a")]
     if faq:
         out.append('<div class="a-faq"><h3>أسئلة شائعة</h3>'

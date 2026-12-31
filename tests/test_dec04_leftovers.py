@@ -43,8 +43,10 @@ if os.path.exists(card):
 page = os.path.join(HERE, "dist", "team", "al-ahly.html")
 if os.path.exists(page):
     m = re.search(r'<meta property="og:image" content="([^"]+)"', io.open(page, encoding="utf-8").read())
-    ck("3 the club page's preview image is that card",
-       bool(m) and m.group(1).split("?")[0].endswith("/media/al-ahly-identity-card.jpg"), m.group(1) if m else "none")
+    # since 2026-12-31 (item 19) the page shares its own card - the club's
+    # strip and its next match; the identity card stays the ARTICLES' image
+    ck("3 the club page's preview image is the club's own card",
+       bool(m) and m.group(1).split("?")[0].endswith("/og/team/al-ahly.jpg"), m.group(1) if m else "none")
 else:
     print("skip 3: no dist/team/al-ahly.html (build first)")
 

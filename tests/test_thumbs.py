@@ -76,8 +76,10 @@ ck("12 the article hero keeps the full-size file",
    'class="a-img" src="{esc(img)}"' in bs)
 # 2026-12-04: the home page's og:image is the site's banner (image=None), no
 # longer the newest article's picture - so it cannot be a thumb either
-ck("13 the home page's og:image is the banner, never an article thumb",
-   'image=None, active="home")' in bs)
+# 2026-12-31 (design item 16): today's matches on our own card when the day
+# has any (og_card.day), the banner when it has none
+ck("13 the home page's og:image is the day's card or the banner, never an article thumb",
+   'image=f"{SITE_BASE}/og/day/{_dc[0]}?v={_dc[1]}" if _dc else None, active="home")' in bs)
 ck("14 the build ships media/thumbs into dist", 'os.path.join(DIST, "media", "thumbs")' in bs)
 
 # ---- the pipeline order ----------------------------------------------------
