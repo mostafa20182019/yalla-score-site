@@ -83,6 +83,14 @@ CALM = "".join(f"html[data-theme=dark] {x}{{color:var(--ink)}}" for x in
 # the lifted crest (style.css, .mrow .team img): on a dark row the slate shadow
 # is invisible - a black one, a little wider
 CALM += "html[data-theme=dark] .mrow .team img{filter:drop-shadow(0 4px 4px rgba(0,0,0,.8))}"
+# the three taps of a match row (style.css): the same parts on the dark surface
+_ROW = "html[data-theme=dark] .mlist:not(.mp-hero)>.mrow"
+CALM += ("".join(f"{_ROW}:has(.mstretch) .mid>{x}{{background:#1c3147;box-shadow:inset 0 0 0 1px #2c4a66}}" for x in (".score", ".ko")) +
+         f"{_ROW} .team[data-ti] img{{background:#22344a;box-shadow:0 0 0 1.5px #3a5674}}"
+         f"{_ROW} .team[data-ti]:active{{background:#1f4466;box-shadow:0 0 0 5px #1f4466}}"
+         f"{_ROW}:has(.mstretch:active){{background:#182a3d}}"
+         "html[data-theme=dark] .tap-hint{background:#2b2714;border-color:#5a4d1c;color:#e9dca6}"
+         "html[data-theme=dark] .tap-hint b{color:#7cc4f0}")
 EXTRA = ("html[data-theme=dark] .lg-logo{filter:drop-shadow(0 0 1px rgba(255,255,255,.75))}"
          "html[data-theme=dark] .navtab.is-active{border-bottom-color:#fff}"
          + CALM)

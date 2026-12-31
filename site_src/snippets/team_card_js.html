@@ -341,5 +341,25 @@
     t.setAttribute('aria-label','بطاقة '+txt(t.querySelector('bdi')));
     t.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); open(t); } });
   });
+  /* the hint of the three taps (2026-12-31): one line above the first match
+     row a visitor sees, on three visits at most; the x, or the first tap on a
+     team or a match, ends it for good. No storage, no hint. */
+  (function(){
+    var K='ys_tap', n; try{ n=+localStorage.getItem(K)||0; }catch(_){ return; }
+    if(n>=3) return;
+    var rows=document.querySelectorAll('.mlist:not(.mp-hero)>.mrow'), row=null, i;
+    for(i=0;i<rows.length;i++) if(rows[i].offsetParent&&rows[i].querySelector('.mstretch')&&rows[i].querySelector('.team[data-ti]')){ row=rows[i]; break; }
+    if(!row) return;
+    var p=document.createElement('p'); p.className='tap-hint';
+    p.innerHTML='<span aria-hidden="true">\uD83D\uDC46</span><span>دوس على <b>الفريق</b> لبطاقته، وعلى <b>النص</b> لتفاصيل المباراة</span><button type="button" aria-label="إغلاق التلميح">\u2715</button>';
+    row.parentNode.insertBefore(p,row);
+    function put(v){ try{ localStorage.setItem(K,v); }catch(_){} }
+    put(n+1);
+    function end(){ put(9); if(p.parentNode) p.parentNode.removeChild(p); }
+    p.querySelector('button').addEventListener('click',end);
+    document.addEventListener('click',function(e){
+      if(e.target.closest&&e.target.closest('.mrow .team[data-ti],.mrow .mstretch')) end();
+    },true);
+  })();
 })();
 </script>

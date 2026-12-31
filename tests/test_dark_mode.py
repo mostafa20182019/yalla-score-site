@@ -141,4 +141,19 @@ ck("43 the crest is lifted off the row in both themes, and no shadow is put on a
    and "html[data-theme=dark] .mrow .team img{filter:drop-shadow(0 4px 4px rgba(0,0,0,.8))}" in D.EXTRA
    and not re.search(r"\.team[^{]*(bdi|span)[^{]*\{[^}]*text-shadow", _real))
 print("ALL OK" if not fails else f"{fails} FAILED")
+_js = open("site_src/snippets/team_card_js.html", encoding="utf-8").read()
+_dk = open("site_lib/dark.py", encoding="utf-8").read()
+_R = ".mlist:not(.mp-hero)>.mrow"
+ck("44 three taps: the middle of a list row reads as a button, a result and a kick-off time alike - not on the match page's top row",
+   f"{_R}:has(.mstretch) .mid>.score,{_R}:has(.mstretch) .mid>.ko{{display:inline-block;background:#eaf2fa;border-radius:999px" in _real)
+ck("45 three taps: only a crest that opens a card gets the ring, and a press shades the team alone or the whole row",
+   f"{_R} .team[data-ti] img{{background:#fff;border-radius:50%" in _real
+   and f"{_R} .team[data-ti]:active{{background:#dcebf9" in _real and f"{_R}:has(.mstretch:active){{background:#eef4fa}}" in _real)
+ck("46 three taps: each part has its dark twin", all(x in _dk for x in
+   (".mid>{x}{{background:#1c3147", ".team[data-ti] img{{background:#22344a", ".team[data-ti]:active{{background:#1f4466", ".tap-hint{background:#2b2714")))
+ck("47 the hint: three visits at most, ended for good by the x or the first tap, never without storage, only above a row that has both kinds of tap",
+   "if(n>=3) return;" in _js and "put(9);" in _js and "catch(_){ return; }" in _js
+   and "rows[i].offsetParent&&rows[i].querySelector('.mstretch')&&rows[i].querySelector('.team[data-ti]')" in _js
+   and "e.target.closest('.mrow .team[data-ti],.mrow .mstretch')" in _js)
+
 sys.exit(1 if fails else 0)
