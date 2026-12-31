@@ -156,4 +156,8 @@ ck("47 the hint: three visits at most, ended for good by the x or the first tap,
    and "rows[i].offsetParent&&rows[i].querySelector('.mstretch')&&rows[i].querySelector('.team[data-ti]')" in _js
    and "e.target.closest('.mrow .team[data-ti],.mrow .mstretch')" in _js)
 
+ck("48 phone: a row with a highlights link keeps its star in that link's cell, under it - no line of its own",
+   ".mlist>.mrow .mrow-star.has-hl{grid-area:hl;align-self:end;height:22px}" in _real
+   and ".mlist>.mrow:has(.mrow-star.has-hl) .mhl{align-self:start;padding-bottom:22px}" in _real)
+
 sys.exit(1 if fails else 0)
