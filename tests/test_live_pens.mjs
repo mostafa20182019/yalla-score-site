@@ -10,7 +10,7 @@
 // and a finished row keeps the count its page was built with.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { pensFromStages, shootScore, forwardOnly } from "../worker.js";
+import { pensFromStages, kicksScored, shootScore, forwardOnly } from "../worker.js";
 
 const game = (hs, as, sh, sa, extra = {}) => ({
   homeCompetitor: { score: hs }, awayCompetitor: { score: as },
@@ -34,6 +34,19 @@ ok("3 level, negative, no stage, no game: nothing", () => {
   assert.equal(pensFromStages(game(2, 2, -1, 4)), null);
   assert.equal(pensFromStages({ homeCompetitor: { score: 1 }, awayCompetitor: { score: 1 }, stages: [] }), null);
   assert.equal(pensFromStages(null), null);
+});
+
+// 2027-01-01: المقاولون العرب × القناة, the feed's own ten kicks (round 4 taken again)
+const ks = (h, a) => [...h.map(([n, s]) => [1, n, s]), ...a.map(([n, s]) => [2, n, s])]
+  .map(([c, n, s]) => ({ stageId: 11, competitorId: c, gameTimeDisplay: String(n), eventType: { id: s ? 1 : 6 } }));
+const H5 = [[1, 1], [2, 1], [3, 1], [4, 1], [5, 1]], A4 = [[1, 0], [2, 1], [3, 1], [4, 0], [4, 1]];
+const withKicks = (g, ev) => ({ ...g, homeCompetitor: { ...g.homeCompetitor, id: 1 }, awayCompetitor: { ...g.awayCompetitor, id: 2 }, events: ev });
+ok("3b the kicks themselves win over a stage that added the match's goals: 5-3, not 6-4", () =>
+  assert.deepEqual(pensFromStages(withKicks(game(1, 1, 6, 4), ks(H5, A4))), { ph: 5, pa: 3, hs: 1, as: 1 }));
+ok("3c a list of kicks that is not whole, or not over, is not counted: the stage stands", () => {
+  assert.equal(kicksScored(withKicks(game(1, 1, 4, 3), ks(H5.slice(1), A4))), null);
+  assert.equal(kicksScored(withKicks(game(1, 1, 4, 3), ks(H5.slice(0, 3), A4.slice(0, 3)))), null);
+  assert.deepEqual(pensFromStages(withKicks(game(1, 1, 4, 3), [])), { ph: 4, pa: 3, hs: 1, as: 1 });
 });
 
 const w = readFileSync(new URL("../worker.js", import.meta.url), "utf8");

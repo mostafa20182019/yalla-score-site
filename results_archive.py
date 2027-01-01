@@ -210,6 +210,24 @@ def update(arch, rows, goals_for, now=None):
     return added, froze, updated, removed
 
 
+def sync_pens(arch, rows):
+    """The kicks of a shoot-out already in the archive, corrected from the
+    feed's rows that carry a count read from the game page (pens_src, see
+    fetch_data.kicks_scored). Frozen entries too: the freeze protects the
+    score and the scorers, and four entries were frozen with the list's
+    running counter (اليونان × الإكوادور تحت 17: 2-2, a shoot-out nobody won).
+    Returns the ids changed."""
+    out = []
+    for m in rows:
+        r = arch.get(str(m.get("match_id")))
+        if r is None or m.get("pens_src") != "kicks" or m.get("home_pens") is None:
+            continue
+        if (r.get("home_pens"), r.get("away_pens")) != (m["home_pens"], m["away_pens"]):
+            r["home_pens"], r["away_pens"] = m["home_pens"], m["away_pens"]
+            out.append(str(m["match_id"]))
+    return out
+
+
 def season_rows(arch):
     """Every archived match in matches.json shape, for AN.season_matches()."""
     return [dict(r, status="FINISHED") for r in arch.values()
@@ -278,13 +296,16 @@ def run():
     fixed = repair(arch)
     early = unfreeze_early(arch)
     idx = b.goals_index(frozen=[])
-    a, f, u, rm = update(arch, _feed_rows(), lambda m: b.match_goals(idx, m))
+    rows = _feed_rows()
+    a, f, u, rm = update(arch, rows, lambda m: b.match_goals(idx, m))
+    pk = sync_pens(arch, rows)
     save(arch, purged=rm + fixed)
     fz = sum(1 for r in arch.values() if r.get("frozen"))
     print(f"results archive: {len(arch)} finished matches ({fz} frozen); "
           f"this run +{a} new, {f} frozen, {u} updated"
           + (f", {rm} REMOVED (the feed says not played)" if rm else "")
           + (f", {fixed} REPAIRED away (see REPAIRS)" if fixed else "")
+          + (f", {len(pk)} shoot-outs corrected ({', '.join(pk)})" if pk else "")
           + (f", {len(early)} UNFROZEN (frozen before the final whistle: {', '.join(early)})" if early else ""))
     return 0
 

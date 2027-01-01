@@ -130,15 +130,23 @@ ARCHIVE_DAYS = 120
 UPCOMING_DAYS = 14
 
 def reread_old_pens(rows, ask=None):
-    """A shoot-out count read by the rule before 2026-12-07 (pens_src
+    """A shoot-out count read by an earlier rule (PENS_OLD; pens_src
     "stages" = stage - score: اليونان × الإكوادور 1-1 says 3-2, the feed says
     4-3) on a row the list no longer brings: its game page is asked once
     more, the row takes the stage's own count and the new mark. A page that
-    does not answer leaves the row for the next run. Returns how many rows
-    changed."""
+    does not answer leaves the row for the next run. A row whose game was
+    already read for the fixtures (_PENS_DONE) takes that count, marked or not:
+    المقاولون العرب × القناة stood in the archive with the list's stale 4-2.
+    Returns how many rows changed."""
     n = 0
     for m in rows:
-        if m.get("pens_src") != "stages" or not m.get("match_id"):
+        known = (_PENS_DONE or {}).get(m.get("match_id"))
+        if known and m.get("home_pens") is not None:
+            if any(m.get(k) != v for k, v in known.items()):
+                m.update(known)
+                n += 1
+            continue
+        if m.get("pens_src") not in PENS_OLD or not m.get("match_id"):
             continue
         try:
             got = pens_from_stages((ask or _s365)(f"game/?gameId={m['match_id']}&langId=27&timezoneName=Africa/Cairo").get("game"))
@@ -470,6 +478,35 @@ def s365_pens(h, a, status):
     return {"home_pens": int(hp), "away_pens": int(ap)}
 
 
+def kicks_scored(game):
+    """(home, away) kicks SCORED in a finished shoot-out, counted from the
+    feed's own kick events (stage 11, event type 1 = scored), or None when
+    the list of kicks is not whole.
+
+    2027-01-01 (the owner: «الرقم يتعد من الركلات نفسها»): المقاولون العرب ×
+    القناة ended 1-1 and 5-3 on kicks, and its stage said 6-4 - the kicks PLUS
+    the goal each side had. Whole = every round from the first is there for
+    both sides, and the count is one a shoot-out can end on. A kick taken
+    again is two events of one round: a miss, then the one that counted."""
+    try:
+        hid, aid = game["homeCompetitor"]["id"], game["awayCompetitor"]["id"]
+        taken, scored = {hid: set(), aid: set()}, {hid: 0, aid: 0}
+        for e in game.get("events") or []:
+            if e.get("stageId") != 11:
+                continue
+            taken[e["competitorId"]].add(int(e["gameTimeDisplay"]))
+            scored[e["competitorId"]] += (e.get("eventType") or {}).get("id") == 1
+    except (TypeError, KeyError, ValueError):
+        return None
+    nh, na = len(taken[hid]), len(taken[aid])
+    if not nh or not na or abs(nh - na) > 1 or taken[hid] != set(range(1, nh + 1)) or taken[aid] != set(range(1, na + 1)):
+        return None
+    h, a = scored[hid], scored[aid]
+    # over: the side behind cannot catch up with the kicks it has left of five
+    left = max(5 - (na if h > a else nh), 0) if max(nh, na) <= 5 else abs(nh - na)
+    return (h, a) if abs(h - a) > left else None
+
+
 def pens_from_stages(game):
     """{home_pens, away_pens} of a finished shoot-out from the game's own
     page, else {}. The LIST's penaltyScore is a counter the feed stops
@@ -482,7 +519,13 @@ def pens_from_stages(game):
     stage 4-3 -> «3-2»). Four matches of 2026-12-07 say otherwise, each with
     the feed's own sentence («فازت 3-4 بعد ركلات الترجيح») and its kick
     events: إسبانيا × الأرجنتين 2-2, stage 4-3, four kicks scored to three -
-    the site said 2-1. A level count is not a result and is not returned."""
+    the site said 2-1. A level count is not a result and is not returned.
+
+    2027-01-01: the kicks themselves first (kicks_scored); the stage only when
+    the feed has no whole list of them."""
+    k = kicks_scored(game)
+    if k:
+        return {"home_pens": k[0], "away_pens": k[1]}
     st = next((x for x in (game or {}).get("stages") or [] if x.get("id") == 11), None)
     try:
         hp, ap = int(st["homeCompetitorScore"]), int(st["awayCompetitorScore"])
@@ -510,7 +553,8 @@ def regular_score(hs, as_, hp, ap):
 
 
 _PENS_DONE = None      # match_id -> pens already read from a game page (a finished shoot-out never changes)
-PENS_SRC = "stages2"   # the mark of a count read from the game page (see s365_shootout)
+PENS_SRC = "kicks"     # the mark of a count read from the game page (see s365_shootout)
+PENS_OLD = ("stages", "stages2")    # read by an earlier rule: the game page is asked once more
 
 
 def s365_shootout(g, h, a, status):
@@ -529,8 +573,7 @@ def s365_shootout(g, h, a, status):
             prev += [m for f in read_items("fixtures.json") or [] for r in f.get("rounds") or []
                      for m in r.get("matches") or []]
             for m in prev:
-                # "stages2" = read by the rule of 2026-12-07; a row marked
-                # "stages" carries the old stage - score count and is asked again
+                # a row marked by an earlier rule (PENS_OLD) is asked again
                 if m.get("pens_src") == PENS_SRC and m.get("home_pens") is not None:
                     _PENS_DONE[m.get("match_id")] = {"home_pens": m["home_pens"], "away_pens": m["away_pens"],
                                                      "pens_src": PENS_SRC}

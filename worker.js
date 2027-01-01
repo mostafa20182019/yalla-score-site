@@ -137,11 +137,33 @@ export function liveFields(g) {
 // 7-8 = 2-2 and 5-6): hs / as are the match without them - a shoot-out
 // starts level, so score - kicks is taken only when THAT is level
 // (fetch_data.pens_from_stages + regular_score, the same rule).
+// 2027-01-01: the kicks themselves first. المقاولون العرب × القناة (1-1, 5-3 on
+// kicks) had 6-4 in its stage - the kicks plus the goal each side had. Counted
+// only from a WHOLE list of kicks (fetch_data.kicks_scored, the same rule).
+export function kicksScored(game) {
+  const hid = ((game || {}).homeCompetitor || {}).id, aid = ((game || {}).awayCompetitor || {}).id;
+  if (hid == null || aid == null) return null;
+  const taken = { [hid]: new Set(), [aid]: new Set() }, scored = { [hid]: 0, [aid]: 0 };
+  for (const e of game.events || []) {
+    if (e.stageId !== 11) continue;
+    const n = Number(e.gameTimeDisplay);
+    if (!taken[e.competitorId] || !Number.isInteger(n)) return null;
+    taken[e.competitorId].add(n);
+    if ((e.eventType || {}).id === 1) scored[e.competitorId]++;
+  }
+  const whole = s => s.size > 0 && Math.min(...s) === 1 && Math.max(...s) === s.size;
+  const nh = taken[hid].size, na = taken[aid].size;
+  if (!whole(taken[hid]) || !whole(taken[aid]) || Math.abs(nh - na) > 1) return null;
+  const h = scored[hid], a = scored[aid];
+  const left = Math.max(nh, na) <= 5 ? Math.max(5 - (h > a ? na : nh), 0) : Math.abs(nh - na);
+  return Math.abs(h - a) > left ? [h, a] : null;
+}
 export function pensFromStages(game) {
   const st = ((game || {}).stages || []).find(x => x && x.id === 11);
   const h = (game || {}).homeCompetitor || {}, a = (game || {}).awayCompetitor || {};
   if (!st || h.score == null || a.score == null) return null;
-  const ph = Math.round(st.homeCompetitorScore), pa = Math.round(st.awayCompetitorScore);
+  const k = kicksScored(game);
+  const ph = k ? k[0] : Math.round(st.homeCompetitorScore), pa = k ? k[1] : Math.round(st.awayCompetitorScore);
   if (!(Number.isInteger(ph) && Number.isInteger(pa) && ph >= 0 && pa >= 0 && ph !== pa)) return null;
   let hs = Math.round(h.score), as_ = Math.round(a.score);
   if (hs !== as_ && hs - ph === as_ - pa && hs - ph >= 0) { hs -= ph; as_ -= pa; }
