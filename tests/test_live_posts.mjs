@@ -173,10 +173,10 @@ ck("1 scope: الأهلي in the Egyptian league, مصر in the AFCON qualifiers
 ck("2 scope: the Saudi الأهلي and the Port Said المصري are OUT; Arsenal (every curated club, 2026-10-17) is IN",
    !postScope({ c: 649, h: "الأهلي", a: "التعاون" }) && postScope({ c: 7, h: "أرسنال", a: "توتنهام" })
    && !postScope({ c: 552, h: "المصري", a: "إنبي" }) && postScope({ c: 573, h: "طرابزون سبور", a: "ليل" })
-   && !postScope({ c: 7, h: "إيفرتون", a: "توتنهام" }) && CURATED_LIVE.length === 15
-   // Al Hilal Omdurman (2026-11-13): its full name in the CAF Champions League only -
-   // never the Saudi «الهلال», never «هلال الساحل», never another competition
-   && postScope({ c: 624, h: "الهلال السوداني", a: "حوريا" }) && postScope({ c: 624, h: "بيراميدز", a: "الهلال السوداني" })
+   && !postScope({ c: 7, h: "إيفرتون", a: "توتنهام" }) && CURATED_LIVE.length === 14
+   // Al Hilal Omdurman: out of the curated clubs since 2027-01-01 (the user's
+   // word) - its own match gets no card; against بيراميدز it is Pyramids' match
+   && !postScope({ c: 624, h: "الهلال السوداني", a: "حوريا" }) && postScope({ c: 624, h: "بيراميدز", a: "الهلال السوداني" })
    && !postScope({ c: 624, h: "الهلال", a: "حوريا" }) && !postScope({ c: 624, h: "هلال الساحل", a: "حوريا" })
    // the two Saudi clubs (2026-12-28): their bare names in the Saudi league, the King's Cup and
    // the AFC Champions League - never Libya's «الهلال» / «النصر» (559), never «النصر العماني»
@@ -355,9 +355,9 @@ await tick();
 // only; the user brought them back for every curated club on 11-22
 ck("23 a European curated club's second-half goal posts its «هدف!» again (2026-11-22)",
    posts().length === n1 + 2 && posts()[n1 + 1].caption.startsWith("⚽ هدف لليفربول!\nليفربول 2 - 0 برينتفورد"), JSON.stringify(posts().slice(-1)));
-ck("23b goal scope: every curated club IN (الأهلي، بيراميدز، مصر، الهلال السوداني، ليفربول، أرسنال، طرابزون سبور); the Saudi الأهلي and المصري OUT",
+ck("23b goal scope: every curated club IN (الأهلي، بيراميدز، مصر، ليفربول، أرسنال، طرابزون سبور); الهلال السوداني (2027-01-01), the Saudi الأهلي and المصري OUT",
    goalScope({ c: 552, h: "الأهلي", a: "سموحة" }) && goalScope({ c: 624, h: "بيراميدز", a: "الهلال السوداني" })
-   && goalScope({ c: 588, h: "مصر", a: "أنغولا" }) && goalScope({ c: 624, h: "الهلال السوداني", a: "حوريا" })
+   && goalScope({ c: 588, h: "مصر", a: "أنغولا" }) && !goalScope({ c: 624, h: "الهلال السوداني", a: "حوريا" })
    && goalScope({ c: 7, h: "ليفربول", a: "برينتفورد" }) && goalScope({ c: 7, h: "أرسنال", a: "توتنهام" })
    && goalScope({ c: 573, h: "طرابزون سبور", a: "ليل" }) && CURATED_LIVE.every(s => s.goals)
    && !goalScope({ c: 7, h: "إيفرتون", a: "فولهام" })

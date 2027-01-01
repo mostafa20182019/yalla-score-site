@@ -67,7 +67,8 @@ ck("الهلال السوداني: the league side is the reserves (2026-12-05),
 ck("a Sudanese league match gets no preview and no report (the feed has no scorers)",
    N in MB.NO_PIECE_COMPS and MB.curated_club(M(N, "السهم الدامر", "الهلال السوداني")) is None
    and MB.curated_clubs(M(N, "السهم الدامر", "الهلال السوداني")) == [])
-ck("...and its CAF match still does", MB.curated_club(M("CAF Champions League", "الهلال السوداني", "حوريا")) is not None)
+ck("...and since 2027-01-01 (out of the curated clubs, the user's word) nor does its CAF match",
+   MB.curated_club(M("CAF Champions League", "الهلال السوداني", "حوريا")) is None and by["al-hilal-sudan"].get("page_only"))
 
 print("61. the ground and the markup")
 from site_lib import venue as VN                    # noqa: E402

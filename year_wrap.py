@@ -39,7 +39,7 @@ CLUBS = {
     "al-ahly": 8200, "zamalek": 8201, "pyramids": 22143,
     "real-madrid": 131, "barcelona": 132,
     "man-united": 105, "man-city": 110, "arsenal": 104, "liverpool": 108, "chelsea": 106,
-    "al-hilal-sudan": 12778, "trabzonspor": 950,
+    "trabzonspor": 950,                                # الهلال السوداني out 2027-01-01 (user)
     "al-hilal-saudi": 5457, "al-nassr": 7549,          # curated since 2026-12-28
 }
 # friendlies, and the summer invitation cups the feed lists as competitions

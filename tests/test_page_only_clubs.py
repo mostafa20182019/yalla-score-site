@@ -32,12 +32,14 @@ def ck(msg, cond, extra=""):
 NEW = ("galatasaray", "fenerbahce", "besiktas", "sudan")
 by = {tp["slug"]: tp for tp in C.TEAM_PAGES}
 ck("1 the four pages exist and are marked page-only", all(by.get(s, {}).get("page_only") for s in NEW))
-ck("2 the curated list is the old thirteen, in the old order, + the two Saudi clubs (2026-12-28)",
+ck("2 the curated list: the old thirteen less الهلال السوداني (page-only since 2027-01-01) + the two Saudi clubs",
    [tp["slug"] for tp in C.CURATED_PAGES] == ["al-ahly", "zamalek", "pyramids", "egypt", "real-madrid", "barcelona",
                                               "man-united", "man-city", "arsenal", "liverpool", "chelsea",
-                                              "al-hilal-sudan", "trabzonspor",
+                                              "trabzonspor",
                                               "al-hilal-saudi", "al-nassr"], str([tp["slug"] for tp in C.CURATED_PAGES]))
-ck("3 none of them is in the ticker", not any(t in ("جلطة سراي", "فنربخشة", "بشكتاش", "السودان") for t, _ in C.TICKER_TEAMS))
+ck("3 none of them is in the ticker", not any(t in ("جلطة سراي", "فنربخشة", "بشكتاش", "السودان", "الهلال السوداني") for t, _ in C.TICKER_TEAMS))
+ck("3b الهلال السوداني keeps its page and is out of every curated list",
+   by["al-hilal-sudan"].get("page_only") and by["al-hilal-sudan"] not in C.MATCH_PIECE_PAGES)
 
 
 def m(comp, h, a):

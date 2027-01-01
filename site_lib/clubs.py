@@ -54,7 +54,9 @@ TICKER_TEAMS = [
     ("بيراميدز", EGY_SCOPE),
     ("مصر", NT_SCOPE),
     ("طرابزون سبور", "Turkish Super Lig"),
-    ("الهلال السوداني", SUDAN_SCOPE),
+    # «الهلال السوداني» left the curated clubs on 2027-01-01 (user: «عايزك تشيل
+    # الهلال السودانى من الفرق المميزة»): its page, «ركن السودان», the national
+    # team and the Sudanese news stay; nothing a curated club gets does.
     ("الهلال", KSA_SCOPE),
     ("النصر", KSA_SCOPE),
 ]
@@ -118,7 +120,8 @@ TEAM_PAGES = [
      "match_tokens": [("Chelsea FC", None)], "news_tokens": ["تشيلسي"]},
     # news: only the full name or the Omdurman forms - the bare «الهلال» in a
     # headline is the Saudi club far more often
-    {"slug": "al-hilal-sudan", "name": "الهلال السوداني", "league": "CAF Champions League",
+    # page_only since 2027-01-01 (user: out of the curated clubs, the page stays)
+    {"slug": "al-hilal-sudan", "name": "الهلال السوداني", "league": "CAF Champions League", "page_only": True,
      "match_tokens": [("الهلال السوداني", SUDAN_SCOPE)],
      "news_tokens": ["الهلال السوداني", "هلال أم درمان", "الهلال الأمدرماني", "هلال السودان"]},
     {"slug": "trabzonspor", "name": "طرابزون سبور", "league": "Turkish Super Lig",

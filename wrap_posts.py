@@ -29,7 +29,7 @@ OUT = os.path.join(HERE, "drafts", "fb")
 EXTRA = 3
 # posting order for 1-4 January, the clubs with most readers first
 ORDER = ("al-ahly", "zamalek", "pyramids", "al-hilal-saudi", "al-nassr", "real-madrid", "barcelona",
-         "liverpool", "arsenal", "man-city", "man-united", "chelsea", "al-hilal-sudan", "trabzonspor")
+         "liverpool", "arsenal", "man-city", "man-united", "chelsea", "trabzonspor")
 
 
 def post_text(name, slug, year, w, tag=None):

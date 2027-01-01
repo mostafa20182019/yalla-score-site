@@ -61,7 +61,7 @@ ck("the Worker's cap is match_brief's, and a home side's queue row is dispatched
 home_lines = [ln for ln in live.splitlines() if "home: true" in ln and "t:" in ln]
 ck("the Worker's home sides are the five the feed names (منتخب السودان has no live scope)",
    sorted(re.search(r't: "([^"]+)"', ln).group(1) for ln in home_lines)
-   == sorted(["الأهلي", "الزمالك", "بيراميدز", "مصر", "الهلال السوداني"]), str(home_lines))
+   == sorted(["الأهلي", "الزمالك", "بيراميدز", "مصر"]), str(home_lines))   # الهلال السوداني out 2027-01-01
 
 print("2. the data article")
 wf, prompt = rd(".github", "workflows", "daily-article.yml"), rd(".github", "prompts", "daily-article.md")

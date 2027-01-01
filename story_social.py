@@ -830,7 +830,7 @@ def goal_clock_night(matches, archive, details, today=None):
 # «اعمل 11»). One club a day in the first days of a month, for the month
 # before - the Egyptian three and الهلال السوداني, in this order.
 KIND_MONTH = "club-month-clock"
-MONTH_CLUBS = ("al-ahly", "zamalek", "pyramids", "al-hilal-sudan")
+MONTH_CLUBS = ("al-ahly", "zamalek", "pyramids")   # الهلال السوداني out 2027-01-01 (user)
 MONTH_FROM_H = 18
 
 

@@ -63,7 +63,11 @@ ck("one article a run, five a day, an hour apart, digest from 21:00 Cairo",
 print("2. who goes first")
 EURO = art(1, "ريال مدريد يجدد عقد كورتوا حتى 2028", 12, 0)
 AHLY = art(2, "الأهلي يعلن قائمته لمباراة بيراميدز في الدوري المصري", 12, 30)
-HILAL = art(3, "الهلال السوداني يصل كوناكري لمواجهة حوريا في دوري أبطال أفريقيا", 12, 40)
+# الهلال السوداني left the home sides on 2027-01-01 (user); منتخب السودان stays one
+HILAL = art(3, "منتخب السودان يصل كوناكري لمواجهة غينيا في تصفيات كأس الأمم", 12, 40)
+ck("الهلال السوداني is no longer a home side (2027-01-01)",
+   fp.article_rank(art(9, "الهلال السوداني يصل كوناكري لمواجهة حوريا في دوري أبطال أفريقيا", 12, 40)) != 0
+   and "al-hilal-sudan" not in fp.HOME_SLUGS)
 OTHER = art(4, "بوروسيا دورتموند يعلن إصابة لاعبه", 12, 10)
 ck("an Egyptian or Sudanese side ranks 0, another curated club 1, the rest 2",
    [fp.article_rank(a) for a in (AHLY, HILAL, EURO, OTHER)] == [0, 0, 1, 2],

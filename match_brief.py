@@ -72,7 +72,7 @@ EGY_FIRST = ("الأهلي", "الزمالك", "بيراميدز")
 # «الأهلي» and «البنك الأهلي» are not the Cairo club): the Egyptian three, the
 # national team, and since 2026-11-26 الهلال السوداني and منتخب السودان - the
 # audience that grows (the same six as fb_post.HOME_SLUGS).
-HOME_SLUGS = ("al-ahly", "zamalek", "pyramids", "egypt", "al-hilal-sudan", "sudan")
+HOME_SLUGS = ("al-ahly", "zamalek", "pyramids", "egypt", "sudan")   # الهلال السوداني out 2027-01-01
 
 
 def side_tier(m):

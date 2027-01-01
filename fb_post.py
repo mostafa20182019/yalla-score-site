@@ -134,7 +134,7 @@ ARTICLE_GAP_MIN = 60
 FOREIGN_REPORT_CAP = 2
 DIGEST_HOUR = 21         # Cairo: the digest goes out on the first run from this hour
 DIGEST_MAX = 8           # titles in the digest; the rest are behind its /news link
-HOME_SLUGS = ("al-ahly", "zamalek", "pyramids", "al-hilal-sudan", "egypt", "sudan")
+HOME_SLUGS = ("al-ahly", "zamalek", "pyramids", "egypt", "sudan")   # الهلال السوداني out 2027-01-01
 # POSTING WINDOW - OFF (2026-09-12, second decision of the day). A window of
 # Cairo hours [open, close) was added in the morning to post only 13:00-01:00
 # ("fewer runs"); by the afternoon the user restated the rule the page should

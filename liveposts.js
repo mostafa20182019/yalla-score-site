@@ -90,8 +90,8 @@ export const CURATED_LIVE = [
   { t: "بيراميدز", comps: EGY_LIVE_COMPS, exact: true, goals: true, home: true },
   { t: "مصر", comps: [588], exact: true, goals: true, home: true },
   { t: "طرابزون سبور", comps: [78, 573], goals: true },
-  // Al Hilal Omdurman (user 2026-11-13): the feed's own full name, exact, in the CAF Champions League
-  { t: "الهلال السوداني", comps: [624], exact: true, goals: true, home: true },
+  // Al Hilal Omdurman was here from 2026-11-13; out of the curated clubs on
+  // 2027-01-01 at the user's word - no live cards for its matches
   // the two Saudi clubs (user 2026-12-28: «ضفلى الهلال السعودى والنصر السعودى
   // للفرق المميزة»): the feed's bare names, exact, in the Saudi league, the
   // King's Cup and the AFC Champions League ONLY - Libya's league has a
