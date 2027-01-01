@@ -37,13 +37,17 @@ function el(attrs = {}, kids = {}) {
 
 /* one page: a club line (or the general one), the header bell, a follow button */
 function page({ slug = "zamalek", name = "الزمالك", perm = "default", grant = "granted", subscribed = false,
-                store = {}, pv = 0, storage = true, ua = "Mozilla/5.0 (Linux; Android 14) Chrome/130" } = {}) {
+                store = {}, pv = 0, storage = true, two = false, ua = "Mozilla/5.0 (Linux; Android 14) Chrome/130" } = {}) {
   const lbl = el({ text: slug ? "فعّل إشعارات " + name : "فعّل الإشعارات" });
   const span = el({ text: "🔔 line" });
   const cbtn = el(slug ? { class: "push-btn push-cta-btn", hidden: "", "data-slug": slug, "data-name": name }
                        : { class: "push-btn push-cta-btn", hidden: "" }, { ".push-lbl": lbl });
   const cta = el(slug ? { class: "push-cta", hidden: "", "data-slug": slug, "data-name": name } : { class: "push-cta", hidden: "" },
                  { span, ".push-lbl": lbl, ".push-btn": cbtn });
+  if (two) {            /* the match page's bell for two clubs with pages (2027-01-01) */
+    cta.classList.add("push-chip");
+    cta.setAttribute("data-slug2", "al-ahly"); cta.setAttribute("data-name2", "الأهلي");
+  }
   const bell = el({ class: "push-btn head-bell", hidden: "" });
   const fbtn = el({ class: "follow-btn", hidden: "", "data-slug": slug || "zamalek", "data-name": name });
   const toast = el({ class: "push-toast" });
@@ -84,6 +88,25 @@ function page({ slug = "zamalek", name = "الزمالك", perm = "default", gra
   return { cta, cbtn, bell, fbtn, lbl, span, toast, posts, asked, mem, ctx, win };
 }
 const tick = () => new Promise((r) => setTimeout(r, 30));
+
+console.log("one bell for a match of two clubs with pages (2027-01-01)");
+{
+  const none = page({ two: true }); await tick();
+  ck("neither followed: no bell", none.cta.hidden && !none.ctx.__e1, none.ctx.__e1);
+  const second = page({ two: true, store: { elgoonTeam: "al-ahly" } }); await tick();
+  ck("only the SECOND club followed: the bell shows and is named after it",
+     !second.cta.hidden && second.cbtn.getAttribute("data-slug") === "al-ahly" && second.lbl.textContent === "فعّل إشعارات الأهلي", second.lbl.textContent);
+  second.cbtn.click(); await tick();
+  ck("... its tap subscribes that club and follows no other",
+     second.mem.elgoonTeam === "al-ahly" && second.posts.length === 1 && second.posts[0][1].team === "al-ahly", JSON.stringify(second.posts));
+  ck("... then the bell has nothing to add and goes", second.cta.hidden);
+  const both = page({ two: true, store: { elgoonTeam: "al-ahly,zamalek" } }); await tick();
+  ck("both followed: one bell named after both", !both.cta.hidden && both.lbl.textContent === "فعّل إشعارات الزمالك والأهلي", both.lbl.textContent);
+  both.cbtn.click(); await tick();
+  ck("... one tap subscribes both", both.posts.length === 1 && both.posts[0][1].team === "al-ahly,zamalek", JSON.stringify(both.posts));
+  const on = page({ two: true, store: { elgoonTeam: "al-ahly" }, subscribed: true }); await tick();
+  ck("notifications already on: no bell", on.cta.hidden);
+}
 
 console.log("64. the club's own notifications line");
 {

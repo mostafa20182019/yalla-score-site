@@ -13,9 +13,10 @@
 {# follow the club + pass the match on (site review 2026-11-20) - the
    article's own block; FOLLOW_JS is on every page #}
 <div class="a-act mp-act">
-  {% if lead %}
-  <button class="follow-btn" type="button" data-slug="{{ lead.slug }}" data-name="{{ lead.name }}" aria-pressed="false" hidden>⭐ تابع {{ lead.name }}</button>
-  {% endif %}
+  {# one button per club with a page, the home side first (user, 2027-01-01) #}
+  {% for c in follows %}
+  <button class="follow-btn" type="button" data-slug="{{ c.slug }}" data-name="{{ c.name }}"{% if c.short %} data-short="{{ c.short }}" title="تابع {{ c.name }}" aria-label="تابع {{ c.name }}"{% endif %} aria-pressed="false" hidden>⭐ {{ c.short or 'تابع ' ~ c.name }}</button>
+  {% endfor %}
   {# the club's own notifications (item 64, 2026-12-03) as a bell in this row
      (user, 2026-12-31: the line under the buttons took a screen's third);
      one tap follows the club and subscribes - push_js.html #}

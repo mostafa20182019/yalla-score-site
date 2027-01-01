@@ -69,8 +69,23 @@
      browser gets no notifications yet. Known only once the subscription has
      been read (`known`), so it never flashes for a reader who has them. */
   var chip=!!(cta&&cta.classList.contains('push-chip')),known=!can;
+  /* A MATCH OF TWO CLUBS WITH PAGES (user, 2027-01-01): still one bell. It
+     belongs to the club the reader follows, or to both; the subscription
+     carries the whole list in any case, so this is only who it is named
+     after. false = neither is followed. */
+  var two=chip&&cta.getAttribute('data-slug2')?[[ctaSlug,cta.getAttribute('data-name')],[cta.getAttribute('data-slug2'),cta.getAttribute('data-name2')]]:null;
+  function aim(){
+    if(!F())return false;
+    if(!two)return !!ctaSlug&&F().has(ctaSlug);
+    var f=two.filter(function(c){return F().has(c[0]);});
+    if(!f.length)return false;
+    var b=cta.querySelector('.push-btn'),l=b.querySelector('.push-lbl'),n=f.map(function(c){return c[1];}).join(' و');
+    b.setAttribute('data-slug',f[0][0]);b.setAttribute('data-name',n);
+    b.title='فعّل إشعارات '+n;if(l)l.textContent=b.title;
+    return true;
+  }
   function chipShow(){
-    if(chip)cta.hidden=!(known&&!isOn&&ctaSlug&&F()&&F().has(ctaSlug));
+    if(chip)cta.hidden=!(known&&!isOn&&aim());
   }
   if(cta&&!chip){var pv=1;try{pv=(parseInt(sessionStorage.getItem('ys_pv')||'0',10)||0)+1;sessionStorage.setItem('ys_pv',String(pv));}catch(e){}
     if(pv>=2)cta.hidden=false;

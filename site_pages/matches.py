@@ -593,6 +593,11 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
             # move (UPCOMING -> LIVE -> FINISHED); a finished page stays static
             info_rows.append((k, v if isinstance(v, Markup) else str(v), k == "الحالة" and st in ("UPCOMING", "LIVE")))
         _clubs = [tp for tp in TEAM_PAGES if _team_match(tp, m)]
+        # a follow button for EACH club with a page, the home side first (user,
+        # 2027-01-01: النصر - الهلال offered الهلال alone, the first in
+        # TEAM_PAGES). `short` is the name the row above writes; with two
+        # buttons it replaces «تابع …» so both fit a phone's row.
+        _fol = sorted(_clubs, key=lambda tp: not _team_match(tp, dict(m, away="")))[:2]
         stc = st_by_comp.get(m.get("competition"))
         table = table_heading = ""
         if stc and stc.get("table"):
@@ -733,12 +738,15 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
             # follow + share + today's matches (site review 2026-11-20: the page
             # behind every match post was a dead end)
             video=Markup(_video), video_js=Markup(VIDEO_JS if _video else ""),
-            lead=({"slug": Markup(_clubs[0]["slug"]), "name": _clubs[0]["name"]} if _clubs else None),
+            follows=[{"slug": Markup(tp["slug"]), "name": tp["name"],
+                      "short": (h_ar if _team_match(tp, dict(m, away="")) else a_ar) if len(_fol) > 1 else ""}
+                     for tp in _fol],
             # «من يفوز؟»: the readers' vote, before kick-off (item 57, 2026-12-03)
             vote=Markup(_VT.vote_html(m, mid, h_ar, a_ar)),
             # the club's own notifications line (item 64, 2026-12-03)
-            push_cta=Markup(push_cta({"slug": _clubs[0]["slug"], "name": _clubs[0]["name"],
-                                      "live": not _clubs[0].get("page_only")}, chip=True) if _clubs else ""),
+            push_cta=Markup(push_cta({"slug": _fol[0]["slug"], "name": _fol[0]["name"],
+                                      "live": not _fol[0].get("page_only")}, chip=True,
+                                     other=_fol[1] if len(_fol) > 1 else None) if _fol else ""),
             share_href=Markup("https://wa.me/?text=" + _quote(f"{title.split(' — ')[0]} {SITE_BASE}/m/{mid}")),
             share_url=Markup(f"{SITE_BASE}/m/{mid}"), today_strip=Markup(_today_strip),
             today_up=_today_up,

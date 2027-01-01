@@ -114,7 +114,10 @@
       /* the match page's row is short (user, 2026-12-31): «✓ فريقك», and what
          a tap does is in the button's title and its name for a screen reader */
       var brief=!!(b.closest&&b.closest('.mp-act'));
-      b.textContent=on ? (brief?'✓ فريقك':'✓ فريقك · إلغاء المتابعة') : '⭐ تابع '+nm;
+      /* two clubs in the row (user, 2027-01-01): each button says its own
+         name, or «✓ فريقك» twice would not tell which one is followed */
+      var sh=b.getAttribute('data-short');
+      b.textContent=sh ? (on?'✓ ':'⭐ ')+sh : on ? (brief?'✓ فريقك':'✓ فريقك · إلغاء المتابعة') : '⭐ تابع '+nm;
       if(brief){var say=on?'إلغاء متابعة '+nm:'تابع '+nm; b.title=say; b.setAttribute('aria-label',say);}
       b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false');
       if(note) note.hidden=!on;

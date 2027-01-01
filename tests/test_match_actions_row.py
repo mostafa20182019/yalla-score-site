@@ -40,8 +40,15 @@ ck("inside an app the bell is a sentence on its own line", "c0.classList.add('pu
    and ".push-chip.push-inapp{flex-basis:100%" in css)
 pj = src("site_src/snippets/push_js.html")
 ck("the bell shows only while it adds something: club followed, no notifications yet, state known",
-   "if(chip)cta.hidden=!(known&&!isOn&&ctaSlug&&F()&&F().has(ctaSlug));" in pj
+   "if(chip)cta.hidden=!(known&&!isOn&&aim());" in pj and "if(!two)return !!ctaSlug&&F().has(ctaSlug);" in pj
    and "isOn=on;known=true;chipShow();" in pj and "if(cta&&!chip){var pv=1;" in pj)
+# two clubs with pages (user, 2027-01-01: النصر - الهلال offered الهلال alone)
+ck("a follow button for each club with a page", "{% for c in follows %}" in row and "{% if lead %}" not in t)
+ck("with two, each button carries its own short name, followed or not",
+   'data-short="{{ c.short }}"' in row and "sh ? (on?'✓ ':'⭐ ')+sh" in f)
+both = S.push_cta(club, chip=True, other={"slug": "al-ahly", "name": "الأهلي"})
+ck("still one bell, which knows both clubs",
+   both.count("<button") == 1 and 'data-slug2="al-ahly" data-name2="الأهلي"' in both and "data-slug2" not in chip)
 ck("the placeholder rule is still the stylesheet's last", css.rstrip().endswith('img[src*="/media/ph-"]{object-fit:contain;object-position:50% 50%;background:#1f94d3}'))
 print("ALL OK" if not fails else f"{fails} FAILED")
 sys.exit(1 if fails else 0)
