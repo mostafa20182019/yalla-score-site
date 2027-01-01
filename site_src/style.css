@@ -2463,6 +2463,19 @@ a.lt-tb{text-decoration:none}
   .a-body th,.a-body td{padding:6px}
   .a-body td:first-child{white-space:nowrap}
 }
+/* the match page's own buttons in ONE short row (user, 2026-12-31: follow,
+   share, picture and the club's notifications line filled a third of a
+   phone's screen): «✓ فريقك», a bell, a camera with «صورة», «مشاركة» */
+.mp-act{gap:6px}
+.mp-act .share-btn,.mp-act .follow-btn{padding:0 11px;font-size:.84rem;white-space:nowrap}
+.mp-act .shot-m{gap:6px}
+.push-cta.push-chip{display:inline-flex;margin:0;padding:0;border:0;background:none}
+.push-cta.push-chip[hidden]{display:none}
+.push-chip .push-cta-btn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;background:#fff;color:var(--green-d);border:1.5px solid #cbd5e1}
+.push-chip .push-cta-btn[hidden]{display:none}
+.push-chip .push-cta-btn.is-on{background:var(--green-d);color:#fff;border-color:var(--green-d)}
+.push-chip.push-inapp{flex-basis:100%;flex-wrap:wrap;align-items:center;gap:8px;font-size:.86rem;order:9}
+.push-chip.push-inapp .push-cta-btn{width:auto;height:auto;min-height:44px;padding:0 14px;background:var(--green-b);color:#fff;border:0}
 /* the «الجون» cover placeholder (media/ph-*.svg, 16:9) is shown WHOLE on its
    own blue: a wide box with object-fit:cover sliced the logo on desktop
    (user, 2026-11-11: the Inzaghi story's hero at 1780x500). Last in the file:

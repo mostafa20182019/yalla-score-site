@@ -415,8 +415,15 @@ def push_js():
     return PUSH_JS.replace("__VAPID_PUBLIC_KEY__", VAPID_PUBLIC_KEY)
 
 
-def push_cta(club=None):
+_BELL = ('<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm7-6v-5a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2z"/></svg>')
+
+
+def push_cta(club=None, chip=False):
     """The article-end line, or "" while push is dark.
+
+    `chip` (the match page, user 2026-12-31: «واخدين مساحة كبيرة ... ممكن تكون
+    جرس»): the same club button as a bell of one tap's size, to stand in the
+    row of the page's own buttons - its words stay for a screen reader.
 
     With `club` ({"slug", "name", "live"}) the line asks for THAT club's
     notifications (2026-12-03, item 64 of the rival-sites review): one tap
@@ -430,6 +437,11 @@ def push_cta(club=None):
     import html as _h
     slug, name = _h.escape(str(club["slug"]), quote=True), _h.escape(str(club["name"]), quote=True)
     what = "أهدافه ونتائجه وأخباره" if club.get("live") else "مواعيد مبارياته وأخباره"
+    if chip:
+        return (f'<span class="push-cta push-chip" hidden data-slug="{slug}" data-name="{name}">'
+                f'<button type="button" class="push-btn push-cta-btn" data-slug="{slug}" data-name="{name}" '
+                f'hidden aria-pressed="false" title="فعّل إشعارات {name}">{_BELL}'
+                f'<span class="push-lbl sr-only">فعّل إشعارات {name}</span></button></span>')
     return (f'<div class="push-cta" hidden data-slug="{slug}" data-name="{name}">'
             f'<span>🔔 إشعارات {name}: {what} تصلك أولًا بأول.</span>'
             f'<button type="button" class="push-btn push-cta-btn" data-slug="{slug}" data-name="{name}" '

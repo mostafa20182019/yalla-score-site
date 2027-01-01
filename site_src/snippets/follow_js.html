@@ -111,7 +111,11 @@
     var note=b.id==='followBtn' ? document.getElementById('followNote') : null;
     var paint=function(){
       var on=list().indexOf(slug)>=0;
-      b.textContent=on ? '✓ فريقك · إلغاء المتابعة' : '⭐ تابع '+nm;
+      /* the match page's row is short (user, 2026-12-31): «✓ فريقك», and what
+         a tap does is in the button's title and its name for a screen reader */
+      var brief=!!(b.closest&&b.closest('.mp-act'));
+      b.textContent=on ? (brief?'✓ فريقك':'✓ فريقك · إلغاء المتابعة') : '⭐ تابع '+nm;
+      if(brief){var say=on?'إلغاء متابعة '+nm:'تابع '+nm; b.title=say; b.setAttribute('aria-label',say);}
       b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false');
       if(note) note.hidden=!on;
     };

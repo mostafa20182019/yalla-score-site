@@ -29,6 +29,7 @@ from site_lib.stats import _finished_by_comp
 import json as _json_tc
 from site_lib.pick import pick_page as _pick_page
 from site_lib.tables import hero_card_data as _hero_card_data
+from site_lib.tables import _SHOT_CAM
 from site_lib import motion as _MOTION
 from site_lib.tables import fixture_mini, league_rounds_panel, match_details_html, match_row, match_stats_html, motm_html, scorers_list, standings_table
 from site_lib.text import esc, jsonld
@@ -704,6 +705,7 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
             hero_row=Markup(hero_row), hero_tc=_hero_tc,
             hero_tint=_MOTION.hero_tint(ar_team(m.get("home")), ar_team(m.get("away")), m.get("competition")), kickoff_info=kickoff_info,
             shot_label="صورة النتيجة" if st == "FINISHED" else "صورة المباراة",
+            shot_cam=Markup(_SHOT_CAM),
             pick_door=Markup(_pick_page(m.get("competition") or "", [m])) if st == "UPCOMING" else "", round_txt=Markup(_rd),
             when_txt=Markup(_tw), channel=str(m["channel"]) if m.get("channel") else "",
             comp_tv=match_tv(m),
@@ -730,7 +732,7 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
             vote=Markup(_VT.vote_html(m, mid, h_ar, a_ar)),
             # the club's own notifications line (item 64, 2026-12-03)
             push_cta=Markup(push_cta({"slug": _clubs[0]["slug"], "name": _clubs[0]["name"],
-                                      "live": not _clubs[0].get("page_only")}) if _clubs else ""),
+                                      "live": not _clubs[0].get("page_only")}, chip=True) if _clubs else ""),
             share_href=Markup("https://wa.me/?text=" + _quote(f"{title.split(' — ')[0]} {SITE_BASE}/m/{mid}")),
             share_url=Markup(f"{SITE_BASE}/m/{mid}"), today_strip=Markup(_today_strip),
             today_up=_today_up,

@@ -31,6 +31,8 @@
       var q0=/^[a-z0-9-]{2,40}(,[a-z0-9-]{2,40}){0,199}$/.test(t0)?(location.search?'&':'?')+'team='+t0:'';
       var s0=document.createElement('span');
       c0.textContent='';
+      /* the match page's bell: inside an app it is a sentence again, on its own line */
+      c0.classList.add('push-inapp');
       if(/Android/.test(ua)){
         s0.textContent='🔔 الإشعارات لا تعمل داخل التطبيق. افتح الجون في متصفحك لتفعيلها.';
         var a0=document.createElement('a');
