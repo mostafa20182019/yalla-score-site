@@ -8,7 +8,7 @@
   {{ crest }}
   <div>
     <h1 class="page-h">حصاد {{ name }} في {{ year }}</h1>
-    <p class="hintline">كل مبارياته الرسمية من 1 يناير حتى {{ until }}، في كل البطولات.</p>
+    <p class="hintline">{% if until %}كل مبارياته الرسمية من 1 يناير حتى {{ until }}، في كل البطولات.{% else %}كل مبارياته الرسمية في {{ year }}، في كل البطولات.{% endif %}</p>
   </div>
 </header>
 <p class="wr-act">

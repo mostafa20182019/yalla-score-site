@@ -155,6 +155,8 @@ ck("21 the image's numbers are the page's own", (c["p"], c["w"], c["d"], c["l"],
 fx = YW.facts("الأهلي", 2026, w)
 ck("22 the page's sentences: one computed fact each, the penalties said plainly",
    fx[0] == "لعب الأهلي 12 مباراة رسمية في 2026 حتى 8 مايو." and "فاز في 6 وتعادل في 4 وخسر 2." in fx
+   and YW.facts("الأهلي", 2026, w, over=True)[0] == "لعب الأهلي 12 مباراة رسمية في 2026."
+   and YW.year_over(2026, "2027-01-01") and not YW.year_over(2026, "2026-12-31")
    and "خسر نهائي كأس مصر أمام الخصم بركلات الترجيح." in fx and "فاز بنهائي كأس السوبر على البطل." in fx
    and not any("لقب" in s or "بطل " in s for s in fx))
 rows = YW.match_rows("الأهلي", w)

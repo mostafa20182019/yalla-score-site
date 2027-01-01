@@ -414,7 +414,7 @@
     var d=null; try{ d=JSON.parse(btn.getAttribute('data-wrap')||'null'); }catch(e){}
     if(!d||!d.n||!d.p) return null;
     var ci=document.querySelector('.wr-hero .club-crest');
-    return {info:{label:'حصاد '+d.n+' في '+d.y, day:'كل البطولات · حتى '+d.to, wrap:d, live:false},
+    return {info:{label:'حصاد '+d.n+' في '+d.y, day:'كل البطولات'+(d.to?' · حتى '+d.to:''), wrap:d, live:false},
             icon:ci?ci.getAttribute('src'):'', urls:[], draw:drawWrap, name:'elgoon-'+d.y+'.png',
             say:'حصاد '+d.n+' في '+d.y+': '+d.w+' فوز في '+d.p+' مباراة و'+d.gf+' هدفًا.'};
   }

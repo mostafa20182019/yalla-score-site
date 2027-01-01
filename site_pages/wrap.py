@@ -38,8 +38,8 @@ def wrap_pages(standings, matches, fixtures, urls):
         title = f"حصاد {name} في {year}: {YW.wins_ar(t['w'])} في {YW.games_ar(t['p'])} و{YW.goals_ar(t['gf'])}"
         desc = (f"أرقام {name} في عام {year} في كل البطولات: {t['w']} فوز و{t['d']} تعادل و{t['l']} خسارة، "
                 f"{t['gf']} هدفًا له و{t['ga']} عليه، أكبر فوز وأطول سلسلة وكل مبارياته.")
-        fx = YW.facts(name, year, w)
-        shot = json.dumps(YW.card(name, year, w), ensure_ascii=False, separators=(",", ":"))
+        fx = YW.facts(name, year, w, over=YW.year_over(year))
+        shot = json.dumps(YW.card(name, year, w, over=YW.year_over(year)), ensure_ascii=False, separators=(",", ":"))
         share = f"حصاد {name} في {year}: {t['w']} فوز في {t['p']} مباراة و{t['gf']} هدفًا."
         # the link preview: the year's four numbers on our own card (og_card.wrap,
         # 2026-12-26) - the page shared the site banner. The address carries the
@@ -54,7 +54,7 @@ def wrap_pages(standings, matches, fixtures, urls):
             "wrap.html", page_head=Markup(head(f"{title} | {SITE_NAME}", desc, SITE_BASE + url, image=_img)),
             crumbs_ld=Markup(breadcrumb_ld([("الرئيسية", SITE_BASE + "/"), (f"حصاد {year}", f"{SITE_BASE}/wrap/{year}"),
                                             (name, SITE_BASE + url)])),
-            name=name, year=year, slug=Markup(slug), until=YW.day_ar(w["last"]),
+            name=name, year=year, slug=Markup(slug), until=("" if YW.year_over(year) else YW.day_ar(w["last"])),
             crest=Markup(f'<img class="club-crest" src="{esc(crest)}" alt="{esc(name)}" width="64" height="64" loading="eager">'
                          if crest else ""),
             t=t, clean=w["clean"], facts=fx, comps=w["comps"], rows=YW.match_rows(name, w),

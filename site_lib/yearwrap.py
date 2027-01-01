@@ -209,11 +209,12 @@ def day_ar(iso, year=False):
     return f"{d.day} {MONTHS[d.month - 1]}" + (f" {d.year}" if year else "")
 
 
-def card(name, year, w):
+def card(name, year, w, over=False):
     """The dict the «صورة» button draws (snippets/shot_js.html drawWrap): the
     page's own numbers, nothing else."""
     t = w["tot"]
-    d = {"n": name, "y": year, "to": day_ar(w["last"]), "p": t["p"], "w": t["w"], "d": t["d"], "l": t["l"],
+    # `over`: the year has ended - the image says «كل البطولات», no «حتى» date
+    d = {"n": name, "y": year, "to": "" if over else day_ar(w["last"]), "p": t["p"], "w": t["w"], "d": t["d"], "l": t["l"],
          "gf": t["gf"], "ga": t["ga"], "cs": w["clean"]}
     if len(w["top"]) == 1:
         d["sc"] = {"n": w["top"][0], "g": w["top_goals"]}
@@ -266,10 +267,21 @@ def wins_ar(n):
     return _cnt(n, "انتصار واحد", "انتصارين", "انتصارات", "انتصارًا")
 
 
-def facts(name, year, w):
-    """The page's sentences. Each is one computed fact."""
+def year_over(year, today=None):
+    """True once the calendar year is behind us: the count is then the whole
+    year's, and «حتى <date>» says a thing that is no longer open (user,
+    2027-01-01: «سنة 2026 انتهت ظبط حصاد 2026»)."""
+    if today is None:
+        from site_lib.config import REF_TODAY as today
+    return int(str(today)[:4]) > int(year)
+
+
+def facts(name, year, w, over=False):
+    """The page's sentences. Each is one computed fact. `over`: the year has
+    ended, so the first sentence gives the year's count with no «حتى» date."""
     t = w["tot"]
-    out = [f"لعب {name} {games_ar(t['p'])} رسمية في {year} حتى {day_ar(w['last'])}.",
+    out = [f"لعب {name} {games_ar(t['p'])} رسمية في {year}." if over else
+           f"لعب {name} {games_ar(t['p'])} رسمية في {year} حتى {day_ar(w['last'])}.",
            f"فاز في {t['w']} وتعادل في {t['d']} وخسر {t['l']}.",
            f"سجل {goals_ar(t['gf'])} واستقبل {goals_ar(t['ga'])}.",
            f"حافظ على نظافة شباكه في {games_ar(w['clean'])}."]
@@ -281,7 +293,7 @@ def facts(name, year, w):
         out.append(f"أكبر فوز له كان {b['f']} - {b['g']} على {b['opp']} في {b['comp']} يوم {day_ar(b['date'])}.")
     if len(w["biggest"]) > 1:
         b = w["biggest"][0]
-        out.append(f"أكبر فوز له كان بنتيجة {b['f']} - {b['g']}، وحققه {len(w['biggest'])} مرات: على "
+        out.append(f"أكبر فوز له كان بنتيجة {b['f']} - {b['g']}، وحققه {'مرتين' if len(w['biggest']) == 2 else str(len(w['biggest'])) + ' مرات'}: على "
                    + " و".join(x["opp"] for x in w["biggest"]) + ".")
     r = w["win_run"]
     if r:

@@ -4,7 +4,7 @@
   "2026": {
    "al-ahly": {
     "id": 8200,
-    "fetched": "2026-12-20",
+    "fetched": "2027-01-01",
     "games": [
      {
       "id": 4544894,
@@ -685,12 +685,63 @@
       "status": "انتهت",
       "home_won": true,
       "away_won": false
+     },
+     {
+      "id": 4886720,
+      "date": "2026-12-20",
+      "comp": "الكونفدرالية الافريقية",
+      "comp_id": 627,
+      "round": 3,
+      "stage": "",
+      "home": "الأهلي",
+      "away": "الرجاء البيضاوي",
+      "home_id": 8200,
+      "away_id": 8204,
+      "hg": 3,
+      "ag": 1,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4804823,
+      "date": "2026-12-24",
+      "comp": "الدوري المصري",
+      "comp_id": 552,
+      "round": 12,
+      "stage": "",
+      "home": "سيراميكا كليوباترا",
+      "away": "الأهلي",
+      "home_id": 50882,
+      "away_id": 8200,
+      "hg": 2,
+      "ag": 2,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": false
+     },
+     {
+      "id": 4804924,
+      "date": "2026-12-28",
+      "comp": "الدوري المصري",
+      "comp_id": 552,
+      "round": 13,
+      "stage": "",
+      "home": "الأهلي",
+      "away": "الاتحاد السكندري",
+      "home_id": 8200,
+      "away_id": 8312,
+      "hg": 3,
+      "ag": 0,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
      }
     ]
    },
    "zamalek": {
     "id": 8201,
-    "fetched": "2026-12-20",
+    "fetched": "2027-01-01",
     "games": [
      {
       "id": 4544881,
@@ -1524,12 +1575,63 @@
       "status": "انتهت",
       "home_won": true,
       "away_won": false
+     },
+     {
+      "id": 4804820,
+      "date": "2026-12-23",
+      "comp": "الدوري المصري",
+      "comp_id": 552,
+      "round": 12,
+      "stage": "",
+      "home": "الزمالك",
+      "away": "طلائع الجيش",
+      "home_id": 8201,
+      "away_id": 8306,
+      "hg": 1,
+      "ag": 0,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4804928,
+      "date": "2026-12-27",
+      "comp": "الدوري المصري",
+      "comp_id": 552,
+      "round": 13,
+      "stage": "",
+      "home": "بيراميدز",
+      "away": "الزمالك",
+      "home_id": 22143,
+      "away_id": 8201,
+      "hg": 1,
+      "ag": 0,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4911803,
+      "date": "2026-12-31",
+      "comp": "كأس مصر - دور الـ 16",
+      "comp_id": 553,
+      "round": null,
+      "stage": "دور الـ 16",
+      "home": "الزمالك",
+      "away": "الشرقية إنبي",
+      "home_id": 8201,
+      "away_id": 8300,
+      "hg": 0,
+      "ag": 1,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": true
      }
     ]
    },
    "pyramids": {
     "id": 22143,
-    "fetched": "2026-12-20",
+    "fetched": "2027-01-01",
     "games": [
      {
       "id": 4544886,
@@ -2363,12 +2465,63 @@
       "status": "انتهت",
       "home_won": false,
       "away_won": false
+     },
+     {
+      "id": 4804819,
+      "date": "2026-12-23",
+      "comp": "الدوري المصري",
+      "comp_id": 552,
+      "round": 12,
+      "stage": "",
+      "home": "سموحة",
+      "away": "بيراميدز",
+      "home_id": 8309,
+      "away_id": 22143,
+      "hg": 0,
+      "ag": 0,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": false
+     },
+     {
+      "id": 4804928,
+      "date": "2026-12-27",
+      "comp": "الدوري المصري",
+      "comp_id": 552,
+      "round": 13,
+      "stage": "",
+      "home": "بيراميدز",
+      "away": "الزمالك",
+      "home_id": 22143,
+      "away_id": 8201,
+      "hg": 1,
+      "ag": 0,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4911804,
+      "date": "2026-12-31",
+      "comp": "كأس مصر - دور الـ 16",
+      "comp_id": 553,
+      "round": null,
+      "stage": "دور الـ 16",
+      "home": "بيراميدز",
+      "away": "البنك الاهلي",
+      "home_id": 22143,
+      "away_id": 50527,
+      "hg": 1,
+      "ag": 0,
+      "status": "بعد الوقت الإضافي",
+      "home_won": true,
+      "away_won": false
      }
     ]
    },
    "real-madrid": {
     "id": 131,
-    "fetched": "2026-12-20",
+    "fetched": "2027-01-01",
     "games": [
      {
       "id": 4467446,
@@ -3304,12 +3457,29 @@
       "status": "انتهت",
       "home_won": false,
       "away_won": true
+     },
+     {
+      "id": 4750748,
+      "date": "2026-12-20",
+      "comp": "الدوري الإسباني",
+      "comp_id": 11,
+      "round": 17,
+      "stage": "",
+      "home": "ديبورتيفو لاكورونيا",
+      "away": "ريال مدريد",
+      "home_id": 148,
+      "away_id": 131,
+      "hg": 0,
+      "ag": 3,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": true
      }
     ]
    },
    "barcelona": {
     "id": 132,
-    "fetched": "2026-12-20",
+    "fetched": "2027-01-01",
     "games": [
      {
       "id": 4467447,
@@ -4284,7 +4454,7 @@
    },
    "man-united": {
     "id": 105,
-    "fetched": "2026-12-20",
+    "fetched": "2027-01-01",
     "games": [
      {
       "id": 4452880,
@@ -4999,12 +5169,63 @@
       "status": "انتهت",
       "home_won": true,
       "away_won": false
+     },
+     {
+      "id": 4741950,
+      "date": "2026-12-20",
+      "comp": "الدوري الإنجليزي",
+      "comp_id": 7,
+      "round": 16,
+      "stage": "",
+      "home": "أرسنال",
+      "away": "مانشستر يونايتد",
+      "home_id": 104,
+      "away_id": 105,
+      "hg": 3,
+      "ag": 2,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4741934,
+      "date": "2026-12-27",
+      "comp": "الدوري الإنجليزي",
+      "comp_id": 7,
+      "round": 17,
+      "stage": "",
+      "home": "مانشستر يونايتد",
+      "away": "نوتنجهام فورست",
+      "home_id": 105,
+      "away_id": 29,
+      "hg": 2,
+      "ag": 0,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4741924,
+      "date": "2026-12-30",
+      "comp": "الدوري الإنجليزي",
+      "comp_id": 7,
+      "round": 18,
+      "stage": "",
+      "home": "مانشستر يونايتد",
+      "away": "سندرلاند",
+      "home_id": 105,
+      "away_id": 117,
+      "hg": 2,
+      "ag": 0,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
      }
     ]
    },
    "man-city": {
     "id": 110,
-    "fetched": "2026-12-20",
+    "fetched": "2027-01-01",
     "games": [
      {
       "id": 4452882,
@@ -6008,12 +6229,46 @@
       "status": "انتهت",
       "home_won": true,
       "away_won": false
+     },
+     {
+      "id": 4741933,
+      "date": "2026-12-26",
+      "comp": "الدوري الإنجليزي",
+      "comp_id": 7,
+      "round": 17,
+      "stage": "",
+      "home": "نيوكاسل يونايتد",
+      "away": "مانشستر سيتي",
+      "home_id": 116,
+      "away_id": 110,
+      "hg": 1,
+      "ag": 2,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": true
+     },
+     {
+      "id": 4741928,
+      "date": "2026-12-29",
+      "comp": "الدوري الإنجليزي",
+      "comp_id": 7,
+      "round": 18,
+      "stage": "",
+      "home": "إيفرتون",
+      "away": "مانشستر سيتي",
+      "home_id": 107,
+      "away_id": 110,
+      "hg": 0,
+      "ag": 0,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": false
      }
     ]
    },
    "arsenal": {
     "id": 104,
-    "fetched": "2026-12-20",
+    "fetched": "2027-01-01",
     "games": [
      {
       "id": 4452696,
@@ -7017,12 +7272,63 @@
       "status": "انتهت",
       "home_won": true,
       "away_won": false
+     },
+     {
+      "id": 4741950,
+      "date": "2026-12-20",
+      "comp": "الدوري الإنجليزي",
+      "comp_id": 7,
+      "round": 16,
+      "stage": "",
+      "home": "أرسنال",
+      "away": "مانشستر يونايتد",
+      "home_id": 104,
+      "away_id": 105,
+      "hg": 3,
+      "ag": 2,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4741939,
+      "date": "2026-12-27",
+      "comp": "الدوري الإنجليزي",
+      "comp_id": 7,
+      "round": 17,
+      "stage": "",
+      "home": "كريستال بالاس",
+      "away": "أرسنال",
+      "home_id": 10,
+      "away_id": 104,
+      "hg": 1,
+      "ag": 1,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": false
+     },
+     {
+      "id": 4741927,
+      "date": "2026-12-30",
+      "comp": "الدوري الإنجليزي",
+      "comp_id": 7,
+      "round": 18,
+      "stage": "",
+      "home": "فولهام",
+      "away": "أرسنال",
+      "home_id": 120,
+      "away_id": 104,
+      "hg": 1,
+      "ag": 2,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": true
      }
     ]
    },
    "liverpool": {
     "id": 108,
-    "fetched": "2026-12-20",
+    "fetched": "2027-01-01",
     "games": [
      {
       "id": 4452883,
@@ -7958,12 +8264,46 @@
       "status": "انتهت",
       "home_won": true,
       "away_won": false
+     },
+     {
+      "id": 4741936,
+      "date": "2026-12-26",
+      "comp": "الدوري الإنجليزي",
+      "comp_id": 7,
+      "round": 17,
+      "stage": "",
+      "home": "هال سيتي",
+      "away": "ليفربول",
+      "home_id": 11,
+      "away_id": 108,
+      "hg": 1,
+      "ag": 1,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": false
+     },
+     {
+      "id": 4741931,
+      "date": "2026-12-30",
+      "comp": "الدوري الإنجليزي",
+      "comp_id": 7,
+      "round": 18,
+      "stage": "",
+      "home": "أستون فيلا",
+      "away": "ليفربول",
+      "home_id": 109,
+      "away_id": 108,
+      "hg": 2,
+      "ag": 5,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": true
      }
     ]
    },
    "chelsea": {
     "id": 106,
-    "fetched": "2026-12-20",
+    "fetched": "2027-01-01",
     "games": [
      {
       "id": 4452692,
@@ -8797,12 +9137,63 @@
       "status": "انتهت",
       "home_won": false,
       "away_won": false
+     },
+     {
+      "id": 4741947,
+      "date": "2026-12-21",
+      "comp": "الدوري الإنجليزي",
+      "comp_id": 7,
+      "round": 16,
+      "stage": "",
+      "home": "تشيلسي",
+      "away": "أستون فيلا",
+      "home_id": 106,
+      "away_id": 109,
+      "hg": 0,
+      "ag": 2,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": true
+     },
+     {
+      "id": 4741940,
+      "date": "2026-12-27",
+      "comp": "الدوري الإنجليزي",
+      "comp_id": 7,
+      "round": 17,
+      "stage": "",
+      "home": "كوفنتري سيتي",
+      "away": "تشيلسي",
+      "home_id": 24,
+      "away_id": 106,
+      "hg": 1,
+      "ag": 3,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": true
+     },
+     {
+      "id": 4741925,
+      "date": "2026-12-30",
+      "comp": "الدوري الإنجليزي",
+      "comp_id": 7,
+      "round": 18,
+      "stage": "",
+      "home": "إبسويتش تاون",
+      "away": "تشيلسي",
+      "home_id": 9,
+      "away_id": 106,
+      "hg": 0,
+      "ag": 4,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": true
      }
     ]
    },
    "trabzonspor": {
     "id": 950,
-    "fetched": "2026-12-20",
+    "fetched": "2027-01-01",
     "games": [
      {
       "id": 4621218,
@@ -9099,7 +9490,7 @@
       "comp": "كأس تركيا - ربع النهائي",
       "comp_id": 80,
       "round": null,
-      "stage": "",
+      "stage": "ربع النهائي",
       "home": "سامسون سبور",
       "away": "طرابزون سبور",
       "home_id": 997,
@@ -9167,7 +9558,7 @@
       "comp": "كأس تركيا - نصف النهائي",
       "comp_id": 80,
       "round": null,
-      "stage": "",
+      "stage": "نصف النهائي",
       "home": "غنتشلربيرليغي",
       "away": "طرابزون سبور",
       "home_id": 955,
@@ -9201,7 +9592,7 @@
       "comp": "كأس تركيا - النهائي",
       "comp_id": 80,
       "round": null,
-      "stage": "",
+      "stage": "النهائي",
       "home": "طرابزون سبور",
       "away": "قونيا سبور",
       "home_id": 950,
@@ -9602,12 +9993,46 @@
       "status": "انتهت",
       "home_won": true,
       "away_won": false
+     },
+     {
+      "id": 4764334,
+      "date": "2026-12-21",
+      "comp": "الدوري التركي",
+      "comp_id": 78,
+      "round": 16,
+      "stage": "",
+      "home": "طرابزون سبور",
+      "away": "كوجا يلي سبور",
+      "home_id": 950,
+      "away_id": 963,
+      "hg": 0,
+      "ag": 1,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": true
+     },
+     {
+      "id": 4906146,
+      "date": "2026-12-24",
+      "comp": "كأس تركيا - تصفيات",
+      "comp_id": 80,
+      "round": null,
+      "stage": "تصفيات",
+      "home": "طرابزون سبور",
+      "away": "سيبات جينكليك سبور",
+      "home_id": 950,
+      "away_id": 77119,
+      "hg": 4,
+      "ag": 1,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
      }
     ]
    },
    "al-hilal-sudan": {
     "id": 12778,
-    "fetched": "2026-12-20",
+    "fetched": "2027-01-01",
     "games": [
      {
       "id": 4645422,
@@ -10271,6 +10696,1820 @@
       "status": "انتهت",
       "home_won": false,
       "away_won": false
+     },
+     {
+      "id": 4902767,
+      "date": "2026-12-22",
+      "comp": "الدوري السوداني",
+      "comp_id": 5481,
+      "round": 6,
+      "stage": "",
+      "home": "الرابطة السليم",
+      "away": "الهلال السوداني",
+      "home_id": 99104,
+      "away_id": 12778,
+      "hg": 0,
+      "ag": 1,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": true
+     },
+     {
+      "id": 4902768,
+      "date": "2026-12-26",
+      "comp": "الدوري السوداني",
+      "comp_id": 5481,
+      "round": 7,
+      "stage": "",
+      "home": "الهلال السوداني",
+      "away": "الأمير دنقلا",
+      "home_id": 12778,
+      "away_id": 28967,
+      "hg": 7,
+      "ag": 0,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     }
+    ]
+   },
+   "al-hilal-saudi": {
+    "id": 5457,
+    "fetched": "2027-01-01",
+    "games": [
+     {
+      "id": 4523633,
+      "date": "2026-01-04",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 13,
+      "stage": "",
+      "home": "ضمك",
+      "away": "الهلال",
+      "home_id": 24241,
+      "away_id": 5457,
+      "hg": 0,
+      "ag": 2,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": true
+     },
+     {
+      "id": 4523624,
+      "date": "2026-01-08",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 14,
+      "stage": "",
+      "home": "الهلال",
+      "away": "الحزم",
+      "home_id": 5457,
+      "away_id": 14895,
+      "hg": 3,
+      "ag": 0,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4523616,
+      "date": "2026-01-12",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 15,
+      "stage": "",
+      "home": "الهلال",
+      "away": "النصر",
+      "home_id": 5457,
+      "away_id": 7549,
+      "hg": 3,
+      "ag": 1,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4523610,
+      "date": "2026-01-18",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 16,
+      "stage": "",
+      "home": "نيوم",
+      "away": "الهلال",
+      "home_id": 55793,
+      "away_id": 5457,
+      "hg": 1,
+      "ag": 2,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": true
+     },
+     {
+      "id": 4523599,
+      "date": "2026-01-22",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 17,
+      "stage": "",
+      "home": "الهلال",
+      "away": "الفيحاء",
+      "home_id": 5457,
+      "away_id": 20733,
+      "hg": 4,
+      "ag": 1,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4523594,
+      "date": "2026-01-25",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 18,
+      "stage": "",
+      "home": "الرياض",
+      "away": "الهلال",
+      "home_id": 12135,
+      "away_id": 5457,
+      "hg": 1,
+      "ag": 1,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": false
+     },
+     {
+      "id": 4523584,
+      "date": "2026-01-29",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 19,
+      "stage": "",
+      "home": "القادسية",
+      "away": "الهلال",
+      "home_id": 8947,
+      "away_id": 5457,
+      "hg": 2,
+      "ag": 2,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": false
+     },
+     {
+      "id": 4523577,
+      "date": "2026-02-02",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 20,
+      "stage": "",
+      "home": "الهلال",
+      "away": "الأهلي",
+      "home_id": 5457,
+      "away_id": 8946,
+      "hg": 0,
+      "ag": 0,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": false
+     },
+     {
+      "id": 4523564,
+      "date": "2026-02-05",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 21,
+      "stage": "",
+      "home": "الأخدود",
+      "away": "الهلال",
+      "home_id": 55794,
+      "away_id": 5457,
+      "hg": 0,
+      "ag": 6,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": true
+     },
+     {
+      "id": 4526653,
+      "date": "2026-02-09",
+      "comp": "دوري أبطال آسيا للنخبة",
+      "comp_id": 623,
+      "round": 7,
+      "stage": "",
+      "home": "شباب الاهلي",
+      "away": "الهلال",
+      "home_id": 8347,
+      "away_id": 5457,
+      "hg": 0,
+      "ag": 0,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": false
+     },
+     {
+      "id": 4523554,
+      "date": "2026-02-13",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 22,
+      "stage": "",
+      "home": "الهلال",
+      "away": "الاتفاق",
+      "home_id": 5457,
+      "away_id": 8943,
+      "hg": 2,
+      "ag": 0,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4526649,
+      "date": "2026-02-16",
+      "comp": "دوري أبطال آسيا للنخبة",
+      "comp_id": 623,
+      "round": 8,
+      "stage": "",
+      "home": "الهلال",
+      "away": "الوحدة",
+      "home_id": 5457,
+      "away_id": 8350,
+      "hg": 2,
+      "ag": 1,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4523547,
+      "date": "2026-02-21",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 23,
+      "stage": "",
+      "home": "الهلال",
+      "away": "الاتحاد",
+      "home_id": 5457,
+      "away_id": 8593,
+      "hg": 1,
+      "ag": 1,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": false
+     },
+     {
+      "id": 4523666,
+      "date": "2026-02-24",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 10,
+      "stage": "",
+      "home": "التعاون",
+      "away": "الهلال",
+      "home_id": 8941,
+      "away_id": 5457,
+      "hg": 1,
+      "ag": 1,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": false
+     },
+     {
+      "id": 4523540,
+      "date": "2026-02-27",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 24,
+      "stage": "",
+      "home": "الشباب",
+      "away": "الهلال",
+      "home_id": 8945,
+      "away_id": 5457,
+      "hg": 3,
+      "ag": 5,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": true
+     },
+     {
+      "id": 4523532,
+      "date": "2026-03-06",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 25,
+      "stage": "",
+      "home": "الهلال",
+      "away": "النجمة",
+      "home_id": 5457,
+      "away_id": 24240,
+      "hg": 4,
+      "ag": 0,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4523518,
+      "date": "2026-03-14",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 26,
+      "stage": "",
+      "home": "الفتح",
+      "away": "الهلال",
+      "home_id": 8942,
+      "away_id": 5457,
+      "hg": 0,
+      "ag": 1,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": true
+     },
+     {
+      "id": 4624943,
+      "date": "2026-03-18",
+      "comp": "كأس الملك  - نصف النهائي",
+      "comp_id": 5501,
+      "round": null,
+      "stage": "نصف النهائي",
+      "home": "الأهلي",
+      "away": "الهلال",
+      "home_id": 8946,
+      "away_id": 5457,
+      "hg": 1,
+      "ag": 1,
+      "status": "بعد ركلات الترجيح",
+      "home_won": false,
+      "away_won": true
+     },
+     {
+      "id": 4523509,
+      "date": "2026-04-04",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 27,
+      "stage": "",
+      "home": "الهلال",
+      "away": "التعاون",
+      "home_id": 5457,
+      "away_id": 8941,
+      "hg": 2,
+      "ag": 2,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": false
+     },
+     {
+      "id": 4523493,
+      "date": "2026-04-08",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 29,
+      "stage": "",
+      "home": "الهلال",
+      "away": "الخلود",
+      "home_id": 5457,
+      "away_id": 55800,
+      "hg": 6,
+      "ag": 0,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4694732,
+      "date": "2026-04-13",
+      "comp": "دوري أبطال آسيا للنخبة - دور الـ 16",
+      "comp_id": 623,
+      "round": null,
+      "stage": "دور الـ 16",
+      "home": "الهلال",
+      "away": "السد",
+      "home_id": 5457,
+      "away_id": 6992,
+      "hg": 3,
+      "ag": 3,
+      "status": "بعد ركلات الترجيح",
+      "home_won": false,
+      "away_won": true
+     },
+     {
+      "id": 4523483,
+      "date": "2026-04-28",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 30,
+      "stage": "",
+      "home": "الهلال",
+      "away": "ضمك",
+      "home_id": 5457,
+      "away_id": 24241,
+      "hg": 1,
+      "ag": 0,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4523471,
+      "date": "2026-05-02",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 31,
+      "stage": "",
+      "home": "الحزم",
+      "away": "الهلال",
+      "home_id": 14895,
+      "away_id": 5457,
+      "hg": 0,
+      "ag": 3,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": true
+     },
+     {
+      "id": 4523502,
+      "date": "2026-05-05",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 28,
+      "stage": "",
+      "home": "الخليج",
+      "away": "الهلال",
+      "home_id": 12138,
+      "away_id": 5457,
+      "hg": 1,
+      "ag": 2,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": true
+     },
+     {
+      "id": 4705338,
+      "date": "2026-05-08",
+      "comp": "كأس الملك  - النهائي",
+      "comp_id": 5501,
+      "round": null,
+      "stage": "النهائي",
+      "home": "الخلود",
+      "away": "الهلال",
+      "home_id": 55800,
+      "away_id": 5457,
+      "hg": 1,
+      "ag": 2,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": true
+     },
+     {
+      "id": 4523466,
+      "date": "2026-05-12",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 32,
+      "stage": "",
+      "home": "النصر",
+      "away": "الهلال",
+      "home_id": 7549,
+      "away_id": 5457,
+      "hg": 1,
+      "ag": 1,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": false
+     },
+     {
+      "id": 4523457,
+      "date": "2026-05-16",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 33,
+      "stage": "",
+      "home": "الهلال",
+      "away": "نيوم",
+      "home_id": 5457,
+      "away_id": 55793,
+      "hg": 2,
+      "ag": 0,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4523445,
+      "date": "2026-05-21",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 34,
+      "stage": "",
+      "home": "الفيحاء",
+      "away": "الهلال",
+      "home_id": 20733,
+      "away_id": 5457,
+      "hg": 0,
+      "ag": 1,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": true
+     },
+     {
+      "id": 4787205,
+      "date": "2026-08-14",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 1,
+      "stage": "",
+      "home": "الهلال",
+      "away": "الفيصلي",
+      "home_id": 5457,
+      "away_id": 8949,
+      "hg": 4,
+      "ag": 2,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4726567,
+      "date": "2026-08-17",
+      "comp": "كأس الملك  - دور الـ 32",
+      "comp_id": 5501,
+      "round": null,
+      "stage": "دور الـ 32",
+      "home": "الرائد",
+      "away": "الهلال",
+      "home_id": 8228,
+      "away_id": 5457,
+      "hg": 0,
+      "ag": 2,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": true
+     },
+     {
+      "id": 4787296,
+      "date": "2026-08-20",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 2,
+      "stage": "",
+      "home": "الفيحاء",
+      "away": "الهلال",
+      "home_id": 20733,
+      "away_id": 5457,
+      "hg": 0,
+      "ag": 3,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": true
+     },
+     {
+      "id": 4787926,
+      "date": "2026-08-28",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 4,
+      "stage": "",
+      "home": "الخليج",
+      "away": "الهلال",
+      "home_id": 12138,
+      "away_id": 5457,
+      "hg": 1,
+      "ag": 5,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": true
+     },
+     {
+      "id": 4787617,
+      "date": "2026-09-01",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 3,
+      "stage": "",
+      "home": "الهلال",
+      "away": "الأهلي",
+      "home_id": 5457,
+      "away_id": 8946,
+      "hg": 3,
+      "ag": 0,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4788164,
+      "date": "2026-09-04",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 5,
+      "stage": "",
+      "home": "الشباب",
+      "away": "الهلال",
+      "home_id": 8945,
+      "away_id": 5457,
+      "hg": 0,
+      "ag": 2,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": true
+     },
+     {
+      "id": 4788282,
+      "date": "2026-09-07",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 6,
+      "stage": "",
+      "home": "الهلال",
+      "away": "نيوم",
+      "home_id": 5457,
+      "away_id": 55793,
+      "hg": 0,
+      "ag": 2,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": true
+     },
+     {
+      "id": 4789476,
+      "date": "2026-09-12",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 7,
+      "stage": "",
+      "home": "التعاون",
+      "away": "الهلال",
+      "home_id": 8941,
+      "away_id": 5457,
+      "hg": 0,
+      "ag": 6,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": true
+     },
+     {
+      "id": 4817218,
+      "date": "2026-09-15",
+      "comp": "دوري أبطال آسيا للنخبة",
+      "comp_id": 623,
+      "round": 1,
+      "stage": "",
+      "home": "الهلال",
+      "away": "الغرافة",
+      "home_id": 5457,
+      "away_id": 6993,
+      "hg": 2,
+      "ag": 1,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4789468,
+      "date": "2026-10-10",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 8,
+      "stage": "",
+      "home": "الهلال",
+      "away": "الاتحاد",
+      "home_id": 5457,
+      "away_id": 8593,
+      "hg": 3,
+      "ag": 2,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4817272,
+      "date": "2026-10-13",
+      "comp": "دوري أبطال آسيا للنخبة",
+      "comp_id": 623,
+      "round": 2,
+      "stage": "",
+      "home": "السد",
+      "away": "الهلال",
+      "home_id": 6992,
+      "away_id": 5457,
+      "hg": 0,
+      "ag": 2,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": true
+     },
+     {
+      "id": 4789451,
+      "date": "2026-10-19",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 10,
+      "stage": "",
+      "home": "الهلال",
+      "away": "الحزم",
+      "home_id": 5457,
+      "away_id": 14895,
+      "hg": 1,
+      "ag": 0,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4789440,
+      "date": "2026-10-23",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 11,
+      "stage": "",
+      "home": "القادسية",
+      "away": "الهلال",
+      "home_id": 8947,
+      "away_id": 5457,
+      "hg": 2,
+      "ag": 3,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": true
+     },
+     {
+      "id": 4817282,
+      "date": "2026-10-27",
+      "comp": "دوري أبطال آسيا للنخبة",
+      "comp_id": 623,
+      "round": 3,
+      "stage": "",
+      "home": "الشمال",
+      "away": "الهلال",
+      "home_id": 7081,
+      "away_id": 5457,
+      "hg": 3,
+      "ag": 1,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4789435,
+      "date": "2026-10-31",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 12,
+      "stage": "",
+      "home": "الهلال",
+      "away": "الفتح",
+      "home_id": 5457,
+      "away_id": 8942,
+      "hg": 2,
+      "ag": 0,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4818321,
+      "date": "2026-11-03",
+      "comp": "دوري أبطال آسيا للنخبة",
+      "comp_id": 623,
+      "round": 4,
+      "stage": "",
+      "home": "الهلال",
+      "away": "شباب الاهلي",
+      "home_id": 5457,
+      "away_id": 8347,
+      "hg": 2,
+      "ag": 0,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4818323,
+      "date": "2026-11-23",
+      "comp": "دوري أبطال آسيا للنخبة",
+      "comp_id": 623,
+      "round": 5,
+      "stage": "",
+      "home": "نيفتشي فرغانة",
+      "away": "الهلال",
+      "home_id": 15105,
+      "away_id": 5457,
+      "hg": 2,
+      "ag": 2,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": false
+     },
+     {
+      "id": 4891972,
+      "date": "2026-11-28",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 13,
+      "stage": "",
+      "home": "الاتفاق",
+      "away": "الهلال",
+      "home_id": 8943,
+      "away_id": 5457,
+      "hg": 1,
+      "ag": 3,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": true
+     },
+     {
+      "id": 4789419,
+      "date": "2026-12-03",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 14,
+      "stage": "",
+      "home": "الهلال",
+      "away": "الدرعية",
+      "home_id": 5457,
+      "away_id": 13801,
+      "hg": 3,
+      "ag": 0,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4818349,
+      "date": "2026-12-07",
+      "comp": "دوري أبطال آسيا للنخبة",
+      "comp_id": 623,
+      "round": 6,
+      "stage": "",
+      "home": "الهلال",
+      "away": "العين",
+      "home_id": 5457,
+      "away_id": 8353,
+      "hg": 1,
+      "ag": 0,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4789407,
+      "date": "2026-12-11",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 15,
+      "stage": "",
+      "home": "الخلود",
+      "away": "الهلال",
+      "home_id": 55800,
+      "away_id": 5457,
+      "hg": 2,
+      "ag": 2,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": false
+     },
+     {
+      "id": 4789397,
+      "date": "2026-12-17",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 16,
+      "stage": "",
+      "home": "الهلال",
+      "away": "أبها",
+      "home_id": 5457,
+      "away_id": 14898,
+      "hg": 1,
+      "ag": 0,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4876161,
+      "date": "2026-12-21",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 9,
+      "stage": "",
+      "home": "الرياض",
+      "away": "الهلال",
+      "home_id": 12135,
+      "away_id": 5457,
+      "hg": 0,
+      "ag": 4,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": true
+     }
+    ]
+   },
+   "al-nassr": {
+    "id": 7549,
+    "fetched": "2027-01-01",
+    "games": [
+     {
+      "id": 4523640,
+      "date": "2026-01-02",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 13,
+      "stage": "",
+      "home": "الأهلي",
+      "away": "النصر",
+      "home_id": 8946,
+      "away_id": 7549,
+      "hg": 3,
+      "ag": 2,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4523628,
+      "date": "2026-01-08",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 14,
+      "stage": "",
+      "home": "النصر",
+      "away": "القادسية",
+      "home_id": 7549,
+      "away_id": 8947,
+      "hg": 1,
+      "ag": 2,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": true
+     },
+     {
+      "id": 4523616,
+      "date": "2026-01-12",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 15,
+      "stage": "",
+      "home": "الهلال",
+      "away": "النصر",
+      "home_id": 5457,
+      "away_id": 7549,
+      "hg": 3,
+      "ag": 1,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4523609,
+      "date": "2026-01-17",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 16,
+      "stage": "",
+      "home": "النصر",
+      "away": "الشباب",
+      "home_id": 7549,
+      "away_id": 8945,
+      "hg": 3,
+      "ag": 2,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4523596,
+      "date": "2026-01-21",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 17,
+      "stage": "",
+      "home": "ضمك",
+      "away": "النصر",
+      "home_id": 24241,
+      "away_id": 7549,
+      "hg": 1,
+      "ag": 2,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": true
+     },
+     {
+      "id": 4523587,
+      "date": "2026-01-26",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 18,
+      "stage": "",
+      "home": "النصر",
+      "away": "التعاون",
+      "home_id": 7549,
+      "away_id": 8941,
+      "hg": 1,
+      "ag": 0,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4523581,
+      "date": "2026-01-30",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 19,
+      "stage": "",
+      "home": "الخلود",
+      "away": "النصر",
+      "home_id": 55800,
+      "away_id": 7549,
+      "hg": 0,
+      "ag": 3,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": true
+     },
+     {
+      "id": 4523575,
+      "date": "2026-02-02",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 20,
+      "stage": "",
+      "home": "الرياض",
+      "away": "النصر",
+      "home_id": 12135,
+      "away_id": 7549,
+      "hg": 0,
+      "ag": 1,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": true
+     },
+     {
+      "id": 4523565,
+      "date": "2026-02-06",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 21,
+      "stage": "",
+      "home": "النصر",
+      "away": "الاتحاد",
+      "home_id": 7549,
+      "away_id": 8593,
+      "hg": 2,
+      "ag": 0,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4644337,
+      "date": "2026-02-11",
+      "comp": "دوري أبطال آسيا 2 - دور الـ 16",
+      "comp_id": 568,
+      "round": null,
+      "stage": "دور الـ 16",
+      "home": "أركاداج",
+      "away": "النصر",
+      "home_id": 74158,
+      "away_id": 7549,
+      "hg": 0,
+      "ag": 1,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": true
+     },
+     {
+      "id": 4523553,
+      "date": "2026-02-14",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 22,
+      "stage": "",
+      "home": "الفتح",
+      "away": "النصر",
+      "home_id": 8942,
+      "away_id": 7549,
+      "hg": 0,
+      "ag": 2,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": true
+     },
+     {
+      "id": 4644338,
+      "date": "2026-02-18",
+      "comp": "دوري أبطال آسيا 2 - دور الـ 16",
+      "comp_id": 568,
+      "round": null,
+      "stage": "دور الـ 16",
+      "home": "النصر",
+      "away": "أركاداج",
+      "home_id": 7549,
+      "away_id": 74158,
+      "hg": 1,
+      "ag": 0,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4523544,
+      "date": "2026-02-21",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 23,
+      "stage": "",
+      "home": "النصر",
+      "away": "الحزم",
+      "home_id": 7549,
+      "away_id": 14895,
+      "hg": 4,
+      "ag": 0,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4523662,
+      "date": "2026-02-25",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 10,
+      "stage": "",
+      "home": "النجمة",
+      "away": "النصر",
+      "home_id": 24240,
+      "away_id": 7549,
+      "hg": 0,
+      "ag": 5,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": true
+     },
+     {
+      "id": 4523535,
+      "date": "2026-02-28",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 24,
+      "stage": "",
+      "home": "الفيحاء",
+      "away": "النصر",
+      "home_id": 20733,
+      "away_id": 7549,
+      "hg": 1,
+      "ag": 3,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": true
+     },
+     {
+      "id": 4523526,
+      "date": "2026-03-07",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 25,
+      "stage": "",
+      "home": "النصر",
+      "away": "نيوم",
+      "home_id": 7549,
+      "away_id": 55793,
+      "hg": 1,
+      "ag": 0,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4523517,
+      "date": "2026-03-14",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 26,
+      "stage": "",
+      "home": "الخليج",
+      "away": "النصر",
+      "home_id": 12138,
+      "away_id": 7549,
+      "hg": 0,
+      "ag": 5,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": true
+     },
+     {
+      "id": 4523514,
+      "date": "2026-04-03",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 27,
+      "stage": "",
+      "home": "النصر",
+      "away": "النجمة",
+      "home_id": 7549,
+      "away_id": 24240,
+      "hg": 5,
+      "ag": 2,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4523499,
+      "date": "2026-04-11",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 28,
+      "stage": "",
+      "home": "الأخدود",
+      "away": "النصر",
+      "home_id": 55794,
+      "away_id": 7549,
+      "hg": 0,
+      "ag": 2,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": true
+     },
+     {
+      "id": 4523490,
+      "date": "2026-04-15",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 29,
+      "stage": "",
+      "home": "النصر",
+      "away": "الاتفاق",
+      "home_id": 7549,
+      "away_id": 8943,
+      "hg": 1,
+      "ag": 0,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4674910,
+      "date": "2026-04-19",
+      "comp": "دوري أبطال آسيا 2 - ربع النهائي",
+      "comp_id": 568,
+      "round": null,
+      "stage": "ربع النهائي",
+      "home": "الوصل",
+      "away": "النصر",
+      "home_id": 8346,
+      "away_id": 7549,
+      "hg": 0,
+      "ag": 4,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": true
+     },
+     {
+      "id": 4704175,
+      "date": "2026-04-22",
+      "comp": "دوري أبطال آسيا 2 - نصف النهائي",
+      "comp_id": 568,
+      "round": null,
+      "stage": "نصف النهائي",
+      "home": "النصر",
+      "away": "الأهلي",
+      "home_id": 7549,
+      "away_id": 7085,
+      "hg": 5,
+      "ag": 1,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4523486,
+      "date": "2026-04-29",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 30,
+      "stage": "",
+      "home": "النصر",
+      "away": "الأهلي",
+      "home_id": 7549,
+      "away_id": 8946,
+      "hg": 2,
+      "ag": 0,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4523472,
+      "date": "2026-05-03",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 31,
+      "stage": "",
+      "home": "القادسية",
+      "away": "النصر",
+      "home_id": 8947,
+      "away_id": 7549,
+      "hg": 3,
+      "ag": 1,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4523451,
+      "date": "2026-05-07",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 33,
+      "stage": "",
+      "home": "الشباب",
+      "away": "النصر",
+      "home_id": 8945,
+      "away_id": 7549,
+      "hg": 2,
+      "ag": 4,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": true
+     },
+     {
+      "id": 4523466,
+      "date": "2026-05-12",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 32,
+      "stage": "",
+      "home": "النصر",
+      "away": "الهلال",
+      "home_id": 7549,
+      "away_id": 5457,
+      "hg": 1,
+      "ag": 1,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": false
+     },
+     {
+      "id": 4705116,
+      "date": "2026-05-16",
+      "comp": "دوري أبطال آسيا 2 - النهائي",
+      "comp_id": 568,
+      "round": null,
+      "stage": "",
+      "home": "النصر",
+      "away": "غامبا أوساكا",
+      "home_id": 7549,
+      "away_id": 2150,
+      "hg": 0,
+      "ag": 1,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": true
+     },
+     {
+      "id": 4523448,
+      "date": "2026-05-21",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 34,
+      "stage": "",
+      "home": "النصر",
+      "away": "ضمك",
+      "home_id": 7549,
+      "away_id": 24241,
+      "hg": 4,
+      "ag": 1,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4787276,
+      "date": "2026-08-15",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 1,
+      "stage": "",
+      "home": "النصر",
+      "away": "الفتح",
+      "home_id": 7549,
+      "away_id": 8942,
+      "hg": 3,
+      "ag": 0,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4726572,
+      "date": "2026-08-18",
+      "comp": "كأس الملك  - دور الـ 32",
+      "comp_id": 5501,
+      "round": null,
+      "stage": "دور الـ 32",
+      "home": "الدرعية",
+      "away": "النصر",
+      "home_id": 13801,
+      "away_id": 7549,
+      "hg": 1,
+      "ag": 4,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": true
+     },
+     {
+      "id": 4787313,
+      "date": "2026-08-21",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 2,
+      "stage": "",
+      "home": "الرياض",
+      "away": "النصر",
+      "home_id": 12135,
+      "away_id": 7549,
+      "hg": 0,
+      "ag": 4,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": true
+     },
+     {
+      "id": 4787543,
+      "date": "2026-08-25",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 3,
+      "stage": "",
+      "home": "الاتفاق",
+      "away": "النصر",
+      "home_id": 8943,
+      "away_id": 7549,
+      "hg": 2,
+      "ag": 3,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": true
+     },
+     {
+      "id": 4787943,
+      "date": "2026-08-28",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 4,
+      "stage": "",
+      "home": "النصر",
+      "away": "التعاون",
+      "home_id": 7549,
+      "away_id": 8941,
+      "hg": 2,
+      "ag": 1,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4788243,
+      "date": "2026-09-05",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 5,
+      "stage": "",
+      "home": "الاتحاد",
+      "away": "النصر",
+      "home_id": 8593,
+      "away_id": 7549,
+      "hg": 2,
+      "ag": 1,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4788292,
+      "date": "2026-09-09",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 6,
+      "stage": "",
+      "home": "النصر",
+      "away": "أبها",
+      "home_id": 7549,
+      "away_id": 14898,
+      "hg": 2,
+      "ag": 1,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4789481,
+      "date": "2026-09-12",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 7,
+      "stage": "",
+      "home": "الخليج",
+      "away": "النصر",
+      "home_id": 12138,
+      "away_id": 7549,
+      "hg": 1,
+      "ag": 1,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": false
+     },
+     {
+      "id": 4817217,
+      "date": "2026-09-15",
+      "comp": "دوري أبطال آسيا للنخبة",
+      "comp_id": 623,
+      "round": 1,
+      "stage": "",
+      "home": "العين",
+      "away": "النصر",
+      "home_id": 8353,
+      "away_id": 7549,
+      "hg": 4,
+      "ag": 0,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4789466,
+      "date": "2026-10-09",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 8,
+      "stage": "",
+      "home": "النصر",
+      "away": "الدرعية",
+      "home_id": 7549,
+      "away_id": 13801,
+      "hg": 3,
+      "ag": 0,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4817270,
+      "date": "2026-10-12",
+      "comp": "دوري أبطال آسيا للنخبة",
+      "comp_id": 623,
+      "round": 2,
+      "stage": "",
+      "home": "النصر",
+      "away": "نيفتشي فرغانة",
+      "home_id": 7549,
+      "away_id": 15105,
+      "hg": 3,
+      "ag": 1,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4789450,
+      "date": "2026-10-20",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 10,
+      "stage": "",
+      "home": "النصر",
+      "away": "نيوم",
+      "home_id": 7549,
+      "away_id": 55793,
+      "hg": 1,
+      "ag": 0,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4789441,
+      "date": "2026-10-23",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 11,
+      "stage": "",
+      "home": "الفيصلي",
+      "away": "النصر",
+      "home_id": 8949,
+      "away_id": 7549,
+      "hg": 1,
+      "ag": 3,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": true
+     },
+     {
+      "id": 4789433,
+      "date": "2026-10-29",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 12,
+      "stage": "",
+      "home": "النصر",
+      "away": "الخلود",
+      "home_id": 7549,
+      "away_id": 55800,
+      "hg": 5,
+      "ag": 3,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4817283,
+      "date": "2026-11-02",
+      "comp": "دوري أبطال آسيا للنخبة",
+      "comp_id": 623,
+      "round": 4,
+      "stage": "",
+      "home": "باختاكور",
+      "away": "النصر",
+      "home_id": 10345,
+      "away_id": 7549,
+      "hg": 2,
+      "ag": 6,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": true
+     },
+     {
+      "id": 4891951,
+      "date": "2026-11-20",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 9,
+      "stage": "",
+      "home": "الأهلي",
+      "away": "النصر",
+      "home_id": 8946,
+      "away_id": 7549,
+      "hg": 3,
+      "ag": 1,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4818330,
+      "date": "2026-11-24",
+      "comp": "دوري أبطال آسيا للنخبة",
+      "comp_id": 623,
+      "round": 5,
+      "stage": "",
+      "home": "النصر",
+      "away": "السد",
+      "home_id": 7549,
+      "away_id": 6992,
+      "hg": 2,
+      "ag": 1,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4891968,
+      "date": "2026-11-28",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 13,
+      "stage": "",
+      "home": "الحزم",
+      "away": "النصر",
+      "home_id": 14895,
+      "away_id": 7549,
+      "hg": 0,
+      "ag": 1,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": true
+     },
+     {
+      "id": 4789415,
+      "date": "2026-12-04",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 14,
+      "stage": "",
+      "home": "النصر",
+      "away": "القادسية",
+      "home_id": 7549,
+      "away_id": 8947,
+      "hg": 1,
+      "ag": 0,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4818351,
+      "date": "2026-12-08",
+      "comp": "دوري أبطال آسيا للنخبة",
+      "comp_id": 623,
+      "round": 6,
+      "stage": "",
+      "home": "الغرافة",
+      "away": "النصر",
+      "home_id": 6993,
+      "away_id": 7549,
+      "hg": 1,
+      "ag": 3,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": true
+     },
+     {
+      "id": 4789405,
+      "date": "2026-12-12",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 15,
+      "stage": "",
+      "home": "النصر",
+      "away": "الشباب",
+      "home_id": 7549,
+      "away_id": 8945,
+      "hg": 2,
+      "ag": 1,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4789399,
+      "date": "2026-12-16",
+      "comp": "الدوري السعودي",
+      "comp_id": 649,
+      "round": 16,
+      "stage": "",
+      "home": "الفيحاء",
+      "away": "النصر",
+      "home_id": 20733,
+      "away_id": 7549,
+      "hg": 2,
+      "ag": 4,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": true
+     },
+     {
+      "id": 4876357,
+      "date": "2026-12-20",
+      "comp": "كأس السوبر السعودي - نصف النهائي",
+      "comp_id": 6164,
+      "round": null,
+      "stage": "نصف النهائي",
+      "home": "النصر",
+      "away": "الخلود",
+      "home_id": 7549,
+      "away_id": 55800,
+      "hg": 2,
+      "ag": 0,
+      "status": "انتهت",
+      "home_won": true,
+      "away_won": false
+     },
+     {
+      "id": 4927320,
+      "date": "2026-12-23",
+      "comp": "كأس السوبر السعودي - النهائي",
+      "comp_id": 6164,
+      "round": null,
+      "stage": "النهائي",
+      "home": "الأهلي",
+      "away": "النصر",
+      "home_id": 8946,
+      "away_id": 7549,
+      "hg": 1,
+      "ag": 3,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": true
+     },
+     {
+      "id": 4817278,
+      "date": "2026-12-27",
+      "comp": "دوري أبطال آسيا للنخبة",
+      "comp_id": 623,
+      "round": 3,
+      "stage": "",
+      "home": "النصر",
+      "away": "الوصل",
+      "home_id": 7549,
+      "away_id": 8346,
+      "hg": 1,
+      "ag": 2,
+      "status": "انتهت",
+      "home_won": false,
+      "away_won": true
      }
     ]
    }
@@ -22940,6 +25179,3049 @@
      "side": "a",
      "player": "Moussa Kanté",
      "minute": "64",
+     "tag": ""
+    }
+   ]
+  },
+  "4886720": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "أحمد نبيل كوكا",
+     "minute": "64",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "يونس دحماني",
+     "minute": "67",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "أشرف بنشرقي",
+     "minute": "89",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "عمر الساعي",
+     "minute": "90+6",
+     "tag": ""
+    }
+   ]
+  },
+  "4804823": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "نيجك جراديشار",
+     "minute": "24",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "نيجك جراديشار",
+     "minute": "29",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "أشرف بنشرقي",
+     "minute": "51",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "أشرف بنشرقي",
+     "minute": "70",
+     "tag": ""
+    }
+   ]
+  },
+  "4804924": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "أحمد سيد زيزو",
+     "minute": "45+2",
+     "tag": "ج"
+    },
+    {
+     "side": "h",
+     "player": "أحمد سيد زيزو",
+     "minute": "55",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "هادي رياض",
+     "minute": "87",
+     "tag": ""
+    }
+   ]
+  },
+  "4804820": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "عدي الدباغ",
+     "minute": "37",
+     "tag": "ج"
+    }
+   ]
+  },
+  "4804928": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "ناصر ماهر",
+     "minute": "6",
+     "tag": "ج"
+    }
+   ]
+  },
+  "4911803": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "سيف الخشاب",
+     "minute": "67",
+     "tag": ""
+    }
+   ]
+  },
+  "4804819": {
+   "ok": true,
+   "g": []
+  },
+  "4911804": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "أحمد عبدالقادر",
+     "minute": "94",
+     "tag": "ج"
+    }
+   ]
+  },
+  "4750748": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "كيليان مبابي ",
+     "minute": "20",
+     "tag": "ج"
+    },
+    {
+     "side": "a",
+     "player": "كيليان مبابي ",
+     "minute": "65",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "جود بيلينجهام",
+     "minute": "78",
+     "tag": ""
+    }
+   ]
+  },
+  "4741950": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "كريستوس تزوليس",
+     "minute": "7",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "بييرو هينكابي",
+     "minute": "32",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "برونو فيرنانديز",
+     "minute": "45+4",
+     "tag": "ج"
+    },
+    {
+     "side": "h",
+     "player": "كاي هافيرتز",
+     "minute": "49",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "برونو فيرنانديز",
+     "minute": "52",
+     "tag": ""
+    }
+   ]
+  },
+  "4741934": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "يوري تيليمانس",
+     "minute": "47",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "ماركوس راشفورد",
+     "minute": "51",
+     "tag": ""
+    }
+   ]
+  },
+  "4741924": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "ماركوس راشفورد",
+     "minute": "2",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "برونو فيرنانديز",
+     "minute": "67",
+     "tag": ""
+    }
+   ]
+  },
+  "4741933": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "إيرلينج هالاند",
+     "minute": "17",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "جاكوب ميرفي",
+     "minute": "41",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "جيريمي دوكو",
+     "minute": "44",
+     "tag": ""
+    }
+   ]
+  },
+  "4741928": {
+   "ok": true,
+   "g": []
+  },
+  "4741939": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "كاي هافيرتز",
+     "minute": "71",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "أكسيل ديساسي",
+     "minute": "80",
+     "tag": ""
+    }
+   ]
+  },
+  "4741927": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "كالفين باسي",
+     "minute": "12",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "بييرو هينكابي",
+     "minute": "20",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "كريستوس تزوليس",
+     "minute": "41",
+     "tag": ""
+    }
+   ]
+  },
+  "4741936": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "اليكسيس ماك اليستر",
+     "minute": "45+1",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "جون إيغان",
+     "minute": "60",
+     "tag": ""
+    }
+   ]
+  },
+  "4741931": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "باو توريس",
+     "minute": "21",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "جون مكجين",
+     "minute": "26",
+     "tag": "ج"
+    },
+    {
+     "side": "a",
+     "player": "تريمورايس نيوني",
+     "minute": "45+8",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "اليكسيس ماك اليستر",
+     "minute": "62",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "فيدريكو كييزا\t",
+     "minute": "71",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "لويس كوماس",
+     "minute": "87",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "فلوريان فيرتز",
+     "minute": "89",
+     "tag": ""
+    }
+   ]
+  },
+  "4741947": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "أليسون إدوارد",
+     "minute": "9",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "أليسون إدوارد",
+     "minute": "37",
+     "tag": ""
+    }
+   ]
+  },
+  "4741940": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "جواو بيدرو",
+     "minute": "7",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "جواو بيدرو",
+     "minute": "56",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "جواو بيدرو",
+     "minute": "62",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "إفرون ماسون-كلارك",
+     "minute": "76",
+     "tag": ""
+    }
+   ]
+  },
+  "4741925": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "مويسيس كايسيدو",
+     "minute": "37",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "مويسيس كايسيدو",
+     "minute": "50",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "مورغان روجرز",
+     "minute": "78",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "جواو بيدرو",
+     "minute": "83",
+     "tag": ""
+    }
+   ]
+  },
+  "4764334": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "توبياس غوليكسن",
+     "minute": "90+5",
+     "tag": ""
+    }
+   ]
+  },
+  "4906146": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "روسلان مالينوفسكي",
+     "minute": "16",
+     "tag": "ج"
+    },
+    {
+     "side": "h",
+     "player": "فرانكولينو ديجو",
+     "minute": "19",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "تيم جابول فولكاريلي",
+     "minute": "76",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "Harun Özcan",
+     "minute": "88",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "أوموت نايير",
+     "minute": "90+5",
+     "tag": "ج"
+    }
+   ]
+  },
+  "4902767": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "Moussa Kanté",
+     "minute": "64",
+     "tag": ""
+    }
+   ]
+  },
+  "4902768": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "Moussa Kanté",
+     "minute": "16",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "أمجد قلق",
+     "minute": "26",
+     "tag": "ج"
+    },
+    {
+     "side": "h",
+     "player": "أمجد قلق",
+     "minute": "51",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "Moussa Kanté",
+     "minute": "63",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "أمجد قلق",
+     "minute": "67",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "ياسر مزمل",
+     "minute": "80",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "تايو أكيري",
+     "minute": "88",
+     "tag": ""
+    }
+   ]
+  },
+  "4523633": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "داروين نونيز",
+     "minute": "35",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "ماركوس ليوناردو",
+     "minute": "53",
+     "tag": ""
+    }
+   ]
+  },
+  "4523624": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "ميلينكوفيتش سافيتش",
+     "minute": "29",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "روبين نيفيز",
+     "minute": "56",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "داروين نونيز",
+     "minute": "90",
+     "tag": ""
+    }
+   ]
+  },
+  "4523616": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "كريستيانو رونالدو",
+     "minute": "42",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "سالم الدوسري",
+     "minute": "57",
+     "tag": "ج"
+    },
+    {
+     "side": "h",
+     "player": "محمد كنو",
+     "minute": "81",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "روبين نيفيز",
+     "minute": "90+2",
+     "tag": "ج"
+    }
+   ]
+  },
+  "4523610": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "محمد البريك",
+     "minute": "42",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "حسان تمبكتي",
+     "minute": "49",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "روبين نيفيز",
+     "minute": "66",
+     "tag": "ج"
+    }
+   ]
+  },
+  "4523599": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "فاشون ساكالا",
+     "minute": "14",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "ميلينكوفيتش سافيتش",
+     "minute": "37",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "أورلاندو موسكيرا",
+     "minute": "45",
+     "tag": "عكسية"
+    },
+    {
+     "side": "h",
+     "player": "محمد كنو",
+     "minute": "61",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "ماركوس ليوناردو",
+     "minute": "90",
+     "tag": ""
+    }
+   ]
+  },
+  "4523594": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "ماركوس ليوناردو",
+     "minute": "26",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "ابراهيم بايش",
+     "minute": "58",
+     "tag": ""
+    }
+   ]
+  },
+  "4523584": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "روبين نيفيز",
+     "minute": "8",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "ناهيتان نانديز",
+     "minute": "10",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "جوليان كينيونيس",
+     "minute": "76",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "سالم الدوسري",
+     "minute": "90",
+     "tag": ""
+    }
+   ]
+  },
+  "4523577": {
+   "ok": true,
+   "g": []
+  },
+  "4523564": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "كريم بنزيما",
+     "minute": "31",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "كريم بنزيما",
+     "minute": "60",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "كريم بنزيما",
+     "minute": "64",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "مالكوم دي أوليفيرا",
+     "minute": "70",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "سالم الدوسري",
+     "minute": "74",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "سالم الدوسري",
+     "minute": "90+3",
+     "tag": ""
+    }
+   ]
+  },
+  "4526653": {
+   "ok": true,
+   "g": []
+  },
+  "4523554": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "محمد كنو",
+     "minute": "13",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "سالم الدوسري",
+     "minute": "31",
+     "tag": ""
+    }
+   ]
+  },
+  "4526649": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "داروين نونيز",
+     "minute": "19",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "براهيما ديارا",
+     "minute": "32",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "داروين نونيز",
+     "minute": "77",
+     "tag": ""
+    }
+   ]
+  },
+  "4523547": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "مالكوم دي أوليفيرا",
+     "minute": "5",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "حسام عوار",
+     "minute": "53",
+     "tag": ""
+    }
+   ]
+  },
+  "4523666": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "روبين نيفيز",
+     "minute": "41",
+     "tag": "ج"
+    },
+    {
+     "side": "h",
+     "player": "روجير مارتينيز",
+     "minute": "45+4",
+     "tag": "ج"
+    }
+   ]
+  },
+  "4523540": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "جوش براونهيل",
+     "minute": "13",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "محمد كنو",
+     "minute": "19",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "علي البليهي",
+     "minute": "31",
+     "tag": "عكسية"
+    },
+    {
+     "side": "h",
+     "player": "عبد الرزاق حمد الله",
+     "minute": "44",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "خاليدو كوليبالي",
+     "minute": "45+3",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "سلطان مندش",
+     "minute": "48",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "ماركوس ليوناردو",
+     "minute": "52",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "ياسين عدلي",
+     "minute": "75",
+     "tag": ""
+    }
+   ]
+  },
+  "4523532": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "كريم بنزيما",
+     "minute": "43",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "كريم بنزيما",
+     "minute": "81",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "مالكوم دي أوليفيرا",
+     "minute": "84",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "ميلينكوفيتش سافيتش",
+     "minute": "87",
+     "tag": ""
+    }
+   ]
+  },
+  "4523518": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "ميلينكوفيتش سافيتش",
+     "minute": "48",
+     "tag": ""
+    }
+   ]
+  },
+  "4624943": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "ثيو هيرنانديز",
+     "minute": "39",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "ايفان توني",
+     "minute": "81",
+     "tag": "ج"
+    }
+   ]
+  },
+  "4523509": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "محمد قادر ميتي",
+     "minute": "43",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "أندري جيروتو",
+     "minute": "55",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "أندري جيروتو",
+     "minute": "67",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "ماركوس ليوناردو",
+     "minute": "77",
+     "tag": ""
+    }
+   ]
+  },
+  "4523493": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "متعب الحربي",
+     "minute": "7",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "كريم بنزيما",
+     "minute": "8",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "كريم بنزيما",
+     "minute": "31",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "كريم بنزيما",
+     "minute": "45+5",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "سالم الدوسري",
+     "minute": "55",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "ماركوس ليوناردو",
+     "minute": "76",
+     "tag": ""
+    }
+   ]
+  },
+  "4694732": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "ميلينكوفيتش سافيتش",
+     "minute": "29",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "كلاودينهو",
+     "minute": "36",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "سالم الدوسري",
+     "minute": "55",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "رافا موخيكا",
+     "minute": "58",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "ماركوس ليوناردو",
+     "minute": "67",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "روبيرتو فيرمينو",
+     "minute": "70",
+     "tag": ""
+    }
+   ]
+  },
+  "4523483": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "ميلينكوفيتش سافيتش",
+     "minute": "18",
+     "tag": ""
+    }
+   ]
+  },
+  "4523471": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "كريم بنزيما",
+     "minute": "9",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "ماركوس ليوناردو",
+     "minute": "82",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "روبين نيفيز",
+     "minute": "90+3",
+     "tag": "ج"
+    }
+   ]
+  },
+  "4523502": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "جوشوا كينج",
+     "minute": "11",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "ميلينكوفيتش سافيتش",
+     "minute": "34",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "سلطان مندش",
+     "minute": "79",
+     "tag": ""
+    }
+   ]
+  },
+  "4705338": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "راميرو إنريكي",
+     "minute": "4",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "ناصر الدوسري",
+     "minute": "42",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "ثيو هيرنانديز",
+     "minute": "45+2",
+     "tag": ""
+    }
+   ]
+  },
+  "4523466": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "محمد سيماكان",
+     "minute": "37",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "بينتو ماثيوس كريبسكي",
+     "minute": "90+8",
+     "tag": "عكسية"
+    }
+   ]
+  },
+  "4523457": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "روبين نيفيز",
+     "minute": "10",
+     "tag": "ج"
+    },
+    {
+     "side": "h",
+     "player": "سلطان مندش",
+     "minute": "58",
+     "tag": ""
+    }
+   ]
+  },
+  "4523445": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "سلطان مندش",
+     "minute": "4",
+     "tag": ""
+    }
+   ]
+  },
+  "4787205": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "كريم بنزيما",
+     "minute": "19",
+     "tag": "ج"
+    },
+    {
+     "side": "h",
+     "player": "مالكوم دي أوليفيرا",
+     "minute": "26",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "روبين نيفيز",
+     "minute": "28",
+     "tag": "ج"
+    },
+    {
+     "side": "a",
+     "player": "ألكسندر نويل ميندي",
+     "minute": "59",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "ثيو بونغوندا",
+     "minute": "64",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "روبين نيفيز",
+     "minute": "82",
+     "tag": "ج"
+    }
+   ]
+  },
+  "4726567": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "روبين نيفيز",
+     "minute": "14",
+     "tag": "ج"
+    },
+    {
+     "side": "a",
+     "player": "روبين نيفيز",
+     "minute": "80",
+     "tag": ""
+    }
+   ]
+  },
+  "4787296": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "ميلينكوفيتش سافيتش",
+     "minute": "31",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "سلطان مندش",
+     "minute": "46",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "ناصر الدوسري",
+     "minute": "88",
+     "tag": ""
+    }
+   ]
+  },
+  "4787926": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "محمد قادر ميتي",
+     "minute": "15",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "ميلينكوفيتش سافيتش",
+     "minute": "29",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "صالح آل جمعان العمري",
+     "minute": "38",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "ثيو هيرنانديز",
+     "minute": "40",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "كريسينسيو سامرفيل",
+     "minute": "43",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "سلطان مندش",
+     "minute": "45+2",
+     "tag": ""
+    }
+   ]
+  },
+  "4787617": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "ميلينكوفيتش سافيتش",
+     "minute": "9",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "كريسينسيو سامرفيل",
+     "minute": "23",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "أولي واتكينز",
+     "minute": "86",
+     "tag": ""
+    }
+   ]
+  },
+  "4788164": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "ميلينكوفيتش سافيتش",
+     "minute": "53",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "روبين نيفيز",
+     "minute": "87",
+     "tag": "ج"
+    }
+   ]
+  },
+  "4788282": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "خاليدو كوليبالي",
+     "minute": "15",
+     "tag": "عكسية"
+    },
+    {
+     "side": "a",
+     "player": "علاء آل حجي",
+     "minute": "45",
+     "tag": ""
+    }
+   ]
+  },
+  "4789476": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "أولي واتكينز",
+     "minute": "9",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "غابرييل مارتينلي",
+     "minute": "18",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "غابرييل مارتينلي",
+     "minute": "43",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "غابرييل مارتينلي",
+     "minute": "50",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "أولي واتكينز",
+     "minute": "53",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "سلطان مندش",
+     "minute": "75",
+     "tag": ""
+    }
+   ]
+  },
+  "4817218": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "روبين نيفيز",
+     "minute": "45+3",
+     "tag": "ج"
+    },
+    {
+     "side": "h",
+     "player": "ميلينكوفيتش سافيتش",
+     "minute": "72",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "علاء الدين حسن",
+     "minute": "90+2",
+     "tag": ""
+    }
+   ]
+  },
+  "4789468": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "غابرييل مارتينلي",
+     "minute": "11",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "يوسف النصيري",
+     "minute": "22",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "أولي واتكينز",
+     "minute": "30",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "كريسينسيو سامرفيل",
+     "minute": "64",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "ستيفن بيرجوين\t",
+     "minute": "89",
+     "tag": "ج"
+    }
+   ]
+  },
+  "4817272": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "أولي واتكينز",
+     "minute": "40",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "روبين نيفيز",
+     "minute": "65",
+     "tag": "ج"
+    }
+   ]
+  },
+  "4789451": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "غابرييل مارتينلي",
+     "minute": "89",
+     "tag": ""
+    }
+   ]
+  },
+  "4789440": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "غابرييل مارتينلي",
+     "minute": "21",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "جوليان كينيونيس",
+     "minute": "31",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "روبين نيفيز",
+     "minute": "77",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "ميلينكوفيتش سافيتش",
+     "minute": "84",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "ماتيو ريتيجي",
+     "minute": "87",
+     "tag": ""
+    }
+   ]
+  },
+  "4817282": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "وسلي سعيد",
+     "minute": "8",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "سالم الدوسري",
+     "minute": "32",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "بغداد بونجاح",
+     "minute": "48",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "محمد علي بن رمضان",
+     "minute": "54",
+     "tag": ""
+    }
+   ]
+  },
+  "4789435": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "أولي واتكينز",
+     "minute": "12",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "روبين نيفيز",
+     "minute": "90+1",
+     "tag": "ج"
+    }
+   ]
+  },
+  "4818321": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "أولي واتكينز",
+     "minute": "6",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "أولي واتكينز",
+     "minute": "46",
+     "tag": ""
+    }
+   ]
+  },
+  "4818323": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "أولي واتكينز",
+     "minute": "21",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "غابرييل مارتينلي",
+     "minute": "28",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "إبروربك إسلاموف",
+     "minute": "50",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "يوسف أكتشيشيك",
+     "minute": "70",
+     "tag": "عكسية"
+    }
+   ]
+  },
+  "4891972": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "أولي واتكينز",
+     "minute": "30",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "ألفارو ميدران",
+     "minute": "40",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "ميلينكوفيتش سافيتش",
+     "minute": "61",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "أولي واتكينز",
+     "minute": "74",
+     "tag": ""
+    }
+   ]
+  },
+  "4789419": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "غابرييل مارتينلي",
+     "minute": "39",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "أولي واتكينز",
+     "minute": "52",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "غابرييل مارتينلي",
+     "minute": "69",
+     "tag": ""
+    }
+   ]
+  },
+  "4818349": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "أولي واتكينز",
+     "minute": "88",
+     "tag": ""
+    }
+   ]
+  },
+  "4789407": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "إيكر كورتاجارينا",
+     "minute": "33",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "أولي واتكينز",
+     "minute": "65",
+     "tag": "ج"
+    },
+    {
+     "side": "a",
+     "player": "أولي واتكينز",
+     "minute": "83",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "إيكر كورتاجارينا",
+     "minute": "90+2",
+     "tag": ""
+    }
+   ]
+  },
+  "4789397": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "ميلينكوفيتش سافيتش",
+     "minute": "88",
+     "tag": ""
+    }
+   ]
+  },
+  "4876161": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "محمد كنو",
+     "minute": "26",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "غابرييل مارتينلي",
+     "minute": "43",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "أولي واتكينز",
+     "minute": "45+1",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "ثيو هيرنانديز",
+     "minute": "60",
+     "tag": ""
+    }
+   ]
+  },
+  "4523640": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "ايفان توني",
+     "minute": "7",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "ايفان توني",
+     "minute": "20",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "عبدالاله العمري",
+     "minute": "31",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "عبدالاله العمري",
+     "minute": "44",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "ميريح ديميرال",
+     "minute": "55",
+     "tag": ""
+    }
+   ]
+  },
+  "4523628": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "جوليان كينيونيس",
+     "minute": "51",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "ناهيتان نانديز",
+     "minute": "66",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "كريستيانو رونالدو",
+     "minute": "81",
+     "tag": "ج"
+    }
+   ]
+  },
+  "4523609": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "سعد بالعبيد",
+     "minute": "2",
+     "tag": "عكسية"
+    },
+    {
+     "side": "h",
+     "player": "كينجسيلي كومان",
+     "minute": "8",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "محمد سيماكان",
+     "minute": "31",
+     "tag": "عكسية"
+    },
+    {
+     "side": "a",
+     "player": "كارلوس جونيور",
+     "minute": "53",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "عبدالرحمن غريب",
+     "minute": "76",
+     "tag": ""
+    }
+   ]
+  },
+  "4523596": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "عبدالرحمن غريب",
+     "minute": "5",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "كريستيانو رونالدو",
+     "minute": "50",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "جمال حركاس",
+     "minute": "68",
+     "tag": ""
+    }
+   ]
+  },
+  "4523587": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "محمد وليد الدوسري",
+     "minute": "45",
+     "tag": "عكسية"
+    }
+   ]
+  },
+  "4523581": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "كريستيانو رونالدو",
+     "minute": "47",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "محمد سيماكان",
+     "minute": "53",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "كينجسيلي كومان",
+     "minute": "87",
+     "tag": "ج"
+    }
+   ]
+  },
+  "4523575": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "ساديو ماني",
+     "minute": "40",
+     "tag": ""
+    }
+   ]
+  },
+  "4523565": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "ساديو ماني",
+     "minute": "84",
+     "tag": "ج"
+    },
+    {
+     "side": "h",
+     "player": "أنجيلو بورجيس",
+     "minute": "90+6",
+     "tag": ""
+    }
+   ]
+  },
+  "4644337": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "عبدالله الحمدان",
+     "minute": "19",
+     "tag": ""
+    }
+   ]
+  },
+  "4523553": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "كريستيانو رونالدو",
+     "minute": "18",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "أيمن يحيى",
+     "minute": "78",
+     "tag": ""
+    }
+   ]
+  },
+  "4644338": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "عبدالرحمن غريب",
+     "minute": "2",
+     "tag": ""
+    }
+   ]
+  },
+  "4523544": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "كريستيانو رونالدو",
+     "minute": "13",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "كينجسيلي كومان",
+     "minute": "30",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "أنجيلو بورجيس",
+     "minute": "77",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "كريستيانو رونالدو",
+     "minute": "79",
+     "tag": ""
+    }
+   ]
+  },
+  "4523662": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "كريستيانو رونالدو",
+     "minute": "7",
+     "tag": "ج"
+    },
+    {
+     "side": "a",
+     "player": "كينجسيلي كومان",
+     "minute": "31",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "إينيجو مارتينيز",
+     "minute": "42",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "ساديو ماني",
+     "minute": "52",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "إينيجو مارتينيز",
+     "minute": "80",
+     "tag": ""
+    }
+   ]
+  },
+  "4523535": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "عبدالاله العمري",
+     "minute": "45+2",
+     "tag": "عكسية"
+    },
+    {
+     "side": "a",
+     "player": "ساديو ماني",
+     "minute": "72",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "أورلاندو موسكيرا",
+     "minute": "80",
+     "tag": "عكسية"
+    },
+    {
+     "side": "a",
+     "player": "عبدالله الحمدان",
+     "minute": "85",
+     "tag": ""
+    }
+   ]
+  },
+  "4523526": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "محمد سيماكان",
+     "minute": "90+5",
+     "tag": ""
+    }
+   ]
+  },
+  "4523517": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "عبدالله الحمدان",
+     "minute": "30",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "أيمن يحيى",
+     "minute": "54",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "جواو فيليكس",
+     "minute": "73",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "جواو فيليكس",
+     "minute": "79",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "أنجيلو بورجيس",
+     "minute": "90+1",
+     "tag": ""
+    }
+   ]
+  },
+  "4523514": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "راكان الطليحي",
+     "minute": "44",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "عبدالله الحمدان",
+     "minute": "45+8",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "ساديو ماني",
+     "minute": "45+9",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "فيليب كاردوسو",
+     "minute": "47",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "كريستيانو رونالدو",
+     "minute": "56",
+     "tag": "ج"
+    },
+    {
+     "side": "h",
+     "player": "كريستيانو رونالدو",
+     "minute": "73",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "ساديو ماني",
+     "minute": "90+5",
+     "tag": ""
+    }
+   ]
+  },
+  "4523499": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "كريستيانو رونالدو",
+     "minute": "15",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "جواو فيليكس",
+     "minute": "47",
+     "tag": ""
+    }
+   ]
+  },
+  "4523490": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "كينجسيلي كومان",
+     "minute": "31",
+     "tag": ""
+    }
+   ]
+  },
+  "4674910": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "كريستيانو رونالدو",
+     "minute": "11",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "إينيجو مارتينيز",
+     "minute": "24",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "عبدالاله العمري",
+     "minute": "26",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "ساديو ماني",
+     "minute": "80",
+     "tag": ""
+    }
+   ]
+  },
+  "4704175": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "سيكو عمر يانساني",
+     "minute": "10",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "كينجسيلي كومان",
+     "minute": "12",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "أنجيلو بورجيس",
+     "minute": "23",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "كينجسيلي كومان",
+     "minute": "45+7",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "كينجسيلي كومان",
+     "minute": "63",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "عبدالله الحمدان",
+     "minute": "80",
+     "tag": ""
+    }
+   ]
+  },
+  "4523486": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "كريستيانو رونالدو",
+     "minute": "76",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "كينجسيلي كومان",
+     "minute": "90",
+     "tag": ""
+    }
+   ]
+  },
+  "4523472": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "محمد أبوالشامات",
+     "minute": "24",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "جواو فيليكس",
+     "minute": "39",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "مصعب الجوير",
+     "minute": "55",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "جوليان كينيونيس",
+     "minute": "78",
+     "tag": ""
+    }
+   ]
+  },
+  "4523451": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "جواو فيليكس",
+     "minute": "3",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "جواو فيليكس",
+     "minute": "10",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "يانيك كاراسكو",
+     "minute": "30",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "كريستيانو رونالدو",
+     "minute": "75",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "علي البليهي",
+     "minute": "80",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "جواو فيليكس",
+     "minute": "90+8",
+     "tag": "ج"
+    }
+   ]
+  },
+  "4705116": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "دنيز هوميت",
+     "minute": "30",
+     "tag": ""
+    }
+   ]
+  },
+  "4523448": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "ساديو ماني",
+     "minute": "34",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "كينجسيلي كومان",
+     "minute": "52",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "مورلاي سيلا",
+     "minute": "58",
+     "tag": "ج"
+    },
+    {
+     "side": "h",
+     "player": "كريستيانو رونالدو",
+     "minute": "63",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "كريستيانو رونالدو",
+     "minute": "81",
+     "tag": ""
+    }
+   ]
+  },
+  "4787276": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "أنجيلو بورجيس",
+     "minute": "37",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "جواو فيليكس",
+     "minute": "40",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "سامو كوستا",
+     "minute": "73",
+     "tag": ""
+    }
+   ]
+  },
+  "4726572": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "اوسكار رودريغيز",
+     "minute": "2",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "محمد سيماكان",
+     "minute": "11",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "جواو فيليكس",
+     "minute": "35",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "عبدالله الحمدان",
+     "minute": "37",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "جواو فيليكس",
+     "minute": "68",
+     "tag": ""
+    }
+   ]
+  },
+  "4787313": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "عبدالاله العمري",
+     "minute": "18",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "أنجيلو بورجيس",
+     "minute": "45+1",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "جواو فيليكس",
+     "minute": "58",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "كريستيانو رونالدو",
+     "minute": "83",
+     "tag": ""
+    }
+   ]
+  },
+  "4787543": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "أوندريج دودا",
+     "minute": "31",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "ألفارو ميدران",
+     "minute": "45+3",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "ساديو ماني",
+     "minute": "74",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "عبدالاله العمري",
+     "minute": "77",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "ساديو ماني",
+     "minute": "90",
+     "tag": ""
+    }
+   ]
+  },
+  "4787943": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "بسام محمد الحريجي",
+     "minute": "11",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "سامو كوستا",
+     "minute": "45+5",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "كريستيانو رونالدو",
+     "minute": "50",
+     "tag": ""
+    }
+   ]
+  },
+  "4788243": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "جورج إيلينيكنا",
+     "minute": "4",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "جورج إيلينيكنا",
+     "minute": "22",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "أنجيلو بورجيس",
+     "minute": "36",
+     "tag": ""
+    }
+   ]
+  },
+  "4788292": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "كريستيانو رونالدو",
+     "minute": "22",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "عبدالله الحمدان",
+     "minute": "58",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "نبيل فقير",
+     "minute": "75",
+     "tag": ""
+    }
+   ]
+  },
+  "4789481": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "عمر ماسكاريل",
+     "minute": "45+1",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "عبدالله الحمدان",
+     "minute": "72",
+     "tag": ""
+    }
+   ]
+  },
+  "4817217": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "الحسين رحيمي",
+     "minute": "25",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "الحسين رحيمي",
+     "minute": "63",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "سفيان رحيمي",
+     "minute": "72",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "جيورجيوس جياكوماكيس",
+     "minute": "85",
+     "tag": ""
+    }
+   ]
+  },
+  "4789466": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "كريستيانو رونالدو",
+     "minute": "23",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "سامو كوستا",
+     "minute": "35",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "كينجسيلي كومان",
+     "minute": "77",
+     "tag": ""
+    }
+   ]
+  },
+  "4817270": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "أنجيلو بورجيس",
+     "minute": "33",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "كريستيانو رونالدو",
+     "minute": "42",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "أليشر أوديلوف",
+     "minute": "51",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "أنفارجون غوفوروف",
+     "minute": "78",
+     "tag": "عكسية"
+    }
+   ]
+  },
+  "4789450": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "جواو فيليكس",
+     "minute": "61",
+     "tag": ""
+    }
+   ]
+  },
+  "4789441": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "عبدالله الحمدان",
+     "minute": "4",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "كريستيانو رونالدو",
+     "minute": "49",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "ثيو بونغوندا",
+     "minute": "66",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "أنجيلو بورجيس",
+     "minute": "79",
+     "tag": ""
+    }
+   ]
+  },
+  "4789433": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "جوليان دومينغيز",
+     "minute": "16",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "أنجيلو بورجيس",
+     "minute": "24",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "ساديو ماني",
+     "minute": "38",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "أنطوان إيسومبا",
+     "minute": "45+2",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "كريستيانو رونالدو",
+     "minute": "66",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "كريستيانو رونالدو",
+     "minute": "72",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "كريستيانو رونالدو",
+     "minute": "81",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "جوليان دومينغيز",
+     "minute": "90+4",
+     "tag": "ج"
+    }
+   ]
+  },
+  "4817283": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "عبدالله الحمدان",
+     "minute": "15",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "جواو فيليكس",
+     "minute": "17",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "جواو فيليكس",
+     "minute": "32",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "فلاماريون",
+     "minute": "36",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "عبدالاله العمري",
+     "minute": "53",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "عبدالرحمن غريب",
+     "minute": "62",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "دوستونبيك خامداموف",
+     "minute": "75",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "أنجيلو بورجيس",
+     "minute": "79",
+     "tag": ""
+    }
+   ]
+  },
+  "4891951": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "كريستيانو رونالدو",
+     "minute": "14",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "ويندرسون جالينو",
+     "minute": "45+1",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "ايفان توني",
+     "minute": "71",
+     "tag": "ج"
+    },
+    {
+     "side": "h",
+     "player": "روجير إيبانيز",
+     "minute": "75",
+     "tag": ""
+    }
+   ]
+  },
+  "4818330": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "كريستيانو رونالدو",
+     "minute": "13",
+     "tag": "ج"
+    },
+    {
+     "side": "a",
+     "player": "محمد وعد",
+     "minute": "22",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "جواو فيليكس",
+     "minute": "52",
+     "tag": ""
+    }
+   ]
+  },
+  "4891968": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "سامو كوستا",
+     "minute": "26",
+     "tag": ""
+    }
+   ]
+  },
+  "4789415": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "كريستيانو رونالدو",
+     "minute": "61",
+     "tag": ""
+    }
+   ]
+  },
+  "4818351": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "عمرو سراج",
+     "minute": "50",
+     "tag": "عكسية"
+    },
+    {
+     "side": "h",
+     "player": "أيوب العلوي",
+     "minute": "72",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "جواو فيليكس",
+     "minute": "89",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "راكان الغامدي",
+     "minute": "90+6",
+     "tag": ""
+    }
+   ]
+  },
+  "4789405": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "دانيل بودينسي",
+     "minute": "28",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "كريستيانو رونالدو",
+     "minute": "58",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "سامو كوستا",
+     "minute": "84",
+     "tag": ""
+    }
+   ]
+  },
+  "4789399": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "محمد سيماكان",
+     "minute": "8",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "سامو كوستا",
+     "minute": "35",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "لازارو",
+     "minute": "45+1",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "كريستيانو رونالدو",
+     "minute": "66",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "ألفا سيميدو",
+     "minute": "73",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "كريستيانو رونالدو",
+     "minute": "82",
+     "tag": ""
+    }
+   ]
+  },
+  "4876357": {
+   "ok": true,
+   "g": [
+    {
+     "side": "h",
+     "player": "جواو فيليكس",
+     "minute": "35",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "ساديو ماني",
+     "minute": "38",
+     "tag": ""
+    }
+   ]
+  },
+  "4927320": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "راكان الغامدي",
+     "minute": "9",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "ايفان توني",
+     "minute": "59",
+     "tag": "ج"
+    },
+    {
+     "side": "a",
+     "player": "كريستيانو رونالدو",
+     "minute": "72",
+     "tag": "ج"
+    },
+    {
+     "side": "a",
+     "player": "ساديو ماني",
+     "minute": "88",
+     "tag": ""
+    }
+   ]
+  },
+  "4817278": {
+   "ok": true,
+   "g": [
+    {
+     "side": "a",
+     "player": "سيرجينيو",
+     "minute": "18",
+     "tag": ""
+    },
+    {
+     "side": "a",
+     "player": "مهدي طارمي",
+     "minute": "66",
+     "tag": ""
+    },
+    {
+     "side": "h",
+     "player": "محمد مران",
+     "minute": "90+3",
      "tag": ""
     }
    ]

@@ -34,7 +34,7 @@ ORDER = ("al-ahly", "zamalek", "pyramids", "al-hilal-saudi", "al-nassr", "real-m
 
 def post_text(name, slug, year, w, tag=None):
     from site_lib import yearwrap as YW
-    f = YW.facts(name, year, w)
+    f = YW.facts(name, year, w, over=YW.year_over(year))
     lines = [f"🗓️ حصاد {year}: {name}", ""] + f[:4] + f[4:4 + EXTRA]
     to = ("لل" + name[2:]) if name.startswith("ال") else ("ل" + name)
     lines += ["", f"ما أفضل مباراة {to} في {year}؟ اكتبها في التعليقات.", "",

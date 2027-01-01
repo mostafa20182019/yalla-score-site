@@ -69,7 +69,7 @@ w = {"tot": {"p": 40, "w": 26, "d": 8, "l": 6, "gf": 76, "ga": 30}, "last": "202
 t = WP.post_text("الأهلي", "al-ahly", 2026, w, "#الأهلي")
 from site_lib import yearwrap as YW
 ck("every fact line of the post is one of the page's own sentences",
-   all(l in YW.facts("الأهلي", 2026, w) for l in t.split("\n")[2:7]))
+   all(l in YW.facts("الأهلي", 2026, w, over=YW.year_over(2026)) for l in t.split("\n")[2:7]))
 ck("the link goes to the club's wrap page with its own tag",
    "https://elgoon.com/wrap/2026/al-ahly?f=wrap" in t and '"wrap"];' in src("worker.js"))
 ck("«للأهلي», not «لـالأهلي»", "ما أفضل مباراة للأهلي في 2026؟" in t
