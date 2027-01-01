@@ -239,6 +239,9 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
     from site_lib import rounds as _RD
     _round_pages = {(f.get("competition"), n) for f in fixtures or []
                     if f.get("competition") in _RD.ROUND_COMPS for n, _ in _RD.numbered(f)}
+    from site_lib import cupstages as _CS
+    _stage_pages = {(f.get("competition"), k) for f in fixtures or []
+                    for k, _ in _CS.stages(f.get("competition"), f)}
     # ... and 7 days AHEAD too (SEO review 2026-11-18): every fixture of the
     # season was advertised, and two fixtures of one league months away share
     # 74-78% of their text (table, scorers, news) - Google answered with
@@ -676,6 +679,9 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
         round_href = round_label = ""
         if (m.get("competition"), m.get("round")) in _round_pages:
             round_href, round_label = _RD.round_url(m["competition"], m["round"]), f"الجولة {m['round']}"
+        elif (m.get("competition"), _CS._key(m.get("stage"))) in _stage_pages:
+            round_label = _CS._key(m["stage"])
+            round_href = _CS.stage_url(m["competition"], round_label)
         crumbs_ld = breadcrumb_ld([("الرئيسية", SITE_BASE + "/")]
                                   + ([(comp, SITE_BASE + comp_href)] if comp_href else [])
                                   + ([(round_label, SITE_BASE + round_href)] if round_href else [])

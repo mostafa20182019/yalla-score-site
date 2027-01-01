@@ -123,7 +123,7 @@ OG.team_page(tp2, [], [dict(ms[3], status="FINISHED", home_score=3, away_score=0
 aim = Image.open(os.path.join(tmp, "al-ahly.jpg")).convert("RGB")
 ck("19.6 الأهلي's card: the band is its red; no match at all draws nothing",
    near(aim.getpixel((80, 40)), MC.KITS["الأهلي"][1][0]) and OG.team_page(tp2, [], [], tmp) is None)
-ck("19.7 only a curated club's page asks for it", 'if not tp.get("page_only"):' in rd("site_pages", "clubs.py")
+ck("19.7 every club's page asks for it (curated only until 2027-01-01)", 'if not tp.get("page_only"):' not in rd("site_pages", "clubs.py")
    and "og_card.team_page(tp, up_next, last_res," in rd("site_pages", "clubs.py"))
 
 # ---- 20: the challenge ------------------------------------------------------

@@ -90,11 +90,12 @@ def round_pages(fx_by_comp, st_by_comp, forms, m_all, urls, md_idx=None, bycomp=
                 crumbs_ld=Markup(breadcrumb_ld([("الرئيسية", SITE_BASE + "/"), ("البطولات", SITE_BASE + "/leagues.html"),
                                                 (f"جدول {label}", SITE_BASE + f"/fixtures/{slug}.html"),
                                                 (f"الجولة {n}", SITE_BASE + url)])),
-                label=label, slug=slug, n=n, title=ttl, intro=RD.intro(comp, n, ms),
+                label=label, slug=slug, step=f"الجولة {n}", title=ttl, intro=RD.intro(comp, n, ms),
                 rows_h=(f"مباريات الجولة {n} من {label}" if st == "coming" else f"نتائج ومباريات الجولة {n} من {label}"),
                 rows=[Markup(r) for r in rows],
                 tv=(COMP_TV.get(comp) or "") if st != "done" else "",
                 before=RD.before_lines(comp, ms, table, pool) if st != "done" else [],
+                before_h=f"قبل الجولة {n}: المراكز وآخر لقاء",
                 table_h=table_h, table=Markup(table_html), faq=Markup(faq_html),
                 team=Markup(_RT.html(ms, md_idx, comp, n, label) if st == "done" else ""),
                 links=[Markup(x) for x in links], page_foot=Markup(foot()))

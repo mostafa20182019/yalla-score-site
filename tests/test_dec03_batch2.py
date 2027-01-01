@@ -181,8 +181,8 @@ if os.path.isdir(os.path.join("dist", "team")):
     calc = [f for f in os.listdir(os.path.join("dist", "calc")) if f.endswith(".html")]
     ck(f"9 every predictions page ({len(calc)}) shares with its league's table card",
        calc and all("/og/standings/" in og(("dist", "calc", f)) for f in calc))
-    ck("9 a club page with no identity card shares with its league's table card",
-       "/og/standings/england.jpg" in og(("dist", "team", "tottenham.html")))
+    ck("9 a club page with no identity card shares with its own card (2027-01-01; it was its league's table card)",
+       "/og/team/tottenham.jpg" in og(("dist", "team", "tottenham.html")))
     a = rd("dist", "team", "al-ahly.html")
     if "ro-t" in a:
         ck("13 the club page holds its squad as text, and the questions about it",

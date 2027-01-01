@@ -628,6 +628,9 @@ def fixtures_pages(fx_by_comp, season, st_by_comp, urls, groups_by_comp=None, m_
         from site_lib import rounds as _RD
         if comp in _RD.ROUND_COMPS:
             _links += [f'<a href="{_RD.round_url(comp, _n)}">الجولة {_n} من {esc(label)} ←</a>' for _n in _RD.window(fx)]
+        # a cup's stages, each its own page (site_lib/cupstages.py, 2027-01-01)
+        from site_lib import cupstages as _CS
+        _links += [f'<a href="{_u}">{esc(_t)} ←</a>' for _u, _t in _CS.hub_links(comp, fx, (bycomp or {}).get(comp))]
         if comp in st_by_comp and (st_by_comp[comp] or {}).get("table"):
             _links.append(f'<a href="/standings/{slug}.html">ترتيب {esc(label)} ←</a>')
         elif os.path.exists(os.path.join(DIST, "standings", f"{slug}.html")):

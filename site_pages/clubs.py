@@ -153,12 +153,13 @@ def club_pages(_plog, _preds, articles, forms, m_all, season, st_by_comp, urls,
         # a curated club (2026-12-31, design item 19): its own card - a band
         # in the club's colour, and its next match or last result
         # (og_card.team_page). The identity card stays the image of the
-        # club's ARTICLES. A league page (page_only) keeps what it had.
-        if not tp.get("page_only"):
-            import og_card
-            _tc = og_card.team_page(tp, up_next, last_res, os.path.join(DIST, "og", "team"))
-            if _tc:
-                og_img = f"{SITE_BASE}/og/team/{_tc[0]}?v={_tc[1]}"
+        # club's ARTICLES. Every club with a page since 2027-01-01 (the
+        # owner's word; it was the curated clubs only): a club outside
+        # og_card's colour table gets the site's own blue band.
+        import og_card
+        _tc = og_card.team_page(tp, up_next, last_res, os.path.join(DIST, "og", "team"))
+        if _tc:
+            og_img = f"{SITE_BASE}/og/team/{_tc[0]}?v={_tc[1]}"
         page_head = head(title, desc, SITE_BASE + t_url, image=og_img)
         crumbs_ld = breadcrumb_ld([("الرئيسية", SITE_BASE + "/"),
                                    (name, SITE_BASE + t_url)])
@@ -448,9 +449,14 @@ def club_pages(_plog, _preds, articles, forms, m_all, season, st_by_comp, urls,
         _lg = (bycomp or {}).get(tp["league"])
         _raw = (srow or {}).get("team")
         posline = _PL.line_html(_PL.steps(_lg, _raw), name, league_ar, srow, _PL.today(_lg, _raw)) if (srow and _lg) else ""
+        # The year just ended stands until the new one has its matches (user,
+        # 2027-01-01): the block needs MIN_GAMES league matches IN the year and
+        # a whole last season behind it, so from January to the summer the
+        # current year gives nothing and every club page lost the block.
+        _prev_s = next((s for s in _prev_seasons if s["competition"] == tp["league"]), None)
+        _yr = int(REF_TODAY[:4])
         year_nb = _YN.year_html(
-            _YN.year_numbers(_raw, int(REF_TODAY[:4]),
-                             next((s for s in _prev_seasons if s["competition"] == tp["league"]), None), _lg, srow),
+            _YN.year_numbers(_raw, _yr, _prev_s, _lg, srow) or _YN.year_numbers(_raw, _yr - 1, _prev_s, _lg, srow),
             name, league_ar, lambda raw, _c=tp["league"]: _PSN.name_of(raw, _c, _ar_in)) if (srow and _lg) else ""
         popup = pred_pop([page_head, crumbs_ld, _img, _pos] + up_rows + last_rows
                          + [table_heading, table, club_ld])

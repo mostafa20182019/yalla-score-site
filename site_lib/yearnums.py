@@ -138,6 +138,9 @@ def year_html(nb, name, league_ar, ar_name):
         out.append(f'<h3 class="tv-comp">أكبر فوز له في الدوري عام {nb["year"]}</h3>'
                    + "".join(f'<p class="ps-g"><bdi>{esc(h)}</bdi> {score_pill(hs, as_, "sc-in")} <bdi>{esc(a)}</bdi></p>'
                              for _, h, a, hs, as_ in big))
+    from site_lib.config import REF_TODAY
+    # a finished year is not «حتى اليوم» (2027-01-01: the block stays on into the new year)
+    till = f'31 ديسمبر {nb["year"]}' if int(REF_TODAY[:4]) > nb["year"] else "اليوم"
     out.append(f'<p class="hintline">مباريات {esc(league_ar)} فقط منذ 1 يناير {nb["year"]}: ما لُعب من النصف الثاني لموسم '
-               f'{nb["prev_years"]} وما لُعب من موسم {nb["now_years"]} حتى اليوم. لا يشمل الكؤوس ولا البطولات القارية.</p></section>')
+               f'{nb["prev_years"]} وما لُعب من موسم {nb["now_years"]} حتى {till}. لا يشمل الكؤوس ولا البطولات القارية.</p></section>')
     return "".join(out)

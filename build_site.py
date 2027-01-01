@@ -122,6 +122,7 @@ from site_pages.pastseason import past_season_pages  # noqa: E402
 from site_pages.days import day_pages  # noqa: E402
 from site_pages.search import search_index  # noqa: E402
 from site_pages.rounds import round_pages  # noqa: E402
+from site_pages.cupstages import cup_stage_pages  # noqa: E402
 from site_pages.predictions import (  # noqa: E402,F401
     prediction_history_page, analysis_pages, analysis_section)
 from site_pages.files import (  # noqa: E402
@@ -299,6 +300,7 @@ def build():
     fixtures_pages(fx_by_comp, season, st_by_comp, urls, groups_by_comp,
                    m_all=m_all, bycomp=_bycomp)
     round_pages(fx_by_comp, st_by_comp, forms, m_all, urls, md_idx=md_idx, bycomp=_bycomp)   # a league round as its own page (2026-11-27)
+    cup_stage_pages(fx_by_comp, m_all, urls, bycomp=_bycomp)   # a cup's stage as its own page (2027-01-01)
     calc_pages(fx_by_comp, season, st_by_comp, urls)    # «حاسبة الترتيب» (2026-11-19)
     numbers_pages(_bycomp, md_idx, season, fx_by_comp, st_by_comp, urls)   # «أرقام الدوري» (2026-11-19)
     leagues_page(_comps_with_table, fx_by_comp, urls)   # «البطولات» tab (2026-10-26)

@@ -34,7 +34,7 @@ WHITE, SOFT, DIM = (255, 255, 255), (205, 222, 238), (150, 172, 196)
 GOLD = (246, 192, 60)
 CARD_FILL = (255, 255, 255, 22)
 TITLES = {"before": "أرقام قبل المباراة", "after": "أرقام بعد المباراة"}
-MAX_FACTS = 5
+MAX_FACTS = 4            # five until 2027-01-01 (the owner's word: four)
 FACTS_BOTTOM = H - 90
 # design review 2026-11-26: five long sentences pushed the font down to 22px
 # (a phone shows the card ~390px wide - 8px letters), and one sentence sat

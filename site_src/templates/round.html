@@ -5,7 +5,7 @@
    separator by site_lib.render: break between tags, never inside a sentence. #}
 {{ page_head }}
 {{ crumbs_ld }}
-<nav class="crumbs" aria-label="مسار الصفحة"><a href="/">الرئيسية</a> › <a href="/leagues.html">البطولات</a> › <a href="/fixtures/{{ slug }}.html">جدول {{ label }}</a> › الجولة {{ n }}</nav>
+<nav class="crumbs" aria-label="مسار الصفحة"><a href="/">الرئيسية</a> › <a href="/leagues.html">البطولات</a> › <a href="/fixtures/{{ slug }}.html">جدول {{ label }}</a> › {{ step }}</nav>
 <h1 class="page-h">{{ title }}</h1>
 <section class="minfo">
   <p>{{ intro }}</p>
@@ -21,7 +21,7 @@
 </div>
 {% if before %}
 <section class="minfo rd-pre">
-  <h2>قبل الجولة {{ n }}: المراكز وآخر لقاء</h2>
+  <h2>{{ before_h }}</h2>
   <ul>
     {% for b in before %}
     <li><b>{{ b.home }} × {{ b.away }}</b>{% if b.pos %} <span>{{ b.pos }}</span>{% endif %}{% if b.last %} <span>{{ b.last }}</span>{% endif %}{% if b.h2h_url %} <a href="{{ b.h2h_url }}">{{ b.h2h_txt }} ←</a>{% endif %}</li>
