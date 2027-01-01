@@ -259,16 +259,16 @@ def write_pages(tp, league_ar, season, team, club_matches, md_idx, m_all, urls):
         r = nums[p["id"]]
         url = f"/player/{p['id']}.html"
         goals = []
-        for m, minute in sorted(r["scored"], key=lambda x: str(x[0].get("kickoff")), reverse=True):
+        for m, minute in sorted(r["scored"], key=lambda x: str(x[0].get("kickoff"))):
             ours_home = _our_side(tp, m) == "h"
             opp = ar_team_in(m.get("away") if ours_home else m.get("home"), m.get("competition"))
             goals.append({"day": fmt_day(str(m.get("kickoff"))[:10]), "opp": opp, "minute": minute,
                           "comp": comp_label(m.get("competition")),
                           "url": Markup(match_url(m)) if (m_all is None or m.get("match_id") in m_all) else ""})
         has_nums = used > 0 and r["apps"] > 0
-        # ---- 2026-12-07: his matches one by one, newest first
+        # ---- 2026-12-07: his matches one by one, oldest first (user, 2027-01-01)
         log = []
-        for x in sorted(r["log"], key=lambda x: str(x["m"].get("kickoff")), reverse=True):
+        for x in sorted(r["log"], key=lambda x: str(x["m"].get("kickoff"))):
             m = x["m"]
             res = _result(m, _our_side(tp, m))
             log.append({"day": fmt_day(str(m.get("kickoff"))[:10]), "comp": comp_label(m.get("competition")),

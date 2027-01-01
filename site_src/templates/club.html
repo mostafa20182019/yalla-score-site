@@ -50,21 +50,23 @@
 {% if last_rows %}
 <section class="minfo">
   <h2>آخر نتائج {{ name }}</h2>
-  <div class="mlist">
-    {% for row in last_rows %}
-    {{ row }}
-    {% endfor %}
-  </div>
+  {# oldest first, newest last (user, 2027-01-01): the season's earlier
+     results open ABOVE the last five, so the whole list reads in order #}
   {% if last_more %}
   <details class="more-d">
     <summary>كل نتائج {{ name }} في موسم {{ season }}: {{ last_more_txt }}</summary>
     <div class="mlist">
-      {% for row in last_more %}
+      {% for row in last_more|reverse %}
       {{ row }}
       {% endfor %}
     </div>
   </details>
   {% endif %}
+  <div class="mlist">
+    {% for row in last_rows|reverse %}
+    {{ row }}
+    {% endfor %}
+  </div>
 </section>
 {% endif %}
 <section class="minfo">

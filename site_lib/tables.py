@@ -492,7 +492,7 @@ OTHER_MAX = 120          # rows of «مباريات أخرى» on a league's fix
 
 def other_matches_panel(comp, fx, pages):
     """The competition's match PAGES that its rounds panel does not list, as
-    the same compact rows, newest first - '' when the rounds hold them all.
+    the same compact rows, oldest first (the newest OTHER_MAX of them) - '' when the rounds hold them all.
 
     Why (2026-11-27): the feed's fixtures for a tournament keep a moving
     window (the Under-17 World Cup page listed 32 matches), so a match that
@@ -503,7 +503,7 @@ def other_matches_panel(comp, fx, pages):
         return ""
     listed = {m.get("match_id") for r in (fx or {}).get("rounds") or [] for m in r.get("matches") or []}
     rest = sorted((m for i, m in pages.items() if m.get("competition") == comp and i not in listed and m.get("kickoff")),
-                  key=lambda m: (m.get("kickoff") or "", m.get("koff_time") or ""), reverse=True)[:OTHER_MAX]
+                  key=lambda m: (m.get("kickoff") or "", m.get("koff_time") or ""), reverse=True)[:OTHER_MAX][::-1]
     if not rest:
         return ""
     parts = [f'<section class="lg-fix fx-other"><h2 class="fx-all-h">مباريات أخرى في {esc(comp_label(comp))}</h2>']

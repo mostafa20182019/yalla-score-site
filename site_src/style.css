@@ -2249,6 +2249,7 @@ a.lt-tb{text-decoration:none}
 .more-d>summary::after{content:"▾";margin-inline-start:8px}
 .more-d[open]>summary::after{content:"▴"}
 .more-d[open]>summary{margin-bottom:10px}
+.more-d+.mlist{margin-top:10px}
 .mp-jump{display:flex;gap:8px;margin:10px 0 14px;overflow-x:auto;scrollbar-width:none}
 .mp-jump::-webkit-scrollbar{display:none}
 .mp-jump a{flex:0 0 auto;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:#eaf5fc;color:var(--green-d);font-weight:800;font-size:.86rem;text-decoration:none}

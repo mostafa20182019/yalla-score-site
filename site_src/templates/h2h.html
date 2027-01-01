@@ -85,7 +85,9 @@
   <h2>آخر 5 مباريات بين {{ a }} و{{ b }}</h2>
   <p class="hintline">{{ five_txt }}</p>
   <ol class="h2h-list">
-    {% for g in rows5 %}
+    {# every list of matches runs oldest to newest (user, 2027-01-01); the
+       build hands the rows newest first, for «آخر مباراة» and the counts #}
+    {% for g in rows5|reverse %}
     <li class="h2h-g">
       <span class="h2h-d"><time datetime="{{ g.iso }}">{{ g.date }}</time> · {{ g.comp }}</span>
       <span class="h2h-r"><b class="h2h-n{% if g.home_w %} w{% endif %}">{{ g.home }}</b>{{ g.pill }}<b class="h2h-n{% if g.away_w %} w{% endif %}">{{ g.away }}</b></span>
@@ -103,9 +105,9 @@
   </ul>
 </section>
 <section class="minfo" id="h2h-all">
-  <h2>نتائج مباريات {{ a }} و{{ b }} من الأحدث إلى الأقدم</h2>
+  <h2>نتائج مباريات {{ a }} و{{ b }} من الأقدم إلى الأحدث</h2>
   <ol class="h2h-list">
-    {% for g in rows %}
+    {% for g in rows|reverse %}
     <li class="h2h-g">
       <span class="h2h-d"><time datetime="{{ g.iso }}">{{ g.date }}</time> · {{ g.comp }}</span>
       <span class="h2h-r"><b class="h2h-n{% if g.home_w %} w{% endif %}">{{ g.home }}</b>{{ g.pill }}<b class="h2h-n{% if g.away_w %} w{% endif %}">{{ g.away }}</b></span>
@@ -129,7 +131,7 @@
   <h2>مباريات ودية بين {{ a }} و{{ b }}</h2>
   <p class="hintline">المباريات الودية لا تدخل في الأرقام أعلاه.</p>
   <ol class="h2h-list">
-    {% for g in friendlies %}
+    {% for g in friendlies|reverse %}
     <li class="h2h-g">
       <span class="h2h-d"><time datetime="{{ g.iso }}">{{ g.date }}</time> · مباراة ودية</span>
       <span class="h2h-r"><b class="h2h-n">{{ g.home }}</b>{{ g.pill }}<b class="h2h-n">{{ g.away }}</b></span>

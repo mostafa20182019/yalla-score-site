@@ -610,7 +610,7 @@ def meet_block_html(m, pages=None, more=None):
         return ""
     pair = {m["home"], m["away"]}
     rows = []
-    for g in gs:
+    for g in reversed(gs):           # shown oldest first, the newest last (user, 2027-01-01)
         pg = (pages or {}).get(g.get("id"))
         href = (f'/m/{g["id"]}.html' if pg and {pg.get("home"), pg.get("away")} == pair
                 and str(pg.get("kickoff") or "")[:10] == g["date"] else "")

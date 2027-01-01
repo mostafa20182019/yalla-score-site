@@ -413,7 +413,8 @@ def club_pages(_plog, _preds, articles, forms, m_all, season, st_by_comp, urls,
                    "pts": int(srow.get("pts") or 0), "p": int(srow.get("played") or 0),
                    "w": int(srow.get("won") or 0), "d": int(srow.get("draw") or 0), "l": int(srow.get("lost") or 0),
                    "gf": _gf, "ga": _ga,
-                   "last": [_mine(m) for m in last_res[:5] if m.get("home_score") is not None]}
+                   # oldest first: the image draws them from the right
+                   "last": [_mine(m) for m in reversed(last_res[:5]) if m.get("home_score") is not None]}
             if _top:
                 _sd["sc"] = {"n": _top["name"], "g": int(_top["goals"])}
             if up_next:

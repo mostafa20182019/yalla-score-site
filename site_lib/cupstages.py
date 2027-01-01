@@ -156,5 +156,5 @@ def near(ms):
 
 
 def hub_links(comp, fx, rows=None):
-    """[(url, name)] of every stage page of the cup, the newest first."""
-    return [(stage_url(comp, k), stage_name(comp, k)) for k, _ in reversed(stages(comp, fx, rows))]
+    """[(url, name)] of every stage page of the cup, in playing order."""
+    return [(stage_url(comp, k), stage_name(comp, k)) for k, _ in stages(comp, fx, rows)]

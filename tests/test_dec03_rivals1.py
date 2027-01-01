@@ -90,7 +90,7 @@ PF.setup([], {}, [], feed=feed, matches=[])
 m = {"match_id": 99, "home": "أ", "away": "ب", "kickoff": "2026-12-05", "competition": "x"}
 pages = {11: {"home": "أ", "away": "ب", "kickoff": "2026-10-01"}, 13: {"home": "ج", "away": "د", "kickoff": "2025-11-01"}}
 h = PF.meet_block_html(m, pages, ("/h2h/a-b.html", "مواجهات أ وب"))
-ck("the heading counts what is shown; the rows are newest first", "آخر 3 مواجهات بين أ وب" in h and h.index("2026-10-01") < h.index("2026-03-01") < h.index("2025-11-01"))
+ck("the heading counts what is shown; the rows run oldest to newest", "آخر 3 مواجهات بين أ وب" in h and h.index("2025-11-01") < h.index("2026-03-01") < h.index("2026-10-01"))
 ck("a row links its page only when that page is this pair's match of that day",
    h.count('class="h2h-l"') == 1 and 'href="/m/11.html"' in h and "/m/13.html" not in h and "/m/12.html" not in h)
 ck("the winner is marked, a shoot-out is named, the pair's page is linked under the rows",

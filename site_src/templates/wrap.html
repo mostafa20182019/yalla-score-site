@@ -54,7 +54,7 @@
 <section class="minfo" id="wrap-games">
   <h2>مباريات {{ name }} في {{ year }}</h2>
   <ol class="h2h-list">
-    {% for g in rows %}
+    {% for g in rows|reverse %}
     <li class="h2h-g">
       <span class="h2h-d"><time datetime="{{ g.iso }}">{{ g.date }}</time> · {{ g.comp }}</span>
       <span class="h2h-r"><b class="h2h-n{% if g.home_w %} w{% endif %}">{{ g.home }}</b>{{ g.pill }}<b class="h2h-n{% if g.away_w %} w{% endif %}">{{ g.away }}</b></span>

@@ -3,7 +3,7 @@
   /* /standings/<slug>: «لعب / ف / ت / خ» open the team's matches (user,
      2026-11-01). The table row carries data-gm="id:w,id:l,..." (kick-off
      order) and the matches sit once each in .lt-games; this clones them into
-     one popup, newest first. Escape, the × and the backdrop close it. */
+     one popup, oldest first. Escape, the × and the backdrop close it. */
   /* a group stage (/fixtures/<slug>, 2026-11-15) has one table and one
      store PER GROUP: every store on the page is indexed. */
   var stores=document.querySelectorAll('.lt-games'); if(!stores.length) return;
@@ -56,7 +56,7 @@
       .map(function(x){ return x.split(':'); })
       .filter(function(x){ return k==='p'||x[1]===k; });
     var list=pop.querySelector('.lt-pop-l'); list.innerHTML='';
-    items.slice().reverse().forEach(function(x){
+    items.forEach(function(x){
       var el=byId[x[0]]; if(!el) return;
       var c=el.cloneNode(true); c.classList.add('r-'+x[1]); list.appendChild(c);
     });
