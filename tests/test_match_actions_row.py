@@ -38,6 +38,10 @@ ck("the bell is a full tap target", ".push-chip .push-cta-btn{display:inline-fle
 ck("a hidden bell takes no room", ".push-cta.push-chip[hidden]{display:none}" in css)
 ck("inside an app the bell is a sentence on its own line", "c0.classList.add('push-inapp')" in src("site_src/snippets/push_js.html")
    and ".push-chip.push-inapp{flex-basis:100%" in css)
+pj = src("site_src/snippets/push_js.html")
+ck("the bell shows only while it adds something: club followed, no notifications yet, state known",
+   "if(chip)cta.hidden=!(known&&!isOn&&ctaSlug&&F()&&F().has(ctaSlug));" in pj
+   and "isOn=on;known=true;chipShow();" in pj and "if(cta&&!chip){var pv=1;" in pj)
 ck("the placeholder rule is still the stylesheet's last", css.rstrip().endswith('img[src*="/media/ph-"]{object-fit:contain;object-position:50% 50%;background:#1f94d3}'))
 print("ALL OK" if not fails else f"{fails} FAILED")
 sys.exit(1 if fails else 0)

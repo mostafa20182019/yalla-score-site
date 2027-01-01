@@ -63,7 +63,16 @@
   function F(){return window.elgoonFollow||null;}
   function clubOf(b){var s=b.getAttribute('data-slug');return s&&F()?{s:s,n:b.getAttribute('data-name')||''}:null;}
   var ctaSlug=cta?cta.getAttribute('data-slug'):'';
-  if(cta){var pv=1;try{pv=(parseInt(sessionStorage.getItem('ys_pv')||'0',10)||0)+1;sessionStorage.setItem('ys_pv',String(pv));}catch(e){}
+  /* THE MATCH PAGE'S BELL (user, 2027-01-01: «ايه الفرق بين الجرس وتابع
+     الفريق»): beside «تابع» it said the same thing twice. It stands in the
+     row only while it has something to add - the club is followed and this
+     browser gets no notifications yet. Known only once the subscription has
+     been read (`known`), so it never flashes for a reader who has them. */
+  var chip=!!(cta&&cta.classList.contains('push-chip')),known=!can;
+  function chipShow(){
+    if(chip)cta.hidden=!(known&&!isOn&&ctaSlug&&F()&&F().has(ctaSlug));
+  }
+  if(cta&&!chip){var pv=1;try{pv=(parseInt(sessionStorage.getItem('ys_pv')||'0',10)||0)+1;sessionStorage.setItem('ys_pv',String(pv));}catch(e){}
     if(pv>=2)cta.hidden=false;
     /* a reader who already follows this club sees its line on the first page
        too; and no list at all (no storage) = the general words */
@@ -73,6 +82,7 @@
         var lb=cta.querySelector('.push-lbl');if(lb)lb.textContent='فعّل الإشعارات';}
     },0);}
   var busy=false,tmr=null,isOn=false;
+  if(chip)setTimeout(chipShow,0);
   function toast(msg){
     var t=document.querySelector('.push-toast');
     if(!t){t=document.createElement('div');t.className='push-toast';t.setAttribute('role','status');document.body.appendChild(t);}
@@ -80,7 +90,7 @@
     tmr=setTimeout(function(){t.hidden=true;},6000);
   }
   function mark(on){
-    isOn=on;
+    isOn=on;known=true;chipShow();
     btns.forEach(function(b){
       /* a club's button is on only when notifications are on AND the club is followed */
       var c=clubOf(b),mine=c?(on&&F().has(c.s)):on;
@@ -100,7 +110,8 @@
      and its line shows once the reader follows the club */
   window.__pushPaint=function(){
     mark(isOn);
-    if(cta&&ctaSlug&&F()&&F().has(ctaSlug))cta.hidden=false;
+    if(chip)chipShow();
+    else if(cta&&ctaSlug&&F()&&F().has(ctaSlug))cta.hidden=false;
   };
   function key(s){
     s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';
@@ -120,7 +131,7 @@
   function current(){
     return navigator.serviceWorker.getRegistration('/').then(function(reg){return reg?reg.pushManager.getSubscription():null;});
   }
-  if(can)current().then(function(s){mark(!!s);}).catch(function(){});
+  if(can)current().then(function(s){mark(!!s);}).catch(function(){known=true;chipShow();});
   /* called by follow_js when the reader follows / changes / drops a club: an
      existing subscription is told, nothing is asked of a reader without one */
   if(can)window.__pushTeam=function(){
