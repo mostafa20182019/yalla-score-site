@@ -163,7 +163,12 @@ if os.path.isdir(dist):
     pl = [p for p in clubs if 'id="club-posline"' in rd(p)]
     yr = [p for p in clubs if 'id="club-year"' in rd(p)]
     ck(f"club pages with the place line: {len(pl)}", len(pl) >= 20)
-    ck(f"club pages with the year block: {len(yr)}", len(yr) >= 20)
+    # «عام <year> بالأرقام» needs MIN_GAMES league matches IN the year, so the
+    # first weeks of a year have no block on any page - and on 1 January 2027
+    # this line, asking for 20 pages whatever the date, failed every Publish
+    # run for 13 hours. The count is asked only once the year is two months old.
+    from site_lib.config import REF_TODAY as _rt
+    ck(f"club pages with the year block: {len(yr)}", len(yr) >= 20 or _rt[5:7] in ("01", "02"))
     ck("a national team page has neither", 'id="club-posline"' not in rd(dist, "team", "egypt.html") and 'id="club-year"' not in rd(dist, "team", "egypt.html"))
     ck("the year block never shows a Latin club name", not any(re.search(r"<bdi>[A-Za-z .&0-9]+</bdi>", rd(p).split('id="club-year"')[1].split("</section>")[0]) for p in yr))
     bk = [p for p in glob.glob(os.path.join(dist, "fixtures", "*.html")) if 'id="fx-bracket"' in rd(p)]
