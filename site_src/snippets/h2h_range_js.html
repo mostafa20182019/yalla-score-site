@@ -1,0 +1,27 @@
+<script>
+(function(){
+  /* /h2h: «آخر 5 · آخر 10 · آخر 15 · الكل» over the results, with the tally of
+     what is shown (user, 2027-01-01). Every match is in the HTML: a search
+     engine and a reader with no script get the whole list, the script folds
+     it. The rows run oldest to newest, so the newest n are the LAST n. The
+     page opens on ten: a pair may have 190 matches and its newest result is
+     at the bottom. */
+  var box=document.getElementById('h2h-all'); if(!box) return;
+  var bar=box.querySelector('.h2h-rng'), sum=box.querySelector('.h2h-rt'); if(!bar||!sum) return;
+  var rows=[].slice.call(box.querySelectorAll('.h2h-g')), chips=[].slice.call(bar.querySelectorAll('.gl-chip'));
+  function show(n){
+    var t={a:0,d:0,b:0}, from=n?rows.length-n:0;
+    rows.forEach(function(r,i){
+      var on=i>=from; r.hidden=!on; r.classList.toggle('h2h-g1',i===from);
+      if(on) t[r.getAttribute('data-w')]++;
+    });
+    ['a','d','b'].forEach(function(k){ sum.querySelector('[data-k="'+k+'"]').textContent=t[k]; });
+    chips.forEach(function(c){
+      var on=+c.getAttribute('data-n')===n; c.classList.toggle('is-on',on); c.setAttribute('aria-pressed',on?'true':'false');
+    });
+  }
+  chips.forEach(function(c){ c.addEventListener('click',function(){ show(+c.getAttribute('data-n')); }); });
+  bar.hidden=sum.hidden=false;
+  show(rows.length>10?10:0);
+})();
+</script>

@@ -92,9 +92,23 @@
    the rows newest first, for «آخر مباراة» and the counts #}
 <section class="minfo" id="h2h-all">
   <h2>نتائج مباريات {{ a }} و{{ b }} من الأقدم إلى الأحدث</h2>
+  {% if ranges %}
+  {# [hidden] until range_js runs: no script = the whole list, no dead button #}
+  <div class="gl-chips h2h-rng" role="group" aria-label="عدد المباريات المعروضة" hidden>
+    {% for k in ranges %}
+    <button type="button" class="gl-chip" data-n="{{ k }}" aria-pressed="false">آخر {{ k }}</button>
+    {% endfor %}
+    <button type="button" class="gl-chip" data-n="0" aria-pressed="false">الكل ({{ rows|length }})</button>
+  </div>
+  <div class="h2h-rt" aria-live="polite" hidden>
+    <span>فوز {{ a }} <b data-k="a">{{ wins_a }}</b></span>
+    <span>تعادل <b data-k="d">{{ draws }}</b></span>
+    <span>فوز {{ b }} <b data-k="b">{{ wins_b }}</b></span>
+  </div>
+  {% endif %}
   <ol class="h2h-list">
     {% for g in rows|reverse %}
-    <li class="h2h-g">
+    <li class="h2h-g" data-w="{{ g.tw }}">
       <span class="h2h-d"><time datetime="{{ g.iso }}">{{ g.date }}</time> · {{ g.comp }}</span>
       <span class="h2h-r"><b class="h2h-n{% if g.home_w %} w{% endif %}">{{ g.home }}</b>{{ g.pill }}<b class="h2h-n{% if g.away_w %} w{% endif %}">{{ g.away }}</b></span>
       {% if g.note %}
@@ -199,4 +213,5 @@
   <a href="/fixtures/{{ league_slug }}.html">جدول {{ league_ar }}</a>
   {% endif %}
 </nav>
+{{ range_js }}
 {{ page_foot }}

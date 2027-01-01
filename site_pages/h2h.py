@@ -17,6 +17,7 @@ from urllib.parse import quote as _quote
 from site_lib.names import _team_news, ar_team, ar_team_in, comp_label
 from site_lib.render import Markup, render
 from site_lib.shell import _LASTMOD, foot, head, thumb_url, write
+from site_lib.snippets import H2H_RANGE_JS
 from site_lib.stats import _cnt
 from site_lib.tables import match_row
 from site_lib.text import esc, jsonld
@@ -110,6 +111,8 @@ def h2h_pages(articles, m_all, urls, fx_by_comp=None, st_by_comp=None, mstats=No
             w = H.winner(g) or nt.get("winner")
             rows.append({"date": H.ar_date(g["date"]), "iso": Markup(g["date"]), "comp": g["comp"],
                          "home": g["home"], "away": g["away"],
+                         # whose win the tally counts (a shoot-out is a draw there)
+                         "tw": Markup("a" if H.winner(g) == a else "b" if H.winner(g) == b else "d"),
                          "home_w": w == g["home"], "away_w": w == g["away"],
                          "pill": Markup(score_pill(g["hg"], g["ag"], "h2h-sc")),
                          "note": nt.get("note") or "",
@@ -286,6 +289,10 @@ def h2h_pages(articles, m_all, urls, fx_by_comp=None, st_by_comp=None, mstats=No
             wins_a=t["wins"][a], wins_b=t["wins"][b], draws=t["draws"],
             goals_txt=goals_txt, facts=facts, rows=rows, comps=comps,
             next_row=Markup(next_row), next_txt=next_txt, news=news,
+            # «آخر 5 · 10 · 15» over the results: only a number the pair has
+            # more matches than (user, 2027-01-01)
+            ranges=[k for k in (5, 10, 15) if n > k],
+            range_js=Markup(H2H_RANGE_JS if n > 5 else ""),
             soon_line=_next_line, places=places, last_block=last_block,
             faq=[{"q": q, "a": ans} for q, ans in faq], faq_ld=Markup(faq_ld),
             league_slug=Markup(lslug or ""), league_ar=comp_label(pair["league"]),
