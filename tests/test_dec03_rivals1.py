@@ -154,7 +154,7 @@ ck("the button is a <details>: two choices, no script", menu.startswith('<detail
    and menu.count("<a ") == 2 and "<script" not in menu)
 ck("the Worker counts a visit that came from a calendar", '"cal"' in re.search(r"export const VISIT_KINDS = \[(.*?)\];", rd("worker.js"), re.S).group(1))
 ck("one-match files only for the coming days, and only for a match with a time",
-   'if st == "UPCOMING" and m.get("koff_time") and REF_TODAY <= m["kickoff"] <= _cal_to' in msrc and CAL.MATCH_ICS_DAYS <= 14)
+   'if _CAL.MATCH_BUTTON and st == "UPCOMING" and m.get("koff_time") and REF_TODAY <= m["kickoff"] <= _cal_to' in msrc and CAL.MATCH_ICS_DAYS <= 14)
 
 print("the built site")
 dist = os.path.join(os.getcwd(), "dist")
@@ -171,6 +171,10 @@ if os.path.exists(os.path.join(dist, "index.html")):
             break
     else:
         ck("a match's calendar file holds one event and stands beside its page", True)
+    if not CAL.MATCH_BUTTON:          # hidden by the user's word, 2027-01-01
+        ck("the calendar button is on no match page while it is switched off",
+           not glob.glob(os.path.join(dist, "m", "*.ics"))
+           and not any("أضف للتقويم" in io.open(p, encoding="utf-8").read() for p in pages))
     teams = glob.glob(os.path.join(dist, "team", "*.ics"))
     ck(f"a club's calendar is linked from its page ({len(teams)})",
        all(f"/team/{os.path.basename(t)}" in io.open(t[:-4] + ".html", encoding="utf-8").read() for t in teams))

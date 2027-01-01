@@ -28,6 +28,11 @@ from site_lib.names import ar_team_in, comp_label
 CAIRO = ZoneInfo("Africa/Cairo")
 MATCH_MIN = 120              # an event's length: the match and its break
 MATCH_ICS_DAYS = 10          # one-match files are written for the coming days only (the file count of the deploy)
+# The match page's «أضف للتقويم» button is HIDDEN for now (user, 2027-01-01:
+# «اخفيه مؤقتا ممكن نبقى نظهره بعدين»). True brings it back with its one-match
+# files; the club page's own button and the calendars readers already follow
+# (/team/<slug>.ics) are not touched by it.
+MATCH_BUTTON = False
 HOST = SITE_BASE.split("://", 1)[-1]
 
 

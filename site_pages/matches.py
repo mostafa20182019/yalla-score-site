@@ -695,7 +695,7 @@ def match_pages(_bycomp, _cal, _lparams, _match_arts, _plog, _preds, _squad, _ts
         # kick-off time, in the reader's own calendar with this page's link.
         # The one-match file is written for the coming days only.
         cal_menu = ""
-        if st == "UPCOMING" and m.get("koff_time") and REF_TODAY <= m["kickoff"] <= _cal_to:
+        if _CAL.MATCH_BUTTON and st == "UPCOMING" and m.get("koff_time") and REF_TODAY <= m["kickoff"] <= _cal_to:
             _ch = str(m.get("channel") or match_tv(m) or "")
             _ics = _CAL.calendar(_CAL.title(m), [_CAL.event(m, _ch)])
             if _ics:
