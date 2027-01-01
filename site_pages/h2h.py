@@ -177,17 +177,6 @@ def h2h_pages(articles, m_all, urls, fx_by_comp=None, st_by_comp=None, mstats=No
                               "video": (Markup(f"/m/{_lid}.html#mp-video") if _hl and _hl[2] else ""),
                               "yt": (Markup(esc(_hl[0])) if _hl and not _hl[2] else "")}
 
-        # «آخر 5 مباريات بين X وY» (item 13): the query's own words as a
-        # heading, with the five games' tally in one sentence
-        five_txt = ""
-        if n > 5:
-            _t5 = H.tally(games[:5], pair, notes)
-            _w5 = lambda c: (f"لم يفز {c}." if not _t5["wins"][c]                      # noqa: E731
-                             else f"فاز {c} في {games_n(_t5['wins'][c])}.")
-            five_txt = (f"في آخر 5 مباريات: {_w5(a)} {_w5(b)} "
-                        + ("لم تنتهِ أي مباراة بالتعادل." if not _t5["draws"]
-                           else f"انتهت {games_n(_t5['draws'], 'مباراتان')} بالتعادل."))
-
         tps = {tp["slug"]: tp for tp in TEAM_PAGES}
         ta, tb = tps.get(pair["a_slug"]), tps.get(pair["b_slug"])
         news = []
@@ -298,7 +287,6 @@ def h2h_pages(articles, m_all, urls, fx_by_comp=None, st_by_comp=None, mstats=No
             goals_txt=goals_txt, facts=facts, rows=rows, comps=comps,
             next_row=Markup(next_row), next_txt=next_txt, news=news,
             soon_line=_next_line, places=places, last_block=last_block,
-            five_txt=five_txt, rows5=rows[:5] if n > 5 else [],
             faq=[{"q": q, "a": ans} for q, ans in faq], faq_ld=Markup(faq_ld),
             league_slug=Markup(lslug or ""), league_ar=comp_label(pair["league"]),
             friendlies=[{"date": H.ar_date(g["date"]), "iso": Markup(g["date"]), "home": g["home"], "away": g["away"],

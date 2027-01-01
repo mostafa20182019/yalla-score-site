@@ -32,7 +32,6 @@
   <a href="#h2h-tally">الحصيلة</a>
   <a href="#h2h-next">المباراة القادمة</a>
   {% if last_block %}<a href="#h2h-lastm">آخر مباراة بالأرقام</a>{% endif %}
-  {% if rows5 %}<a href="#h2h-five">آخر 5 مباريات</a>{% endif %}
   <a href="#h2h-all">كل النتائج</a>
   <a href="#h2h-comps">حسب البطولة</a>
   <a href="#h2h-faq">أسئلة شائعة</a>
@@ -80,22 +79,6 @@
   </nav>
 </section>
 {% endif %}
-{% if rows5 %}
-<section class="minfo" id="h2h-five">
-  <h2>آخر 5 مباريات بين {{ a }} و{{ b }}</h2>
-  <p class="hintline">{{ five_txt }}</p>
-  <ol class="h2h-list">
-    {# every list of matches runs oldest to newest (user, 2027-01-01); the
-       build hands the rows newest first, for «آخر مباراة» and the counts #}
-    {% for g in rows5|reverse %}
-    <li class="h2h-g">
-      <span class="h2h-d"><time datetime="{{ g.iso }}">{{ g.date }}</time> · {{ g.comp }}</span>
-      <span class="h2h-r"><b class="h2h-n{% if g.home_w %} w{% endif %}">{{ g.home }}</b>{{ g.pill }}<b class="h2h-n{% if g.away_w %} w{% endif %}">{{ g.away }}</b></span>
-    </li>
-    {% endfor %}
-  </ol>
-</section>
-{% endif %}
 <section class="minfo">
   <h2>أبرز الأرقام</h2>
   <ul class="h2h-facts">
@@ -104,6 +87,9 @@
     {% endfor %}
   </ul>
 </section>
+{# no «آخر 5 مباريات» section: taken out by the user's word, 2027-01-01.
+   Every list of matches runs oldest to newest (the same day); the build hands
+   the rows newest first, for «آخر مباراة» and the counts #}
 <section class="minfo" id="h2h-all">
   <h2>نتائج مباريات {{ a }} و{{ b }} من الأقدم إلى الأحدث</h2>
   <ol class="h2h-list">

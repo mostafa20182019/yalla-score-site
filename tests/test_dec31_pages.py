@@ -33,8 +33,8 @@ ck("the build hands the pages the tables and the match numbers",
    "h2h_pages(articles, m_all, urls, fx_by_comp, st_by_comp=st_by_comp, mstats=_mstats)" in src("build_site.py"))
 
 print("13. the query's own heading, the questions, the index")
-ck("«آخر 5 مباريات بين X وY» is a heading only for a pair with more than five games",
-   "<h2>آخر 5 مباريات بين {{ a }} و{{ b }}</h2>" in tpl and "rows5=rows[:5] if n > 5 else []" in hp)
+ck("no «آخر 5 مباريات» section or chip (taken out by the user's word, 2027-01-01)",
+   "h2h-five" not in tpl and "rows5" not in tpl and "five_txt" not in hp)
 ck("the draws and each side's goals are questions of their own",
    'f"كم مرة تعادل {a} و{b}؟"' in hp and 'f"كم هدفًا سجل {x} في مباريات {a} و{b}؟"' in hp)
 ids = re.findall(r'<a href="#(h2h-[a-z]+)">', tpl)
@@ -49,8 +49,8 @@ pages = glob.glob("dist/h2h/*.html")
 if pages:
     n5 = sum('id="h2h-five"' in src(p) for p in pages)
     nl = sum('id="h2h-lastm"' in src(p) for p in pages)
-    ck("built: most pairs carry the five-games heading, many the last match block",
-       n5 * 2 >= len(pages) and nl >= 20, f"{n5} / {nl} of {len(pages)}")
+    ck("built: no page carries the five-games section, many the last match block",
+       n5 == 0 and nl >= 20, f"{n5} / {nl} of {len(pages)}")
     bad = [p for p in pages if re.search(r"وانتهت 0 بالتعادل|فاز [^.]{2,30} 0،", src(p))]
     ck("built: no sentence counts «0» of anything", not bad, str(bad[:2]))
     for p in pages:

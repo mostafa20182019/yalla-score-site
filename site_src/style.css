@@ -2420,7 +2420,7 @@ a.lt-tb{text-decoration:none}
    - a four-column table inside a report broke every cell over 3-4 lines. */
 /* the head-to-head page's new blocks (2026-12-31, items 11 and 13) */
 .h2h-jump{margin:10px 0 4px}
-#h2h-tally,#h2h-next,#h2h-lastm,#h2h-five,#h2h-all,#h2h-comps,#h2h-faq{scroll-margin-top:80px}
+#h2h-tally,#h2h-next,#h2h-lastm,#h2h-all,#h2h-comps,#h2h-faq{scroll-margin-top:80px}
 .h2h-places{margin-top:10px}
 .h2h-st{margin:12px 0}
 .h2h-st>h3{margin:0 0 8px;font-size:1rem}

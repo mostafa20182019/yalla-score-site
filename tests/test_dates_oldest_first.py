@@ -17,7 +17,7 @@ def src(p):
     return io.open(p, encoding="utf-8").read()
 
 h = src("site_src/templates/h2h.html")
-ck("h2h: the last five, all results and the friendlies", all(f"{{% for g in {x}|reverse %}}" in h for x in ("rows5", "rows", "friendlies")))
+ck("h2h: all results and the friendlies", all(f"{{% for g in {x}|reverse %}}" in h for x in ("rows", "friendlies")))
 ck("h2h: the heading says the order it shows", "من الأقدم إلى الأحدث" in h and "من الأحدث إلى الأقدم" not in h)
 c = src("site_src/templates/club.html")
 ck("club: the older results open above the last five",
@@ -37,7 +37,7 @@ def days(html, start, end="</section>"):
     i = html.find(start)
     return re.findall(r'<time datetime="(\d{4}-\d\d-\d\d)"', html[i:html.find(end, i)]) if i >= 0 else []
 bad, seen = [], 0
-for pat, mark in (("dist/h2h/*.html", 'id="h2h-all"'), ("dist/h2h/*.html", 'id="h2h-five"'),
+for pat, mark in (("dist/h2h/*.html", 'id="h2h-all"'),
                   ("dist/m/*.html", 'id="mp-meet"'), ("dist/wrap/*/*.html", 'id="wrap-games"')):
     for f in glob.glob(pat):
         ds = days(src(f), mark)
